@@ -1,0 +1,38 @@
+name: cPanel - ispezione instradamento domini (sola lettura)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel-upakk
+    steps:
+      - name: Document root e regole per host
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          u() { curl -sS --max-time 30 -H "$AUTH" -G "https://$CPANEL_HOST:2083/execute/$1" "${@:2}"; }
+          data=$(u DomainInfo/domains_data)
+          home=$(u Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          echo "== Document root per dominio (relativo alla home) =="
+          jq -r --arg h "$home" '[.data.main_domain] + .data.addon_domains + .data.sub_domains + .data.parked_domains | .[] | select(type=="object") | "\(.domain)  ->  ~\(.documentroot | ltrimstr($h))"' <<<"$data" || true
+          jq -r '.data.parked_domains[]? | if type=="string" then "\(.)  ->  (parcheggiato, cartella del dominio principale)" else empty end' <<<"$data"
+          root=$(jq -r '.data.main_domain.documentroot' <<<"$data")
+          echo "== Regole nel .htaccess del dominio principale che riguardano gli host =="
+          ht=$(u Fileman/get_file_content --data-urlencode "dir=$root" --data-urlencode "file=.htaccess" | jq -r '.data.content // empty')
+          if [ -z "$ht" ]; then echo "(nessun .htaccess o non leggibile)"; else
+            printf '%s\n' "$ht" | grep -niE 'HTTP_HOST|RewriteRule|areanatura|redwine|upakk' | sed "s#$home#~#g" | head -60
+          fi
+          echo "== Limiti piano =="
+          for k in addondomains subdomains parkeddomains; do u StatsBar/get_stats --data-urlencode "display=$k" | jq -r --arg k "$k" '"\($k): \(.data[0].count)/\(.data[0].max)"'; done
