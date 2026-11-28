@@ -36,7 +36,7 @@ jobs:
             local fn="$1"; shift
             local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
             local out; out=$(curl -sS --max-time 120 -H "$AUTH" -G "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete"; return 1; }
-            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")"; return 1; fi
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
             printf '%s' "$out"
           }
 
