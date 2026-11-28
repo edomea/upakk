@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import { site, env } from '../site';
+interface Props { title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean }
+const { title, description, path = Astro.url.pathname, jsonLd, noindex = false } = Astro.props;
+const canonical = new URL(path, Astro.site).href;
+const robots = env === 'production' && !noindex ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
+const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href,
+  email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
+const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
+const nav = [['/pacchi/', 'I pacchi'], ['/come-funziona/', 'Come funziona'], ['/blog/', 'Racconti']];
+---
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={new URL('/og-upakk.png', Astro.site).href} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#12355b" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+</head>
+<body>
+{env !== 'production' && <p class="env-banner">Ambiente di prova: ordini e pagamenti in modalità sandbox, nessun addebito reale.</p>}
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="UPAKK, pagina iniziale">UPAK<span>K</span></a>
+    <nav class="nav" aria-label="Principale">
+      {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+    </nav>
+  </div>
+</header>
+<main id="contenuto"><slot /></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <p class="logo">UPAK<span>K</span></p>
+      <p>U pacc: la Calabria che arriva fino a te. Preparato a {site.origin}.</p>
+    </div>
+    <div>
+      <ul>
+        <li><a href="/pacchi/">I pacchi</a></li>
+        <li><a href="/come-funziona/">Spedizione e ritiro</a></li>
+        <li><a href="/privacy/">Privacy e cookie</a></li>
+        <li><button type="button" data-cookie-reopen class="cookie-footer">Riapri informativa cookie</button></li>
+      </ul>
+    </div>
+    <div>
+      <p>{site.owner}<br />{site.ownerAddress}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <ul>
+        {site.social.instagram && <li><a href={site.social.instagram} rel="me">Instagram</a></li>}
+        {site.social.facebook && <li><a href={site.social.facebook} rel="me">Facebook</a></li>}
+        {site.social.tiktok && <li><a href={site.social.tiktok} rel="me">TikTok</a></li>}
+      </ul>
+    </div>
+  </div>
+</footer>
+<aside id="cookie-banner" hidden aria-labelledby="cookie-title">
+  <button type="button" id="cookie-close" aria-label="Chiudi informativa cookie">×</button>
+  <h2 id="cookie-title">Cookie e privacy</h2>
+  <p>Usiamo solo strumenti tecnici necessari, compresa la memorizzazione della chiusura di questo avviso. Nessun cookie pubblicitario o di analisi è attivo.</p>
+  <p><a href="/privacy/">Leggi l'informativa privacy e cookie</a></p>
+  <button type="button" id="cookie-ack" class="btn">Continua con i soli necessari</button>
+</aside>
+<script is:inline src="/cookie-notice-v2.js" defer></script>
+</body>
+</html>

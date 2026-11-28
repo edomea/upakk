@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { countries } from '../site';
+import catalog from '../../backend/commerce/catalog.json';
+---
+<Base title="Come funziona la spedizione UPAKK | Locker InPost" description="Spediamo i pacchi UPAKK da Cirò Marina ai locker InPost in Belgio, Lussemburgo e Spagna. Come ordinare, preparazione, ritiro e assistenza.">
+  <article class="section wrap prose">
+    <h1>Come funziona</h1>
+    <p class="lead">Spediamo da Cirò Marina, in Calabria, con il servizio InPost locker-to-locker.</p>
+    <h2>Paesi serviti</h2>
+    <p>Per ora consegniamo in {catalog.ship_to.map((c) => countries[c]).join(', ').replace(/, ([^,]*)$/, ' e $1')}. Altri paesi arriveranno più avanti.</p>
+    <h2>Ordine e pagamento</h2>
+    <p>Paghi con PayPal, anche con carta, senza registrarti sul sito. Se preferisci, puoi ordinare scrivendoci su WhatsApp: ti mandiamo noi il link di pagamento.</p>
+    <h2>Preparazione e ritiro</h2>
+    <p>Prepariamo il pacco nel nostro negozio, che è punto di spedizione convenzionato. Quando il pacco arriva al locker che hai scelto ricevi un messaggio con il codice per aprirlo.</p>
+    <h2>Tempi di consegna</h2>
+    <p>Stiamo misurando i tempi reali per ciascun paese: li pubblicheremo qui prima dell'apertura delle vendite.</p>
+  </article>
+</Base>
+<style>.prose { max-width: 760px; } .prose h2 { font-size: var(--t-lg); margin-top: 2.2rem; }</style>

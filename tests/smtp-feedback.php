@@ -1,0 +1,5 @@
+<?php
+declare(strict_types=1);
+session_start();$_SESSION=['auth'=>true,'csrf'=>'fixture'];$view='dashboard';$admin=['id'=>1,'username'=>'Fixture','email'=>'fixture@example.test'];require __DIR__.'/../backend/rbac-core.php';$backendRole=legacyBackendRole($admin);function e(string $s):string{return htmlspecialchars($s,ENT_QUOTES,'UTF-8');}function formStart():void{echo '<form>';}function action(string $v,string $l):void{echo '</form>';}$_GET['section']='smtp';
+foreach([true,false] as $success){$smtpOutcome=['success'=>$success,'title'=>$success?'Email di prova inviata':'Invio email di prova non riuscito','message'=>'Fixture <safe>'];ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();if(!str_contains($html,'id="smtp-outcome"')||!str_contains($html,$smtpOutcome['title'])||!str_contains($html,'Fixture &lt;safe&gt;')||!str_contains($html,'smtp-feedback-v1.js')||!str_contains($html,'role="status"'))throw new RuntimeException('SMTP outcome rendering');}
+echo "SMTP success and failure feedback rendering passed\n";

@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { env, site } from '../../site';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => env !== 'production' || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const url = new URL(`/blog/${post.id}/`, Astro.site).href;
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.description,
+  datePublished: post.data.published.toISOString(), dateModified: (post.data.updated ?? post.data.published).toISOString(),
+  author: { '@type': 'Organization', name: post.data.author }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: url };
+const fmt = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
+---
+<Base title={`${post.data.title} | UPAKK`} description={post.data.description} jsonLd={ld} noindex={post.data.draft}>
+  <article class="section wrap prose">
+    <p><a href="/blog/">Tutti i racconti</a></p>
+    <h1>{post.data.title}</h1>
+    <p class="meta">{post.data.author} · <time datetime={post.data.published.toISOString()}>{fmt.format(post.data.published)}</time></p>
+    <Content />
+  </article>
+</Base>
+<style>.prose { max-width: 720px; } .prose :global(h2) { font-size: var(--t-lg); margin-top: 2rem; } .meta { color: var(--muted); font-size: var(--t-sm); }</style>

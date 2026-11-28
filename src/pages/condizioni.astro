@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+---
+<Base title="Condizioni di vendita | UPAKK" description="Condizioni di vendita dei pacchi UPAKK: prezzi, pagamento, spedizione, recesso e assistenza." noindex>
+  <article class="section wrap prose">
+    <h1>Condizioni di vendita</h1>
+    <p class="pill pill-warn">Bozza da far validare a un legale prima della produzione</p>
+    <h2>Venditore</h2>
+    <p>{site.owner}, {site.ownerAddress}. Email {site.email}.</p>
+    <h2>Prezzi e pagamento</h2>
+    <p>I prezzi sono in euro, IVA inclusa, e comprendono la spedizione nei paesi indicati. Il pagamento avviene tramite PayPal.</p>
+    <h2>Consegna</h2>
+    <p>Consegna al locker InPost indicato nell'ordine. Il pacco va ritirato entro i tempi indicati nel messaggio di InPost.</p>
+    <h2>Diritto di recesso</h2>
+    <p>Per i prodotti alimentari deperibili o sigillati e aperti il recesso può essere escluso (art. 59 Codice del Consumo). Il testo definitivo indicherà quali prodotti rientrano nelle eccezioni e come esercitare il recesso per gli altri.</p>
+    <h2>Problemi con il pacco</h2>
+    <p>Se il pacco arriva danneggiato o incompleto, scrivici entro 48 ore dal ritiro con una foto: rimediamo con un rimborso o una nuova spedizione.</p>
+  </article>
+</Base>
+<style>.prose { max-width: 760px; } .prose h2 { font-size: var(--t-lg); margin-top: 2rem; }</style>

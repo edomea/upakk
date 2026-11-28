@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PackTag from '../../components/PackTag.astro';
+import { packs } from '../../site';
+---
+<Base title="I pacchi UPAKK | Ricette e prodotti calabresi" description="Quattro pacchi a prezzo fisso con spedizione inclusa in Belgio, Lussemburgo e Spagna: ricette della settimana, aperitivi, pranzo della domenica e dispensa.">
+  <section class="section wrap">
+    <h1>I pacchi</h1>
+    <p class="lead">Ogni pacco ha un prezzo fisso, spedizione inclusa. Presto potrai anche comporre il tuo, scegliendo i prodotti uno per uno.</p>
+    <div class="list">{packs.map((p) => <PackTag pack={p} headingLevel="h2" />)}</div>
+  </section>
+</Base>
+<style>.list { margin-top: 2rem; max-width: 760px; }</style>

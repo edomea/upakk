@@ -1,0 +1,71 @@
+---
+// Etichetta di spedizione dell'hero: la destinazione si cambia e l'etichetta viene "ristampata".
+const destinations = [
+  { id: 'BE', city: 'Bruxelles', country: 'Belgio' },
+  { id: 'LU', city: 'Lussemburgo', country: 'Lussemburgo' },
+  { id: 'ES', city: 'Madrid', country: 'Spagna' }
+];
+const first = destinations[0];
+---
+<figure class="label" aria-labelledby="label-caption">
+  <div class="label-head">
+    <span class="label-brand">UPAKK</span>
+    <span>Pacco XL · max 25 kg</span>
+  </div>
+  <dl class="label-body">
+    <div><dt>Da</dt><dd>Il nostro negozio a Cirò Marina (KR), Calabria</dd></div>
+    <div class="label-to"><dt>A</dt><dd><span data-label-city>{first.city}</span>, <span data-label-country>{first.country}</span><br /><small>Locker InPost vicino a casa tua</small></dd></div>
+    <div><dt>Contiene</dt><dd>Una settimana di ricette calabresi</dd></div>
+    <div><dt>Spedizione</dt><dd>Inclusa nel prezzo</dd></div>
+  </dl>
+  <div class="label-barcode" aria-hidden="true"></div>
+  <fieldset class="label-switch">
+    <legend id="label-caption">Dove vivi?</legend>
+    {destinations.map((d, i) => (
+      <label><input type="radio" name="dest" value={d.id} data-city={d.city} data-country={d.country} checked={i === 0} />{d.country}</label>
+    ))}
+  </fieldset>
+</figure>
+<script>
+  const label = document.querySelector('.label');
+  label?.querySelectorAll<HTMLInputElement>('input[name="dest"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      const city = label.querySelector('[data-label-city]');
+      const country = label.querySelector('[data-label-country]');
+      if (city) city.textContent = input.dataset.city ?? '';
+      if (country) country.textContent = input.dataset.country ?? '';
+      const to = label.querySelector('.label-to');
+      to?.classList.remove('restamp');
+      void (to as HTMLElement | null)?.offsetWidth;
+      to?.classList.add('restamp');
+    });
+  });
+</script>
+<style>
+  .label {
+    margin: 0; background: var(--carta); color: var(--tirreno);
+    border: 2px solid var(--tirreno); border-radius: 3px;
+    box-shadow: 10px 10px 0 var(--kraft-line);
+    transform: rotate(-1.5deg); max-width: min(460px, calc(100% - 12px)); width: 100%;
+    animation: arrive 0.7s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .label-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.7rem 1rem; background: var(--tirreno); color: var(--carta); font-size: var(--t-sm); }
+  .label-brand { font-weight: 900; font-size: 1.3rem; font-variation-settings: 'wdth' 125; }
+  .label-body { margin: 0; }
+  .label-body > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding: 0.7rem 1rem; border-bottom: 1px dashed var(--kraft-line); }
+  dt { font-size: var(--t-sm); color: var(--muted); font-weight: 600; }
+  dd { margin: 0; font-weight: 600; }
+  .label-to dd { font-size: var(--t-lg); font-weight: 800; line-height: 1.15; font-variation-settings: 'wdth' 115; }
+  .label-to small { font-size: var(--t-sm); font-weight: 500; color: var(--muted); }
+  .label-to.restamp dd { animation: restamp 0.35s ease-out; }
+  .label-barcode { height: 46px; margin: 0.8rem 1rem; background: repeating-linear-gradient(90deg, var(--tirreno) 0 2px, transparent 2px 4px, var(--tirreno) 4px 7px, transparent 7px 9px, var(--tirreno) 9px 10px, transparent 10px 13px); }
+  .label-switch { border: 0; border-top: 2px solid var(--tirreno); margin: 0; padding: 0.8rem 1rem 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .label-switch legend { float: left; margin-right: 0.5rem; font-weight: 700; padding: 0; }
+  .label-switch label { position: relative; cursor: pointer; }
+  .label-switch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .label-switch label { padding: 0.3rem 0.8rem; border: 1.5px solid var(--tirreno); border-radius: 999px; font-size: var(--t-sm); font-weight: 600; }
+  .label-switch label:has(input:checked) { background: var(--bergamotto); }
+  .label-switch label:has(input:focus-visible) { outline: 3px solid var(--peperoncino); outline-offset: 2px; }
+  @keyframes arrive { from { transform: translateY(24px) rotate(-5deg); opacity: 0; } to { transform: rotate(-1.5deg); opacity: 1; } }
+  @keyframes restamp { 0% { opacity: 0.2; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+</style>

@@ -1,0 +1,2 @@
+# Trasys Web Core Design System 1.0 — initial implementation
+Shared CSS tokens and components, independent of brand. Light/dark themes, responsive dashboard shell, navigation, status pills, accessible focus, dialog styling, client-side user filtering and collapsible role catalogue. Existing access rules unchanged. No server pagination or sorting yet. Visual and browser checks on real staging pending. Fotovoltaico Pro reference implementation; no changes to VenVia or production.

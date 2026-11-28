@@ -1,0 +1,17 @@
+{
+  "name": "upakk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:seo": "node scripts/check-seo.mjs",
+    "test:php": "sh scripts/test-php.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.0",
+    "astro": "5.16.0"
+  }
+}

@@ -1,0 +1,68 @@
+name: CI
+# Solo build e test: nessun deploy. Il deploy su staging sarà un workflow separato con secrets dell'environment.
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        deploy_env: [staging, production]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+        env:
+          PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
+      - run: node scripts/check-seo.mjs
+        env:
+          PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
+      - name: Cookie notice browser test
+        if: matrix.deploy_env == 'staging'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          npm exec -- astro preview --host 127.0.0.1 --port 4321 > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4321/ >/dev/null && break; sleep 1; done
+          node scripts/test-cookie.mjs
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: twc_ci
+          MYSQL_USER: twc_ci
+          MYSQL_PASSWORD: ci-only-password
+          MYSQL_ROOT_PASSWORD: ci-only-root
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium, zip, pdo_mysql, curl, mbstring
+      - name: PHP lint and unit tests
+        run: sh scripts/test-php.sh
+      - name: MySQL tests
+        run: |
+          php tests/staff-mysql.php
+          php tests/backup-mysql.php
+          php tests/commerce-mysql.php
+      - name: Fail-closed checks
+        run: |
+          # Host sconosciuto o senza HTTPS: 403 e nessun output.
+          test -z "$(REQUEST_METHOD=GET HTTP_HOST=evil.example php backend/db-check.php)"
+          test -z "$(HTTP_HOST=staging.upakk.it php backend/shop/api.php)"
+      - name: No secrets or legacy references in the public repository
+        run: |
+          ! grep -rnIiE "tksitaly|fotovoltaicopro|ns800\.|BEGIN (RSA|OPENSSH|PRIVATE)|client_secret|EAAB[0-9A-Za-z]{20}" --exclude-dir=.git --exclude-dir=node_modules --exclude=ci.yml . 

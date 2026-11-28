@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import ShippingLabel from '../components/ShippingLabel.astro';
+import PackTag from '../components/PackTag.astro';
+import { packs, whatsappLink, site } from '../site';
+const title = 'UPAKK | Box di prodotti calabresi spediti in Belgio, Lussemburgo e Spagna';
+const description = 'Ricette e prodotti di piccoli produttori calabresi in un unico pacco, spedito al locker InPost vicino a casa tua. Prezzo fisso, spedizione inclusa.';
+const wa = whatsappLink('Ciao UPAKK, vorrei informazioni sui pacchi.');
+---
+<Base title={title} description={description}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>La Calabria, impacchettata e spedita fino a casa tua.</h1>
+        <p class="lead">Ricette e prodotti di piccoli produttori calabresi in un pacco solo. Lo prepariamo a Cirò Marina e lo ritiri al locker InPost sotto casa, in Belgio, Lussemburgo o Spagna.</p>
+        <div class="actions">
+          <a class="btn" href="/pacchi/">Scegli il tuo pacco</a>
+          {wa && <a class="btn btn-whatsapp" href={wa} rel="noopener">Scrivici su WhatsApp</a>}
+        </div>
+      </div>
+      <ShippingLabel />
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="pacchi-title">
+    <h2 id="pacchi-title">Quattro pacchi, prezzo fisso</h2>
+    <p class="lead">Il prezzo comprende già la spedizione. Il disegno accanto a ogni pacco mostra la sua misura reale.</p>
+    <div class="tags">{packs.map((p) => <PackTag pack={p} />)}</div>
+  </section>
+
+  <section class="band" aria-labelledby="come-title">
+    <div class="wrap section">
+      <h2 id="come-title">Dal negozio al tuo locker</h2>
+      <ol class="steps">
+        <li><h3>Ordini</h3><p>Scegli il pacco e paghi con PayPal, oppure ordini scrivendoci su WhatsApp.</p></li>
+        <li><h3>Prepariamo</h3><p>Componiamo il pacco a Cirò Marina con i prodotti dei produttori, controllando peso e misura.</p></li>
+        <li><h3>Ritiri</h3><p>Il pacco viaggia con InPost fino al locker che hai indicato. Ricevi il codice per aprirlo.</p></li>
+      </ol>
+      <p><a href="/come-funziona/">Tempi, paesi serviti e ritiro</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="nome-title">
+    <h2 id="nome-title">Perché UPAKK</h2>
+    <p>In calabrese "u pacc" è il pacco: quello che la famiglia prepara per chi vive lontano, pieno delle cose che altrove non si trovano. UPAKK fa lo stesso, con prodotti scelti e ricette per usarli.</p>
+  </section>
+</Base>
+<style>
+  .hero { background: var(--kraft-light); border-bottom: 2px solid var(--tirreno); overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-block: clamp(3rem, 7vw, 5.5rem); }
+  .hero h1 { max-width: 14ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.6rem; }
+  .tags { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); column-gap: 3rem; }
+  .band { background: var(--tirreno); color: var(--carta); }
+  .band a { color: var(--bergamotto); font-weight: 700; }
+  .steps { list-style: none; counter-reset: step; padding: 0; margin: 2rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; }
+  .steps li { counter-increment: step; border-top: 2px solid var(--bergamotto); padding-top: 1rem; }
+  .steps li::before { content: counter(step); display: block; font-size: var(--t-xl); font-weight: 900; color: var(--bergamotto); font-variation-settings: 'wdth' 125; line-height: 1; margin-bottom: 0.5rem; }
+  @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
+</style>

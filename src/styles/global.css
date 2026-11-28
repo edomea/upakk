@@ -1,0 +1,95 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  --tirreno: #12355b;
+  --tirreno-deep: #0b2440;
+  --kraft: #c8a16a;
+  --kraft-light: #ecdcc0;
+  --kraft-line: #a9834f;
+  --peperoncino: #b3261e;
+  --bergamotto: #dce57a;
+  --carta: #ffffff;
+  --muted: #4d5a6b;
+  --font: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  /* Scala tipografica 1.25 */
+  --t-sm: 0.875rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.3rem;
+  --t-lg: 1.65rem;
+  --t-xl: 2.3rem;
+  --t-xxl: clamp(2.5rem, 6vw, 4.4rem);
+  --wrap: 1120px;
+  --gap: clamp(1rem, 3vw, 2rem);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  color: var(--tirreno);
+  background: var(--carta);
+  font-variation-settings: 'wdth' 100;
+}
+img { max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--peperoncino); outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.1; margin: 0 0 0.6em; font-weight: 800; font-stretch: 112%; font-variation-settings: 'wdth' 112; letter-spacing: -0.01em; }
+h1 { font-size: var(--t-xxl); }
+h2 { font-size: var(--t-xl); }
+h3 { font-size: var(--t-md); }
+p { margin: 0 0 1em; max-width: 68ch; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gap); }
+.section { padding: clamp(3rem, 8vw, 6rem) 0; }
+.lead { font-size: var(--t-md); color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Pulsanti */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.85em 1.4em; border: 2px solid var(--tirreno); border-radius: 4px;
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  background: var(--tirreno); color: var(--carta);
+}
+.btn:hover { background: var(--tirreno-deep); }
+.btn-secondary { background: transparent; color: var(--tirreno); }
+.btn-secondary:hover { background: var(--kraft-light); }
+.btn-whatsapp { background: #1f7a4d; border-color: #1f7a4d; }
+.btn-whatsapp:hover { background: #17603c; }
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+/* Header / footer */
+.site-header { border-bottom: 1px solid var(--kraft-light); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+.logo { font-weight: 900; font-size: 1.6rem; font-variation-settings: 'wdth' 125; text-decoration: none; letter-spacing: 0.02em; }
+.logo span { color: var(--peperoncino); }
+.nav { display: flex; gap: 1.4rem; flex-wrap: wrap; font-weight: 600; }
+.nav a { text-decoration: none; }
+.nav a:hover, .nav a[aria-current='page'] { text-decoration: underline; }
+.site-footer { background: var(--tirreno); color: var(--carta); padding: 3rem 0 2rem; font-size: var(--t-sm); }
+.site-footer .wrap { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.site-footer a { color: var(--carta); }
+.site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+
+.env-banner { background: var(--bergamotto); color: var(--tirreno); text-align: center; font-size: var(--t-sm); padding: 0.4rem 1rem; font-weight: 600; }
+.pill { display: inline-block; border: 1.5px solid currentColor; border-radius: 999px; padding: 0.1em 0.7em; font-size: var(--t-sm); font-weight: 700; }
+.pill-warn { color: var(--peperoncino); }
+
+/* Cookie */
+#cookie-banner { position: fixed; z-index: 50; bottom: 16px; left: 16px; width: min(480px, calc(100% - 32px)); padding: 1.4rem; background: var(--carta); border: 2px solid var(--tirreno); border-radius: 6px; max-height: 85vh; overflow: auto; }
+#cookie-banner[hidden] { display: none; }
+#cookie-banner h2 { font-size: var(--t-md); }
+#cookie-close { position: absolute; right: 10px; top: 6px; background: none; border: 0; font-size: 1.6rem; cursor: pointer; color: var(--tirreno); }
+.cookie-footer { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.env-banner { max-width: none; margin: 0; }
+@media (max-width: 560px) {
+  .site-header .wrap { flex-wrap: wrap; padding-block: 0.6rem; min-height: 0; }
+  .nav { gap: 1rem; font-size: var(--t-sm); width: 100%; }
+}
