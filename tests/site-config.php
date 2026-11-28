@@ -27,4 +27,6 @@ $bad=$ok;$bad['database']['password']='INSERISCI_PASSWORD_MYSQL';throws(fn()=>we
 $bad=$ok;$bad['database']['port']='3306';throws(fn()=>webCoreDatabaseConfig($bad,'staging'),'port type');
 throws(fn()=>webCoreValidateSite(['project'=>'X']),'incomplete site');
 $s=$site;$s['private_dir']='../www';throws(fn()=>webCoreValidateSite($s),'private dir traversal');
+$k=random_bytes(32);check(webCoreDecodeKey($k)===$k,'raw key');check(webCoreDecodeKey(base64_encode($k)."\n")===$k,'base64 key');
+throws(fn()=>webCoreDecodeKey(base64_encode(random_bytes(16))),'short key');throws(fn()=>webCoreDecodeKey('x'),'garbage key');
 echo "Site configuration resolver checks passed\n";

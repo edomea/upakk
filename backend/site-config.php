@@ -89,3 +89,11 @@ function webCorePdo(array $db): PDO {
  if ($pdo->query('SELECT DATABASE()')->fetchColumn() !== $db['name']) throw new RuntimeException('database mismatch');
  return $pdo;
 }
+
+/** Legge la chiave d'istanza: 32 byte grezzi oppure gli stessi in base64 (formato scritto dai workflow di provisioning). */
+function webCoreDecodeKey(string $raw): string {
+ if (strlen($raw) === SODIUM_CRYPTO_SECRETBOX_KEYBYTES) return $raw;
+ $t = trim($raw);
+ if (preg_match('/^[A-Za-z0-9+\/]{43}=$/D', $t)) { $k = base64_decode($t, true); if (is_string($k) && strlen($k) === SODIUM_CRYPTO_SECRETBOX_KEYBYTES) return $k; }
+ throw new RuntimeException('key');
+}

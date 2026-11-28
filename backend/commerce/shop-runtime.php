@@ -19,7 +19,8 @@ function shopRuntime(string $env): array {
  $keyPath = $dir.'/app.key';
  if (!is_file($keyPath) || !shopValidPrivate($keyPath, 0600)) throw new RuntimeException('key');
  $key = file_get_contents($keyPath);
- if (!is_string($key) || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) throw new RuntimeException('key');
+ if (!is_string($key)) throw new RuntimeException('key');
+ $key = webCoreDecodeKey($key);
  $pdo = webCorePdo($db);
  commerceSchema($pdo);
  return ['env' => $env, 'dir' => $dir, 'pdo' => $pdo, 'key' => $key, 'paypal' => $cfg['paypal'], 'catalog' => commerceCatalog()];

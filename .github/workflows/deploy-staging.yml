@@ -1,0 +1,123 @@
+name: Deploy staging
+# main -> build Astro (staging) + backend PHP -> branch deploy-staging -> cPanel Git Version Control -> ~/staging.upakk.com
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.push.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium, zip, curl, mbstring
+      - name: Test PHP
+        run: sh scripts/test-php.sh
+      - run: npm install --no-audit --no-fund
+      - name: Build Astro (staging)
+        run: npm run build
+        env:
+          PUBLIC_DEPLOY_ENV: staging
+          PUBLIC_SITE_URL: https://staging.upakk.com
+          PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
+          PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
+          PUBLIC_FACEBOOK_URL: ${{ vars.PUBLIC_FACEBOOK_URL }}
+          PUBLIC_TIKTOK_URL: ${{ vars.PUBLIC_TIKTOK_URL }}
+      - run: node scripts/check-seo.mjs
+      - name: Prepara il pacchetto di rilascio
+        run: |
+          set -eu
+          mkdir -p release/public
+          cp -a dist/. release/public/
+          rsync -a --exclude='*.md' backend/ release/public/backend/
+          cat > release/.cpanel.yml <<'YML'
+          ---
+          deployment:
+            tasks:
+              - export DEPLOYPATH=$HOME/staging.upakk.com/
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.user.ini --exclude=php.ini --exclude=error_log public/ $DEPLOYPATH
+          YML
+          cat > release/README.md <<'MD'
+          Branch generato automaticamente dal workflow "Deploy staging" a partire da main. Non modificare a mano.
+          MD
+          echo "${GITHUB_SHA}" > release/public/version.txt
+      - name: Pubblica sul branch deploy-staging
+        id: push
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin deploy-staging 2>/dev/null; then
+            git worktree add deploy FETCH_HEAD
+            cd deploy && git checkout -B deploy-staging
+          else
+            git worktree add --orphan -b deploy-staging deploy
+            cd deploy
+          fi
+          git rm -rq --ignore-unmatch .
+          cp -a ../release/. .
+          git add -A
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; echo "Nessuna modifica da pubblicare"; exit 0; fi
+          git commit -qm "Deploy staging da ${GITHUB_SHA::7}"
+          git push origin deploy-staging
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  cpanel:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    steps:
+      - name: Aggiorna Git su cPanel ed esegui il deploy
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          uapi() {
+            local fn="$1"; shift
+            local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 180 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
+            printf '%s' "$out"
+          }
+          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          root="$home/repositories/upakk"
+          if ! uapi VersionControl/retrieve | jq -e --arg r "$root" '.data[] | select(.repository_root==$r)' >/dev/null; then
+            echo "::error::Repository Git non ancora collegato su cPanel: esegui il workflow 'cPanel - setup staging'."
+            exit 1
+          fi
+          uapi VersionControl/update "repository_root=$root" "branch=deploy-staging" >/dev/null
+          echo "✓ cPanel ha scaricato l'ultimo deploy-staging"
+          dep=$(uapi VersionControlDeployment/create "repository_root=$root")
+          id=$(jq -r '.data.deploy_id' <<<"$dep")
+          for i in $(seq 1 30); do
+            sleep 5
+            st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '.data[] | select((.deploy_id|tostring)==$id) | if .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
+            [ "$st" = "run" ] || break
+          done
+          case "$st" in ok) echo "✓ deploy completato";; ko) echo "::error::Deploy fallito: vedi il log in cPanel > Git Version Control > upakk > Pull or Deploy"; exit 1;; *) echo "::warning::Deploy ancora in corso dopo 150 s";; esac
+      - name: Verifica staging
+        run: |
+          sleep 5
+          v=$(curl -fsS --max-time 20 https://staging.upakk.com/version.txt || true)
+          echo "Versione online: ${v:-non disponibile}"
+          test "$v" = "$GITHUB_SHA" || { echo "::warning::La versione online non corrisponde a questo commit"; }
+          curl -fsS --max-time 20 https://staging.upakk.com/ | grep -q 'UPAK' && echo "✓ home staging online"

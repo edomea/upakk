@@ -1,0 +1,129 @@
+name: cPanel - setup staging (database, directory privata, Git)
+# Idempotente. Non cancella nulla. Password e token non compaiono mai nei log (il repository è pubblico).
+#  - database e utente MySQL <prefisso>upk_stage con privilegi minimi
+#  - ~/upakk-private (0700) / staging (0700) / config.php (0600)
+#  - activation.token (0600) per attivare l'amministratore, solo se richiesto
+#  - repository Git Version Control ~/repositories/upakk collegato a github.com/edomea/upakk, branch deploy-staging
+on:
+  workflow_dispatch:
+    inputs:
+      activation_token:
+        description: Crea un nuovo token di attivazione amministratore (valido 24 ore)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    env:
+      ENVIRONMENT: staging
+      DB_SUFFIX: upk_stage
+      PRIVATE_DIR: upakk-private
+      REPO_URL: https://github.com/edomea/upakk.git
+      REPO_DIR: repositories/upakk
+      SITE_DIR: staging.upakk.com
+    steps:
+      - name: Provisioning
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
+          PAYPAL_WEBHOOK_ID: ${{ secrets.PAYPAL_WEBHOOK_ID }}
+          NEW_TOKEN: ${{ inputs.activation_token }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          BASE="https://$CPANEL_HOST:2083"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          # UAPI via POST (i contenuti dei file non finiscono negli URL/log del server)
+          uapi() {
+            local fn="$1"; shift
+            local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
+            printf '%s' "$out"
+          }
+          api2() {
+            local mod="$1" fn="$2"; shift 2
+            local args=(--data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=$mod" --data-urlencode "cpanel_jsonapi_func=$fn")
+            for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/json-api/cpanel" "${args[@]}") || { echo "::error::$mod::$fn: errore di rete" >&2; return 1; }
+            local err; err=$(jq -r '.cpanelresult.error // empty' <<<"$out")
+            local res; res=$(jq -r '.cpanelresult.data[0].result // 1' <<<"$out")
+            if [ -n "$err" ] || [ "$res" = "0" ]; then echo "::error::$mod::$fn: ${err:-$(jq -r '.cpanelresult.data[0].reason' <<<"$out")}" >&2; return 1; fi
+          }
+          chmod_path() { api2 Fileman fileop "op=chmod" "sourcefiles=$1" "metadata=$2"; }
+          file_exists() { uapi Fileman/list_files "dir=$1" 2>/dev/null | jq -e --arg f "$2" '.data[] | select(.file==$f)' >/dev/null; }
+          php_quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/\\\\/\\\\\\\\/g; s/'/\\\\'/g")"; }
+
+          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          prefix=$(uapi Mysql/get_restrictions | jq -r '.data.prefix')
+          db="${prefix}${DB_SUFFIX}"
+          priv="$home/$PRIVATE_DIR"; envdir="$priv/$ENVIRONMENT"
+
+          # 1) Directory privata fuori dal webroot
+          file_exists "$home" "$PRIVATE_DIR" || { api2 Fileman mkdir "path=$home" "name=$PRIVATE_DIR"; echo "✓ creata ~/$PRIVATE_DIR"; }
+          chmod_path "$priv" 0700
+          file_exists "$priv" "$ENVIRONMENT" || { api2 Fileman mkdir "path=$priv" "name=$ENVIRONMENT"; echo "✓ creata ~/$PRIVATE_DIR/$ENVIRONMENT"; }
+          chmod_path "$envdir" 0700
+          echo "✓ permessi 0700 sulle directory private"
+
+          # 2) Database e utente
+          db_exists=false; user_exists=false
+          uapi Mysql/list_databases | jq -e --arg d "$db" '.data[] | select(.database==$d)' >/dev/null && db_exists=true
+          uapi Mysql/list_users | jq -e --arg u "$db" '.data[] | select(.user==$u)' >/dev/null && user_exists=true
+          cfg_exists=false; file_exists "$envdir" config.php && cfg_exists=true
+
+          if $db_exists && $user_exists && $cfg_exists; then
+            echo "✓ database, utente e config.php già presenti: non li tocco"
+          else
+            pass=$(openssl rand -hex 24); echo "::add-mask::$pass"
+            $db_exists || { uapi Mysql/create_database "name=$db" >/dev/null; echo "✓ database creato"; }
+            if $user_exists; then uapi Mysql/set_password "user=$db" "password=$pass" >/dev/null; echo "✓ password utente MySQL rigenerata"
+            else uapi Mysql/create_user "name=$db" "password=$pass" >/dev/null; echo "✓ utente MySQL creato"; fi
+            uapi Mysql/set_privileges_on_database "user=$db" "database=$db" \
+              "privileges=SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,DROP,REFERENCES,CREATE TEMPORARY TABLES,LOCK TABLES" >/dev/null
+            echo "✓ privilegi minimi assegnati"
+            pp_id=${PAYPAL_CLIENT_ID:-INSERISCI_CLIENT_ID_SANDBOX}; pp_secret=${PAYPAL_SECRET:-INSERISCI_SECRET_SANDBOX}; pp_hook=${PAYPAL_WEBHOOK_ID:-INSERISCI_WEBHOOK_ID}
+            cfg="<?php
+          // Generato dal workflow cpanel-staging-setup il $(date -u +%Y-%m-%dT%H:%MZ). Non versionare.
+          return [
+           'environment' => 'staging',
+           'database' => ['name' => $(php_quote "$db"), 'user' => $(php_quote "$db"), 'password' => $(php_quote "$pass"), 'host' => 'localhost', 'port' => 3306],
+           'paypal' => ['mode' => 'sandbox', 'client_id' => $(php_quote "$pp_id"), 'secret' => $(php_quote "$pp_secret"), 'webhook_id' => $(php_quote "$pp_hook")],
+          ];
+          "
+            cfg=$(sed 's/^          //' <<<"$cfg")
+            uapi Fileman/save_file_content "dir=$envdir" "file=config.php" "content=$cfg" >/dev/null
+            echo "✓ config.php scritto"
+            [ -n "${PAYPAL_CLIENT_ID:-}" ] || echo "::warning::PayPal non configurato: aggiungi PAYPAL_CLIENT_ID, PAYPAL_SECRET, PAYPAL_WEBHOOK_ID ai secrets dell'environment e rilancia (il config verrà rigenerato solo se manca: in quel caso modificalo a mano)."
+          fi
+          chmod_path "$envdir/config.php" 0600
+          echo "✓ permessi 0600 su config.php"
+
+          # 3) Token di attivazione amministratore (solo su richiesta)
+          if [ "$NEW_TOKEN" = "true" ]; then
+            tok=$(openssl rand -hex 32); echo "::add-mask::$tok"
+            uapi Fileman/save_file_content "dir=$envdir" "file=activation.token" "content=$tok" >/dev/null
+            chmod_path "$envdir/activation.token" 0600
+            echo "✓ activation.token creato (valido 24 ore): leggilo da cPanel > Gestione file > ~/$PRIVATE_DIR/$ENVIRONMENT/activation.token"
+          fi
+
+          # 4) Git Version Control
+          repos=$(uapi VersionControl/retrieve)
+          if jq -e --arg r "$home/$REPO_DIR" '.data[] | select(.repository_root==$r)' <<<"$repos" >/dev/null; then
+            echo "✓ repository Git già collegato"
+          else
+            src=$(jq -cn --arg u "$REPO_URL" '{remote_name:"origin", url:$u}')
+            uapi VersionControl/create "type=git" "name=upakk" "repository_root=$home/$REPO_DIR" "source_repository=$src" "checkedout_branch=deploy-staging" >/dev/null
+            echo "✓ repository Git collegato (~/$REPO_DIR, branch deploy-staging)"
+          fi
