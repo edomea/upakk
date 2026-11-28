@@ -1,0 +1,109 @@
+name: cPanel - domini e redirect UPAKK
+# upakk.com: dominio aggiuntivo con cartella propria (sito UPAKK)
+# upakk.it:  dominio aggiuntivo con cartella propria che contiene solo il redirect 301 verso https://upakk.com
+# www.upakk.com -> https://upakk.com
+# Idempotente: ogni passo controlla lo stato e salta ciò che è già fatto. Non cancella file.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  domains:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    env:
+      MAIN: upakk.com
+      ALIAS: upakk.it
+    steps:
+      - name: Configura domini e redirect
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          BASE="https://$CPANEL_HOST:2083"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+
+          # UAPI: argomenti come --data-urlencode; stampa il JSON su stdout, errore se status != 1
+          uapi() {
+            local fn="$1"; shift
+            local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 60 -H "$AUTH" -G "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete"; return 1; }
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")"; return 1; fi
+            printf '%s' "$out"
+          }
+          # API2 (Park, AddonDomain non hanno equivalente UAPI)
+          api2() {
+            local mod="$1" fn="$2"; shift 2
+            local args=(--data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=$mod" --data-urlencode "cpanel_jsonapi_func=$fn")
+            for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" -G "$BASE/json-api/cpanel" "${args[@]}") || { echo "::error::$mod::$fn: errore di rete"; return 1; }
+            local err; err=$(jq -r '.cpanelresult.error // empty' <<<"$out")
+            local res; res=$(jq -r '.cpanelresult.data[0].result // 1' <<<"$out")
+            if [ -n "$err" ] || [ "$res" = "0" ]; then echo "::error::$mod::$fn: ${err:-$(jq -r '.cpanelresult.data[0].reason' <<<"$out")}"; return 1; fi
+          }
+
+          domains=$(uapi DomainInfo/list_domains)
+          home=$(uapi Variables/get_user_information | jq -r '.data.home')
+          echo "::add-mask::$home"
+          is_parked() { jq -e --arg d "$1" '.data.parked_domains | index($d)' <<<"$domains" >/dev/null; }
+          is_addon()  { jq -e --arg d "$1" '.data.addon_domains | index($d)' <<<"$domains" >/dev/null; }
+
+          for d in "$MAIN" "$ALIAS"; do
+            sub=$(echo "$d" | tr -d '.')   # upakkcom / upakkit: sottodominio tecnico richiesto da cPanel
+            if is_addon "$d"; then
+              echo "✓ $d è già un dominio aggiuntivo"
+              continue
+            fi
+            if is_parked "$d"; then
+              api2 Park unpark "domain=$d"
+              echo "✓ $d rimosso dai domini parcheggiati"
+            fi
+            api2 AddonDomain addaddondomain "newdomain=$d" "dir=$d" "subdomain=$sub"
+            echo "✓ $d aggiunto come dominio aggiuntivo (cartella ~/$d)"
+          done
+
+          # Pagina provvisoria su upakk.com finché non arriva il primo deploy (solo se la cartella non ha già un index)
+          if ! uapi Fileman/list_files "dir=$home/$MAIN" | jq -e '.data[] | select(.file=="index.html" or .file=="index.php")' >/dev/null; then
+            uapi Fileman/save_file_content "dir=$home/$MAIN" "file=index.html" "content=<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>UPAKK</title></head><body style=\"font-family:system-ui,sans-serif;background:#ecdcc0;color:#12355b;display:grid;place-items:center;min-height:100vh;margin:0\"><main><h1>UPAKK</h1><p>Il pacco è in preparazione.</p></main></body></html>" >/dev/null
+            echo "✓ pagina provvisoria su $MAIN"
+          else
+            echo "✓ $MAIN ha già una pagina iniziale: non la tocco"
+          fi
+
+          redirects=$(uapi Mime/list_redirects)
+          has_redirect() { jq -e --arg d "$1" '.data[] | select(.domain==$d)' <<<"$redirects" >/dev/null; }
+
+          # upakk.it (con e senza www) -> https://upakk.com, percorso mantenuto
+          if has_redirect "$ALIAS"; then echo "✓ redirect $ALIAS già presente"
+          else
+            uapi Mime/add_redirect "domain=$ALIAS" "src=/" "redirect=https://$MAIN/" "type=permanent" "redirect_wildcard=1" "redirect_www=0" >/dev/null
+            echo "✓ redirect 301 $ALIAS -> https://$MAIN"
+          fi
+          # www.upakk.com -> https://upakk.com (redirect_www=2: solo le richieste con www; 1 = solo senza www, 0 = entrambe)
+          if has_redirect "$MAIN"; then echo "✓ redirect www.$MAIN già presente"
+          else
+            uapi Mime/add_redirect "domain=$MAIN" "src=/" "redirect=https://$MAIN/" "type=permanent" "redirect_wildcard=1" "redirect_www=2" >/dev/null
+            echo "✓ redirect 301 www.$MAIN -> https://$MAIN"
+          fi
+
+          # Certificati per i nuovi virtual host
+          if uapi SSL/start_autossl_check >/dev/null; then echo "✓ AutoSSL avviato (qualche minuto per i certificati)"; else echo "::warning::AutoSSL non avviato: avvialo da cPanel > SSL/TLS Status"; fi
+
+      - name: Verifica dall'esterno
+        run: |
+          sleep 20
+          for url in http://upakk.it/pacchi/ http://www.upakk.it/ http://www.upakk.com/; do
+            loc=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$url" || echo "errore")
+            echo "$url -> $loc"
+          done
+          main=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 http://upakk.com/ || echo errore)
+          echo "http://upakk.com/ -> $main"
+          case "$main" in 30*" http://upakk.com/"*) echo "::error::upakk.com reindirizza su se stesso"; exit 1;; esac
