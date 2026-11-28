@@ -1,0 +1,54 @@
+name: cPanel - test connessione (sola lettura)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel
+    steps:
+      - name: Verifica secrets
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -eu
+          test -n "$CPANEL_HOST" || { echo "::error::CPANEL_HOST mancante"; exit 1; }
+          test -n "$CPANEL_USER" || { echo "::error::CPANEL_USER mancante"; exit 1; }
+          test -n "$CPANEL_TOKEN" || { echo "::error::CPANEL_TOKEN mancante"; exit 1; }
+          echo "$CPANEL_HOST" | grep -Eq '^[A-Za-z0-9.-]+$' || { echo "::error::CPANEL_HOST deve essere solo il nome del server, senza https:// né porta"; exit 1; }
+      - name: Raggiungibilità porta 2083
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$CPANEL_HOST:2083/" || echo "000")
+          echo "Risposta HTTP: $code"
+          test "$code" != "000" || { echo "::error::Server non raggiungibile da GitHub sulla porta 2083 (firewall o nome errato)"; exit 1; }
+      - name: Chiamate UAPI in sola lettura
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -eu
+          uapi() {
+            out=$(curl -sS --fail-with-body --max-time 30 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN" "https://$CPANEL_HOST:2083/execute/$1") || { echo "::error::Chiamata $1 fallita (HTTP). Token, utente o host errati?"; echo "$out" | head -c 300; exit 1; }
+            if [ "$(echo "$out" | jq -r '.status')" != "1" ]; then echo "::error::$1: $(echo "$out" | jq -c '.errors')"; exit 1; fi
+            echo "$out"
+          }
+          echo "== Domini dell'account =="
+          uapi DomainInfo/list_domains | jq '.data | {main_domain, addon_domains, parked_domains, sub_domains}'
+          echo "== Database MySQL esistenti (solo numero) =="
+          uapi Mysql/list_databases | jq '.data | length'
+          echo "== Prefisso obbligatorio per i database =="
+          uapi Mysql/get_restrictions | jq '.data | {prefix, max_database_name_length, max_username_length}'
+          echo "== Git Version Control disponibile =="
+          uapi VersionControl/retrieve | jq '.data | length' || echo "::warning::Git Version Control non disponibile su questo account"
+          echo "== AutoSSL =="
+          uapi SSL/list_certs | jq '[.data[] | {domains, not_after}]' || true
