@@ -56,6 +56,15 @@ jobs:
           is_parked() { jq -e --arg d "$1" '.data.parked_domains | index($d)' <<<"$domains" >/dev/null; }
           is_addon()  { jq -e --arg d "$1" '.data.addon_domains | index($d)' <<<"$domains" >/dev/null; }
 
+          # Controllo preventivo del limite di domini aggiuntivi del piano: nessuna modifica se non c'è posto.
+          needed=0; for d in "$MAIN" "$ALIAS"; do is_addon "$d" || needed=$((needed+1)); done
+          stats=$(uapi StatsBar/get_stats "display=addondomains")
+          used=$(jq -r '.data[0].count' <<<"$stats"); max=$(jq -r '.data[0].max' <<<"$stats")
+          if [[ "$max" =~ ^[0-9]+$ ]] && [ $((used + needed)) -gt "$max" ]; then
+            echo "::error::Servono $needed domini aggiuntivi ma il piano ne consente $max e ne usa già $used. Nessuna modifica eseguita."
+            exit 1
+          fi
+
           for d in "$MAIN" "$ALIAS"; do
             sub=$(echo "$d" | tr -d '.')   # upakkcom / upakkit: sottodominio tecnico richiesto da cPanel
             if is_addon "$d"; then
