@@ -10,11 +10,11 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    environment: cpanel
+    environment: cpanel-upakk
     steps:
       - name: Diagnosi (solo presenza, nessun valore)
         run: |
-          echo "Environment: cpanel"
+          echo "Environment: cpanel-upakk"
           echo "secret CPANEL_HOST:  ${{ secrets.CPANEL_HOST != '' }}   variabile CPANEL_HOST:  ${{ vars.CPANEL_HOST != '' }}"
           echo "secret CPANEL_USER:  ${{ secrets.CPANEL_USER != '' }}   variabile CPANEL_USER:  ${{ vars.CPANEL_USER != '' }}"
           echo "secret CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN != '' }}   variabile CPANEL_TOKEN: ${{ vars.CPANEL_TOKEN != '' }}"
