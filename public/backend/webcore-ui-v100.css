@@ -1,0 +1,29 @@
+/* Trasys Web Core design tokens, independent of project branding */
+body.dash{--bg:#f5f7fb;--panel:#fff;--text:#17243a;--muted:#52647a;--line:#e0e6ef;--nav:#fff;--accent:#e6f0ff;--primary:#225fca;--primary-text:#fff;--hover:#eef4ff;--success-bg:#e6f6ed;--success-fg:#17633d;--warn-bg:#fff1d7;--warn-fg:#895500;--shadow:0 3px 14px #17243a08;font-size:14px}
+body.dash[data-theme=dark]{--bg:#101723;--panel:#192333;--text:#e8eef8;--muted:#aab9ce;--line:#344258;--nav:#151e2c;--accent:#253a59;--primary:#8ab7ff;--primary-text:#10213a;--hover:#25354b;--success-bg:#203d32;--success-fg:#a2ebc1;--warn-bg:#49391e;--warn-fg:#ffd78c;--shadow:0 3px 14px #0002}
+.dash .top{background:var(--panel);color:var(--text);border-bottom:1px solid var(--line);min-height:72px;position:sticky;top:0;z-index:5;padding:12px 24px}
+.dash .top button,.dash .top-actions a{border-color:var(--line);border-radius:9px;padding:8px 12px}
+.dash .top button:hover,.dash .top-actions a:hover{background:var(--hover)}
+.dash .layout{grid-template-columns:246px minmax(0,1fr)}
+.dash .layout.collapsed{grid-template-columns:minmax(0,1fr)}
+.dash aside{background:var(--nav);color:var(--text);border-right:1px solid var(--line);padding:24px 14px}
+.dash aside h2{color:var(--muted);letter-spacing:.08em;margin:24px 12px 8px}
+.dash aside nav a{justify-content:flex-start;min-height:42px;padding:10px 12px;border-radius:9px}
+.dash aside nav a:hover,.dash aside nav a[aria-current=page]{background:var(--hover);color:var(--primary);font-weight:650}
+.nav-symbol{width:20px;text-align:center;flex:none;font-size:17px;line-height:1}.dash .nav-dot{margin-left:auto}
+.dash main{padding:clamp(18px,3vw,40px);max-width:1500px}
+.dash h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.035em}
+.dash .heading{margin-bottom:24px}.dash .panel{padding:24px;border-radius:16px;box-shadow:var(--shadow)}
+.dash main>.panel+.panel{margin-top:20px}.dash .panel h2{font-size:18px;letter-spacing:-.02em}
+.dash .env,.status-pill{border-radius:100px;padding:5px 10px;font-size:12px;font-weight:650;display:inline-flex;align-items:center;white-space:nowrap}
+.status-pill.active{background:var(--success-bg);color:var(--success-fg)}.status-pill.pending{background:var(--warn-bg);color:var(--warn-fg)}
+.dash .audit-scroll th{font-size:12px;color:var(--muted);font-weight:650;background:var(--bg)}
+.dash .audit-scroll td,.dash .audit-scroll th{padding:14px 12px}.dash .audit-scroll tbody tr:hover{background:var(--hover)}
+.dash .audit-scroll td a{color:var(--primary);font-weight:650;text-decoration:none}.dash .audit-scroll td a:hover{text-decoration:underline}
+.dash .profile-forms button,.dash dialog button{background:var(--primary);color:var(--primary-text);border:0;border-radius:9px;padding:12px 18px;font-weight:650;margin:5px 0}
+.dash .profile-forms input{border-radius:9px;padding:12px}.dash .profile-forms input:focus-visible,.dash button:focus-visible,.dash a:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.dash dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:min(460px,90vw);box-shadow:0 20px 70px #0005}.dash dialog::backdrop{background:#0008}.dash dialog form{text-align:right}
+.user-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 20px}.user-toolbar input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 14px;font:inherit;max-width:100%;width:320px}.user-toolbar input:focus-visible{outline:3px solid var(--primary)}
+.role-catalog summary{font-weight:650;cursor:pointer}.role-catalog summary:focus-visible{outline:3px solid var(--primary)}.identity-chip{font-size:12px;color:var(--muted);display:grid;line-height:1.3;padding:0 8px}.identity-chip strong{color:var(--text);font-size:14px}
+@media(max-width:720px){.dash .layout{grid-template-columns:minmax(0,1fr)}.dash .top{position:static;padding:12px}.dash .panel{padding:16px}.dash .identity-chip{display:none}.dash .heading{margin-bottom:16px}.dash .audit-scroll td,.dash .audit-scroll th{padding:12px 9px}}
+.table-wrap{overflow-x:auto}.table-wrap table{border-collapse:collapse;width:100%;font-size:.9rem}.table-wrap th,.table-wrap td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid currentColor;vertical-align:top}.table-wrap th{font-weight:700}

@@ -1,0 +1,59 @@
+{
+  "currency": "EUR",
+  "shipping_included": true,
+  "ship_to": ["BE", "LU", "ES"],
+  "packs": [
+    {
+      "id": "settimana-calabrese",
+      "name": "Una settimana di ricette calabresi",
+      "short": "Sette ricette, gli ingredienti giusti e le istruzioni per cucinarle a casa tua.",
+      "price_cents": 10000,
+      "price_confirmed": true,
+      "size": "XL",
+      "serves": "2 persone",
+      "items_count": 7,
+      "items_label": "ricette",
+      "contents": ["Ingredienti di dispensa per 7 ricette", "Schede ricetta stampate, passo per passo", "Prodotti di piccoli produttori calabresi"],
+      "purchasable": true
+    },
+    {
+      "id": "aperitivo-amici",
+      "name": "10 aperitivi da degustare con gli amici",
+      "short": "Salumi, conserve e taralli per dieci aperitivi da condividere.",
+      "price_cents": 7500,
+      "price_confirmed": false,
+      "size": "XL",
+      "serves": "4–6 persone",
+      "items_count": 10,
+      "items_label": "aperitivi",
+      "contents": ["Conserve e sott'oli", "Taralli e prodotti da forno", "Abbinamenti consigliati per ogni aperitivo"],
+      "purchasable": true
+    },
+    {
+      "id": "domenica-in-famiglia",
+      "name": "La domenica in famiglia",
+      "short": "Il pranzo della domenica calabrese: primo, secondo e dolce per tutta la tavola.",
+      "price_cents": 8500,
+      "price_confirmed": false,
+      "size": "medium",
+      "serves": "4–6 persone",
+      "items_count": 3,
+      "items_label": "portate",
+      "contents": ["Pasta e sugo per il primo", "Ingredienti per il secondo", "Dolce tradizionale"],
+      "purchasable": true
+    },
+    {
+      "id": "dispensa-di-calabria",
+      "name": "La dispensa di Calabria",
+      "short": "I prodotti che mancano a chi vive lontano, per riempire la dispensa.",
+      "price_cents": 6000,
+      "price_confirmed": false,
+      "size": "regular",
+      "serves": "dispensa",
+      "items_count": 8,
+      "items_label": "prodotti",
+      "contents": ["'Nduja e peperoncino", "Olio extravergine", "Conserve e confetture"],
+      "purchasable": true
+    }
+  ]
+}
