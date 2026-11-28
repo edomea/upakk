@@ -26,13 +26,16 @@ jobs:
         run: |
           set -eu
           test -n "$CPANEL_HOST" || { echo "::error::CPANEL_HOST mancante"; exit 1; }
+          # Accetta anche https://host:2083/ e simili: tiene solo il nome del server.
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          echo "CPANEL_HOST_CLEAN=$CPANEL_HOST" >> "$GITHUB_ENV"
           test -n "$CPANEL_USER" || { echo "::error::CPANEL_USER mancante"; exit 1; }
           test -n "$CPANEL_TOKEN" || { echo "::error::CPANEL_TOKEN mancante"; exit 1; }
           echo "$CPANEL_HOST" | grep -Eq '^[A-Za-z0-9.-]+$' || { echo "::error::CPANEL_HOST deve essere solo il nome del server, senza https:// né porta"; exit 1; }
       - name: Raggiungibilità porta 2083
-        env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST || vars.CPANEL_HOST }}
         run: |
+          CPANEL_HOST="$CPANEL_HOST_CLEAN"
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$CPANEL_HOST:2083/" || echo "000")
           echo "Risposta HTTP: $code"
           test "$code" != "000" || { echo "::error::Server non raggiungibile da GitHub sulla porta 2083 (firewall o nome errato)"; exit 1; }
@@ -43,6 +46,7 @@ jobs:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
           set -eu
+          CPANEL_HOST="$CPANEL_HOST_CLEAN"
           uapi() {
             out=$(curl -sS --fail-with-body --max-time 30 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN" "https://$CPANEL_HOST:2083/execute/$1") || { echo "::error::Chiamata $1 fallita (HTTP). Token, utente o host errati?"; echo "$out" | head -c 300; exit 1; }
             if [ "$(echo "$out" | jq -r '.status')" != "1" ]; then echo "::error::$1: $(echo "$out" | jq -c '.errors')"; exit 1; fi
