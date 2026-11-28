@@ -1,0 +1,41 @@
+name: cPanel - versione PHP staging
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel-upakk
+    env:
+      VHOST: staging.upakk.com
+      WANT: ea-php84
+    steps:
+      - name: Imposta PHP 8.4 per lo staging (solo questo sottodominio)
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          u() { local fn="$1"; shift; local a=(); for x in "$@"; do a+=(--data-urlencode "$x"); done; curl -sS --max-time 60 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN" "https://$CPANEL_HOST:2083/execute/$fn" "${a[@]}"; }
+          installed=$(u LangPHP/php_get_installed_versions | jq -r '.data.versions // [] | join(" ")')
+          echo "Versioni PHP installate sul server: ${installed:-non disponibili}"
+          current=$(u LangPHP/php_get_vhost_versions | jq -r --arg v "$VHOST" '.data[]? | select(.vhost==$v) | "\(.version) (\(if .php_fpm==1 then "fpm" else "no fpm" end))"')
+          echo "Versione attuale per $VHOST: ${current:-sconosciuta}"
+          if [[ " $installed " != *" $WANT "* ]]; then echo "::error::$WANT non installato sul server: chiedi al provider PHP 8.4 (con sodium, curl, mbstring, pdo_mysql)."; exit 1; fi
+          if [[ "$current" == "$WANT"* ]]; then echo "✓ $VHOST usa già $WANT"; exit 0; fi
+          r=$(u LangPHP/php_set_vhost_versions "version=$WANT" "vhost=$VHOST")
+          [ "$(jq -r .status <<<"$r")" = 1 ] || { echo "::error::$(jq -c .errors <<<"$r")"; exit 1; }
+          echo "✓ $VHOST impostato su $WANT"
+      - name: Preflight
+        run: |
+          sleep 10
+          echo "Preflight PHP: $(curl -sS --max-time 20 https://staging.upakk.com/backend/preflight.php || echo errore)"
+          echo "Database:      $(curl -sS --max-time 20 https://staging.upakk.com/backend/db-check.php || echo errore)"
