@@ -1,5 +1,6 @@
 # UPAKK
-\nAnother e-commerce social integrated.
+
+Another e-commerce social integrated.
 
 E-commerce di pacchi di prodotti calabresi ("u pacc") spediti con InPost locker-to-locker in Belgio, Lussemburgo e Spagna. Titolare: Trasys S.r.l.
 
