@@ -12,10 +12,16 @@ jobs:
     timeout-minutes: 5
     environment: cpanel
     steps:
+      - name: Diagnosi (solo presenza, nessun valore)
+        run: |
+          echo "Environment: cpanel"
+          echo "secret CPANEL_HOST:  ${{ secrets.CPANEL_HOST != '' }}   variabile CPANEL_HOST:  ${{ vars.CPANEL_HOST != '' }}"
+          echo "secret CPANEL_USER:  ${{ secrets.CPANEL_USER != '' }}   variabile CPANEL_USER:  ${{ vars.CPANEL_USER != '' }}"
+          echo "secret CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN != '' }}   variabile CPANEL_TOKEN: ${{ vars.CPANEL_TOKEN != '' }}"
       - name: Verifica secrets
         env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST || vars.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER || vars.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
           set -eu
@@ -25,15 +31,15 @@ jobs:
           echo "$CPANEL_HOST" | grep -Eq '^[A-Za-z0-9.-]+$' || { echo "::error::CPANEL_HOST deve essere solo il nome del server, senza https:// né porta"; exit 1; }
       - name: Raggiungibilità porta 2083
         env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST || vars.CPANEL_HOST }}
         run: |
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$CPANEL_HOST:2083/" || echo "000")
           echo "Risposta HTTP: $code"
           test "$code" != "000" || { echo "::error::Server non raggiungibile da GitHub sulla porta 2083 (firewall o nome errato)"; exit 1; }
       - name: Chiamate UAPI in sola lettura
         env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST || vars.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER || vars.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
           set -eu
