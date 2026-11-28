@@ -20,7 +20,7 @@ Nome che rispetta `db_name_pattern` (staging: `<account>_upk_stage`). Il codice 
 
 ## PayPal
 1. Su developer.paypal.com crea un'app REST in **Sandbox**: `client_id` e `secret` in `config.php`.
-2. Aggiungi un webhook verso `https://staging.upakk.it/backend/shop/api.php?action=webhook` con gli eventi `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`; copia il Webhook ID.
+2. Aggiungi un webhook verso `https://staging.upakk.com/backend/shop/api.php?action=webhook` con gli eventi `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`; copia il Webhook ID.
 3. Verifica con `/backend/preflight.php` e `/backend/db-check.php`.
 
 ## Variabili di build del frontend

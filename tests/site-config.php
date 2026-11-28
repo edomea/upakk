@@ -5,11 +5,11 @@ function check(bool $v,string $why):void{if(!$v)throw new RuntimeException($why)
 function throws(callable $f,string $why):void{try{$f();}catch(Throwable){return;}throw new RuntimeException($why);}
 $site=webCoreSiteDefinition();
 check($site['project']==='UPAKK','project');
-check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.it','HTTPS'=>'on'])==='staging','staging host');
-check(webCoreEnvironmentFor(['HTTP_HOST'=>'STAGING.UPAKK.IT','HTTPS'=>'on'])==='staging','host case');
-check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.it'])===null,'https required');
-check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.it','HTTPS'=>'off'])===null,'https off');
-check(webCoreEnvironmentFor(['HTTP_HOST'=>'upakk.it','HTTPS'=>'on'])===null,'production disabled');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.com','HTTPS'=>'on'])==='staging','staging host');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'STAGING.UPAKK.COM','HTTPS'=>'on'])==='staging','host case');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.com'])===null,'https required');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.com','HTTPS'=>'off'])===null,'https off');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'upakk.com','HTTPS'=>'on'])===null,'production disabled');
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'evil.example','HTTPS'=>'on'])===null,'unknown host');
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.altro-progetto.it','HTTPS'=>'on'])===null,'no FVP host');
 check(webCorePrivateDir('staging','/home/acct',null)==='/home/acct/upakk-private/staging','private dir');

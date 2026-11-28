@@ -6,7 +6,7 @@ export const site = {
   owner: 'Trasys S.r.l.',
   ownerAddress: 'Via San Sisto 34, 24126 Bergamo (BG), Italia',
   origin: 'Cirò Marina (KR), Calabria',
-  email: 'info@upakk.it',
+  email: 'info@upakk.com',
   // Numero WhatsApp Business in formato internazionale senza "+", da variabile di build.
   whatsapp: import.meta.env.PUBLIC_WHATSAPP || '',
   social: {

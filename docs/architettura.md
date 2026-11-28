@@ -1,5 +1,11 @@
 # UPAKK — architettura e decisioni (0.1.0)
 
+## Domini
+
+- `upakk.com`: dominio principale dell'account cPanel (server dedicato a UPAKK, separato da Fotovoltaico Pro).
+- `upakk.it`: redirect 301 verso `https://upakk.com`, mantenendo il percorso.
+- `staging.upakk.com`: ambiente di prova.
+
 ## Moduli previsti
 
 1. **Core (regia)** — Trasys Web Core: accessi, ruoli, MFA, SMTP, backup, plugin, in futuro SEO/analytics. Copiato da Fotovoltaico Pro e reso parametrico (`backend/site.php` + `backend/site-config.php`).

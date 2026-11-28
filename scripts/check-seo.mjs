@@ -16,6 +16,6 @@ assert.ok(pack.includes('action="/backend/shop/api.php?action=create"'), 'checko
 const robots = await readFile('dist/robots.txt', 'utf8');
 assert.match(robots, prod ? /Disallow: \/backend\// : /Disallow: \/\n/);
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
-if (prod) assert.match(sitemap, /<loc>https:\/\/upakk\.it\/pacchi\/settimana-calabrese\/<\/loc>/);
+if (prod) assert.match(sitemap, /<loc>https:\/\/upakk\.com\/pacchi\/settimana-calabrese\/<\/loc>/);
 else assert.ok(!sitemap.includes('<loc>'), 'sitemap vuota fuori produzione');
 console.log('SEO preflight OK (' + (prod ? 'production' : 'staging') + ')');

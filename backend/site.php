@@ -6,7 +6,7 @@ return [
  'project' => 'UPAKK',
  'slug' => 'upakk',
  'owner' => 'Trasys S.r.l.',
- 'domain' => 'upakk.it',
+ 'domain' => 'upakk.com',
  'version' => '0.1.0',
  'session_prefix' => 'UPK',
  // Nome della directory privata sotto la home dell'hosting: <home>/<private_dir>/<ambiente>
@@ -14,13 +14,13 @@ return [
  'private_dir' => 'upakk-private',
  'environments' => [
   'staging' => [
-   'host' => 'staging.upakk.it',
+   'host' => 'staging.upakk.com',
    'enabled' => true,
    // Il nome del database deve rispettare il pattern: impedisce a uno staging di puntare al DB di produzione.
    'db_name_pattern' => '/^[a-z0-9]+_upk_stage$/D',
   ],
   'production' => [
-   'host' => 'upakk.it',
+   'host' => 'upakk.com',
    // Produzione bloccata finché collaudo staging e checklist privacy non sono completati.
    'enabled' => false,
    'db_name_pattern' => '/^[a-z0-9]+_upk_prod$/D',

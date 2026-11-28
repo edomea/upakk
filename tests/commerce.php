@@ -31,7 +31,7 @@ $cfg=['mode'=>'sandbox','client_id'=>str_repeat('A',40),'secret'=>str_repeat('s'
 throws(fn()=>PayPalClient::forEnvironment(['mode'=>'live']+$cfg,'staging',$fake),'live in staging');
 throws(fn()=>PayPalClient::forEnvironment($cfg,'production',$fake),'sandbox in production');
 $pp=PayPalClient::forEnvironment($cfg,'staging',$fake);
-[$id,$url]=$pp->createOrder('abc123','UPAKK - Settimana',10000,'EUR','https://staging.upakk.it/r','https://staging.upakk.it/c','UPAKK');
+[$id,$url]=$pp->createOrder('abc123','UPAKK - Settimana',10000,'EUR','https://staging.upakk.com/r','https://staging.upakk.com/c','UPAKK');
 check($id==='5O190127TN364715T','order id');
 $create=$calls[1];check(str_starts_with($create[1],'https://api-m.sandbox.paypal.com/'),'sandbox api');
 check(in_array('PayPal-Request-Id: create-abc123',$create[2],true),'idempotency header');
