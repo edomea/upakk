@@ -1,0 +1,39 @@
+name: cPanel - ripristina dominio parcheggiato
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: Dominio da riparcheggiare sul dominio principale
+        required: true
+        type: choice
+        options: [upakk.com, upakk.it]
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  repark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel-upakk
+    steps:
+      - name: Riparcheggia
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DOMAIN: ${{ inputs.domain }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          list=$(curl -sS --max-time 30 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/DomainInfo/list_domains")
+          if jq -e --arg d "$DOMAIN" '(.data.parked_domains + .data.addon_domains) | index($d)' <<<"$list" >/dev/null; then echo "✓ $DOMAIN già configurato: nulla da fare"; exit 0; fi
+          out=$(curl -sS --max-time 120 -H "$AUTH" -G "https://$CPANEL_HOST:2083/json-api/cpanel" \
+            --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
+            --data-urlencode cpanel_jsonapi_module=Park --data-urlencode cpanel_jsonapi_func=park --data-urlencode "domain=$DOMAIN")
+          err=$(jq -r '.cpanelresult.error // empty' <<<"$out"); res=$(jq -r '.cpanelresult.data[0].result // 1' <<<"$out")
+          if [ -n "$err" ] || [ "$res" = "0" ]; then echo "::error::$(jq -r '.cpanelresult.error // .cpanelresult.data[0].reason' <<<"$out")"; exit 1; fi
+          echo "✓ $DOMAIN di nuovo parcheggiato sul dominio principale"
