@@ -1,0 +1,40 @@
+name: cPanel - certificati SSL (AutoSSL / Let's Encrypt)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  ssl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: cpanel-upakk
+    steps:
+      - name: Avvia AutoSSL e verifica HTTPS
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          u() { curl -sS --max-time 60 -H "Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN" -G "https://$CPANEL_HOST:2083/execute/$1" "${@:2}"; }
+          r=$(u SSL/start_autossl_check)
+          [ "$(jq -r .status <<<"$r")" = 1 ] && echo "✓ AutoSSL avviato" || echo "::warning::AutoSSL: $(jq -c .errors <<<"$r")"
+          for i in $(seq 1 20); do
+            sleep 30
+            busy=$(u SSL/is_autossl_check_in_progress | jq -r '.data // 0')
+            [ "$busy" = "1" ] || break
+            echo "… AutoSSL in corso"
+          done
+          echo "== Problemi segnalati da AutoSSL per i domini UPAKK =="
+          u SSL/get_autossl_problems | jq -r '.data[]? | select(.domain|test("upakk")) | "\(.domain): \(.problem)"' || true
+          echo "== Verifica HTTPS =="
+          for host in staging.upakk.com upakk.com upakk.it; do
+            info=$(echo | openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null | openssl x509 -noout -issuer -enddate 2>/dev/null | tr '\n' ' ' || true)
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://$host/" 2>/dev/null || echo "certificato non valido")
+            echo "$host -> HTTPS $code | ${info:-nessun certificato}"
+          done
