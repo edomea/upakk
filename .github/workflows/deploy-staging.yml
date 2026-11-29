@@ -123,7 +123,11 @@ jobs:
           test "$v" = "$GITHUB_SHA" || { echo "::warning::La versione online non corrisponde a questo commit"; }
           curl -fsS --max-time 20 https://staging.upakk.com/ | grep -q 'UPAK' && echo "✓ home staging online"
           curl -fsS -o /dev/null --max-time 20 https://staging.upakk.com/backend/totp-qr-v1.js && echo "✓ generatore QR TOTP pubblicato"
-          echo "Preflight PHP: $(curl -sS --max-time 20 https://staging.upakk.com/backend/preflight.php || echo errore)"
-          echo "Database:      $(curl -sS --max-time 20 https://staging.upakk.com/backend/db-check.php || echo errore)"
+          pf=$(curl -sS --max-time 20 https://staging.upakk.com/backend/preflight.php || echo errore)
+          db=$(curl -sS --max-time 20 https://staging.upakk.com/backend/db-check.php || echo errore)
+          echo "Preflight PHP: $pf"
+          echo "Database:      $db"
+          [ "$pf" = "TWC backend runtime ready" ] || { echo "::error::Backend non pronto (versione PHP o estensioni)"; exit 1; }
+          [ "$db" = "TWC backend database ready" ] || { echo "::error::Database non pronto"; exit 1; }
           echo "Shop API:      HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 'https://staging.upakk.com/backend/shop/api.php?action=none' || echo errore)"
           echo "Catalogo protetto: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://staging.upakk.com/backend/commerce/catalog.json || echo errore)"
