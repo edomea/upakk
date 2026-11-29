@@ -17,11 +17,25 @@
     return 'ok';
   }
 
-  function meterMessage(state, packs) {
+  // Messaggi nelle lingue del negozio (lingua dall'attributo lang della pagina, impostato da PrestaShop).
+  var MESSAGES = {
+    it: { over: 'Oltre l\'XL: l\'ordine si divide in {n} pacchi. Puoi continuare ad aggiungere.', warn: 'Quasi pieno: resta poco spazio in questo pacco.', ok: 'C\'è ancora spazio: aggiungi pure.', value: '{f}% dello spazio' },
+    en: { over: 'Beyond XL: your order will be split into {n} boxes. You can keep adding.', warn: 'Almost full: little room left in this box.', ok: 'There\'s still room: keep adding.', value: '{f}% of the space' },
+    es: { over: 'Más allá del XL: el pedido se divide en {n} paquetes. Puedes seguir añadiendo.', warn: 'Casi lleno: queda poco espacio en este paquete.', ok: 'Todavía hay sitio: sigue añadiendo.', value: '{f} % del espacio' },
+    fr: { over: 'Au-delà du XL : la commande est répartie en {n} colis. Tu peux continuer à ajouter.', warn: 'Presque plein : il reste peu de place dans ce colis.', ok: 'Il reste de la place : continue d\'ajouter.', value: '{f} % de l\'espace' },
+    pl: { over: 'Powyżej XL: zamówienie zostanie podzielone na {n} paczki. Możesz dalej dodawać.', warn: 'Prawie pełna: w tej paczce zostało mało miejsca.', ok: 'Jest jeszcze miejsce: dodawaj dalej.', value: '{f}% miejsca' }
+  };
+  function lang() {
+    var l = (typeof document !== 'undefined' && document.documentElement.lang || 'it').slice(0, 2).toLowerCase();
+    return MESSAGES[l] ? l : 'it';
+  }
+
+  function meterMessage(state, packs, l) {
     var n = Math.max(2, Math.floor(Number(packs) || 2));
-    if (state === 'over') return 'Oltre l\'XL: l\'ordine si divide in ' + n + ' pacchi. Puoi continuare ad aggiungere.';
-    if (state === 'warn') return 'Quasi pieno: resta poco spazio in questo pacco.';
-    return 'C\'è ancora spazio: aggiungi pure.';
+    var m = MESSAGES[l && MESSAGES[l] ? l : lang()];
+    var text = state === 'over' ? m.over : state === 'warn' ? m.warn : m.ok;
+    if (state === 'over' && (l || lang()) === 'pl' && n >= 5) text = text.replace('{n} paczki', '{n} paczek');
+    return text.replace('{n}', String(n));
   }
 
   function update(el, fill, packs) {
@@ -41,7 +55,7 @@
       track.setAttribute('aria-valuemin', '0');
       track.setAttribute('aria-valuemax', '100');
       track.setAttribute('aria-valuenow', String(Math.min(f, 100)));
-      track.setAttribute('aria-valuetext', f + '% dello spazio');
+      track.setAttribute('aria-valuetext', MESSAGES[lang()].value.replace('{f}', String(f)));
     }
     if (msg) {
       msg.setAttribute('aria-live', 'polite');
@@ -76,7 +90,7 @@
     });
   }
 
-  var api = { meterState: meterState, meterMessage: meterMessage, meter: { update: update } };
+  var api = { meterState: meterState, meterMessage: meterMessage, messages: MESSAGES, meter: { update: update } };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   global.upakk = api;
 

@@ -57,4 +57,27 @@ const campagne = defineCollection({
   }).refine((d) => !d.cover || d.cover_alt.length > 0, { message: 'Immagine di copertina senza testo alternativo', path: ['cover_alt'] })
 });
 
-export const collections = { blog, campagne };
+/**
+ * Traduzioni dei contenuti (blog, campagne). Percorso: translations/<kind>/<lang>/<id-sorgente>.md
+ * source_hash = sha256 del file italiano tradotto: se cambia, la traduzione è "da aggiornare".
+ * machine = traduzione automatica; reviewed = rivista da una persona.
+ */
+const translations = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
+  schema: z.object({
+    kind: z.enum(['blog', 'campagne']),
+    lang: z.enum(['en', 'es', 'fr', 'pl']),
+    source: z.string(),
+    source_hash: z.string().regex(/^[a-f0-9]{64}$/),
+    machine: z.boolean().default(true),
+    reviewed: z.boolean().default(false),
+    title: z.string().max(90),
+    description: z.string().max(200).optional(),
+    summary: z.string().max(200).optional(),
+    payoff: z.string().max(80).optional(),
+    cover_alt: z.string().max(200).optional(),
+    social: z.string().max(300).optional()
+  })
+});
+
+export const collections = { blog, campagne, translations };

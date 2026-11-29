@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import PackCard from '../components/PackCard.astro';
+import Icon from '../components/Icon.astro';
+import { render } from 'astro:content';
+import { statusLabel } from '../social/visibility';
+import { packs, env, site } from '../site';
+import { type Lang, dict, href, alternates } from '../i18n/config';
+import type { CampaignView } from '../i18n/content';
+interface Props { lang: Lang; c: CampaignView }
+const { lang, c } = Astro.props;
+const t = dict(lang).campaigns;
+const st = (k: string) => (t.status as Record<string, string>)[k] ?? k;
+const d = c.data;
+const { Content } = await render(c.entry);
+const base = Astro.site!.href;
+// Link di condivisione verso la landing nella lingua corrente, con UTM per canale.
+const landing = (src: string, medium: string) => {
+  const u = new URL(href(lang, 'campaign', c.id), base);
+  u.searchParams.set('utm_source', src); u.searchParams.set('utm_medium', medium); u.searchParams.set('utm_campaign', d.utm_campaign);
+  return u.href;
+};
+const waText = `${c.title}\n\n${landing('whatsapp', 'messaging')}`;
+const share = {
+  whatsapp: `https://wa.me/?text=${encodeURIComponent(waText)}`,
+  facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(landing('facebook', 'social'))}`
+};
+const copyUrl = landing('link', 'referral');
+const linked = packs.filter((p) => d.packs.includes(p.id as any));
+const og = d.cover && /\.(png|jpe?g|webp)$/i.test(d.cover) ? d.cover : undefined;
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: c.title, description: c.summary, author: { '@type': 'Organization', name: site.name },
+  ...(d.published ? { datePublished: d.published.toISOString() } : {}) };
+---
+<Base lang={lang} title={`${c.title} | uPakk`} description={c.summary} ogImage={og} ogType="article" jsonLd={ld} noindex={d.status !== 'pubblicata' || d.example} alternates={alternates('campaign', c.id)}>
+  <article>
+    <header class="camp-hero">
+      <div class="wrap camp-grid">
+        <div lang={c.lang}>
+          {env !== 'production' && <p class="badges" lang={lang}><span class={`up-badge ${statusLabel[d.status][1]}`}>{st(d.status)}</span>{d.example && <span class="up-badge">{t.example}</span>}</p>}
+          {c.payoff && <p class="up-eyebrow">{c.payoff}</p>}
+          <h1>{c.title}</h1>
+          <p class="lead">{c.summary}</p>
+          <div class="share" aria-label={t.share} lang={lang}>
+            <a class="up-btn up-btn-sm" href={share.whatsapp} rel="noopener" target="_blank"><Icon name="chat" />{t.shareWhatsapp}</a>
+            <a class="up-btn up-btn-sm" href={share.facebook} rel="noopener" target="_blank"><Icon name="share" />{t.shareFacebook}</a>
+            <button class="up-btn up-btn-sm" type="button" data-copy={copyUrl} data-label={t.copy} data-ok={t.copied} data-fail={t.copyFail}><Icon name="copy" /><span>{t.copy}</span></button>
+          </div>
+        </div>
+        {d.cover && <img class="cover" src={d.cover} alt={c.cover_alt} width="400" height="500" />}
+      </div>
+    </header>
+    <div class="section wrap prose" lang={c.lang}><Content /></div>
+    {linked.length > 0 && (
+      <section class="section wrap" aria-labelledby="camp-packs">
+        <h2 id="camp-packs">{t.packsTitle}</h2>
+        <ul class="grid">{linked.map((p) => <li><PackCard pack={p} campaign={d.utm_campaign} lang={lang} /></li>)}</ul>
+      </section>
+    )}
+  </article>
+</Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const label = b.querySelector('span');
+    try { await navigator.clipboard.writeText(b.dataset.copy ?? ''); if (label) label.textContent = b.dataset.ok ?? ''; }
+    catch { if (label) label.textContent = b.dataset.fail ?? ''; }
+    setTimeout(() => { if (label) label.textContent = b.dataset.label ?? ''; }, 2500);
+  }));
+</script>
+<style>
+  .camp-hero { background: var(--kraft-soft); }
+  .camp-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: var(--space-12); align-items: center; padding-block: var(--space-12); }
+  .cover { width: 100%; max-width: 340px; justify-self: end; height: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); background: var(--surface); }
+  .badges { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .share { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
+  .prose { max-width: calc(720px + 2 * var(--gutter)); }
+  .grid { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  @media (max-width: 899px) { .camp-grid { grid-template-columns: 1fr; gap: var(--space-6); } .cover { justify-self: start; max-width: 260px; } }
+</style>

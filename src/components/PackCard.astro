@@ -1,18 +1,21 @@
 ---
 // PackCard: media 4:5, misura, nome, contenuto, prezzo con spedizione dichiarata, una CTA primaria + WhatsApp secondaria.
 // Un solo badge significativo. Il pacco non acquistabile non mostra pulsanti d'acquisto.
-import { euro, env, packImage, sizeLabels, isBuyable, whatsappLink, site, type Pack } from '../site';
-interface Props { pack: Pack; headingLevel?: 'h2' | 'h3'; campaign?: string }
-const { pack, headingLevel = 'h3', campaign } = Astro.props;
+import { env, packImage, sizeLabels, isBuyable, whatsappLink, site, type Pack } from '../site';
+import { type Lang, DEFAULT_LANG, dict, fmt, href, euroIn, packText } from '../i18n/config';
+interface Props { pack: Pack; headingLevel?: 'h2' | 'h3'; campaign?: string; lang?: Lang }
+const { pack, headingLevel = 'h3', campaign, lang = DEFAULT_LANG } = Astro.props;
+const t = dict(lang).pack;
+const txt = packText(lang, pack);
 const H = headingLevel;
 const buyable = isBuyable(pack);
-const href = `/pacchi/${pack.id}/${campaign ? `?utm_campaign=${encodeURIComponent(campaign)}` : ''}`;
-const wa = whatsappLink(`Ciao ${site.name}, vorrei ordinare il pacco "${pack.name}".`);
+const url = href(lang, 'pack', pack.id) + (campaign ? `?utm_campaign=${encodeURIComponent(campaign)}` : '');
+const wa = whatsappLink(fmt(t.waText, { brand: site.name, pack: txt.name }));
 const badge = !buyable
-  ? { cls: 'up-badge-warn', text: 'In arrivo' }
+  ? { cls: 'up-badge-warn', text: t.badgeSoon }
   : !pack.price_confirmed && env !== 'production'
-    ? { cls: 'up-badge-warn', text: 'Prezzo provvisorio' }
-    : { cls: 'up-badge-ok', text: 'Disponibile' };
+    ? { cls: 'up-badge-warn', text: t.badgeProvisional }
+    : { cls: 'up-badge-ok', text: t.badgeAvailable };
 ---
 <article class="up-card">
   <div class="up-card-media">
@@ -20,16 +23,16 @@ const badge = !buyable
     <span class={`up-badge ${badge.cls}`}>{badge.text}</span>
   </div>
   <div class="up-card-body">
-    <p class="up-eyebrow">{pack.items_count} {pack.items_label} · Pacco {sizeLabels[pack.size] ?? pack.size}</p>
-    <H class="up-card-title"><a href={href}>{pack.name}</a></H>
-    <p class="up-card-text">{pack.short}</p>
-    <p class="up-price">{euro(pack.price_cents)}<small>spedizione inclusa</small></p>
+    <p class="up-eyebrow">{pack.items_count} {txt.items_label} · {fmt(t.size, { size: sizeLabels[pack.size] ?? pack.size })}</p>
+    <H class="up-card-title"><a href={url}>{txt.name}</a></H>
+    <p class="up-card-text">{txt.short}</p>
+    <p class="up-price">{euroIn(lang, pack.price_cents)}<small>{t.shippingIncluded}</small></p>
   </div>
   <div class="up-card-actions">
     {buyable
-      ? <a class="up-btn up-btn-primary" href={href}>Scegli questo pacco</a>
-      : <a class="up-btn" href={href}>Scopri il pacco</a>}
-    {wa && buyable && <a class="up-btn up-btn-ghost" href={wa} rel="noopener">WhatsApp</a>}
+      ? <a class="up-btn up-btn-primary" href={url}>{t.choose}</a>
+      : <a class="up-btn" href={url}>{t.discover}</a>}
+    {wa && buyable && <a class="up-btn up-btn-ghost" href={wa} rel="noopener">{t.whatsapp}</a>}
   </div>
 </article>
 <style>
@@ -39,13 +42,13 @@ const badge = !buyable
   .up-card-media .up-badge { position: absolute; top: var(--space-3); left: var(--space-3); }
   .up-card-body { padding: var(--space-4) var(--space-4) var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
   .up-card-body .up-eyebrow { margin: 0; }
-  .up-card-title { font-size: 1.375rem; line-height: 1.2; margin: 0; }
+  .up-card-title { font-size: 1.375rem; line-height: 1.2; margin: 0; hyphens: auto; overflow-wrap: anywhere; }
   .up-card-title a { color: var(--ink); text-decoration: none; }
   .up-card-title a:hover { text-decoration: underline; }
   .up-card-text { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
   .up-price { margin-top: auto; padding-top: var(--space-2); }
   .up-card-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4) var(--space-4); }
-  .up-card-actions .up-btn-primary { flex: 1 1 auto; }
+  .up-card-actions .up-btn-primary { flex: 1 1 auto; text-align: center; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .up-card { transition: transform .18s ease, box-shadow .18s ease; }
     .up-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }

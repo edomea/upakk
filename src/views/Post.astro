@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { render } from 'astro:content';
+import { site } from '../site';
+import { type Lang, dict, href, alternates, dateIn, intl } from '../i18n/config';
+import type { PostView } from '../i18n/content';
+interface Props { lang: Lang; post: PostView }
+const { lang, post } = Astro.props;
+const t = dict(lang).blog;
+const { Content } = await render(post.entry);
+const url = new URL(href(lang, 'post', post.id), Astro.site).href;
+const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.description, inLanguage: intl(post.lang),
+  datePublished: post.published.toISOString(), dateModified: (post.updated ?? post.published).toISOString(),
+  author: { '@type': 'Organization', name: post.author }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: url };
+---
+<Base lang={lang} title={`${post.title} | uPakk`} description={post.description} jsonLd={ld} noindex={post.draft} alternates={alternates('post', post.id)} ogType="article">
+  <article class="section wrap prose" lang={post.lang}>
+    <p><a href={href(lang, 'blog')} lang={lang}>{t.all}</a></p>
+    <h1>{post.title}</h1>
+    <p class="meta">{post.lang === 'it' ? post.author : t.author} · <time datetime={post.published.toISOString()}>{dateIn(lang, post.published)}</time></p>
+    {post.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
+    <Content />
+  </article>
+</Base>
+<style>.prose { max-width: calc(720px + 2 * var(--gutter)); } .prose :global(h2) { font-size: var(--h3); margin-top: 2rem; } .meta { color: var(--ink-muted); font-size: var(--text-sm); }</style>

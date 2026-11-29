@@ -44,7 +44,8 @@ final class PayPalClient {
  }
 
  /** Crea l'ordine PayPal e ritorna [paypalOrderId, approveUrl]. La Request-Id rende la chiamata idempotente. */
- public function createOrder(string $orderId, string $description, int $amountCents, string $currency, string $returnUrl, string $cancelUrl, string $brand): array {
+ public function createOrder(string $orderId, string $description, int $amountCents, string $currency, string $returnUrl, string $cancelUrl, string $brand, string $locale = 'it-IT'): array {
+  if (!preg_match('/^[a-z]{2}-[A-Z]{2}$/D', $locale)) $locale = 'it-IT';
   $j = $this->call('POST', '/v2/checkout/orders', [
    'intent' => 'CAPTURE',
    'purchase_units' => [[
@@ -52,7 +53,7 @@ final class PayPalClient {
     'amount' => ['currency_code' => $currency, 'value' => commerceFormatAmount($amountCents)],
    ]],
    'payment_source' => ['paypal' => ['experience_context' => [
-    'brand_name' => mb_substr($brand, 0, 127), 'locale' => 'it-IT', 'shipping_preference' => 'NO_SHIPPING',
+    'brand_name' => mb_substr($brand, 0, 127), 'locale' => $locale, 'shipping_preference' => 'NO_SHIPPING',
     'user_action' => 'PAY_NOW', 'return_url' => $returnUrl, 'cancel_url' => $cancelUrl]]],
   ], 'create-'.$orderId);
   $id = $j['id'] ?? null; $approve = null;

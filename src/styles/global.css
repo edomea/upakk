@@ -74,7 +74,8 @@ p { margin: 0 0 1em; max-width: 68ch; }
 
 /* Badge (lo stato non è mai comunicato dal solo colore: c'è sempre il testo) */
 .up-badge, .pill { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.02em; padding: 3px var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); white-space: nowrap; }
-.up-badge::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: currentColor; }
+.up-badge::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: currentColor; flex: none; }
+p.up-badge { white-space: normal; max-width: 100%; align-items: baseline; }
 .up-badge-brand { background: var(--peperoncino-soft); color: var(--peperoncino-ink); }
 .up-badge-ok { background: var(--olive-soft); color: var(--olive); }
 .up-badge-warn, .pill-warn { background: var(--ambra-soft); color: var(--ambra); }

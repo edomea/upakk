@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { type Lang, dict, href, alternates, dateIn } from '../i18n/config';
+import { postsFor } from '../i18n/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict(lang).blog;
+const posts = await postsFor(lang);
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('blog')}>
+  <section class="section wrap">
+    <h1>{t.h1}</h1>
+    <p class="lead">{t.lead}</p>
+    {posts.length === 0 ? <p>{t.empty}</p> : (
+      <ul class="posts">
+        {posts.map((p) => (
+          <li>
+            <h2><a href={href(lang, 'post', p.id)} lang={p.lang}>{p.title}</a></h2>
+            <p lang={p.lang}>{p.description}</p>
+            <p class="meta"><time datetime={p.published.toISOString()}>{dateIn(lang, p.published)}</time>{p.draft && <span class="up-badge up-badge-warn">{t.draft}</span>}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+<style>
+  .posts { list-style: none; padding: 0; max-width: 760px; }
+  .posts li { border-top: 1px solid var(--line); padding: var(--space-6) 0; }
+  .posts h2 { font-size: var(--h3); }
+  .posts h2 a { color: var(--ink); }
+  .meta { font-size: var(--text-sm); color: var(--ink-muted); display: flex; gap: var(--space-3); align-items: center; }
+</style>

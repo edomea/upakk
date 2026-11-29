@@ -2,11 +2,16 @@
 import '../styles/global.css';
 import { site, env, whatsappLink } from '../site';
 import { visibleCampaigns } from '../social/visibility';
+import { type Lang, LANGS, DEFAULT_LANG, localeInfo, dict, fmt, href, isMachine, ogLocale, langFromPath } from '../i18n/config';
 interface Props {
   title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean;
-  ogImage?: string; ogType?: 'website' | 'article'; bare?: boolean;
+  ogImage?: string; ogType?: 'website' | 'article'; bare?: boolean; lang?: Lang;
+  /** URL della stessa pagina nelle altre lingue (hreflang e selettore). */
+  alternates?: Partial<Record<Lang, string>>;
 }
-const { title, description, path = Astro.url.pathname, jsonLd, noindex = false, ogImage = '/og-upakk.png', ogType = 'website', bare = false } = Astro.props;
+const { title, description, path = Astro.url.pathname, jsonLd, noindex = false, ogImage = '/og-upakk.png', ogType = 'website', bare = false, alternates = {} } = Astro.props;
+const lang: Lang = Astro.props.lang ?? langFromPath(path);
+const t = dict(lang);
 const canonical = new URL(path, Astro.site).href;
 const robots = env === 'production' && !noindex ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href,
@@ -14,11 +19,14 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: s
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 const hasCampaigns = (await visibleCampaigns()).length > 0;
-const nav = [['/pacchi/', 'I pacchi'], ['/come-funziona/', 'Come funziona'], ['/blog/', 'Ricette e racconti'], ...(hasCampaigns ? [['/campagne/', 'Campagne']] : [])];
-const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
+const nav = [[href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
+  ...(hasCampaigns ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
+const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
+const alt = LANGS.filter((l) => alternates[l]);
+const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), current: l === lang }));
 ---
 <!doctype html>
-<html lang="it">
+<html lang={lang}>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,7 +35,10 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
 <link rel="canonical" href={canonical} />
 <meta name="robots" content={robots} />
 <meta property="og:type" content={ogType} />
-<meta property="og:locale" content="it_IT" />
+<meta property="og:locale" content={ogLocale(lang)} />
+{alt.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale(l)} />)}
+{alt.map((l) => <link rel="alternate" hreflang={l} href={new URL(alternates[l]!, Astro.site).href} />)}
+{alternates[DEFAULT_LANG] && <link rel="alternate" hreflang="x-default" href={new URL(alternates[DEFAULT_LANG]!, Astro.site).href} />}
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
@@ -40,28 +51,33 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
 <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
 </head>
 <body>
-<a class="up-skip" href="#contenuto">Vai al contenuto</a>
-{env !== 'production' && <p class="env-banner">Ambiente di prova: ordini e pagamenti in modalità sandbox, nessun addebito reale.</p>}
+<a class="up-skip" href="#contenuto">{t.chrome.skip}</a>
+{env !== 'production' && <p class="env-banner">{t.chrome.envBanner}</p>}
 {!bare && (
 <header class="up-header">
   <div class="wrap up-header-row">
-    <a class="up-logo" href="/" aria-label={`${site.name}, pagina iniziale`}>
+    <a class="up-logo" href={href(lang, 'home')} aria-label={`${site.name}, ${t.chrome.home}`}>
       <img src="/brand/upakk-logo.svg" alt={site.name} width="150" height="50" />
     </a>
     <button class="up-menu-btn" type="button" aria-expanded="false" aria-controls="menu-principale" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <span>Menu</span>
+      <span>{t.chrome.menu}</span>
     </button>
-    <nav id="menu-principale" class="up-nav" aria-label="Principale">
+    <nav id="menu-principale" class="up-nav" aria-label={t.chrome.navMain}>
       <ul>
         {nav.map(([href, label]) => <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}
       </ul>
       {wa && (
         <a class="up-btn up-btn-sm up-nav-wa" href={wa} rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10.5H10L5.5 19.5v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
-          Ordina su WhatsApp
+          {t.chrome.whatsappOrder}
         </a>
       )}
+      <ul class="up-lang" aria-label={t.chrome.language}>
+        {switcher.map((s) => (
+          <li><a href={s.url} hreflang={s.l} lang={s.l} aria-current={s.current ? 'true' : undefined} title={localeInfo[s.l].label}><span aria-hidden="true">{s.l.toUpperCase()}</span><span class="visually-hidden">{localeInfo[s.l].label}</span></a></li>
+        ))}
+      </ul>
     </nav>
   </div>
 </header>
@@ -72,15 +88,16 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
   <div class="wrap up-footer-grid">
     <div>
       <img src="/brand/upakk-logo.svg" alt={site.name} width="168" height="56" />
-      <p>Pacchi gastronomici di piccoli produttori calabresi. Preparati a {site.origin}.</p>
+      <p>{fmt(t.chrome.footerAbout, { origin: site.origin })}</p>
+      {isMachine(lang) && t.chrome.machineNote && <p class="up-machine">{t.chrome.machineNote}</p>}
     </div>
-    <nav aria-label="Informazioni">
+    <nav aria-label={t.chrome.navInfo}>
       <ul>
-        <li><a href="/pacchi/">I pacchi</a></li>
-        <li><a href="/come-funziona/">Spedizione e ritiro</a></li>
-        <li><a href="/condizioni/">Condizioni di vendita</a></li>
-        <li><a href="/privacy/">Privacy e cookie</a></li>
-        <li><button type="button" data-cookie-reopen class="cookie-footer">Riapri informativa cookie</button></li>
+        <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
+        <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>
+        <li><a href={href(lang, 'terms')}>{t.chrome.footer.terms}</a></li>
+        <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
+        <li><button type="button" data-cookie-reopen class="cookie-footer">{t.chrome.footer.cookieReopen}</button></li>
       </ul>
     </nav>
     <div>
@@ -95,11 +112,11 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
 </footer>
 )}
 <aside id="cookie-banner" hidden aria-labelledby="cookie-title">
-  <button type="button" id="cookie-close" aria-label="Chiudi informativa cookie">×</button>
-  <h2 id="cookie-title">Cookie e privacy</h2>
-  <p>Usiamo solo strumenti tecnici necessari, compresa la memorizzazione della chiusura di questo avviso. Nessun cookie pubblicitario o di analisi è attivo.</p>
-  <p><a href="/privacy/">Leggi l'informativa privacy e cookie</a></p>
-  <button type="button" id="cookie-ack" class="up-btn up-btn-primary">Continua con i soli necessari</button>
+  <button type="button" id="cookie-close" aria-label={t.chrome.cookie.close}>×</button>
+  <h2 id="cookie-title">{t.chrome.cookie.title}</h2>
+  <p>{t.chrome.cookie.text}</p>
+  <p><a href={href(lang, 'privacy')}>{t.chrome.cookie.link}</a></p>
+  <button type="button" id="cookie-ack" class="up-btn up-btn-primary">{t.chrome.cookie.ack}</button>
 </aside>
 <script is:inline src="/cookie-notice-v2.js" defer></script>
 <script>
@@ -133,6 +150,11 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
   .up-nav a:not(.up-btn) { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; }
   .up-nav a:not(.up-btn):hover { color: var(--peperoncino-ink); }
   .up-nav a[aria-current='page'] { color: var(--peperoncino-ink); box-shadow: inset 0 -2px 0 var(--peperoncino); }
+  .up-lang { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; }
+  .up-lang a { display: inline-grid; place-items: center; min-width: 40px; min-height: 44px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--ink-muted); text-decoration: none; border-radius: var(--radius-sm); }
+  .up-lang a:hover { color: var(--ink); background: var(--surface-sunken); }
+  .up-lang a[aria-current='true'] { color: var(--peperoncino-ink); box-shadow: inset 0 -2px 0 var(--peperoncino); }
+  .up-machine { font-size: 13px; color: var(--ink-muted); }
   .up-menu-btn { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px; padding: 0 var(--space-3); font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); cursor: pointer; }
   .up-menu-btn svg { width: 22px; height: 22px; }
   .up-menu-btn[hidden] { display: none; }
@@ -145,6 +167,7 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
     .up-nav li + li { border-top: 1px solid var(--line); }
     .up-nav a[aria-current='page'] { box-shadow: inset 3px 0 0 var(--peperoncino); padding-left: var(--space-3); }
     .up-nav-wa { align-self: flex-start; }
+    .up-lang { border-top: 1px solid var(--line); padding-top: var(--space-2); }
   }
   .up-footer { background: var(--kraft-soft); border-top: 1px solid var(--line); padding: var(--space-12) 0 var(--space-8); font-size: var(--text-sm); color: var(--ink); }
   .up-footer-grid { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }

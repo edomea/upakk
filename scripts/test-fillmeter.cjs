@@ -10,4 +10,8 @@ for (const [f, s] of [[0, 'ok'], [62, 'ok'], [80, 'ok'], [80.5, 'warn'], [86, 'w
 assert.ok(!/divid/i.test(m.meterMessage(m.meterState(86))), 'nessun avviso di divisione all\'86%');
 assert.match(m.meterMessage('over', 3), /3 pacchi/);
 assert.match(m.meterMessage('over'), /2 pacchi/);
-console.log('FillMeter OK');
+assert.match(m.meterMessage('over', 2, 'pl'), /2 paczki/);
+assert.match(m.meterMessage('over', 5, 'pl'), /5 paczek/);
+for (const l of ['it', 'en', 'es', 'fr', 'pl']) for (const k of ['ok', 'warn', 'over', 'value']) assert.ok(m.messages[l][k], `${l}.${k}`);
+assert.ok(!/divid|split|répart|podziel/i.test(m.meterMessage('warn', 1, 'en') + m.meterMessage('warn', 1, 'fr')), 'nessun avviso di divisione sotto il 100%');
+console.log('FillMeter OK (5 lingue)');

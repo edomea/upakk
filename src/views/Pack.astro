@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import { env, site, whatsappLink, packImage, sizeLabels, isBuyable, shipTo, type Pack } from '../site';
+import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, packText, intl } from '../i18n/config';
+import catalog from '../../backend/commerce/catalog.json';
+interface Props { lang: Lang; pack: Pack }
+const { lang, pack } = Astro.props;
+const t = dict(lang).pack;
+const txt = packText(lang, pack);
+const buyable = isBuyable(pack);
+const wa = whatsappLink(fmt(t.waText, { brand: site.name, pack: txt.name }));
+const url = new URL(href(lang, 'pack', pack.id), Astro.site).href;
+const price = euroIn(lang, pack.price_cents);
+const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
+const product = {
+  '@context': 'https://schema.org', '@type': 'Product', name: txt.name, description: txt.short, url, inLanguage: intl(lang),
+  brand: { '@type': 'Brand', name: site.name },
+  offers: { '@type': 'Offer', price: (pack.price_cents / 100).toFixed(2), priceCurrency: catalog.currency, url,
+    availability: buyable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+    shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'EUR' },
+      shippingDestination: catalog.ship_to.map((c) => ({ '@type': 'DefinedRegion', addressCountry: c })) } }
+};
+const size = sizeLabels[pack.size] ?? pack.size;
+---
+<Base lang={lang} title={`${txt.name} | uPakk`} description={fmt(t.metaDescription, { short: txt.short, price, countries })} jsonLd={product} alternates={alternates('pack', pack.id)}>
+  <article class="section wrap pack">
+    <div>
+      <p class="back"><a href={href(lang, 'packs')}>{t.back}</a></p>
+      <figure class="pack-media"><img src={packImage(pack.id)} alt="" width="400" height="500" /></figure>
+      <h1>{txt.name}</h1>
+      <p class="lead">{txt.short}</p>
+      <dl class="facts">
+        <div><dt>{t.factSize}</dt><dd>{fmt(t.size, { size })}</dd></div>
+        <div><dt>{t.factContents}</dt><dd>{pack.items_count} {txt.items_label}</dd></div>
+        <div><dt>{t.factServes}</dt><dd>{txt.serves}</dd></div>
+      </dl>
+      <h2>{t.inside}</h2>
+      <ul class="contents">{txt.contents.map((c) => <li>{c}</li>)}</ul>
+      <p class="note">{t.note}</p>
+    </div>
+
+    <aside class="buy" aria-labelledby="buy-title">
+      <h2 id="buy-title" class="visually-hidden">{t.buy}</h2>
+      <p class="up-price">{price}<small>{t.shippingIncluded}</small></p>
+      {!pack.price_confirmed && env !== 'production' && <p><span class="up-badge up-badge-warn">{t.badgeProvisional}</span></p>}
+      {buyable ? (
+        <form class="buy-form" method="post" action={`${site.checkoutApi}?action=create`}>
+          <input type="hidden" name="pack" value={pack.id} />
+          <input type="hidden" name="lang" value={lang} />
+          <label class="up-field">{t.country}
+            <select name="country" required>
+              {catalog.ship_to.map((c) => <option value={c} selected={c === lang.toUpperCase()}>{countryName(lang, c)}</option>)}
+            </select>
+          </label>
+          <label class="up-field">{t.locker}
+            <input name="locker" required maxlength="120" placeholder={t.lockerPlaceholder} autocomplete="off" />
+          </label>
+          <label class="up-field">{t.phone}
+            <input name="phone" type="tel" required maxlength="20" pattern="^\+?[0-9 ]{8,20}$" autocomplete="tel" placeholder="+32 / +34 / +48 …" />
+          </label>
+          <label class="check"><input type="checkbox" name="terms" value="1" required /><span set:html={fmt(t.terms, { terms: href(lang, 'terms'), privacy: href(lang, 'privacy') })} /></label>
+          <button class="up-btn up-btn-primary up-btn-block" type="submit">{t.pay}</button>
+          <p class="note">{t.payNote}</p>
+        </form>
+      ) : <p><span class="up-badge up-badge-warn">{t.badgeSoon}</span> {t.soon}</p>}
+      {wa && buyable && <p><a class="up-btn up-btn-block" href={wa} rel="noopener">{dict(lang).chrome.whatsappOrder}</a></p>}
+    </aside>
+  </article>
+</Base>
+<style>
+  .pack { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
+  .back { margin-bottom: var(--space-4); }
+  .pack-media { margin: 0 0 var(--space-6); max-width: 320px; border-radius: var(--radius-lg); overflow: hidden; background: var(--kraft-soft); }
+  .pack-media img { display: block; width: 100%; height: auto; }
+  .pack h1 { overflow-wrap: anywhere; hyphens: auto; }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-8); margin: var(--space-6) 0 var(--space-8); border-block: 1px solid var(--line); padding: var(--space-4) 0; }
+  .facts dt { font-size: var(--text-sm); color: var(--ink-muted); font-weight: 600; }
+  .facts dd { margin: 0; font-weight: 700; font-size: 1.125rem; }
+  .contents { padding-left: 1.2rem; }
+  .contents li { margin-bottom: var(--space-2); }
+  .buy { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-6); position: sticky; top: 96px; }
+  .buy .up-price { font-size: 2rem; line-height: 1.1; margin-bottom: var(--space-4); }
+  .buy-form { display: grid; gap: var(--space-4); }
+  .buy-form .up-field { font-size: 14px; font-weight: 600; }
+  .check { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; }
+  .check input { margin-top: 3px; width: 20px; height: 20px; flex: none; accent-color: var(--peperoncino); }
+  @media (max-width: 899px) { .pack { grid-template-columns: 1fr; } .buy { position: static; } }
+</style>

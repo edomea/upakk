@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { type Lang, dict, href, alternates } from '../i18n/config';
+interface Props { lang: Lang; kind: 'thanks' | 'cancelled' }
+const { lang, kind } = Astro.props;
+const o = dict(lang).order;
+const ok = kind === 'thanks';
+---
+<Base lang={lang} title={ok ? o.thanksTitle : o.cancelTitle} description={ok ? o.thanksDescription : o.cancelDescription} noindex alternates={alternates(kind)}>
+  <section class="section wrap">
+    <h1>{ok ? o.thanksH1 : o.cancelH1}</h1>
+    <p class="lead">{ok ? o.thanksLead : o.cancelLead}</p>
+    <p><a class="up-btn" href={ok ? href(lang, 'home') : href(lang, 'packs')}>{ok ? o.thanksCta : o.cancelCta}</a></p>
+  </section>
+</Base>

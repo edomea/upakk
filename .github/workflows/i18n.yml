@@ -1,0 +1,68 @@
+name: Traduzioni automatiche
+# Quando cambiano i testi italiani su main, traduce in EN/ES/FR/PL ciò che manca o è cambiato,
+# verifica la build e apre una pull request da approvare. Richiede il secret ANTHROPIC_API_KEY.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/i18n/locales/it.json
+      - backend/commerce/catalog.json
+      - src/content/blog/**
+      - src/content/campagne/**
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: i18n
+  cancel-in-progress: false
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testi da tradurre
+        id: check
+        run: |
+          node scripts/i18n.mjs check | tee /tmp/i18n-before.txt
+          if node scripts/i18n.mjs check --strict >/dev/null; then echo "todo=false" >> "$GITHUB_OUTPUT"; else echo "todo=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Traduzione
+        if: steps.check.outputs.todo == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          I18N_MODEL: ${{ vars.I18N_MODEL }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::warning::Secret ANTHROPIC_API_KEY mancante: traduzioni non eseguite"; exit 0; fi
+          node scripts/i18n.mjs translate
+      - name: Verifica build e SEO con le nuove traduzioni
+        if: steps.check.outputs.todo == 'true'
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          node scripts/check-seo.mjs
+          node scripts/i18n.mjs check --strict
+      - name: Pull request con le traduzioni
+        if: steps.check.outputs.todo == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/i18n/locales src/content/translations; then echo "Nessuna modifica"; exit 0; fi
+          BR="i18n/auto-${GITHUB_SHA::7}"
+          git config user.name "upakk-i18n[bot]"
+          git config user.email "i18n-bot@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add src/i18n/locales src/content/translations
+          git commit -m "Traduzioni automatiche EN/ES/FR/PL da ${GITHUB_SHA::7}"
+          git push origin "$BR"
+          {
+            echo "Traduzioni generate automaticamente dall'italiano (testi segnati come traduzione automatica, non revisionati)."
+            echo
+            echo '```'; cat /tmp/i18n-before.txt; echo '```'
+            echo
+            echo "Build e controlli SEO eseguiti nel workflow prima di aprire questa PR."
+          } > /tmp/body.md
+          gh pr create --base main --head "$BR" --title "Traduzioni automatiche (${GITHUB_SHA::7})" --body-file /tmp/body.md

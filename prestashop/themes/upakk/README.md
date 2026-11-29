@@ -21,6 +21,15 @@ Tema figlio per PrestaShop 9.1+ con Hummingbird come genitore. Cambia solo march
 3. Back Office → Aspetto → Tema e logo: attivare **uPakk**. Svuotare la cache.
 4. Verificare in staging: header con logo master, titoli in Roboto (DevTools → Computed → font), pulsanti Peperoncino, focus Mare, schede prodotto, checkout. Da verificare in particolare che con `use_parent_assets: true` gli asset dichiarati vengano serviti dalla cartella del figlio.
 
+## Lingue e paesi
+
+Il tema non contiene testi fissi oltre ai messaggi del configuratore, già tradotti in italiano, inglese, spagnolo, francese e polacco (`assets/js/upakk.js`, scelti dall'attributo `lang` della pagina). Per il negozio multilingua:
+
+1. Back Office → Internazionale → Localizzazione: importare i pacchetti di lingua **Italiano, English, Español, Français, Polski** e attivarli. Italiano lingua predefinita.
+2. Internazionale → Traduzioni: verificare le traduzioni del tema `upakk` e dei moduli (le stringhe di Hummingbird sono già tradotte dai pacchetti ufficiali).
+3. Prodotti e categorie: i testi dei pacchi in EN/ES/FR/PL sono già pronti in `src/i18n/locales/*.json` (chiave `catalog`) e vanno importati nei campi per lingua.
+4. Internazionale → Località → Paesi: attivare **Belgio, Lussemburgo, Spagna, Polonia** e associarli alla zona del vettore InPost. Le tariffe e i tempi per la Polonia vanno verificati con InPost prima della vendita.
+
 ## Configuratore
 
 Il markup del configuratore arriverà dal modulo (da sviluppare). Contratto per lo stile:
