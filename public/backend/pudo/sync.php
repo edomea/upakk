@@ -3,51 +3,95 @@ declare(strict_types=1);
 /**
  * uPakk — sincronizzazione punti InPost (solo PUDO). SOLO da riga di comando (cron cPanel).
  *
- *   php backend/pudo/sync.php staging          aggiorna se i dati hanno più di 20 ore
- *   php backend/pudo/sync.php staging --force  aggiorna comunque
+ *   php backend/pudo/sync.php staging              aggiorna i paesi con dati più vecchi di 20 ore
+ *   php backend/pudo/sync.php staging --force      aggiorna comunque
+ *   php backend/pudo/sync.php staging --only=ES    un solo paese
  *
- * Il cron è orario (workflow "cPanel - cron punti di ritiro"): lo script esce subito se i dati sono freschi,
- * quindi la prima esecuzione avviene entro un'ora e poi in pratica una volta al giorno.
+ * IT, PL: elenchi pubblici InPost. ES, BE, NL, LU: InPost Global API (location/v1/points), con le
+ * credenziali in <dir privata>/inpost-global.json; senza credenziali quei paesi vengono saltati.
  */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__.'/pudo-core.php';
 
 $env = $argv[1] ?? '';
 $force = in_array('--force', $argv, true);
-if (!in_array($env, ['staging', 'production'], true)) { fwrite(STDERR, "Uso: php sync.php staging|production [--force]\n"); exit(2); }
+$only = null;
+foreach ($argv as $a) if (str_starts_with($a, '--only=')) $only = strtoupper(substr($a, 7));
+if (!in_array($env, ['staging', 'production'], true)) { fwrite(STDERR, "Uso: php sync.php staging|production [--force] [--only=XX]\n"); exit(2); }
 
 const PUDO_PER_PAGE = 500;
-const PUDO_MAX_PAGES = 200;
+const PUDO_MAX_PAGES = 400;
 const PUDO_FRESH_SECONDS = 20 * 3600;
 const PUDO_MIN_KEEP = 0.5;
 
 function pudoLog(string $m): void { echo '['.date('c')."] $m\n"; }
 
-function pudoGet(string $url): ?array {
+/** @return array{0:int,1:?array} */
+function pudoHttp(string $method, string $url, array $headers = [], ?string $body = null): array {
  $ch = curl_init($url);
- curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_HTTPHEADER => ['Accept: application/json'],
-  CURLOPT_USERAGENT => 'uPakk-pudo-sync/1.0 (+https://upakk.com)']);
- $body = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
- if (!is_string($body) || $code !== 200) { pudoLog("HTTP $code"); return null; }
- $j = json_decode($body, true);
- return is_array($j) ? $j : null;
+ $opt = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 90, CURLOPT_HTTPHEADER => array_merge(['Accept: application/json'], $headers),
+  CURLOPT_USERAGENT => 'uPakk-pudo-sync/1.1 (+https://upakk.com)'];
+ if ($method === 'POST') { $opt[CURLOPT_POST] = true; $opt[CURLOPT_POSTFIELDS] = (string)$body; }
+ curl_setopt_array($ch, $opt);
+ $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+ $j = is_string($res) ? json_decode($res, true) : null;
+ return [$code, is_array($j) ? $j : null];
 }
 
-$dir = pudoDataDir($env);
-foreach (pudoSources() as $cc => $src) {
- $file = "$dir/pudo-$cc.json";
- if (!$force && is_file($file) && filemtime($file) > time() - PUDO_FRESH_SECONDS) { pudoLog("$cc: dati freschi, nulla da fare"); continue; }
- if (($src['type'] ?? '') !== 'public') continue;
- pudoLog("$cc: download");
+function pudoFetchPublic(string $url): ?array {
  $points = [];
  for ($page = 1; $page <= PUDO_MAX_PAGES; $page++) {
-  $j = pudoGet($src['url'].'?per_page='.PUDO_PER_PAGE.'&page='.$page);
-  if ($j === null) { $points = null; break; }
+  [$code, $j] = pudoHttp('GET', $url.'?per_page='.PUDO_PER_PAGE.'&page='.$page);
+  if ($code !== 200 || $j === null) { pudoLog("HTTP $code pagina $page"); return null; }
   $points += pudoFilterItems((array)($j['items'] ?? []));
   if ($page >= (int)($j['total_pages'] ?? $page)) break;
   usleep(200000);
  }
- if (!$points) { pudoLog("$cc: download non riuscito, dati precedenti mantenuti"); continue; }
+ return $points;
+}
+
+function pudoGlobalToken(array $cred): ?string {
+ static $cache = [];
+ $k = $cred['base'].'|'.$cred['client_id'];
+ if (isset($cache[$k]) && $cache[$k][1] > time() + 60) return $cache[$k][0];
+ [$code, $j] = pudoHttp('POST', $cred['base'].'/oauth2/token',
+  ['Content-Type: application/x-www-form-urlencoded', 'Authorization: Basic '.base64_encode($cred['client_id'].':'.$cred['client_secret'])],
+  http_build_query(['grant_type' => 'client_credentials', 'scope' => 'openid api:points:read']));
+ if ($code !== 200 || !is_string($j['access_token'] ?? null)) { pudoLog("Global API: token non ottenuto (HTTP $code)"); return null; }
+ $cache[$k] = [$j['access_token'], time() + (int)($j['expires_in'] ?? 300)];
+ return $j['access_token'];
+}
+
+function pudoFetchGlobal(array $cred, string $cc): ?array {
+ $points = [];
+ $query = ['country' => $cc, 'type' => 'PUDO', 'perPage' => PUDO_PER_PAGE];
+ for ($page = 1; $page <= PUDO_MAX_PAGES; $page++) {
+  $token = pudoGlobalToken($cred);
+  if ($token === null) return null;
+  [$code, $j] = pudoHttp('GET', $cred['base'].'/location/v1/points?'.http_build_query($query + ['page' => $page]),
+   ['Authorization: Bearer '.$token, 'X-Request-Id: '.bin2hex(random_bytes(16))]);
+  if ($code === 400 && $page === 1 && isset($query['type'])) { pudoLog("$cc: filtro type rifiutato, riprovo filtrando qui"); unset($query['type']); $page = 0; continue; }
+  if ($code !== 200 || $j === null) { pudoLog("$cc: HTTP $code pagina $page"); return null; }
+  foreach ((array)($j['items'] ?? []) as $it) if (is_array($it) && ($p = pudoGlobalCompact($it, $cc))) $points[$p[0]] = $p;
+  if ($page === 1) pudoLog("$cc: ".(int)($j['count'] ?? 0).' punti totali nella risposta, '.(int)($j['totalPages'] ?? 1).' pagine');
+  if ($page >= (int)($j['totalPages'] ?? $j['total_pages'] ?? $page)) break;
+  usleep(200000);
+ }
+ return $points;
+}
+
+$dir = pudoDataDir($env);
+$cred = pudoGlobalCredentials($env);
+$allowed = pudoCountries();
+foreach (pudoSources() as $cc => $src) {
+ if ($only !== null && $cc !== $only) continue;
+ if (!in_array($cc, $allowed, true)) continue;
+ $file = "$dir/pudo-$cc.json";
+ if (!$force && is_file($file) && filemtime($file) > time() - PUDO_FRESH_SECONDS) { pudoLog("$cc: dati freschi, nulla da fare"); continue; }
+ if ($src['type'] === 'global' && $cred === null) { pudoLog("$cc: credenziali InPost Global non configurate, saltato"); continue; }
+ pudoLog("$cc: download");
+ $points = $src['type'] === 'public' ? pudoFetchPublic($src['url']) : pudoFetchGlobal($cred, $cc);
+ if (!$points) { pudoLog("$cc: download non riuscito o nessun PUDO, dati precedenti mantenuti"); continue; }
  $old = is_file($file) ? (int)(json_decode((string)file_get_contents($file), true)['count'] ?? 0) : 0;
  if ($old > 0 && count($points) < $old * PUDO_MIN_KEEP) { pudoLog("$cc: ".count($points)." punti contro $old: file NON aggiornato"); continue; }
  $tmp = "$file.tmp";
