@@ -1,14 +1,16 @@
 <?php
 declare(strict_types=1);
 /**
- * uPakk — punti di ritiro InPost: solo PUDO (InPost Point / PaczkoPunkt), mai locker.
+ * uPakk — punti di ritiro InPost: negozi PUDO (InPost Point / PaczkoPunkt) ovunque; locker (Paczkomat)
+ * solo nei paesi di PUDO_LOCKER_COUNTRIES, dove il locker è il canale preferito (Polonia).
  *
  * I dati scaricati vivono nella directory PRIVATA dell'ambiente (<home>/upakk-private/<env>/pudo/),
  * fuori dal webroot: il deploy di staging sostituisce il webroot a ogni rilascio e li cancellerebbe.
  *
  * Formato compatto per paese (pudo-XX.json):
- *   { "v":1, "cc":"PL", "updated":"…", "count":N, "p":[[id, nome, lat, lng, via, cap, città, descrizione, [lun..dom]], …] }
- *   ogni giorno è "09:00-13:00,15:00-19:00" oppure "" (chiuso o non indicato).
+ *   { "v":2, "cc":"PL", "updated":"…", "count":N, "p":[[id, nome, lat, lng, via, cap, città, descrizione, [lun..dom], tipo, h24], …] }
+ *   ogni giorno è "09:00-13:00,15:00-19:00" oppure "" (chiuso o non indicato); tipo "P" negozio, "L" locker;
+ *   h24 = 1 se aperto 24 ore su 24.
  */
 
 require_once __DIR__.'/../site-config.php';
@@ -24,6 +26,9 @@ function pudoSources(): array {
   'ES' => ['type' => 'global'], 'BE' => ['type' => 'global'], 'NL' => ['type' => 'global'], 'LU' => ['type' => 'global'],
  ];
 }
+
+const PUDO_DATA_VERSION = 2;
+const PUDO_LOCKER_COUNTRIES = ['PL'];
 
 const PUDO_GLOBAL_BASE = ['production' => 'https://api.inpost-group.com', 'stage' => 'https://stage-api.inpost-group.com'];
 
@@ -47,7 +52,8 @@ function pudoGlobalCredentials(string $env): ?array {
  */
 function pudoGlobalCompact(array $it, string $cc): ?array {
  $types = array_map(fn($t) => strtoupper((string)$t), (array)($it['type'] ?? []));
- if (!in_array('PUDO', $types, true)) return null;                         // solo negozi, mai APM (locker)
+ $kind = in_array('PUDO', $types, true) ? 'P' : (in_array('APM', $types, true) && in_array($cc, PUDO_LOCKER_COUNTRIES, true) ? 'L' : null);
+ if ($kind === null) return null;                                          // locker solo dove ammessi
  if (isset($it['country']) && strtoupper((string)$it['country']) !== $cc) return null;
  $st = strtoupper((string)($it['status'] ?? ''));
  if ($st !== '' && in_array($st, ['NONOPERATING', 'NON_OPERATING', 'DISABLED', 'REMOVED', 'INACTIVE', 'CLOSED'], true)) return null;
@@ -58,7 +64,7 @@ function pudoGlobalCompact(array $it, string $cc): ?array {
  $desc = pudoClean(is_string($it['description'] ?? null) ? $it['description'] : '');
  $name = pudoClean($it['displayName'] ?? $it['name'] ?? '') ?: ($desc ?: $id);
  return [$id, $name, round((float)$lat, 6), round((float)$lng, 6), $street, pudoClean($a['postalCode'] ?? $a['postCode'] ?? $a['post_code'] ?? '', 12),
-  pudoClean($a['city'] ?? '', 80), $desc, pudoGlobalHours($it)];
+  pudoClean($a['city'] ?? '', 80), $desc, pudoGlobalHours($it), $kind, !empty($it['location247']) ? 1 : 0];
 }
 
 /** Orari lun..dom da forme diverse: [{dayOfWeek|day, from|open|start, to|close|end}] oppure {monday:[...]}. */
@@ -102,12 +108,12 @@ function pudoDataDir(string $env): string {
  return $dir;
 }
 
-/** true se il punto è un negozio (PUDO) e non un locker. */
-function pudoIsShop(array $it): bool {
+/** "P" negozio, "L" locker (solo nei paesi ammessi), null se escluso. */
+function pudoKind(array $it, string $cc): ?string {
  $types = array_map('strval', (array)($it['type'] ?? []));
- if (in_array('pop', $types, true)) return true;
- if (in_array('parcel_locker', $types, true)) return false;
- return false; // tipo sconosciuto: escluso per prudenza
+ if (in_array('pop', $types, true)) return 'P';
+ if (in_array('parcel_locker', $types, true)) return in_array($cc, PUDO_LOCKER_COUNTRIES, true) ? 'L' : null;
+ return null; // tipo sconosciuto: escluso per prudenza
 }
 
 function pudoIsActive(array $it): bool { return !in_array((string)($it['status'] ?? ''), PUDO_INACTIVE, true); }
@@ -131,7 +137,7 @@ function pudoClean(mixed $s, int $max = 160): string {
  return mb_substr($s, 0, $max);
 }
 
-function pudoCompact(array $it): ?array {
+function pudoCompact(array $it, string $kind = 'P'): ?array {
  $lat = $it['location']['latitude'] ?? null; $lng = $it['location']['longitude'] ?? null; $id = $it['name'] ?? null;
  if (!is_string($id) || !preg_match('/^[A-Z0-9_-]{3,40}$/Di', $id) || !is_numeric($lat) || !is_numeric($lng)) return null;
  $ad = is_array($it['address_details'] ?? null) ? $it['address_details'] : [];
@@ -139,13 +145,13 @@ function pudoCompact(array $it): ?array {
  if ($street === '') $street = pudoClean($it['address']['line1'] ?? '');
  $desc = pudoClean($it['location_description'] ?? '');
  return [$id, pudoClean($it['display_name'] ?? '') ?: ($desc ?: $id), round((float)$lat, 6), round((float)$lng, 6),
-  $street, pudoClean($ad['post_code'] ?? '', 12), pudoClean($ad['city'] ?? '', 80), $desc, pudoHours($it)];
+  $street, pudoClean($ad['post_code'] ?? '', 12), pudoClean($ad['city'] ?? '', 80), $desc, pudoHours($it), $kind, !empty($it['location_247']) ? 1 : 0];
 }
 
 /** Filtra e compatta una pagina di risultati InPost. */
-function pudoFilterItems(array $items): array {
+function pudoFilterItems(array $items, string $cc): array {
  $out = [];
- foreach ($items as $it) if (is_array($it) && pudoIsShop($it) && pudoIsActive($it) && ($p = pudoCompact($it))) $out[$p[0]] = $p;
+ foreach ($items as $it) if (is_array($it) && ($k = pudoKind($it, $cc)) && pudoIsActive($it) && ($p = pudoCompact($it, $k))) $out[$p[0]] = $p;
  return $out;
 }
 
@@ -162,11 +168,12 @@ function pudoHaversineKm(float $a1, float $o1, float $a2, float $o2): float {
  return 2 * 6371.0 * asin(min(1.0, sqrt($h)));
 }
 
-/** I PUDO più vicini a un'origine, il primo è il più vicino. */
-function pudoNearest(array $points, float $lat, float $lng, int $n = 5): array {
- $pick = function (float $box) use ($points, $lat, $lng): array {
+/** I punti più vicini a un'origine (il primo è il più vicino); $kind "P"/"L" filtra per tipo. */
+function pudoNearest(array $points, float $lat, float $lng, int $n = 5, ?string $kind = null): array {
+ $pick = function (float $box) use ($points, $lat, $lng, $kind): array {
   $r = [];
   foreach ($points as $p) {
+   if ($kind !== null && ($p[9] ?? 'P') !== $kind) continue;
    if (abs($p[2] - $lat) > $box || abs($p[3] - $lng) > $box * 1.6) continue;
    $r[] = [$p, pudoHaversineKm($lat, $lng, $p[2], $p[3])];
   }
@@ -176,5 +183,6 @@ function pudoNearest(array $points, float $lat, float $lng, int $n = 5): array {
  if (count($c) < $n) $c = $pick(180.0);
  usort($c, fn($a, $b) => $a[1] <=> $b[1]);
  return array_map(fn($x) => ['id' => $x[0][0], 'name' => $x[0][1], 'lat' => $x[0][2], 'lng' => $x[0][3], 'street' => $x[0][4],
-  'zip' => $x[0][5], 'city' => $x[0][6], 'desc' => $x[0][7], 'hours' => $x[0][8], 'km' => round($x[1], 2)], array_slice($c, 0, $n));
+  'zip' => $x[0][5], 'city' => $x[0][6], 'desc' => $x[0][7], 'hours' => $x[0][8], 'kind' => $x[0][9] ?? 'P', 'h24' => $x[0][10] ?? 0,
+  'km' => round($x[1], 2)], array_slice($c, 0, $n));
 }

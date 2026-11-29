@@ -307,7 +307,7 @@
     "title": "Punti di ritiro InPost | uPakk",
     "description": "Trova il negozio InPost più vicino a te dove ritirare il tuo pacco uPakk in {countries}.",
     "h1": "Ritira il pacco dove ti è più comodo",
-    "lead": "Spediamo i pacchi uPakk nei negozi InPost Point: edicole, tabaccherie e negozi di quartiere. Cerca il tuo indirizzo e scopri il punto più vicino.",
+    "lead": "Spediamo i pacchi uPakk nei negozi InPost Point (edicole, tabaccherie e negozi di quartiere) e, in Polonia, anche nei Paczkomat: i locker InPost aperti 24 ore su 24. Cerca il tuo indirizzo e scopri il punto più vicino.",
     "note": "Puoi salvare qui il tuo punto preferito: al prossimo ordine lo troverai già selezionato.",
     "howTitle": "Come funziona il ritiro",
     "steps": [
@@ -320,8 +320,8 @@
         "p": "Quando il pacco arriva nel negozio, InPost ti manda via SMS ed email il codice per ritirarlo."
       },
       {
-        "h": "Ritira negli orari del negozio",
-        "p": "Mostra il codice al negoziante e porta a casa il tuo pacco."
+        "h": "Ritira il pacco",
+        "p": "Nel negozio mostri il codice negli orari di apertura; al Paczkomat lo inserisci sullo schermo o apri lo scomparto con l’app InPost, a qualsiasi ora."
       }
     ],
     "map": {
@@ -347,7 +347,14 @@
       "closedToday": "chiuso oggi",
       "hoursNa": "orari non indicati",
       "info": "Quando il pacco arriva, InPost ti manda via SMS ed email il codice per ritirarlo.",
-      "mapLabel": "Mappa dei punti di ritiro InPost"
+      "mapLabel": "Mappa dei punti di ritiro InPost",
+      "filterLabel": "Tipo di punto",
+      "filterAll": "Tutti",
+      "filterLockers": "Locker 24/7",
+      "filterShops": "Negozi",
+      "locker": "Paczkomat (locker InPost)",
+      "shop": "Negozio InPost Point",
+      "open247": "Aperto 24 ore su 24"
     }
   }
 }
