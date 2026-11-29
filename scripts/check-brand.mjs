@@ -9,6 +9,13 @@ const expectSvg = { 'upakk-logo.svg': manifest['assets/upakk-logo.svg'], 'upakk-
 for (const dir of ['public/brand'])
   for (const [f, h] of Object.entries(expectSvg)) assert.equal(await sha(join(dir, f)), h, `${dir}/${f} diverso dal master`);
 assert.equal(await sha('public/favicon.svg'), expectSvg['upakk-icon.svg'], 'favicon diversa dall\'icona master');
+// Favicon raster e versione anti-cache coerenti con l'icona master
+const iconV = expectSvg['upakk-icon.svg'].slice(0, 8);
+for (const f of ['public/favicon.ico', 'public/favicon-32.png', 'public/apple-touch-icon.png', 'public/site.webmanifest']) await readFile(f);
+for (const f of ['backend/index.php', 'backend/dashboard-view.php', 'backend/recovery-guide.php']) {
+  const s = await readFile(f, 'utf8');
+  assert.ok(s.includes(`/favicon.svg?v=${iconV}`) && s.includes(`/favicon.ico?v=${iconV}`), `${f}: favicon non aggiornata alla versione ${iconV}`);
+}
 for (const f of ['upakk-logo.png', 'upakk-icon.png']) assert.equal(await sha('brand/' + f), manifest['assets/' + f], `brand/${f}`);
 
 const tokens = await readFile('src/styles/tokens.css', 'utf8');

@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { site, env, whatsappLink } from '../site';
 import { visibleCampaigns } from '../social/visibility';
 import { type Lang, LANGS, DEFAULT_LANG, localeInfo, dict, fmt, href, isMachine, ogLocale, langFromPath } from '../i18n/config';
@@ -10,6 +12,8 @@ interface Props {
   alternates?: Partial<Record<Lang, string>>;
 }
 const { title, description, path = Astro.url.pathname, jsonLd, noindex = false, ogImage = '/og-upakk.png', ogType = 'website', bare = false, alternates = {} } = Astro.props;
+// Versione delle icone = impronta dell'icona master: cambia solo se cambia il marchio, e forza il refresh della cache.
+const iconV = createHash('sha256').update(readFileSync('public/favicon.svg')).digest('hex').slice(0, 8);
 const lang: Lang = Astro.props.lang ?? langFromPath(path);
 const t = dict(lang);
 const canonical = new URL(path, Astro.site).href;
@@ -46,8 +50,11 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
 <meta property="og:image" content={new URL(ogImage, Astro.site).href} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#FAF6EF" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href={`/favicon.ico?v=${iconV}`} sizes="48x48" />
+<link rel="icon" type="image/svg+xml" href={`/favicon.svg?v=${iconV}`} />
+<link rel="icon" type="image/png" sizes="32x32" href={`/favicon-32.png?v=${iconV}`} />
+<link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${iconV}`} />
+<link rel="manifest" href="/site.webmanifest" />
 <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
 </head>
 <body>
