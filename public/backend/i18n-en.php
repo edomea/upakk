@@ -220,5 +220,9 @@ return [
 'Il server SMTP ha accettato il messaggio di prova. Verifica la ricezione nella casella amministratore.'=>'The SMTP server accepted the test message. Check the administrator mailbox.',
 'Il server SMTP ha accettato il messaggio di prova. Configurazione salvata e riletta correttamente. Verifica la ricezione nella casella amministratore.'=>'The SMTP server accepted the test message. Configuration saved and verified. Check the administrator mailbox.',
 'Profilo aggiornato. Accedi nuovamente con le credenziali attuali.'=>'Profile updated. Sign in again with your current credentials.',
-'Altre sessioni revocate.'=>'Other sessions revoked.'
+'Altre sessioni revocate.'=>'Other sessions revoked.',
+'Da 3 a 64 caratteri. Ammessi: lettere senza accenti (A-Z, a-z), numeri (0-9), punto (.), trattino (-) e underscore (_). Non ammessi: spazi, @ (quindi non l\'indirizzo email), lettere accentate e altri simboli. Esempi: techadmin, mario.rossi, store_manager-01.'=>'3 to 64 characters. Allowed: unaccented letters (A-Z, a-z), digits (0-9), dot (.), hyphen (-) and underscore (_). Not allowed: spaces, @ (so not your email address), accented letters and other symbols. Examples: techadmin, mario.rossi, store_manager-01.',
+'3-64 caratteri: lettere senza accenti, numeri, punto, trattino, underscore. No spazi, no @.'=>'3-64 characters: unaccented letters, digits, dot, hyphen, underscore. No spaces, no @.',
+'Nome utente non valido. Da 3 a 64 caratteri: lettere senza accenti, numeri, punto, trattino e underscore. Non sono ammessi spazi, @ (non usare l\'email), lettere accentate e altri simboli.'=>'Invalid username. 3 to 64 characters: unaccented letters, digits, dot, hyphen and underscore. Spaces, @ (do not use your email), accented letters and other symbols are not allowed.',
+'Username non valido'=>'Invalid username',
 ];
