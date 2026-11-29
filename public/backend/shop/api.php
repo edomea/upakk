@@ -34,27 +34,29 @@ try {
   } catch (InvalidArgumentException $e) {
    shopFail(400, 'Controlla i dati del modulo: paese, locker, cellulare e accettazione delle condizioni sono obbligatori.');
   }
+  $loc = commerceLocale($_POST['lang'] ?? null);
   $orderId = commerceCreateOrder($pdo, $quote, $checkout, $env, $rt['key']);
-  [$ppId, $approve] = $paypal->createOrder($orderId, 'UPAKK - '.$quote['name'], $quote['amount_cents'], $quote['currency'],
-   $site.'/backend/shop/api.php?action=return', $site.'/backend/shop/api.php?action=cancel', 'UPAKK');
+  [$ppId, $approve] = $paypal->createOrder($orderId, 'uPakk - '.$quote['name'], $quote['amount_cents'], $quote['currency'],
+   $site.'/backend/shop/api.php?action=return&lang='.$loc['code'], $site.'/backend/shop/api.php?action=cancel&lang='.$loc['code'], 'uPakk', $loc['paypal']);
   commerceAttachPayPal($pdo, $orderId, $ppId);
   shopRedirect($approve);
  }
 
  if (($action === 'return' || $action === 'cancel') && $method === 'GET') {
   $token = $_GET['token'] ?? null;
-  if (!is_string($token) || !preg_match('/^[A-Z0-9]{5,64}$/D', $token) || !($order = commerceFindByPayPal($pdo, $token))) shopRedirect($site.'/ordine/annullato/');
-  if ($action === 'cancel') { commerceSetStatus($pdo, $token, ['created'], 'cancelled'); shopRedirect($site.'/ordine/annullato/'); }
-  if ($order['status'] === 'paid') shopRedirect($site.'/ordine/grazie/');
+  $loc = commerceLocale($_GET['lang'] ?? null);
+  if (!is_string($token) || !preg_match('/^[A-Z0-9]{5,64}$/D', $token) || !($order = commerceFindByPayPal($pdo, $token))) shopRedirect($site.$loc['cancelled']);
+  if ($action === 'cancel') { commerceSetStatus($pdo, $token, ['created'], 'cancelled'); shopRedirect($site.$loc['cancelled']); }
+  if ($order['status'] === 'paid') shopRedirect($site.$loc['thanks']);
   try {
    $cap = $paypal->captureOrder($token);
    commerceMarkPaid($pdo, $token, $cap['capture_id'], $cap['amount_cents'], $cap['currency'], $cap['payer'], $rt['key']);
    commerceRecordEvent($pdo, 'return', $cap['capture_id'], 'capture', $order['id'], 'paid');
-   shopRedirect($site.'/ordine/grazie/');
+   shopRedirect($site.$loc['thanks']);
   } catch (Throwable $e) {
    shopLog('capture', $e);
    $again = commerceFindByPayPal($pdo, $token);
-   shopRedirect($site.($again && $again['status'] === 'paid' ? '/ordine/grazie/' : '/ordine/annullato/'));
+   shopRedirect($site.($again && $again['status'] === 'paid' ? $loc['thanks'] : $loc['cancelled']));
   }
  }
 
@@ -101,5 +103,5 @@ try {
 } catch (Throwable $e) {
  shopLog('failure', $e);
  if ($action === 'webhook') shopFail(500, 'error');
- shopRedirect($site.'/ordine/annullato/');
+ shopRedirect($site.(isset($loc) ? $loc['cancelled'] : '/ordine/annullato/'));
 }
