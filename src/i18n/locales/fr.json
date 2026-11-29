@@ -204,7 +204,13 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "chrome.cookie.textStats": "2d41acca88e7",
+      "chrome.cookie.statsOptout": "387a2fbd6955",
+      "chrome.cookie.statsOptin": "2503e5d06809",
+      "chrome.cookie.statsRefused": "6a48b08465cf",
+      "privacy.statsSection.h": "cda2a52c174f",
+      "privacy.statsSection.p": "ffaa3b69177a"
     }
   },
   "chrome": {
@@ -236,7 +242,11 @@
       "close": "Fermer l'avis sur les cookies",
       "text": "Nous n'utilisons que des outils techniques nécessaires, y compris la mémorisation de la fermeture de cet avis. Aucun cookie publicitaire ou de mesure d'audience n'est actif.",
       "link": "Lire la politique de confidentialité et de cookies",
-      "ack": "Continuer avec les seuls nécessaires"
+      "ack": "Continuer avec les seuls nécessaires",
+      "textStats": "Nous utilisons uniquement des outils techniques nécessaires et mesurons les visites de façon anonyme, sans cookies, avec Matomo installé sur notre propre serveur. Aucun cookie publicitaire ni d'analyse.",
+      "statsOptout": "Ne pas mesurer mes visites",
+      "statsOptin": "Réactiver la mesure des visites",
+      "statsRefused": "Mesure désactivée par ton navigateur"
     }
   },
   "pack": {
@@ -407,7 +417,15 @@
           "Tu peux demander l'accès, la rectification, l'effacement, la limitation, la portabilité et t'opposer au traitement en écrivant à {email}. Tu peux introduire une réclamation auprès de l'autorité italienne de protection des données (Garante per la protezione dei dati personali)."
         ]
       }
-    ]
+    ],
+    "statsSection": {
+      "h": "Statistiques de visite",
+      "p": [
+        "Pour savoir quelles pages et campagnes fonctionnent, nous mesurons les visites avec Matomo, installé sur notre propre serveur : les données ne sont pas transmises à des tiers et ne servent pas à la publicité.",
+        "La mesure n'utilise pas de cookies, raccourcit ton adresse IP avant de l'enregistrer, ne garde que la provenance générale de la visite (par exemple un réseau social ou un moteur de recherche) et les paramètres de campagne du lien, et ne crée aucun profil. Nous nous fondons sur notre intérêt légitime à améliorer le site.",
+        "Tu peux t'y opposer à tout moment avec le bouton « Ne pas mesurer mes visites » de l'avis cookies (lien « Rouvrir l'avis cookies » en bas de page). Si ton navigateur envoie le signal Global Privacy Control ou Do Not Track, nous ne mesurons rien."
+      ]
+    }
   },
   "terms": {
     "title": "Conditions de vente | uPakk",

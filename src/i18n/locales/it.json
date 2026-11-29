@@ -33,7 +33,11 @@
       "close": "Chiudi informativa cookie",
       "text": "Usiamo solo strumenti tecnici necessari, compresa la memorizzazione della chiusura di questo avviso. Nessun cookie pubblicitario o di analisi è attivo.",
       "link": "Leggi l'informativa privacy e cookie",
-      "ack": "Continua con i soli necessari"
+      "ack": "Continua con i soli necessari",
+      "textStats": "Usiamo solo strumenti tecnici necessari e misuriamo le visite in forma anonima, senza cookie, con Matomo installato sul nostro server. Nessun cookie pubblicitario o di analisi.",
+      "statsOptout": "Non misurare le mie visite",
+      "statsOptin": "Riattiva la misura delle visite",
+      "statsRefused": "Misura disattivata dal tuo browser"
     }
   },
   "pack": {
@@ -204,7 +208,15 @@
           "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento scrivendo a {email}. Puoi proporre reclamo al Garante per la protezione dei dati personali."
         ]
       }
-    ]
+    ],
+    "statsSection": {
+      "h": "Statistiche di visita",
+      "p": [
+        "Per capire quali pagine e campagne funzionano misuriamo le visite con Matomo, installato sul nostro server: i dati non vanno a terzi e non sono usati per la pubblicità.",
+        "La misura non usa cookie, abbrevia l'indirizzo IP prima di salvarlo, registra solo la provenienza generica (per esempio un social o un motore di ricerca) e i parametri di campagna del link, e non crea profili. Ci basiamo sul nostro legittimo interesse a migliorare il sito.",
+        "Puoi escluderti quando vuoi con il pulsante «Non misurare le mie visite» nell'informativa cookie (link «Riapri informativa cookie» in fondo alla pagina). Se il tuo browser invia il segnale Global Privacy Control o Do Not Track, non misuriamo nulla."
+      ]
+    }
   },
   "terms": {
     "title": "Condizioni di vendita | uPakk",

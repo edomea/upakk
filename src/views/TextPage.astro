@@ -1,7 +1,7 @@
 ---
 // Pagine testuali (come funziona, privacy, condizioni) da sezioni del dizionario con segnaposto.
 import Base from '../layouts/Base.astro';
-import { site, shipTo } from '../site';
+import { site, shipTo, statsEnabled } from '../site';
 import { type Lang, type RouteKey, DEFAULT_LANG, dict, fmt, alternates, countryName, listIn, isMachine } from '../i18n/config';
 interface Props { lang: Lang; page: 'how' | 'privacy' | 'terms' }
 const { lang, page } = Astro.props;
@@ -9,6 +9,9 @@ const d = dict(lang);
 const t = d[page] as { title: string; description: string; h1: string; lead?: string; draft?: string; legalNote?: string; sections: { h: string; p: string[] }[] };
 const vars = { owner: site.owner, address: site.ownerAddress, email: site.email, countries: listIn(lang, shipTo.map((c) => countryName(lang, c))) };
 const key: RouteKey = page;
+// Privacy: la sezione sulle statistiche di visita compare solo nelle build con Matomo attivo, prima dei diritti.
+const stats = page === 'privacy' && statsEnabled ? (t as unknown as { statsSection?: { h: string; p: string[] } }).statsSection : undefined;
+const sections = stats ? [...t.sections.slice(0, -1), stats, ...t.sections.slice(-1)] : t.sections;
 ---
 <Base lang={lang} title={t.title} description={fmt(t.description, vars)} alternates={alternates(key)} noindex={page === 'terms'}>
   <article class="section wrap prose">
@@ -16,7 +19,7 @@ const key: RouteKey = page;
     {t.lead && <p class="lead">{t.lead}</p>}
     {t.draft && <p class="up-badge up-badge-warn">{t.draft}</p>}
     {page !== 'how' && lang !== DEFAULT_LANG && isMachine(lang) && t.legalNote && <p class="legal-note">{t.legalNote}</p>}
-    {t.sections.map((s) => (<><h2>{s.h}</h2>{s.p.map((p) => <p>{fmt(p, vars)}</p>)}</>))}
+    {sections.map((s) => (<><h2>{s.h}</h2>{s.p.map((p) => <p>{fmt(p, vars)}</p>)}</>))}
   </article>
 </Base>
 <style>

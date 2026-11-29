@@ -36,6 +36,8 @@ jobs:
           PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
           PUBLIC_FACEBOOK_URL: ${{ vars.PUBLIC_FACEBOOK_URL }}
           PUBLIC_TIKTOK_URL: ${{ vars.PUBLIC_TIKTOK_URL }}
+          PUBLIC_MATOMO_URL: ${{ vars.PUBLIC_MATOMO_URL }}
+          PUBLIC_MATOMO_SITE_ID: ${{ vars.PUBLIC_MATOMO_SITE_ID }}
       - run: node scripts/check-seo.mjs
       - name: Prepara il pacchetto di rilascio
         run: |

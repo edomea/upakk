@@ -204,7 +204,13 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "chrome.cookie.textStats": "2d41acca88e7",
+      "chrome.cookie.statsOptout": "387a2fbd6955",
+      "chrome.cookie.statsOptin": "2503e5d06809",
+      "chrome.cookie.statsRefused": "6a48b08465cf",
+      "privacy.statsSection.h": "cda2a52c174f",
+      "privacy.statsSection.p": "ffaa3b69177a"
     }
   },
   "chrome": {
@@ -236,7 +242,11 @@
       "close": "Close cookie notice",
       "text": "We only use strictly necessary technical tools, including remembering that you closed this notice. No advertising or analytics cookies are active.",
       "link": "Read the privacy and cookie policy",
-      "ack": "Continue with necessary only"
+      "ack": "Continue with necessary only",
+      "textStats": "We only use strictly necessary technical tools and measure visits anonymously, without cookies, with Matomo running on our own server. No advertising or analytics cookies.",
+      "statsOptout": "Don't measure my visits",
+      "statsOptin": "Turn visit measurement back on",
+      "statsRefused": "Measurement turned off by your browser"
     }
   },
   "pack": {
@@ -407,7 +417,15 @@
           "You can request access, rectification, erasure, restriction, portability and object to processing by writing to {email}. You can lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali)."
         ]
       }
-    ]
+    ],
+    "statsSection": {
+      "h": "Visit statistics",
+      "p": [
+        "To understand which pages and campaigns work, we measure visits with Matomo, installed on our own server: the data is not shared with third parties and is not used for advertising.",
+        "Measurement uses no cookies, shortens your IP address before storing it, records only the general origin of the visit (for example a social network or a search engine) and the campaign parameters in the link, and builds no profiles. Our legal basis is our legitimate interest in improving the site.",
+        "You can opt out at any time with the \"Don't measure my visits\" button in the cookie notice (\"Reopen cookie notice\" link at the bottom of the page). If your browser sends a Global Privacy Control or Do Not Track signal, we measure nothing."
+      ]
+    }
   },
   "terms": {
     "title": "Terms of sale | uPakk",

@@ -204,7 +204,13 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "chrome.cookie.textStats": "2d41acca88e7",
+      "chrome.cookie.statsOptout": "387a2fbd6955",
+      "chrome.cookie.statsOptin": "2503e5d06809",
+      "chrome.cookie.statsRefused": "6a48b08465cf",
+      "privacy.statsSection.h": "cda2a52c174f",
+      "privacy.statsSection.p": "ffaa3b69177a"
     }
   },
   "chrome": {
@@ -236,7 +242,11 @@
       "close": "Cerrar el aviso de cookies",
       "text": "Solo usamos herramientas técnicas necesarias, incluida la que recuerda que has cerrado este aviso. No hay cookies publicitarias ni de análisis activas.",
       "link": "Lee la política de privacidad y cookies",
-      "ack": "Continuar solo con las necesarias"
+      "ack": "Continuar solo con las necesarias",
+      "textStats": "Solo usamos herramientas técnicas necesarias y medimos las visitas de forma anónima, sin cookies, con Matomo instalado en nuestro propio servidor. Ninguna cookie publicitaria ni de análisis.",
+      "statsOptout": "No medir mis visitas",
+      "statsOptin": "Volver a activar la medición de visitas",
+      "statsRefused": "Medición desactivada por tu navegador"
     }
   },
   "pack": {
@@ -407,7 +417,15 @@
           "Puedes solicitar el acceso, la rectificación, la supresión, la limitación, la portabilidad y oponerte al tratamiento escribiendo a {email}. Puedes presentar una reclamación ante la autoridad italiana de protección de datos (Garante per la protezione dei dati personali)."
         ]
       }
-    ]
+    ],
+    "statsSection": {
+      "h": "Estadísticas de visitas",
+      "p": [
+        "Para saber qué páginas y campañas funcionan, medimos las visitas con Matomo, instalado en nuestro propio servidor: los datos no se ceden a terceros ni se usan para publicidad.",
+        "La medición no usa cookies, acorta tu dirección IP antes de guardarla, registra solo la procedencia general de la visita (por ejemplo, una red social o un buscador) y los parámetros de campaña del enlace, y no crea perfiles. Nos basamos en nuestro interés legítimo en mejorar el sitio.",
+        "Puedes excluirte cuando quieras con el botón «No medir mis visitas» del aviso de cookies (enlace «Volver a abrir el aviso de cookies» al final de la página). Si tu navegador envía la señal Global Privacy Control o Do Not Track, no medimos nada."
+      ]
+    }
   },
   "terms": {
     "title": "Condiciones de venta | uPakk",

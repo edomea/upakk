@@ -204,7 +204,13 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "chrome.cookie.textStats": "2d41acca88e7",
+      "chrome.cookie.statsOptout": "387a2fbd6955",
+      "chrome.cookie.statsOptin": "2503e5d06809",
+      "chrome.cookie.statsRefused": "6a48b08465cf",
+      "privacy.statsSection.h": "cda2a52c174f",
+      "privacy.statsSection.p": "ffaa3b69177a"
     }
   },
   "chrome": {
@@ -236,7 +242,11 @@
       "close": "Zamknij informację o cookies",
       "text": "Używamy wyłącznie niezbędnych narzędzi technicznych, w tym zapamiętania zamknięcia tej informacji. Nie są aktywne żadne cookies reklamowe ani analityczne.",
       "link": "Przeczytaj politykę prywatności i cookies",
-      "ack": "Kontynuuj tylko z niezbędnymi"
+      "ack": "Kontynuuj tylko z niezbędnymi",
+      "textStats": "Używamy wyłącznie niezbędnych narzędzi technicznych i anonimowo mierzymy odwiedziny, bez plików cookie, za pomocą Matomo działającego na naszym własnym serwerze. Żadnych reklamowych ani analitycznych plików cookie.",
+      "statsOptout": "Nie mierz moich odwiedzin",
+      "statsOptin": "Włącz ponownie pomiar odwiedzin",
+      "statsRefused": "Pomiar wyłączony przez twoją przeglądarkę"
     }
   },
   "pack": {
@@ -407,7 +417,15 @@
           "Możesz zażądać dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia oraz wnieść sprzeciw, pisząc na adres {email}. Możesz złożyć skargę do włoskiego organu ochrony danych (Garante per la protezione dei dati personali)."
         ]
       }
-    ]
+    ],
+    "statsSection": {
+      "h": "Statystyki odwiedzin",
+      "p": [
+        "Aby wiedzieć, które strony i kampanie działają, mierzymy odwiedziny za pomocą Matomo zainstalowanego na naszym własnym serwerze: dane nie są przekazywane podmiotom trzecim i nie służą do reklamy.",
+        "Pomiar nie używa plików cookie, skraca twój adres IP przed zapisaniem, rejestruje tylko ogólne źródło wizyty (na przykład serwis społecznościowy lub wyszukiwarkę) oraz parametry kampanii w linku i nie tworzy profili. Podstawą jest nasz prawnie uzasadniony interes w ulepszaniu strony.",
+        "Możesz w każdej chwili zrezygnować przyciskiem „Nie mierz moich odwiedzin” w informacji o plikach cookie (link „Otwórz ponownie informację o cookies” na dole strony). Jeśli twoja przeglądarka wysyła sygnał Global Privacy Control lub Do Not Track, niczego nie mierzymy."
+      ]
+    }
   },
   "terms": {
     "title": "Regulamin sprzedaży | uPakk",

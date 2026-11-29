@@ -14,6 +14,11 @@ export const site = {
     facebook: import.meta.env.PUBLIC_FACEBOOK_URL || '',
     tiktok: import.meta.env.PUBLIC_TIKTOK_URL || ''
   },
+  // Statistiche di visita: Matomo ospitato da noi, senza cookie. Spente se le variabili mancano o non sono valide.
+  stats: {
+    url: /^https:\/\/[a-z0-9.-]+\/$/.test(import.meta.env.PUBLIC_MATOMO_URL || '') ? import.meta.env.PUBLIC_MATOMO_URL : '',
+    siteId: /^[0-9]{1,6}$/.test(import.meta.env.PUBLIC_MATOMO_SITE_ID || '') ? import.meta.env.PUBLIC_MATOMO_SITE_ID : ''
+  },
   // Endpoint del backend PHP (stesso dominio).
   checkoutApi: '/backend/shop/api.php'
 };
@@ -40,3 +45,6 @@ export function whatsappLink(text: string): string | null {
   if (!/^[0-9]{8,15}$/.test(site.whatsapp)) return null;
   return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 }
+
+/** Misura delle visite attiva solo con URL e ID sito validi. */
+export const statsEnabled = Boolean(site.stats.url && site.stats.siteId);

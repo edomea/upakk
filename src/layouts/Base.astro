@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site, env, whatsappLink } from '../site';
+import { site, env, whatsappLink, statsEnabled } from '../site';
 import { visibleCampaigns } from '../social/visibility';
 import { type Lang, LANGS, DEFAULT_LANG, localeInfo, dict, fmt, href, isMachine, ogLocale, langFromPath } from '../i18n/config';
 interface Props {
@@ -114,11 +114,13 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
 <aside id="cookie-banner" hidden aria-labelledby="cookie-title">
   <button type="button" id="cookie-close" aria-label={t.chrome.cookie.close}>×</button>
   <h2 id="cookie-title">{t.chrome.cookie.title}</h2>
-  <p>{t.chrome.cookie.text}</p>
+  <p>{statsEnabled ? t.chrome.cookie.textStats : t.chrome.cookie.text}</p>
   <p><a href={href(lang, 'privacy')}>{t.chrome.cookie.link}</a></p>
   <button type="button" id="cookie-ack" class="up-btn up-btn-primary">{t.chrome.cookie.ack}</button>
+  {statsEnabled && <button type="button" data-stats-toggle hidden class="up-btn up-btn-ghost" aria-pressed="false" data-off={t.chrome.cookie.statsOptout} data-on={t.chrome.cookie.statsOptin} data-refused={t.chrome.cookie.statsRefused}>{t.chrome.cookie.statsOptout}</button>}
 </aside>
 <script is:inline src="/cookie-notice-v2.js" defer></script>
+{statsEnabled && <script is:inline src="/stats-v1.js" data-matomo={site.stats.url} data-site={site.stats.siteId} defer></script>}
 <script>
   // Menu mobile: senza JavaScript la navigazione resta visibile (nessun contenuto nascosto).
   const btn = document.querySelector<HTMLButtonElement>('.up-menu-btn');
