@@ -26,6 +26,8 @@ jobs:
           PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
       - run: node scripts/check-brand.mjs
       - run: node scripts/test-fillmeter.cjs
+      - name: Lead Hunter collector (senza rete)
+        run: LH_TEST_OUT=/tmp/lh-radar.json node scripts/leadhunter/test-collector.mjs
       - name: Cookie notice browser test
         if: matrix.deploy_env == 'staging'
         run: |
@@ -60,6 +62,10 @@ jobs:
         run: sh scripts/build-totp-qr.sh /tmp/totp-qr-v1.js
       - name: PHP lint and unit tests
         run: sh scripts/test-php.sh
+      - name: Lead Hunter radar validation
+        run: |
+          LH_TEST_OUT=/tmp/lh-radar.json node scripts/leadhunter/test-collector.mjs >/dev/null
+          php scripts/leadhunter/validate-radar.php /tmp/lh-radar.json
       - name: MySQL tests
         run: |
           php tests/staff-mysql.php

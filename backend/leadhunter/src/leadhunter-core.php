@@ -19,7 +19,7 @@ function lhSources(): array
 {
     return [
         'wikipedia' => ['label' => 'Wikipedia (visite alle voci)', 'scope' => 'lingua', 'floor' => 30],
-        'youtube' => ['label' => 'YouTube Data API (video nuovi e visualizzazioni)', 'scope' => 'paese', 'floor' => 2000],
+        'youtube' => ['label' => 'YouTube Data API (video nuovi per settimana)', 'scope' => 'paese', 'floor' => 5],
         'google_trends_rss' => ['label' => 'Google Trends — Di tendenza ora (RSS)', 'scope' => 'paese', 'floor' => 0],
         'google_trends_api' => ['label' => 'Google Trends API (alpha, su invito)', 'scope' => 'paese', 'floor' => 10],
         'instagram_hashtags' => ['label' => 'Instagram — ricerca hashtag (API ufficiale)', 'scope' => 'globale', 'floor' => 200],
@@ -171,7 +171,7 @@ function lhLoadSnapshot(string $privateDir, array $config): ?array
         if ($market !== null && !isset($config['markets'][$market])) continue;
         $cur = $row['current'] ?? null;
         $prev = $row['previous'] ?? null;
-        if (!is_int($cur) && !is_float($cur) || !is_int($prev) && !is_float($prev) || $cur < 0 || $prev < 0) continue;
+        if (!(is_int($cur) || is_float($cur)) || !(is_int($prev) || is_float($prev)) || $cur < 0 || $prev < 0) continue;
         $signals[] = ['source' => $row['source'], 'market' => $market, 'lang' => is_string($row['lang'] ?? null) ? substr($row['lang'], 0, 2) : null,
             'topic' => $row['topic'], 'current' => (float)$cur, 'previous' => (float)$prev];
     }

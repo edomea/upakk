@@ -1,0 +1,61 @@
+name: Lead Hunter - radar
+# Ogni lunedì: rilevazione dei trend per tema e mercato da fonti ufficiali e pubbliche (nessuno scraping,
+# nessun dato di persone), validazione con il codice della dashboard, pubblicazione nella cartella privata.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Ambiente di destinazione
+        type: choice
+        options: [staging, production]
+        default: staging
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lead-hunter-radar
+  cancel-in-progress: false
+jobs:
+  radar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: cpanel-upakk
+    env:
+      TARGET: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring
+      - name: Rilevazione precedente (per gli hashtag Instagram)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=leadhunter-radar&per_page=1" --jq '.artifacts[0] | select(.expired==false) | .id' || true)
+          if [ -n "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > prev.zip && unzip -oq prev.zip -d prev && echo "✓ rilevazione precedente scaricata"; else echo "Nessuna rilevazione precedente"; fi
+      - name: Raccolta
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: node scripts/leadhunter/collect-radar.mjs --out out/radar.json --previous prev/radar.json
+      - name: Validazione
+        run: php scripts/leadhunter/validate-radar.php out/radar.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leadhunter-radar
+          path: out/radar.json
+          retention-days: 90
+      - name: Pubblicazione nella cartella privata del sito
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: bash scripts/leadhunter/cpanel-publish.sh "$TARGET" out/radar.json

@@ -12,7 +12,7 @@
   },
   "signals": [
     { "source": "wikipedia", "lang": "fr", "market": null, "topic": "nduja", "current": 300, "previous": 200 },
-    { "source": "youtube", "market": "BE", "topic": "nduja", "current": 9000, "previous": 6000 },
+    { "source": "youtube", "market": "BE", "lang": "fr", "topic": "nduja", "current": 30, "previous": 20 },
     { "source": "wikipedia", "lang": "pl", "market": null, "topic": "pasta-fatta-in-casa", "current": 500, "previous": 400 },
     { "source": "wikipedia", "lang": "es", "market": null, "topic": "aperitivo", "current": 100, "previous": 200 },
     { "source": "wikipedia", "lang": "es", "market": null, "topic": "caciocavallo", "current": 4, "previous": 1 },
