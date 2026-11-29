@@ -43,6 +43,7 @@ jobs:
           mkdir -p release/public
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' backend/ release/public/backend/
+          sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
           cat > release/.cpanel.yml <<'YML'
           ---
           deployment:
@@ -121,6 +122,7 @@ jobs:
           echo "Versione online: ${v:-non disponibile}"
           test "$v" = "$GITHUB_SHA" || { echo "::warning::La versione online non corrisponde a questo commit"; }
           curl -fsS --max-time 20 https://staging.upakk.com/ | grep -q 'UPAK' && echo "✓ home staging online"
+          curl -fsS -o /dev/null --max-time 20 https://staging.upakk.com/backend/totp-qr-v1.js && echo "✓ generatore QR TOTP pubblicato"
           echo "Preflight PHP: $(curl -sS --max-time 20 https://staging.upakk.com/backend/preflight.php || echo errore)"
           echo "Database:      $(curl -sS --max-time 20 https://staging.upakk.com/backend/db-check.php || echo errore)"
           echo "Shop API:      HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 'https://staging.upakk.com/backend/shop/api.php?action=none' || echo errore)"

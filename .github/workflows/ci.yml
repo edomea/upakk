@@ -51,6 +51,11 @@ jobs:
         with:
           php-version: '8.4'
           extensions: sodium, zip, pdo_mysql, curl, mbstring
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: TOTP QR bundle and synthetic decode
+        run: sh scripts/build-totp-qr.sh /tmp/totp-qr-v1.js
       - name: PHP lint and unit tests
         run: sh scripts/test-php.sh
       - name: MySQL tests
