@@ -120,7 +120,8 @@
     "waTextBand": "Chiedi cosa c'è nel pacco, scegli insieme a noi e paga con PayPal. Ti risponde una persona.",
     "waCta": "Apri WhatsApp",
     "whyTitle": "Perché uPakk",
-    "whyText": "In calabrese \"u pacc\" è il pacco: quello che la famiglia prepara per chi vive lontano, pieno delle cose che altrove non si trovano. uPakk fa lo stesso, con prodotti scelti e ricette per usarli."
+    "whyText": "In calabrese \"u pacc\" è il pacco: quello che la famiglia prepara per chi vive lontano, pieno delle cose che altrove non si trovano. uPakk fa lo stesso, con prodotti scelti e ricette per usarli.",
+    "pickupLink": "Trova il punto di ritiro InPost più vicino a te"
   },
   "packs": {
     "title": "I pacchi uPakk | Ricette e prodotti calabresi",
@@ -301,5 +302,52 @@
     "warn": "Quasi pieno: resta poco spazio in questo pacco.",
     "over": "Oltre l'XL: l'ordine si divide in {n} pacchi. Puoi continuare ad aggiungere.",
     "value": "{f}% dello spazio"
+  },
+  "pickup": {
+    "title": "Punti di ritiro InPost | uPakk",
+    "description": "Trova il negozio InPost più vicino a te dove ritirare il tuo pacco uPakk in {countries}.",
+    "h1": "Ritira il pacco dove ti è più comodo",
+    "lead": "Spediamo i pacchi uPakk nei negozi InPost Point: edicole, tabaccherie e negozi di quartiere. Cerca il tuo indirizzo e scopri il punto più vicino.",
+    "note": "Puoi salvare qui il tuo punto preferito: al prossimo ordine lo troverai già selezionato.",
+    "howTitle": "Come funziona il ritiro",
+    "steps": [
+      {
+        "h": "Scegli il punto",
+        "p": "Quando ordini ti proponiamo il negozio InPost più vicino al tuo indirizzo. Puoi cambiarlo quando vuoi."
+      },
+      {
+        "h": "Ricevi il codice",
+        "p": "Quando il pacco arriva nel negozio, InPost ti manda via SMS ed email il codice per ritirarlo."
+      },
+      {
+        "h": "Ritira negli orari del negozio",
+        "p": "Mostra il codice al negoziante e porta a casa il tuo pacco."
+      }
+    ],
+    "map": {
+      "title": "Trova il punto di ritiro più vicino",
+      "search": "Cerca",
+      "nearMe": "Vicino a me",
+      "placeholder": "Indirizzo, CAP o città",
+      "countries": "Paese di consegna",
+      "loading": "Carico i punti InPost…",
+      "soon": "Punti di ritiro in questo paese: presto disponibili.",
+      "notFound": "Indirizzo non trovato: prova con CAP e città.",
+      "geoNo": "Posizione non disponibile: scrivi il tuo indirizzo.",
+      "error": "Servizio momentaneamente non disponibile. Riprova tra poco.",
+      "found": "{n} punti InPost nel paese",
+      "nearestList": "Punti più vicini",
+      "nearest": "Il più vicino",
+      "choose": "Scegli questo punto",
+      "chosen": "Ritirerai il pacco qui:",
+      "saved": "Il tuo punto salvato:",
+      "keep": "Usa questo punto nei miei ordini",
+      "keptOk": "Salvato: al prossimo ordine lo troverai già scelto.",
+      "today": "Oggi",
+      "closedToday": "chiuso oggi",
+      "hoursNa": "orari non indicati",
+      "info": "Quando il pacco arriva, InPost ti manda via SMS ed email il codice per ritirarlo.",
+      "mapLabel": "Mappa dei punti di ritiro InPost"
+    }
   }
 }

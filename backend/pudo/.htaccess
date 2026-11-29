@@ -1,0 +1,4 @@
+# Solo l'API è raggiungibile dal web: libreria e sincronizzazione (cron) no.
+<FilesMatch "^(pudo-core|sync)\.php$">
+  Require all denied
+</FilesMatch>

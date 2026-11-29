@@ -204,7 +204,43 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "home.pickupLink": "016156d9c002",
+      "pickup.title": "23b8a0a64267",
+      "pickup.description": "ba0946e90f6e",
+      "pickup.h1": "79a923c588c8",
+      "pickup.lead": "fe292cb7c230",
+      "pickup.note": "56843905a60e",
+      "pickup.howTitle": "13e950c2a64f",
+      "pickup.steps.0.h": "f391b5f1af67",
+      "pickup.steps.0.p": "52b0310fe961",
+      "pickup.steps.1.h": "9bbaddc9ea14",
+      "pickup.steps.1.p": "24a3b98c0245",
+      "pickup.steps.2.h": "6c4d5b888c5a",
+      "pickup.steps.2.p": "7c46e7b8c948",
+      "pickup.map.title": "9f50a1fe5b66",
+      "pickup.map.search": "c68134e68ea4",
+      "pickup.map.nearMe": "b837731be315",
+      "pickup.map.placeholder": "e951b55d8d24",
+      "pickup.map.countries": "71ab1c515893",
+      "pickup.map.loading": "bd6308f67758",
+      "pickup.map.soon": "0e159acf8b05",
+      "pickup.map.notFound": "408e1cb1538e",
+      "pickup.map.geoNo": "069af91d5303",
+      "pickup.map.error": "c27a1f41fddd",
+      "pickup.map.found": "dae6bbcb6a1d",
+      "pickup.map.nearestList": "0bb6cc48fe08",
+      "pickup.map.nearest": "663401c5d934",
+      "pickup.map.choose": "2b5418cd2bea",
+      "pickup.map.chosen": "cf866aab51b5",
+      "pickup.map.saved": "f4c93d65184c",
+      "pickup.map.keep": "38fd78d37a45",
+      "pickup.map.keptOk": "79d2b1684209",
+      "pickup.map.today": "8d5751460285",
+      "pickup.map.closedToday": "e28906fc027b",
+      "pickup.map.hoursNa": "91ec606a47dd",
+      "pickup.map.info": "aa528478fecf",
+      "pickup.map.mapLabel": "9a640abb586d"
     }
   },
   "chrome": {
@@ -323,7 +359,8 @@
     "waTextBand": "Zapytaj, co jest w paczce, wybierz razem z nami i zapłać przez PayPal. Odpowie Ci człowiek.",
     "waCta": "Otwórz WhatsApp",
     "whyTitle": "Dlaczego uPakk",
-    "whyText": "W dialekcie kalabryjskim „u pacc” to paczka: ta, którą rodzina przygotowuje dla bliskich mieszkających daleko, pełna rzeczy, których nie da się kupić gdzie indziej. uPakk robi to samo, z wybranymi produktami i przepisami, jak je wykorzystać."
+    "whyText": "W dialekcie kalabryjskim „u pacc” to paczka: ta, którą rodzina przygotowuje dla bliskich mieszkających daleko, pełna rzeczy, których nie da się kupić gdzie indziej. uPakk robi to samo, z wybranymi produktami i przepisami, jak je wykorzystać.",
+    "pickupLink": "Znajdź najbliższy PaczkoPunkt InPost"
   },
   "packs": {
     "title": "Paczki uPakk | Kalabryjskie przepisy i produkty",
@@ -550,5 +587,52 @@
     "warn": "Prawie pełna: w tej paczce zostało mało miejsca.",
     "over": "Powyżej XL: zamówienie zostanie podzielone na kilka paczek ({n}). Możesz dalej dodawać.",
     "value": "{f}% miejsca"
+  },
+  "pickup": {
+    "title": "Punkty odbioru InPost | uPakk",
+    "description": "Znajdź najbliższy PaczkoPunkt InPost, w którym odbierzesz paczkę uPakk — {countries}.",
+    "h1": "Odbierz paczkę tam, gdzie Ci wygodnie",
+    "lead": "Paczki uPakk wysyłamy do PaczkoPunktów InPost: kiosków, sklepów i punktów usługowych w Twojej okolicy. Wpisz adres i sprawdź najbliższy punkt.",
+    "note": "Zapisz tutaj swój ulubiony punkt: przy następnym zamówieniu będzie już wybrany.",
+    "howTitle": "Jak działa odbiór",
+    "steps": [
+      {
+        "h": "Wybierz punkt",
+        "p": "Przy zamówieniu proponujemy PaczkoPunkt najbliższy Twojemu adresowi. Możesz go zmienić w każdej chwili."
+      },
+      {
+        "h": "Odbierz kod",
+        "p": "Gdy paczka dotrze do punktu, InPost wyśle Ci kod odbioru SMS-em i e-mailem. Masz 36 godzin na odbiór."
+      },
+      {
+        "h": "Odbierz w godzinach otwarcia",
+        "p": "Pokaż kod w punkcie i zabierz paczkę."
+      }
+    ],
+    "map": {
+      "title": "Znajdź najbliższy punkt odbioru",
+      "search": "Szukaj",
+      "nearMe": "W pobliżu",
+      "placeholder": "Adres, kod pocztowy lub miasto",
+      "countries": "Kraj dostawy",
+      "loading": "Ładowanie punktów InPost…",
+      "soon": "Punkty odbioru w tym kraju: wkrótce.",
+      "notFound": "Nie znaleziono adresu: podaj kod pocztowy i miasto.",
+      "geoNo": "Lokalizacja niedostępna: wpisz swój adres.",
+      "error": "Usługa chwilowo niedostępna. Spróbuj ponownie za chwilę.",
+      "found": "{n} punktów InPost w kraju",
+      "nearestList": "Najbliższe punkty",
+      "nearest": "Najbliższy",
+      "choose": "Wybierz ten punkt",
+      "chosen": "Odbierzesz paczkę tutaj:",
+      "saved": "Twój zapisany punkt:",
+      "keep": "Używaj tego punktu w moich zamówieniach",
+      "keptOk": "Zapisano: przy następnym zamówieniu będzie już wybrany.",
+      "today": "Dziś",
+      "closedToday": "dziś zamknięte",
+      "hoursNa": "brak godzin",
+      "info": "Gdy paczka dotrze, InPost wyśle Ci kod odbioru SMS-em i e-mailem.",
+      "mapLabel": "Mapa punktów odbioru InPost"
+    }
   }
 }

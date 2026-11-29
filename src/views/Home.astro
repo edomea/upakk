@@ -60,7 +60,10 @@ const icons = ['box', 'locker', 'recipe'] as const;
     <ol class="steps">
       {h.steps.map((s, i) => <li><span class="num" aria-hidden="true">{i + 1}</span><Icon name={icons[i]} /><h3>{s.h}</h3><p>{s.p}</p></li>)}
     </ol>
-    <p><a href={href(lang, 'how')}>{h.howLink}</a></p>
+    <p class="how-links">
+      <a href={href(lang, 'how')}>{h.howLink}</a>
+      <a class="up-btn" href={href(lang, 'pickup')}><Icon name="locker" />{h.pickupLink}</a>
+    </p>
   </section>
 
   <section class="section wrap" aria-labelledby="config-title">
@@ -144,6 +147,7 @@ const icons = ['box', 'locker', 'recipe'] as const;
   .steps li > :global(svg) { width: 24px; height: 24px; color: var(--peperoncino-ink); margin-bottom: var(--space-4); }
   .steps h3 { font-size: 1.25rem; }
   .steps p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  .how-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
   .num { position: absolute; top: var(--space-3); right: var(--space-4); font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--kraft); }
 
   .builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }

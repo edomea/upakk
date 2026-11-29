@@ -204,7 +204,43 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "home.pickupLink": "016156d9c002",
+      "pickup.title": "23b8a0a64267",
+      "pickup.description": "ba0946e90f6e",
+      "pickup.h1": "79a923c588c8",
+      "pickup.lead": "fe292cb7c230",
+      "pickup.note": "56843905a60e",
+      "pickup.howTitle": "13e950c2a64f",
+      "pickup.steps.0.h": "f391b5f1af67",
+      "pickup.steps.0.p": "52b0310fe961",
+      "pickup.steps.1.h": "9bbaddc9ea14",
+      "pickup.steps.1.p": "24a3b98c0245",
+      "pickup.steps.2.h": "6c4d5b888c5a",
+      "pickup.steps.2.p": "7c46e7b8c948",
+      "pickup.map.title": "9f50a1fe5b66",
+      "pickup.map.search": "c68134e68ea4",
+      "pickup.map.nearMe": "b837731be315",
+      "pickup.map.placeholder": "e951b55d8d24",
+      "pickup.map.countries": "71ab1c515893",
+      "pickup.map.loading": "bd6308f67758",
+      "pickup.map.soon": "0e159acf8b05",
+      "pickup.map.notFound": "408e1cb1538e",
+      "pickup.map.geoNo": "069af91d5303",
+      "pickup.map.error": "c27a1f41fddd",
+      "pickup.map.found": "dae6bbcb6a1d",
+      "pickup.map.nearestList": "0bb6cc48fe08",
+      "pickup.map.nearest": "663401c5d934",
+      "pickup.map.choose": "2b5418cd2bea",
+      "pickup.map.chosen": "cf866aab51b5",
+      "pickup.map.saved": "f4c93d65184c",
+      "pickup.map.keep": "38fd78d37a45",
+      "pickup.map.keptOk": "79d2b1684209",
+      "pickup.map.today": "8d5751460285",
+      "pickup.map.closedToday": "e28906fc027b",
+      "pickup.map.hoursNa": "91ec606a47dd",
+      "pickup.map.info": "aa528478fecf",
+      "pickup.map.mapLabel": "9a640abb586d"
     }
   },
   "chrome": {
@@ -323,7 +359,8 @@
     "waTextBand": "Ask what's in the box, choose together with us and pay with PayPal. A real person will reply.",
     "waCta": "Open WhatsApp",
     "whyTitle": "Why uPakk",
-    "whyText": "In Calabrian dialect, \"u pacc\" is the parcel: the one families send to relatives living far away, full of things you can't find anywhere else. uPakk does the same, with hand-picked products and recipes to use them."
+    "whyText": "In Calabrian dialect, \"u pacc\" is the parcel: the one families send to relatives living far away, full of things you can't find anywhere else. uPakk does the same, with hand-picked products and recipes to use them.",
+    "pickupLink": "Find the InPost pick-up point nearest to you"
   },
   "packs": {
     "title": "uPakk boxes | Calabrian recipes and products",
@@ -550,5 +587,52 @@
     "warn": "Almost full: little room left in this box.",
     "over": "Beyond XL: your order will be split into {n} boxes. You can keep adding.",
     "value": "{f}% of the space"
+  },
+  "pickup": {
+    "title": "InPost pick-up points | uPakk",
+    "description": "Find the InPost shop nearest to you to collect your uPakk box in {countries}.",
+    "h1": "Collect your box where it suits you",
+    "lead": "We ship uPakk boxes to InPost Point shops: newsagents, tobacconists and local stores. Search your address to find the nearest one.",
+    "note": "Save your favourite point here: it will be pre-selected on your next order.",
+    "howTitle": "How pick-up works",
+    "steps": [
+      {
+        "h": "Choose your point",
+        "p": "When you order, we suggest the InPost shop nearest to your address. You can change it anytime."
+      },
+      {
+        "h": "Get your code",
+        "p": "When the box reaches the shop, InPost sends you the pick-up code by SMS and email."
+      },
+      {
+        "h": "Collect during opening hours",
+        "p": "Show the code at the counter and take your box home."
+      }
+    ],
+    "map": {
+      "title": "Find the nearest pick-up point",
+      "search": "Search",
+      "nearMe": "Near me",
+      "placeholder": "Address, postcode or city",
+      "countries": "Delivery country",
+      "loading": "Loading InPost points…",
+      "soon": "Pick-up points in this country: coming soon.",
+      "notFound": "Address not found: try postcode and city.",
+      "geoNo": "Location unavailable: type your address.",
+      "error": "Service temporarily unavailable. Please try again shortly.",
+      "found": "{n} InPost points in this country",
+      "nearestList": "Nearest points",
+      "nearest": "Nearest",
+      "choose": "Choose this point",
+      "chosen": "You will collect your box here:",
+      "saved": "Your saved point:",
+      "keep": "Use this point for my orders",
+      "keptOk": "Saved: it will be pre-selected on your next order.",
+      "today": "Today",
+      "closedToday": "closed today",
+      "hoursNa": "hours not listed",
+      "info": "When your box arrives, InPost sends you the pick-up code by SMS and email.",
+      "mapLabel": "Map of InPost pick-up points"
+    }
   }
 }

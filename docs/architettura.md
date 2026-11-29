@@ -34,7 +34,7 @@ Controlli: origine della richiesta, limite di tentativi per IP (hash, mai in chi
 - Prezzi dei pacchi 2–4 sono provvisori (`price_confirmed: false`); composizione dei pacchi e produttori da definire.
 - Testi di privacy e condizioni di vendita sono bozze: validazione legale (recesso alimentari, art. 59 Codice del Consumo; etichettatura e allergeni; vendita a distanza UE).
 - Staging protetto da Directory Privacy: per ricevere i webhook PayPal la cartella `/backend/shop/` va esclusa dalla protezione, oppure in staging ci si affida al solo ritorno da PayPal.
-- Tempi di consegna InPost per paese, selezione del locker con mappa (widget InPost).
+- Tempi di consegna InPost per paese. Punti di ritiro: solo negozi InPost Point, mappa e ricerca del più vicino pronte (vedi `docs/punti-di-ritiro.md`); da collegare al checkout.
 - Notifica email dell'ordine al negozio e al cliente tramite SMTP del Core.
 - Dashboard traffico/funnel/SEO (Search Console, GA4 con consenso).
 - Pubblicazione automatica sui social: endpoint autenticato, coda idempotente, app Meta/TikTok approvate (vedi `docs/social-tool.md`).
