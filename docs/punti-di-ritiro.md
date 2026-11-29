@@ -1,6 +1,8 @@
-# Punti di ritiro InPost (solo PUDO, niente locker)
+# Punti di ritiro InPost
 
-Decisione del titolare (29/11/2026): i pacchi uPakk si consegnano **solo nei negozi InPost Point (PUDO / PaczkoPunkt)**, non nei locker.
+Decisioni del titolare (29/11/2026):
+- si parte con **Italia e Polonia** (catalogo `ship_to`: IT, PL); gli altri paesi tornano quando ci saranno le convenzioni InPost;
+- **Italia: solo negozi InPost Point**; **Polonia: negozi (PaczkoPunkt) e locker (Paczkomat)**, perché in Polonia il locker è il canale preferito. I paesi con locker sono in `PUDO_LOCKER_COUNTRIES` (`backend/pudo/pudo-core.php`).
 
 ## Componenti
 
@@ -15,19 +17,19 @@ Decisione del titolare (29/11/2026): i pacchi uPakk si consegnano **solo nei neg
 ## Criteri (uguali per pagina e checkout)
 
 - Paesi = `ship_to` del catalogo (gli stessi del checkout).
-- Solo punti di tipo `pop`; esclusi `parcel_locker` e stati `NonOperating`, `Disabled`, `Removed`, `Overloaded`.
+- Punti di tipo `pop` (negozio, "P"); `parcel_locker` ("L") solo nei paesi di `PUDO_LOCKER_COUNTRIES`; esclusi i tipi sconosciuti e gli stati `NonOperating`, `Disabled`, `Removed`, `Overloaded`.
 - Punto più vicino: geocodifica dell'indirizzo con Nominatim (OpenStreetMap, cache 90 giorni, massimo 1 richiesta/s), poi distanza in linea d'aria.
 - Il punto salvato dal cliente nella pagina pubblica resta nel suo browser; al checkout vince il punto più vicino all'indirizzo, se presente.
 
 ## Paesi e fonti dati
 
-Paesi = `ship_to` del catalogo: **IT, PL, ES, BE, NL, LU** (Italia mercato interno compreso).
+Paesi = `ship_to` del catalogo: oggi **IT, PL**. Le fonti per ES, BE, NL, LU restano pronte per quando quei paesi torneranno nel catalogo.
 
 | Paese | Fonte | Stato |
 |---|---|---|
 | IT | elenco pubblico `api-it-local-points.easypack24.net` | attivo |
 | PL | elenco pubblico `api-pl-points.easypack24.net` | attivo |
-| ES, BE, NL, LU | **InPost Global API** `api.inpost-group.com/location/v1/points` (OAuth2 client credentials, scope `api:points:read`) | si attiva con le credenziali |
+| ES, BE, NL, LU (fuori catalogo per ora) | **InPost Global API** `api.inpost-group.com/location/v1/points` (OAuth2 client credentials, scope `api:points:read`) | si attiva con le credenziali |
 
 ### Attivare Spagna, Belgio, Olanda e Lussemburgo
 1. Ottenere client ID e chiave segreta della Global API da InPost (Integration Team o merchant.inpost-group.com), con il permesso `api:points:read`.
@@ -41,3 +43,7 @@ Paesi = `ship_to` del catalogo: **IT, PL, ES, BE, NL, LU** (Italia mercato inter
 - Collegare `PickupMap` (mode `checkout`) al modulo d'ordine al posto del campo testuale "locker" e salvare il codice del punto nell'ordine.
 - Aggiornare i testi del sito che parlano ancora di "locker".
 - Volumi alti: valutare un servizio di geocodifica e di mappe a pagamento (policy d'uso di Nominatim e delle tile OSM).
+
+## Etichette
+- Italia → Italia: InPost Direct (S 4,99 / M 5,99 / L 6,99 €, IVA inclusa).
+- Italia → Polonia: InPost Easy (inposteasy.com), consegna a Paczkomat o PaczkoPunkt: S 8,99 / M 9,99 / L 11,99 € IVA inclusa (prezzi rilevati il 29/11/2026). Il formato grande per l'estero è **39 × 38 × 64 cm**.

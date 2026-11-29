@@ -209,15 +209,15 @@
       "pickup.title": "23b8a0a64267",
       "pickup.description": "ba0946e90f6e",
       "pickup.h1": "79a923c588c8",
-      "pickup.lead": "fe292cb7c230",
+      "pickup.lead": "ff291b97d952",
       "pickup.note": "56843905a60e",
       "pickup.howTitle": "13e950c2a64f",
       "pickup.steps.0.h": "f391b5f1af67",
       "pickup.steps.0.p": "52b0310fe961",
       "pickup.steps.1.h": "9bbaddc9ea14",
       "pickup.steps.1.p": "24a3b98c0245",
-      "pickup.steps.2.h": "6c4d5b888c5a",
-      "pickup.steps.2.p": "7c46e7b8c948",
+      "pickup.steps.2.h": "a87df3d55f79",
+      "pickup.steps.2.p": "2d51b0cba982",
       "pickup.map.title": "9f50a1fe5b66",
       "pickup.map.search": "c68134e68ea4",
       "pickup.map.nearMe": "b837731be315",
@@ -240,7 +240,14 @@
       "pickup.map.closedToday": "e28906fc027b",
       "pickup.map.hoursNa": "91ec606a47dd",
       "pickup.map.info": "aa528478fecf",
-      "pickup.map.mapLabel": "9a640abb586d"
+      "pickup.map.mapLabel": "9a640abb586d",
+      "pickup.map.filterLabel": "9a50c00ddc9c",
+      "pickup.map.filterAll": "fb84dec50814",
+      "pickup.map.filterLockers": "8458179f71f0",
+      "pickup.map.filterShops": "e82028038589",
+      "pickup.map.locker": "f79ce179d2e0",
+      "pickup.map.shop": "30965056eb16",
+      "pickup.map.open247": "4aea96548e9d"
     }
   },
   "chrome": {
@@ -592,7 +599,7 @@
     "title": "Points de retrait InPost | uPakk",
     "description": "Trouve le commerce InPost le plus proche pour retirer ton colis uPakk en {countries}.",
     "h1": "Retire ton colis là où ça t’arrange",
-    "lead": "Nous expédions les colis uPakk dans les commerces InPost Point : marchands de journaux, bureaux de tabac et commerces de proximité. Recherche ton adresse pour trouver le plus proche.",
+    "lead": "Nous expédions les colis uPakk dans les commerces InPost Point (marchands de journaux, bureaux de tabac et commerces de proximité) et, en Pologne, aussi dans les Paczkomat : les consignes InPost ouvertes 24 h/24. Recherche ton adresse pour trouver le point le plus proche.",
     "note": "Enregistre ici ton point préféré : il sera présélectionné lors de ta prochaine commande.",
     "howTitle": "Comment fonctionne le retrait",
     "steps": [
@@ -605,8 +612,8 @@
         "p": "Quand le colis arrive au commerce, InPost t’envoie le code de retrait par SMS et e-mail."
       },
       {
-        "h": "Retire aux horaires du commerce",
-        "p": "Présente le code au comptoir et repars avec ton colis."
+        "h": "Retire ton colis",
+        "p": "Au commerce, présente le code aux heures d’ouverture ; au Paczkomat, saisis-le sur l’écran ou ouvre la case avec l’app InPost, à toute heure."
       }
     ],
     "map": {
@@ -632,7 +639,14 @@
       "closedToday": "fermé aujourd’hui",
       "hoursNa": "horaires non indiqués",
       "info": "À l’arrivée du colis, InPost t’envoie le code de retrait par SMS et e-mail.",
-      "mapLabel": "Carte des points de retrait InPost"
+      "mapLabel": "Carte des points de retrait InPost",
+      "filterLabel": "Type de point",
+      "filterAll": "Tous",
+      "filterLockers": "Consignes 24/7",
+      "filterShops": "Commerces",
+      "locker": "Paczkomat (consigne InPost)",
+      "shop": "Commerce InPost Point",
+      "open247": "Ouvert 24 h/24"
     }
   }
 }

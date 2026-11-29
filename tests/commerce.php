@@ -11,9 +11,9 @@ check(commerceQuote($cat,'aperitivo-amici','staging')['amount_cents']===7500,'st
 throws(fn()=>commerceQuote($cat,'aperitivo-amici','production'),'unconfirmed in production');
 throws(fn()=>commerceQuote($cat,'inesistente','staging'),'unknown pack');
 throws(fn()=>commerceQuote($cat,['settimana-calabrese'],'staging'),'array pack');
-$ok=['country'=>'BE','locker'=>'  BRU01M   Rue Neuve ','phone'=>'+32 470 12 34 56','terms'=>'1'];
-$v=commerceValidateCheckout($ok,$cat);check($v['locker']==='BRU01M Rue Neuve'&&$v['phone']==='+32470123456','normalized');
-foreach([['country'=>'FR'],['locker'=>'<script>'],['locker'=>'ab'],['phone'=>'abc'],['terms'=>null],['phone'=>'+3247012345678901234']] as $bad)throws(fn()=>commerceValidateCheckout(array_merge($ok,$bad),$cat),json_encode($bad));
+$ok=['country'=>'PL','locker'=>'  WAW01M   Marszałkowska ','phone'=>'+48 501 234 567','terms'=>'1'];
+$v=commerceValidateCheckout($ok,$cat);check($v['locker']==='WAW01M Marszałkowska'&&$v['phone']==='+48501234567','normalized');
+foreach([['country'=>'FR'],['country'=>'BE'],['locker'=>'<script>'],['locker'=>'ab'],['phone'=>'abc'],['terms'=>null],['phone'=>'+3247012345678901234']] as $bad)throws(fn()=>commerceValidateCheckout(array_merge($ok,$bad),$cat),json_encode($bad));
 check(commerceFormatAmount(10000)==='100.00'&&commerceFormatAmount(7505)==='75.05','format');
 check(commerceParseAmount('100.00')===10000&&commerceParseAmount('75.5')===7550&&commerceParseAmount('75')===7500,'parse');
 check(commerceParseAmount('-1')===null&&commerceParseAmount('1e3')===null&&commerceParseAmount(100)===null,'parse rejects');

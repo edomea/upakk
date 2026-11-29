@@ -11,15 +11,15 @@ $items = [
  ['name' => 'X1', 'type' => ['unknown'], 'status' => 'Operating', 'location' => ['latitude' => 50, 'longitude' => 19]],
  ['name' => 'bad id!', 'type' => ['pop'], 'location' => ['latitude' => 50, 'longitude' => 19]],
 ];
-$f = array_values(pudoFilterItems($items));
-$ok(count($f) === 2, 'filtro: solo PUDO attivi, niente locker');
+$f = array_values(pudoFilterItems($items, 'IT'));
+$ok(count($f) === 2, 'Italia: solo negozi attivi, niente locker');
 $ok($f[0][1] === 'Kiosk bRuch/b' && !str_contains(json_encode($f), '<'), 'pulizia testo');
 $ok($f[0][8][0] === '09:00-13:00,15:00-19:00' && $f[0][8][1] === '' && $f[0][8][2] === '09:00-19:00', 'orari');
 $ok($f[1][4] === 'Rynek 1', 'indirizzo di ripiego');
 $n = pudoNearest($f, 52.23, 21.0, 2);
 $ok($n[0]['id'] === 'WAW01APP' && $n[0]['km'] < 1 && $n[1]['id'] === 'KRA01APP' && $n[1]['km'] > 200, 'più vicino per primo, ripiego su tutto il paese');
 $ok(abs(pudoHaversineKm(52.2297, 21.0122, 50.0647, 19.945) - 252) < 5, 'distanza Varsavia-Cracovia');
-$ok(pudoCountries() === ['IT', 'PL', 'ES', 'BE', 'NL', 'LU'], 'paesi dal catalogo (Italia e Olanda compresi)');
+$ok(pudoCountries() === ['IT', 'PL'], 'paesi dal catalogo: Italia e Polonia');
 $ok(array_diff(pudoCountries(), array_keys(pudoSources())) === [], 'ogni paese del catalogo ha una fonte dati');
 
 // Global API (ES, BE, NL, LU): solo PUDO, paese giusto, orari in formati diversi
@@ -37,4 +37,15 @@ $ok(count($gp) === 2 && $gp[0][0] === 'ES_12345' && $gp[1][0] === 'ES_22222', 'G
 $ok($gp[0][4] === 'Calle Mayor 1' && $gp[0][5] === '28013' && $gp[0][6] === 'Madrid', 'Global API: indirizzo');
 $ok($gp[0][8][0] === '09:00-14:00,17:00-20:30' && $gp[0][8][5] === '10:00-13:00' && $gp[0][8][1] === '', 'Global API: orari a fasce');
 $ok($gp[1][8][0] === '09:00-20:00', 'Global API: orari in minuti');
+// Polonia: anche i locker (Paczkomat), con tipo e 24/7
+$items[1]['location_247'] = true;
+$pl = pudoFilterItems($items, 'PL');
+$ok(isset($pl['WAW02M']) && $pl['WAW02M'][9] === 'L' && $pl['WAW02M'][10] === 1 && $pl['WAW01APP'][9] === 'P' && $pl['KRA01APP'][9] === 'P', 'Polonia: locker ammessi e marcati');
+$ok(!isset($pl['WAW03APP']) && !isset($pl['X1']), 'Polonia: niente punti non attivi o di tipo sconosciuto');
+$onlyL = pudoNearest(array_values($pl), 52.23, 21.0, 5, 'L');
+$ok(count($onlyL) === 1 && $onlyL[0]['id'] === 'WAW02M' && $onlyL[0]['h24'] === 1, 'ricerca solo locker');
+$onlyP = pudoNearest(array_values($pl), 52.23, 21.0, 5, 'P');
+$ok(count($onlyP) === 2 && $onlyP[0]['kind'] === 'P', 'ricerca solo negozi');
+$gl = pudoGlobalCompact(['id' => 'PL_1', 'type' => 'APM', 'country' => 'PL', 'coordinates' => ['latitude' => 52.1, 'longitude' => 21.1], 'location247' => true], 'PL');
+$ok($gl !== null && $gl[9] === 'L' && $gl[10] === 1 && pudoGlobalCompact(['id' => 'ES_1', 'type' => 'APM', 'country' => 'ES', 'coordinates' => ['latitude' => 40.1, 'longitude' => -3.1]], 'ES') === null, 'Global API: locker solo in Polonia');
 echo "PUDO checks passed\n";

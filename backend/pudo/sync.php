@@ -38,12 +38,12 @@ function pudoHttp(string $method, string $url, array $headers = [], ?string $bod
  return [$code, is_array($j) ? $j : null];
 }
 
-function pudoFetchPublic(string $url): ?array {
+function pudoFetchPublic(string $url, string $cc): ?array {
  $points = [];
  for ($page = 1; $page <= PUDO_MAX_PAGES; $page++) {
   [$code, $j] = pudoHttp('GET', $url.'?per_page='.PUDO_PER_PAGE.'&page='.$page);
   if ($code !== 200 || $j === null) { pudoLog("HTTP $code pagina $page"); return null; }
-  $points += pudoFilterItems((array)($j['items'] ?? []));
+  $points += pudoFilterItems((array)($j['items'] ?? []), $cc);
   if ($page >= (int)($j['total_pages'] ?? $page)) break;
   usleep(200000);
  }
@@ -87,17 +87,19 @@ foreach (pudoSources() as $cc => $src) {
  if ($only !== null && $cc !== $only) continue;
  if (!in_array($cc, $allowed, true)) continue;
  $file = "$dir/pudo-$cc.json";
- if (!$force && is_file($file) && filemtime($file) > time() - PUDO_FRESH_SECONDS) { pudoLog("$cc: dati freschi, nulla da fare"); continue; }
+ $oldV = is_file($file) ? (int)(json_decode((string)file_get_contents($file), true)['v'] ?? 1) : 0;
+ if (!$force && $oldV >= PUDO_DATA_VERSION && filemtime($file) > time() - PUDO_FRESH_SECONDS) { pudoLog("$cc: dati freschi, nulla da fare"); continue; }
  if ($src['type'] === 'global' && $cred === null) { pudoLog("$cc: credenziali InPost Global non configurate, saltato"); continue; }
  pudoLog("$cc: download");
- $points = $src['type'] === 'public' ? pudoFetchPublic($src['url']) : pudoFetchGlobal($cred, $cc);
+ $points = $src['type'] === 'public' ? pudoFetchPublic($src['url'], $cc) : pudoFetchGlobal($cred, $cc);
  if (!$points) { pudoLog("$cc: download non riuscito o nessun PUDO, dati precedenti mantenuti"); continue; }
  $old = is_file($file) ? (int)(json_decode((string)file_get_contents($file), true)['count'] ?? 0) : 0;
- if ($old > 0 && count($points) < $old * PUDO_MIN_KEEP) { pudoLog("$cc: ".count($points)." punti contro $old: file NON aggiornato"); continue; }
+ if ($oldV >= PUDO_DATA_VERSION && $old > 0 && count($points) < $old * PUDO_MIN_KEEP) { pudoLog("$cc: ".count($points)." punti contro $old: file NON aggiornato"); continue; }
  $tmp = "$file.tmp";
- file_put_contents($tmp, json_encode(['v' => 1, 'cc' => $cc, 'updated' => date('c'), 'count' => count($points), 'p' => array_values($points)],
+ file_put_contents($tmp, json_encode(['v' => PUDO_DATA_VERSION, 'cc' => $cc, 'updated' => date('c'), 'count' => count($points), 'p' => array_values($points)],
   JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
  chmod($tmp, 0600);
  rename($tmp, $file);
- pudoLog("$cc: ".count($points)." punti PUDO salvati");
+ $lockers = count(array_filter($points, fn($p) => $p[9] === 'L'));
+ pudoLog("$cc: ".count($points)." punti salvati (".(count($points) - $lockers)." negozi, $lockers locker)");
 }
