@@ -39,3 +39,7 @@ I test `tests/*-mysql.php` girano in CI con MySQL 8 (`.github/workflows/ci.yml`)
 - Produzione disattivata in `backend/site.php` finché staging, privacy e condizioni di vendita non sono collaudati.
 
 Documentazione: [`docs/architettura.md`](docs/architettura.md), [`docs/i18n.md`](docs/i18n.md), [`docs/ui-brand.md`](docs/ui-brand.md), [`docs/social-tool.md`](docs/social-tool.md), [`docs/configurazione.md`](docs/configurazione.md), [`docs/github-setup.md`](docs/github-setup.md). Documenti del Core in `docs/core/`.
+
+## Specifica funzionale condivisa (vincolante per tutti i moduli e provider AI)
+
+Leggere [`docs/upakk-modello-funzionale.md`](docs/upakk-modello-funzionale.md) prima di progettare o modificare qualsiasi modulo. UPAKK è il pacco fisico; INT’UPAKK è la ricetta acquistabile. Il modello definitivo consente ricette, prodotti singoli o mix nello stesso pacco, nel rispetto della capacità e delle protezioni. Le quattro offerte del MVP descritte sopra rappresentano lo stato tecnico precedente, non un limite del modello definitivo.
