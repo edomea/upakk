@@ -20,7 +20,7 @@ function pudoSources(): array {
   'IT' => ['type' => 'public', 'url' => 'https://api-it-local-points.easypack24.net/v1/points'],
   'PL' => ['type' => 'public', 'url' => 'https://api-pl-points.easypack24.net/v1/points'],
   // InPost Global API (OAuth2 client credentials, scope api:points:read): attiva quando esiste
-  // <dir privata>/inpost-global.json con client_id e client_secret.
+  // <dir privata>/inpost-global.json con client_id e secret.
   'ES' => ['type' => 'global'], 'BE' => ['type' => 'global'], 'NL' => ['type' => 'global'], 'LU' => ['type' => 'global'],
  ];
 }
@@ -33,11 +33,11 @@ function pudoGlobalCredentials(string $env): ?array {
  if (!is_file($f) || is_link($f)) return null;
  @chmod($f, 0600);
  $c = json_decode((string)file_get_contents($f), true);
- if (!is_array($c) || !is_string($c['client_id'] ?? null) || !is_string($c['client_secret'] ?? null) || $c['client_id'] === '' || $c['client_secret'] === '') return null;
+ if (!is_array($c) || !is_string($c['client_id'] ?? null) || !is_string($c['secret'] ?? null) || $c['client_id'] === '' || $c['secret'] === '') return null;
  $api = in_array($c['api'] ?? 'production', ['production', 'stage'], true) ? ($c['api'] ?? 'production') : 'production';
  $test = PHP_SAPI === 'cli' ? getenv('PUDO_TEST_GLOBAL_BASE') : false; // solo test locali (tests/pudo-sync.sh)
  $base = is_string($test) && str_starts_with($test, 'http://127.0.0.1:') ? $test : PUDO_GLOBAL_BASE[$api];
- return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'base' => $base];
+ return ['client_id' => $c['client_id'], 'secret' => $c['secret'], 'base' => $base];
 }
 
 /**

@@ -30,8 +30,8 @@ Paesi = `ship_to` del catalogo: **IT, PL, ES, BE, NL, LU** (Italia mercato inter
 | ES, BE, NL, LU | **InPost Global API** `api.inpost-group.com/location/v1/points` (OAuth2 client credentials, scope `api:points:read`) | si attiva con le credenziali |
 
 ### Attivare Spagna, Belgio, Olanda e Lussemburgo
-1. Ottenere client ID e client secret della Global API da InPost (Integration Team o merchant.inpost-group.com), con il permesso `api:points:read`.
-2. In GitHub > Settings > Environments > `cpanel-upakk` aggiungere i secret `INPOST_GLOBAL_CLIENT_ID` e `INPOST_GLOBAL_CLIENT_SECRET` (variabile opzionale `INPOST_GLOBAL_API` = `stage` per l'ambiente di prova InPost).
+1. Ottenere client ID e chiave segreta della Global API da InPost (Integration Team o merchant.inpost-group.com), con il permesso `api:points:read`.
+2. In GitHub > Settings > Environments > `cpanel-upakk` aggiungere i secret `INPOST_GLOBAL_ID` e `INPOST_GLOBAL_KEY` (variabile opzionale `INPOST_GLOBAL_API` = `stage` per l'ambiente di prova InPost).
 3. Al deploy successivo (o con il workflow "cPanel - cron punti di ritiro") le credenziali finiscono in `~/upakk-private/staging/inpost-global.json` (0600) e il cron scarica i quattro paesi entro un'ora.
 4. Controllare `~/upakk-private/staging/pudo-sync.log`: lo schema completo dei punti Global (nomi, indirizzo, orari) va confermato al primo download reale; il filtro `type=PUDO` ha un ripiego automatico se l'API non lo accetta.
 

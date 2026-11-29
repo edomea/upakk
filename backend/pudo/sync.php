@@ -55,7 +55,7 @@ function pudoGlobalToken(array $cred): ?string {
  $k = $cred['base'].'|'.$cred['client_id'];
  if (isset($cache[$k]) && $cache[$k][1] > time() + 60) return $cache[$k][0];
  [$code, $j] = pudoHttp('POST', $cred['base'].'/oauth2/token',
-  ['Content-Type: application/x-www-form-urlencoded', 'Authorization: Basic '.base64_encode($cred['client_id'].':'.$cred['client_secret'])],
+  ['Content-Type: application/x-www-form-urlencoded', 'Authorization: Basic '.base64_encode($cred['client_id'].':'.$cred['secret'])],
   http_build_query(['grant_type' => 'client_credentials', 'scope' => 'openid api:points:read']));
  if ($code !== 200 || !is_string($j['access_token'] ?? null)) { pudoLog("Global API: token non ottenuto (HTTP $code)"); return null; }
  $cache[$k] = [$j['access_token'], time() + (int)($j['expires_in'] ?? 300)];

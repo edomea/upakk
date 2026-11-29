@@ -20,8 +20,8 @@ jobs:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
-          INPOST_GLOBAL_CLIENT_ID: ${{ secrets.INPOST_GLOBAL_CLIENT_ID }}
-          INPOST_GLOBAL_CLIENT_SECRET: ${{ secrets.INPOST_GLOBAL_CLIENT_SECRET }}
+          INPOST_GLOBAL_ID: ${{ secrets.INPOST_GLOBAL_ID }}
+          INPOST_GLOBAL_KEY: ${{ secrets.INPOST_GLOBAL_KEY }}
           INPOST_GLOBAL_API: ${{ vars.INPOST_GLOBAL_API }}
         run: bash scripts/cpanel-pudo-cron.sh reset
       - name: Verifica dati Polonia

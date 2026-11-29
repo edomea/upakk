@@ -12,10 +12,10 @@ home=$(curl -sS --max-time 60 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/Vari
 echo "::add-mask::$home"
 { test -n "$home" && test "$home" != null; } || { echo "::error::home dell'account non disponibile"; exit 1; }
 # Credenziali InPost Global API (ES, BE, NL, LU): se i secret esistono, le scrive nella directory privata (0600).
-if [ -n "${INPOST_GLOBAL_CLIENT_ID:-}" ] && [ -n "${INPOST_GLOBAL_CLIENT_SECRET:-}" ]; then
-  echo "::add-mask::$INPOST_GLOBAL_CLIENT_SECRET"
+if [ -n "${INPOST_GLOBAL_ID:-}" ] && [ -n "${INPOST_GLOBAL_KEY:-}" ]; then
+  echo "::add-mask::$INPOST_GLOBAL_KEY"
   envdir="$home/upakk-private/staging"
-  content=$(jq -cn --arg id "$INPOST_GLOBAL_CLIENT_ID" --arg s "$INPOST_GLOBAL_CLIENT_SECRET" --arg api "${INPOST_GLOBAL_API:-production}" '{client_id:$id, client_secret:$s, api:$api}')
+  content=$(jq -cn --arg id "$INPOST_GLOBAL_ID" --arg s "$INPOST_GLOBAL_KEY" --arg api "${INPOST_GLOBAL_API:-production}" '{client_id:$id, secret:$s, api:$api}')
   w=$(curl -sS --max-time 60 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/Fileman/save_file_content" \
     --data-urlencode "dir=$envdir" --data-urlencode "file=inpost-global.json" --data-urlencode "content=$content")
   [ "$(jq -r '.status' <<<"$w")" = 1 ] || { echo "::error::Credenziali InPost Global non scritte: $(jq -c '.errors' <<<"$w")"; exit 1; }
