@@ -12,7 +12,8 @@
 2. **Frontend Astro** — sito, pagine pacco, blog ("Racconti"), contenuti da riversare sui social. Ogni articolo ha un campo `social` per il testo di condivisione.
 3. **Shop** — per l'MVP è un modulo nativo del Core (`backend/commerce/`). PrestaShop resta un'opzione per la fase del configuratore di pacchi personalizzati: si valuterà quando servirà l'anagrafica prodotti con dimensioni.
 4. **Social Studio e connettore social** — la redazione compone le campagne in `/studio/` (landing + varianti per canale); distribuzione manuale assistita, connettore PHP in dry-run. Vedi `docs/social-tool.md`.
-5. **Tema PrestaShop** — child di Hummingbird in `prestashop/themes/upakk/`, stessi token e componenti `up-*` della vetrina.
+5. **Lead Hunter** — sezione Crescita della dashboard: radar dei temi per mercato e mappa delle community, solo da API ufficiali e dati aggregati, mai scraping né dati di persone. Vedi `docs/lead-hunter.md`.
+6. **Tema PrestaShop** — child di Hummingbird in `prestashop/themes/upakk/`, stessi token e componenti `up-*` della vetrina.
 
 ## Perimetro del primo test
 
@@ -37,6 +38,6 @@ Controlli: origine della richiesta, limite di tentativi per IP (hash, mai in chi
 - Staging protetto da Directory Privacy: per ricevere i webhook PayPal la cartella `/backend/shop/` va esclusa dalla protezione, oppure in staging ci si affida al solo ritorno da PayPal.
 - Tempi di consegna InPost per paese, selezione del locker con mappa (widget InPost).
 - Notifica email dell'ordine al negozio e al cliente tramite SMTP del Core.
-- Dashboard traffico/funnel/SEO (Search Console, GA4 con consenso).
+- Dashboard traffico/funnel/SEO (Search Console, Matomo).
 - Pubblicazione automatica sui social: endpoint autenticato, coda idempotente, app Meta/TikTok approvate (vedi `docs/social-tool.md`).
 - Deploy staging via FTPS (workflow separato, come Fotovoltaico Pro).

@@ -1,0 +1,26 @@
+{
+  "schema": "upakk.leadhunter.radar/1",
+  "generated_at": "2026-11-30T05:20:00Z",
+  "period": { "from": "2026-11-23", "to": "2026-11-29" },
+  "sources": {
+    "wikipedia": { "status": "ok", "note": "" },
+    "youtube": { "status": "ok", "note": "" },
+    "google_trends_rss": { "status": "partial", "note": "LU non disponibile" },
+    "google_trends_api": { "status": "pending_access", "note": "" },
+    "instagram_hashtags": { "status": "not_configured", "note": "" },
+    "tiktok_manual": { "status": "ok", "note": "" }
+  },
+  "signals": [
+    { "source": "wikipedia", "lang": "fr", "market": null, "topic": "nduja", "current": 300, "previous": 200 },
+    { "source": "youtube", "market": "BE", "topic": "nduja", "current": 9000, "previous": 6000 },
+    { "source": "wikipedia", "lang": "pl", "market": null, "topic": "pasta-fatta-in-casa", "current": 500, "previous": 400 },
+    { "source": "wikipedia", "lang": "es", "market": null, "topic": "aperitivo", "current": 100, "previous": 200 },
+    { "source": "wikipedia", "lang": "es", "market": null, "topic": "caciocavallo", "current": 4, "previous": 1 },
+    { "source": "youtube", "market": "XX", "topic": "nduja", "current": 1, "previous": 1 },
+    { "source": "unknown", "market": "BE", "topic": "nduja", "current": 1, "previous": 1 }
+  ],
+  "mentions": [
+    { "source": "google_trends_rss", "market": "ES", "term": "receta de lasaña", "topic": null, "date": "2026-11-28" },
+    { "source": "google_trends_rss", "market": "ES", "term": "<script>alert(1)</script>", "topic": null, "date": "2026-11-28" }
+  ]
+}
