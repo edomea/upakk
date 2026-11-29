@@ -129,5 +129,7 @@ jobs:
           echo "Database:      $db"
           [ "$pf" = "TWC backend runtime ready" ] || { echo "::error::Backend non pronto (versione PHP o estensioni)"; exit 1; }
           [ "$db" = "TWC backend database ready" ] || { echo "::error::Database non pronto"; exit 1; }
+          be=$(curl -sS -w '\n%{http_code}' --max-time 20 https://staging.upakk.com/backend/ || echo errore)
+          [ "$(tail -n1 <<<"$be")" = "200" ] && grep -q 'name="csrf"' <<<"$be" && echo "✓ pagina backend caricata" || { echo "::error::La pagina /backend/ non si carica (HTTP $(tail -n1 <<<"$be"))"; exit 1; }
           echo "Shop API:      HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 'https://staging.upakk.com/backend/shop/api.php?action=none' || echo errore)"
           echo "Catalogo protetto: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://staging.upakk.com/backend/commerce/catalog.json || echo errore)"

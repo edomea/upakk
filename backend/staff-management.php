@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/username-policy.php';
 function ordinaryRole(string $role):bool{return isset(roleCatalog()[$role])&&!in_array($role,['technical_admin','operational_admin'],true);}
 function staffInput(array $in):array{
  $u=$in['username']??null;$e=$in['email']??null;$r=$in['role']??null;
@@ -70,7 +71,7 @@ function staffManage(PDO $pdo,string $dir,array $actor,array $technical):void{
   }
   $host=(WEB_CORE_ENVIRONMENT==='production'?'':WEB_CORE_ENVIRONMENT.'.').WEB_CORE_DOMAIN;
   $url=invitationIssue($pdo,$id,$email,'https://'.$host.'/backend/');$pdo->commit();
- }catch(Throwable $ex){if($pdo->inTransaction())$pdo->rollBack();if($ex instanceof PDOException&&($ex->errorInfo[1]??0)==1062)staffNotice('Username già esistente','Scegli un altro username.',false);else staffNotice('Operazione non riuscita','Verifica i dati e usa un codice MFA non ancora utilizzato.',false);auditEvent($pdo,'staff_provision','failure');$back();}
+ }catch(Throwable $ex){if($pdo->inTransaction())$pdo->rollBack();if($ex instanceof PDOException&&($ex->errorInfo[1]??0)==1062)staffNotice('Username già esistente','Scegli un altro username.',false);elseif(isset($_POST['username'])&&(!is_string($_POST['username'])||!preg_match('/^[A-Za-z0-9_.-]{3,64}$/D',$_POST['username'])))staffNotice('Username non valido',TWC_USERNAME_ERROR,false);else staffNotice('Operazione non riuscita','Verifica i dati e usa un codice MFA non ancora utilizzato.',false);auditEvent($pdo,'staff_provision','failure');$back();}
  $delivery='failed';
  try{$cfg=smtpLoad($dir);if(!$cfg)throw new RuntimeException('smtp missing');smtpSendText($cfg,$email,'Attivazione account', "Invito personale valido 24 ore.\n".$url."\nNon inoltrare il messaggio.");$delivery='accepted';}catch(Throwable $ex){}
  $q=$pdo->prepare("UPDATE twc_account_invites SET delivery=?,expires_at=IF(?='accepted',expires_at,UTC_TIMESTAMP()) WHERE account_id=? AND token_hash=?");$q->execute([$delivery,$delivery,$id,hash('sha256',substr($url,-64))]);
