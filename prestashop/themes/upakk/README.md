@@ -10,17 +10,16 @@ Tema figlio per PrestaShop 9.1+ con Hummingbird come genitore. Cambia solo march
 | `templates/_partials/helpers.tpl` | `renderLogo` usa il master `upakk-logo.svg` (non il logo caricato da Back Office). |
 | `templates/_partials/head.tpl` | Favicon SVG dal master, apple-touch-icon, theme-color Paper. |
 | `assets/css/tokens.css` | Copia identica di `src/styles/tokens.css` (controllata da `npm run check:brand`). |
-| `assets/css/upakk.css` | Variabili Bootstrap 5.3 → token uPakk, H1–H4 in Myriad, PackCard, checkout, SizeSelector, FillMeter, riepilogo. |
-| `assets/css/fonts-myriad.css` | Da completare al deploy: kit Adobe Fonts **oppure** woff2 con licenza webfont. Il font non è nel repository. |
-| `assets/fonts/` | Plus Jakarta Sans e Fraunces (SIL OFL, licenze incluse). |
+| `assets/css/upakk.css` | Variabili Bootstrap 5.3 → token uPakk, H1–H4 in Roboto, PackCard, checkout, SizeSelector, FillMeter, riepilogo. |
+| `assets/fonts/` | Roboto, Plus Jakarta Sans e Fraunces (SIL OFL, licenze incluse), serviti in locale. |
 | `assets/js/upakk.js` | FillMeter (soglie 80/100%) e SizeSelector accessibile. Nessun prezzo o capacità nel codice. |
 
 ## Installazione (staging)
 
 1. Hummingbird compatibile con la versione di PrestaShop installata deve essere presente in `/themes/hummingbird`.
-2. Copiare questa cartella in `/themes/upakk`, completare `assets/css/fonts-myriad.css`.
+2. Copiare questa cartella in `/themes/upakk`.
 3. Back Office → Aspetto → Tema e logo: attivare **uPakk**. Svuotare la cache.
-4. Verificare in staging: header con logo master, titoli in Myriad (DevTools → Computed → font), pulsanti Peperoncino, focus Mare, schede prodotto, checkout. Da verificare in particolare che con `use_parent_assets: true` gli asset dichiarati vengano serviti dalla cartella del figlio.
+4. Verificare in staging: header con logo master, titoli in Roboto (DevTools → Computed → font), pulsanti Peperoncino, focus Mare, schede prodotto, checkout. Da verificare in particolare che con `use_parent_assets: true` gli asset dichiarati vengano serviti dalla cartella del figlio.
 
 ## Configuratore
 

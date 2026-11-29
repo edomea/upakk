@@ -18,10 +18,6 @@ assets:
   use_parent_assets: true
   css:
     all:
-      - id: upakk-fonts
-        path: assets/css/fonts-myriad.css
-        media: all
-        priority: 150
       - id: upakk-tokens
         path: assets/css/tokens.css
         media: all

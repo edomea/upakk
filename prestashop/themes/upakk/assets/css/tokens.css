@@ -84,16 +84,12 @@
 
   /*
    * Tipografia.
-   * --font-heading: Myriad Variable Concept per H1–H4 (decisione del titolare, 29/11/2026).
-   *   Il font è proprietario Adobe: va caricato da kit Adobe Fonts (PUBLIC_ADOBE_FONTS_KIT)
-   *   oppure da file self-hosted con licenza webfont. Il primo nome è quello usato dai kit
-   *   Adobe Fonts: verificarlo nel CSS del kit e, se diverso, aggiornare solo questa riga.
+   * --font-heading: Roboto per H1–H4 (decisione del titolare, 29/11/2026). Font SIL OFL, self-hosted.
    * --font-display: Fraunces, solo prezzi e numeri editoriali grandi.
    * --font-sans: Plus Jakarta Sans per testo, navigazione, form, pulsanti, backend.
    * Il lettering del logo è un tracciato SVG e non dipende da questi font.
    */
-  --font-heading: "myriad-variable-concept", "Myriad Variable Concept", "Myriad Variable", "Myriad Pro",
-    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Roboto Variable", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 

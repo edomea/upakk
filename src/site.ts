@@ -18,16 +18,6 @@ export const site = {
   checkoutApi: '/backend/shop/api.php'
 };
 
-// Font titoli Myriad Variable Concept (proprietario Adobe): mai committato nel repository pubblico.
-// - PUBLIC_ADOBE_FONTS_KIT: ID del web project Adobe Fonts (es. "abc1def"), carica use.typekit.net/<id>.css
-// - PUBLIC_MYRIAD_SELFHOSTED=1: carica /fonts/myriad-variable-concept.woff2 depositato in fase di deploy con licenza webfont
-// Senza nessuno dei due i titoli usano i fallback dichiarati in tokens.css.
-const kit = import.meta.env.PUBLIC_ADOBE_FONTS_KIT || '';
-export const fonts = {
-  adobeKit: /^[a-z0-9]{5,12}$/.test(kit) ? kit : '',
-  myriadSelfHosted: import.meta.env.PUBLIC_MYRIAD_SELFHOSTED === '1'
-};
-
 export type Pack = (typeof catalog.packs)[number];
 export const packs: Pack[] = catalog.packs;
 

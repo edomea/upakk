@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site, env, fonts, whatsappLink } from '../site';
+import { site, env, whatsappLink } from '../site';
 import { visibleCampaigns } from '../social/visibility';
 interface Props {
   title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean;
@@ -37,11 +37,6 @@ const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
 <meta name="theme-color" content="#FAF6EF" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-{fonts.adobeKit && <link rel="preconnect" href="https://use.typekit.net" crossorigin />}
-{fonts.adobeKit && <link rel="stylesheet" href={`https://use.typekit.net/${fonts.adobeKit}.css`} />}
-{fonts.myriadSelfHosted && (
-  <style is:inline set:html={`@font-face{font-family:"Myriad Variable Concept";src:url("/fonts/myriad-variable-concept.woff2") format("woff2-variations"),url("/fonts/myriad-variable-concept.woff2") format("woff2");font-weight:100 900;font-stretch:75% 125%;font-display:swap;}`} />
-)}
 <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
 </head>
 <body>

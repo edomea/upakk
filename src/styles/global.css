@@ -1,6 +1,7 @@
 /* uPakk — stili globali della vetrina Astro. Solo token da tokens.css, classi condivise up-*. */
 @import '@fontsource-variable/plus-jakarta-sans/index.css';
 @import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/roboto/wght.css';
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -19,7 +20,7 @@ a { color: var(--peperoncino-ink); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--mare); outline-offset: 2px; }
 
-/* Intestazioni: Myriad Variable Concept su H1–H4 (decisione del titolare). */
+/* Intestazioni: Roboto su H1–H4 (decisione del titolare). */
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
   color: var(--ink);
