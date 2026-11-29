@@ -1,0 +1,13 @@
+{
+  "name": "uPakk",
+  "short_name": "uPakk",
+  "icons": [
+    { "src": "/brand/upakk-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/upakk-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/brand/upakk-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "theme_color": "#FAF6EF",
+  "background_color": "#FAF6EF",
+  "display": "browser",
+  "start_url": "/"
+}
