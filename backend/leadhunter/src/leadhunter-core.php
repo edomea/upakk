@@ -33,7 +33,8 @@ function lhCommunityVocab(): array
         'kind' => ['ricerca' => 'Ricerca da fare', 'gruppo' => 'Gruppo', 'pagina' => 'Pagina', 'ente' => 'Ente / associazione'],
         'platform' => ['facebook_group' => 'Gruppo Facebook', 'facebook_page' => 'Pagina Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok',
             'whatsapp_community' => 'Community WhatsApp', 'association' => 'Associazione / ente', 'forum' => 'Forum', 'other' => 'Altro'],
-        'audience' => ['italiani_estero' => 'Italiani all\'estero', 'calabresi_estero' => 'Calabresi all\'estero', 'appassionati_cucina' => 'Appassionati di cucina italiana'],
+        'audience' => ['italiani_estero' => 'Italiani all\'estero', 'calabresi_estero' => 'Calabresi all\'estero', 'appassionati_cucina' => 'Appassionati di cucina italiana',
+            'polacchi_italia' => 'Polacchi in Italia', 'calabresi_fuori_regione' => 'Calabresi fuori regione'],
         'promo_policy' => ['sconosciuta' => 'Da leggere', 'vietata' => 'Promozione vietata', 'solo_admin' => 'Solo con permesso admin',
             'giorno_dedicato' => 'Solo nel giorno dedicato', 'consentita' => 'Consentita'],
         'status' => ['da_verificare' => 'Da verificare', 'da_iscriversi' => 'Da iscriversi', 'in_attesa' => 'Iscrizione in attesa',
@@ -253,7 +254,7 @@ function lhPercent(float $v): string
     return ($p > 0 ? '+' : '') . $p . '%';
 }
 
-/** @return array<string,array{visits:int,orders:int,period:string}> esiti per community (utm_content), da results.json */
+/** @return array<string,array{visits:int,orders:?int,period:string}> esiti per community da results.json (ordini null finché il backend non li attribuisce) */
 function lhLoadResults(string $privateDir): array
 {
     $path = $privateDir . '/results.json';
@@ -263,7 +264,7 @@ function lhLoadResults(string $privateDir): array
     $out = [];
     foreach ($r['communities'] ?? [] as $id => $row) {
         if (!lhSlug($id) || !is_array($row)) continue;
-        $out[$id] = ['visits' => max(0, (int)($row['visits'] ?? 0)), 'orders' => max(0, (int)($row['orders'] ?? 0)), 'period' => (string)($r['period'] ?? '')];
+        $out[$id] = ['visits' => max(0, (int)($row['visits'] ?? 0)), 'orders' => isset($row['orders']) ? max(0, (int)$row['orders']) : null, 'period' => mb_substr((string)($r['period'] ?? ''), 0, 60, 'UTF-8')];
     }
     return $out;
 }
@@ -285,7 +286,7 @@ function lhFilterCommunities(array $communities, array $f): array
         && ($f['audience'] === '' || $c['audience'] === $f['audience'])));
 }
 
-/** Link tracciato per un post in una community: l'esito torna da Matomo tramite utm_content. */
+/** Link tracciato per un post in una community. utm_term porta l'id nel report Campagne di Matomo (parola chiave), utm_content per gli altri strumenti. */
 function lhUtmLink(string $origin, string $platform, string $campaign, string $communityId, string $path = '/'): string
 {
     $source = match ($platform) {
@@ -293,7 +294,7 @@ function lhUtmLink(string $origin, string $platform, string $campaign, string $c
         'whatsapp_community' => 'whatsapp', default => 'community',
     };
     return rtrim($origin, '/') . $path . '?' . http_build_query(['utm_source' => $source, 'utm_medium' => 'community',
-        'utm_campaign' => $campaign, 'utm_content' => $communityId], '', '&', PHP_QUERY_RFC3986);
+        'utm_campaign' => $campaign, 'utm_term' => $communityId, 'utm_content' => $communityId], '', '&', PHP_QUERY_RFC3986);
 }
 
 /** Tutto ciò che serve alla pagina; gli errori diventano messaggi, mai pagine bianche. */

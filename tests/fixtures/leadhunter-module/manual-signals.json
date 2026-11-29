@@ -1,0 +1,5 @@
+{
+  "schema": "upakk.leadhunter.manual/1",
+  "note": "Segnali inseriti a mano: TikTok Creative Center non ha un'API pubblica e il suo scraping non è consentito. Una riga per tendenza osservata, massimo 14 giorni fa. Solo temi e hashtag, mai nomi di persone.",
+  "signals": []
+}

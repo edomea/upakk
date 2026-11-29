@@ -8,7 +8,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const MODULE = join(ROOT, 'backend', 'leadhunter');
+// LH_MODULE_DIR: solo per i test (configurazione di prova in tests/fixtures/leadhunter-module).
+const MODULE = process.env.LH_MODULE_DIR || join(ROOT, 'backend', 'leadhunter');
 const UA = 'uPakk-LeadHunter/0.1 (+https://github.com/edomea/upakk)';
 const GRAPH = 'https://graph.facebook.com/v25.0';
 

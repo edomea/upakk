@@ -24,6 +24,7 @@ jobs:
     environment: cpanel-upakk
     env:
       TARGET: ${{ inputs.environment || 'staging' }}
+      MATOMO_ON: ${{ secrets.MATOMO_TOKEN != '' && vars.PUBLIC_MATOMO_URL != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,3 +60,17 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: bash scripts/leadhunter/cpanel-publish.sh "$TARGET" out/radar.json
+      - name: Esiti per community (Matomo, mai come artifact)
+        if: env.MATOMO_ON == 'true'
+        env:
+          MATOMO_URL: ${{ vars.PUBLIC_MATOMO_URL }}
+          MATOMO_SITE_ID: ${{ vars.PUBLIC_MATOMO_SITE_ID }}
+          MATOMO_TOKEN: ${{ secrets.MATOMO_TOKEN }}
+        run: node scripts/leadhunter/collect-results.mjs --out private/results.json
+      - name: Pubblicazione esiti nella cartella privata
+        if: env.MATOMO_ON == 'true'
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: bash scripts/leadhunter/cpanel-publish.sh "$TARGET" private/results.json

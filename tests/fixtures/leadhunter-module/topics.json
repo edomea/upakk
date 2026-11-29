@@ -1,0 +1,30 @@
+{
+  "schema": "upakk.leadhunter.topics/1",
+  "note": "Temi, non persone. it_wiki: titolo della voce su it.wikipedia (le altre lingue si ricavano dai collegamenti interlinguistici). queries: ricerche YouTube per lingua. hashtags: massimo 25 in tutto (limite Instagram: 30 hashtag unici ogni 7 giorni).",
+  "topics": [
+    { "id": "nduja", "label": "'Nduja", "it_wiki": "'Nduja", "packs": ["dispensa-di-calabria", "settimana-calabrese"],
+      "queries": { "fr": "nduja", "nl": "nduja", "de": "nduja", "es": "nduja", "pl": "nduja" }, "hashtags": ["nduja"] },
+    { "id": "cipolla-tropea", "label": "Cipolla di Tropea", "it_wiki": "Cipolla rossa di Tropea", "packs": ["dispensa-di-calabria"],
+      "queries": { "fr": "oignon de Tropea", "nl": "Tropea ui", "de": "Tropea Zwiebel", "es": "cebolla de Tropea", "pl": "cebula z Tropei" }, "hashtags": ["cipolladitropea"] },
+    { "id": "peperoncino", "label": "Peperoncino calabrese", "it_wiki": "Peperoncino", "packs": ["dispensa-di-calabria"],
+      "queries": { "fr": "piment de Calabre", "nl": "Calabrische peper", "de": "kalabrische Chili", "es": "guindilla de Calabria", "pl": "papryczka kalabryjska" }, "hashtags": ["peperoncinocalabrese"] },
+    { "id": "caciocavallo", "label": "Caciocavallo", "it_wiki": "Caciocavallo", "packs": ["aperitivo-amici"],
+      "queries": { "fr": "caciocavallo", "nl": "caciocavallo", "de": "Caciocavallo", "es": "caciocavallo", "pl": "caciocavallo" }, "hashtags": ["caciocavallo"] },
+    { "id": "salumi-calabresi", "label": "Soppressata e salumi calabresi", "it_wiki": "Soppressata", "packs": ["aperitivo-amici"],
+      "queries": { "fr": "soppressata", "nl": "Italiaanse salami", "de": "Soppressata", "es": "embutidos italianos", "pl": "włoskie wędliny" }, "hashtags": ["soppressata", "salumiitaliani"] },
+    { "id": "bergamotto", "label": "Bergamotto", "it_wiki": "Citrus bergamia", "packs": ["dispensa-di-calabria"],
+      "queries": { "fr": "bergamote", "nl": "bergamot", "de": "Bergamotte", "es": "bergamota", "pl": "bergamotka" }, "hashtags": ["bergamotto"] },
+    { "id": "cucina-calabrese", "label": "Cucina calabrese", "it_wiki": "Cucina calabrese", "packs": ["settimana-calabrese"],
+      "queries": { "fr": "cuisine calabraise", "nl": "Calabrische keuken", "de": "kalabrische Küche", "es": "cocina calabresa", "pl": "kuchnia kalabryjska" }, "hashtags": ["cucinacalabrese", "calabria"] },
+    { "id": "pasta-fatta-in-casa", "label": "Pasta fatta in casa", "it_wiki": "Pasta fresca", "packs": ["settimana-calabrese", "domenica-in-famiglia"],
+      "queries": { "fr": "pâtes fraîches maison", "nl": "verse pasta maken", "de": "Pasta selber machen", "es": "pasta casera", "pl": "domowy makaron" }, "hashtags": ["pastafattaincasa", "freshpasta"] },
+    { "id": "pranzo-domenica", "label": "Pranzo della domenica", "it_wiki": null, "packs": ["domenica-in-famiglia"],
+      "queries": { "fr": "repas du dimanche italien", "nl": "Italiaanse zondagslunch", "de": "italienisches Sonntagsessen", "es": "comida del domingo italiana", "pl": "włoski obiad niedzielny" }, "hashtags": ["pranzodelladomenica"] },
+    { "id": "aperitivo", "label": "Aperitivo italiano", "it_wiki": "Aperitivo", "packs": ["aperitivo-amici"],
+      "queries": { "fr": "apéritif italien", "nl": "Italiaans aperitief", "de": "Aperitivo italienisch", "es": "aperitivo italiano", "pl": "włoskie aperitivo" }, "hashtags": ["aperitivoitaliano"] },
+    { "id": "ricette-italiane", "label": "Ricette italiane", "it_wiki": "Cucina italiana", "packs": ["settimana-calabrese"],
+      "queries": { "fr": "recettes italiennes", "nl": "Italiaanse recepten", "de": "italienische Rezepte", "es": "recetas italianas", "pl": "włoskie przepisy" }, "hashtags": ["cucinaitaliana", "italianfood"] },
+    { "id": "box-ricette", "label": "Box con ricette e ingredienti", "it_wiki": null, "packs": ["settimana-calabrese"],
+      "queries": { "fr": "box repas à cuisiner", "nl": "maaltijdbox", "de": "Kochbox", "es": "caja de recetas para cocinar", "pl": "box z przepisami" }, "hashtags": ["mealkit"] }
+  ]
+}
