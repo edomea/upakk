@@ -10,9 +10,8 @@
 
 1. **Core (regia)** — Trasys Web Core: accessi, ruoli, MFA, SMTP, backup, plugin, in futuro SEO/analytics. Copiato da Fotovoltaico Pro e reso parametrico (`backend/site.php` + `backend/site-config.php`).
 2. **Frontend Astro** — sito, pagine pacco, blog ("Racconti"), contenuti da riversare sui social. Ogni articolo ha un campo `social` per il testo di condivisione.
-3. **Shop** — per l'MVP è un modulo nativo del Core (`backend/commerce/`). PrestaShop resta un'opzione per la fase del configuratore di pacchi personalizzati: si valuterà quando servirà l'anagrafica prodotti con dimensioni.
+3. **Shop** — e-commerce proprietario integrato con Astro: pagine e checkout generati da Astro, ordini, pagamenti PayPal e regole nel modulo del Core (`backend/commerce/`, `backend/shop/`). Anche il configuratore di pacchi personalizzati sarà costruito qui (componenti `FillMeter` e `SizeSelector` già pronti); PrestaShop non è più previsto per questo progetto (decisione del titolare, 29/11/2026).
 4. **Social Studio e connettore social** — la redazione compone le campagne in `/studio/` (landing + varianti per canale); distribuzione manuale assistita, connettore PHP in dry-run. Vedi `docs/social-tool.md`.
-5. **Tema PrestaShop** — child di Hummingbird in `prestashop/themes/upakk/`, stessi token e componenti `up-*` della vetrina.
 
 ## Perimetro del primo test
 

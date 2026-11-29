@@ -14,7 +14,7 @@ Costruito sul **Trasys Web Core** (implementazione di riferimento: Fotovoltaico 
 | Catalogo pacchi (unica fonte di prezzi) | JSON | `backend/commerce/catalog.json` |
 | Social Studio (campagne redazione) e landing campagne | Astro | `src/pages/studio/`, `src/pages/campagne/`, `src/social/` |
 | Connettore social (validazione + piano in dry-run) | PHP | `backend/social/` |
-| Tema shop PrestaShop 9 (child di Hummingbird) | Smarty/CSS/JS | `prestashop/themes/upakk/` |
+| Componenti del configuratore (FillMeter, scelta misura) | Astro/JS | `src/components/`, `src/lib/fillmeter.js` |
 | Marchio e token condivisi | SVG master, CSS | `brand/`, `public/brand/`, `src/styles/tokens.css` |
 
 ## Sviluppo

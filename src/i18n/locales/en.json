@@ -82,8 +82,6 @@
       "home.builderSizes": "640c9583318e",
       "home.builderPreviewLabel": "a1c40591d400",
       "home.builderBadge": "79a87a30f488",
-      "home.meterLabel": "b145c635dbda",
-      "home.meterOk": "37d0e6cb69de",
       "home.builderNote": "3b621dbb83f7",
       "home.storiesEyebrow": "2c987d3df717",
       "home.storiesTitle": "8bc74c209420",
@@ -181,6 +179,12 @@
       "notFound.h1": "938f3080b279",
       "notFound.lead": "bdbaf09c3937",
       "notFound.cta": "2fed9aafae33",
+      "configurator.label": "b145c635dbda",
+      "configurator.sizes": "0690d7a44d6a",
+      "configurator.ok": "37d0e6cb69de",
+      "configurator.warn": "549823fb0001",
+      "configurator.over": "f299e611382e",
+      "configurator.value": "adfc69fde098",
       "catalog.settimana-calabrese.name": "142de55217d9",
       "catalog.settimana-calabrese.short": "fd65a024ea9f",
       "catalog.settimana-calabrese.items_label": "3c59034ac224",
@@ -309,8 +313,6 @@
     "builderSizes": "Box sizes (preview)",
     "builderPreviewLabel": "Illustrative preview, not a quote",
     "builderBadge": "Preview, not real data",
-    "meterLabel": "Space in the box",
-    "meterOk": "There's still room: keep adding.",
     "builderNote": "Capacity, prices and shipping costs will come from the shop's rules, not from this page.",
     "storiesEyebrow": "Recipes and stories",
     "storiesTitle": "A story inside every box",
@@ -540,5 +542,13 @@
         "Preserves and jams"
       ]
     }
+  },
+  "configurator": {
+    "label": "Space in the box",
+    "sizes": "Box size",
+    "ok": "There's still room: keep adding.",
+    "warn": "Almost full: little room left in this box.",
+    "over": "Beyond XL: your order will be split into {n} boxes. You can keep adding.",
+    "value": "{f}% of the space"
   }
 }

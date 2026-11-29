@@ -8,7 +8,7 @@ Riferimenti: handover UI/UX 1.0 e manuale visivo del 29/11/2026. In caso di conf
 |---|---|---|
 | Logo | Master `upakk-logo.svg` e `upakk-icon.svg` copiati byte per byte (hash in `brand/ASSETS-SHA256.txt`, verificati da `npm run check:brand`). Usati come `<img>` esterni, proporzioni native. Favicon = icona master; apple-touch-icon, icone PWA e immagine OG sono render raster del master su Paper, senza ridisegno. | Handover §2 |
 | Nome | "uPakk" in tutti i testi visibili. | Handover §2 |
-| Palette | Sei colori vincolanti + token semantici in `src/styles/tokens.css`, copia identica nel tema PrestaShop. | Handover §3 |
+| Palette | Sei colori vincolanti + token semantici in `src/styles/tokens.css`, unica fonte per vetrina ed e-commerce. | Handover §3 |
 | Titoli H1–H4 | **Roboto** variabile, self-hosted, SIL OFL (decisione del titolare del 29/11/2026: prima Myriad Variable Concept, poi sostituito da Roboto). Sostituisce Fraunces sui titoli. | Titolare |
 | Prezzi | Fraunces, numeri tabulari. | Handover §4 |
 | Testo, UI, form | Plus Jakarta Sans, self-hosted (OFL). Archivo rimosso. | Handover §4 |

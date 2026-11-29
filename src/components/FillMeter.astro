@@ -1,0 +1,18 @@
+---
+// FillMeter del configuratore: stato e messaggi calcolati da src/lib/fillmeter.js (stesse soglie lato client).
+import { type Lang, DEFAULT_LANG, dict } from '../i18n/config';
+import { meterState, meterMessage } from '../lib/fillmeter.js';
+interface Props { fill: number; packs?: number; lang?: Lang; id?: string }
+const { fill, packs = 1, lang = DEFAULT_LANG, id } = Astro.props;
+const c = dict(lang).configurator;
+const f = Math.max(0, Math.round(fill));
+const state = meterState(f);
+---
+<div class="up-meter" data-up-meter id={id} data-state={state} data-fill={f} data-packs={packs}
+  data-msg-ok={c.ok} data-msg-warn={c.warn} data-msg-over={c.over} data-msg-value={c.value}>
+  <div class="up-meter-head"><span>{c.label}</span><span class="up-tabular" data-up-meter-value>{f}%</span></div>
+  <div class="up-meter-track" role="meter" aria-label={c.label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.min(f, 100)} aria-valuetext={c.value.replace('{f}', String(f))}>
+    <div class="up-meter-fill" style={`width:${Math.min(f, 100)}%`}></div>
+  </div>
+  <p class="up-meter-msg" aria-live="polite">{meterMessage(state, packs, c)}</p>
+</div>

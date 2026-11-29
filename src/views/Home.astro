@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PackCard from '../components/PackCard.astro';
 import Icon from '../components/Icon.astro';
+import FillMeter from '../components/FillMeter.astro';
+import SizeSelector from '../components/SizeSelector.astro';
 import { getCollection } from 'astro:content';
 import { packs, whatsappLink, site, shipTo, env } from '../site';
 import { type Lang, dict, fmt, href, alternates, countryName, listIn, dateIn, packText } from '../i18n/config';
@@ -67,19 +69,11 @@ const icons = ['box', 'locker', 'recipe'] as const;
         <p class="up-eyebrow">{h.builderEyebrow}</p>
         <h2 id="config-title">{h.builderTitle}</h2>
         <p>{h.builderText}</p>
-        <div class="up-sizes" role="radiogroup" aria-label={h.builderSizes}>
-          <span class="up-size" role="radio" aria-checked="false" aria-disabled="true">Regular</span>
-          <span class="up-size" role="radio" aria-checked="false" aria-disabled="true">Medium</span>
-          <span class="up-size" role="radio" aria-checked="true" aria-disabled="true">XL</span>
-        </div>
+        <SizeSelector lang={lang} disabled label={h.builderSizes} />
       </div>
       <div class="builder-sum" aria-label={h.builderPreviewLabel}>
         <p class="up-badge up-badge-info">{h.builderBadge}</p>
-        <div class="up-meter" data-state="ok">
-          <div class="up-meter-head"><span>{h.meterLabel}</span><span class="up-tabular">62%</span></div>
-          <div class="up-meter-track"><div class="up-meter-fill" style="width:62%"></div></div>
-          <p class="up-meter-msg">{h.meterOk}</p>
-        </div>
+        <FillMeter fill={62} lang={lang} />
         <p class="note">{h.builderNote}</p>
       </div>
     </div>

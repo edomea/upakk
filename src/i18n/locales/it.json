@@ -1,5 +1,9 @@
 {
-  "_meta": { "lang": "it", "source": true, "reviewed": true },
+  "_meta": {
+    "lang": "it",
+    "source": true,
+    "reviewed": true
+  },
   "chrome": {
     "skip": "Vai al contenuto",
     "envBanner": "Ambiente di prova: ordini e pagamenti in modalità sandbox, nessun addebito reale.",
@@ -7,11 +11,22 @@
     "menu": "Menu",
     "navMain": "Principale",
     "navInfo": "Informazioni",
-    "nav": { "packs": "I pacchi", "how": "Come funziona", "blog": "Ricette e racconti", "campaigns": "Campagne" },
+    "nav": {
+      "packs": "I pacchi",
+      "how": "Come funziona",
+      "blog": "Ricette e racconti",
+      "campaigns": "Campagne"
+    },
     "whatsappOrder": "Ordina su WhatsApp",
     "language": "Lingua",
     "footerAbout": "Pacchi gastronomici di piccoli produttori calabresi. Preparati a {origin}.",
-    "footer": { "packs": "I pacchi", "shipping": "Spedizione e ritiro", "terms": "Condizioni di vendita", "privacy": "Privacy e cookie", "cookieReopen": "Riapri informativa cookie" },
+    "footer": {
+      "packs": "I pacchi",
+      "shipping": "Spedizione e ritiro",
+      "terms": "Condizioni di vendita",
+      "privacy": "Privacy e cookie",
+      "cookieReopen": "Riapri informativa cookie"
+    },
     "machineNote": "",
     "cookie": {
       "title": "Cookie e privacy",
@@ -58,18 +73,35 @@
     "ctaWhatsapp": "Chiedi su WhatsApp",
     "waText": "Ciao {brand}, vorrei informazioni sui pacchi.",
     "trustLabel": "In breve",
-    "trust": ["Spedizione inclusa nel prezzo", "Ritiro in locker InPost", "Pagamento con PayPal"],
+    "trust": [
+      "Spedizione inclusa nel prezzo",
+      "Ritiro in locker InPost",
+      "Pagamento con PayPal"
+    ],
     "heroAlt": "Illustrazione di un pacco kraft con nastro rosso e cartellino ricetta",
-    "strip": ["Spedizione inclusa in {countries}", "Da locker a locker", "Piccoli produttori calabresi"],
+    "strip": [
+      "Spedizione inclusa in {countries}",
+      "Da locker a locker",
+      "Piccoli produttori calabresi"
+    ],
     "packsEyebrow": "I pacchi pronti",
     "packsTitle": "Scegli il tuo pacco",
     "packsAll": "Tutti i pacchi",
     "howEyebrow": "Come funziona",
     "howTitle": "Dal pacco alla tavola",
     "steps": [
-      { "h": "Scegli il pacco", "p": "Ordini sul sito e paghi con PayPal, oppure ci scrivi su WhatsApp." },
-      { "h": "Lo ritiri al locker", "p": "Lo prepariamo a Cirò Marina e viaggia con InPost fino al locker che hai indicato." },
-      { "h": "Cucini a casa tua", "p": "Ingredienti e allergeni sono indicati su ogni prodotto; le ricette sono spiegate passo per passo." }
+      {
+        "h": "Scegli il pacco",
+        "p": "Ordini sul sito e paghi con PayPal, oppure ci scrivi su WhatsApp."
+      },
+      {
+        "h": "Lo ritiri al locker",
+        "p": "Lo prepariamo a Cirò Marina e viaggia con InPost fino al locker che hai indicato."
+      },
+      {
+        "h": "Cucini a casa tua",
+        "p": "Ingredienti e allergeni sono indicati su ogni prodotto; le ricette sono spiegate passo per passo."
+      }
     ],
     "howLink": "Tempi, paesi serviti e ritiro",
     "builderEyebrow": "Configuratore · in arrivo",
@@ -78,8 +110,6 @@
     "builderSizes": "Misure del pacco (anteprima)",
     "builderPreviewLabel": "Anteprima illustrativa, non un preventivo",
     "builderBadge": "Anteprima, dati non reali",
-    "meterLabel": "Spazio nel pacco",
-    "meterOk": "C'è ancora spazio: aggiungi pure.",
     "builderNote": "Capacità, prezzi e costi di spedizione arriveranno dalle regole del negozio, non da questa pagina.",
     "storiesEyebrow": "Ricette e racconti",
     "storiesTitle": "Dentro ogni pacco, una storia",
@@ -105,10 +135,30 @@
     "h1": "Come funziona",
     "lead": "Spediamo da Cirò Marina, in Calabria, con il servizio InPost locker-to-locker.",
     "sections": [
-      { "h": "Paesi serviti", "p": ["Per ora consegniamo in {countries}. Altri paesi arriveranno più avanti."] },
-      { "h": "Ordine e pagamento", "p": ["Paghi con PayPal, anche con carta, senza registrarti sul sito. Se preferisci, puoi ordinare scrivendoci su WhatsApp: ti mandiamo noi il link di pagamento."] },
-      { "h": "Preparazione e ritiro", "p": ["Prepariamo il pacco nel nostro negozio, che è punto di spedizione convenzionato. Quando il pacco arriva al locker che hai scelto ricevi un messaggio con il codice per aprirlo."] },
-      { "h": "Tempi di consegna", "p": ["Stiamo misurando i tempi reali per ciascun paese: li pubblicheremo qui prima dell'apertura delle vendite."] }
+      {
+        "h": "Paesi serviti",
+        "p": [
+          "Per ora consegniamo in {countries}. Altri paesi arriveranno più avanti."
+        ]
+      },
+      {
+        "h": "Ordine e pagamento",
+        "p": [
+          "Paghi con PayPal, anche con carta, senza registrarti sul sito. Se preferisci, puoi ordinare scrivendoci su WhatsApp: ti mandiamo noi il link di pagamento."
+        ]
+      },
+      {
+        "h": "Preparazione e ritiro",
+        "p": [
+          "Prepariamo il pacco nel nostro negozio, che è punto di spedizione convenzionato. Quando il pacco arriva al locker che hai scelto ricevi un messaggio con il codice per aprirlo."
+        ]
+      },
+      {
+        "h": "Tempi di consegna",
+        "p": [
+          "Stiamo misurando i tempi reali per ciascun paese: li pubblicheremo qui prima dell'apertura delle vendite."
+        ]
+      }
     ]
   },
   "privacy": {
@@ -117,12 +167,43 @@
     "h1": "Informativa privacy e cookie",
     "draft": "Bozza da validare prima della produzione",
     "sections": [
-      { "h": "Titolare del trattamento", "p": ["{owner}, {address}. Email: {email}."] },
-      { "h": "Dati che trattiamo e perché", "p": ["Per gestire l'ordine e la spedizione trattiamo locker di consegna, numero di cellulare, nome ed email ricevuti da PayPal e i dati dell'ordine. Base giuridica: esecuzione del contratto (art. 6.1.b GDPR) e obblighi fiscali (art. 6.1.c).", "I dati della carta o del conto restano a PayPal: non li riceviamo e non li conserviamo."] },
-      { "h": "A chi li comunichiamo", "p": ["PayPal per il pagamento, InPost per la consegna, il consulente fiscale per gli adempimenti obbligatori. Se ci scrivi su WhatsApp o sui social, i messaggi passano anche da Meta o TikTok secondo le loro condizioni."] },
-      { "h": "Per quanto tempo", "p": ["Dati degli ordini: 10 anni per obblighi fiscali. Dati di assistenza: fino alla chiusura della richiesta e per il tempo necessario a eventuali contestazioni."] },
-      { "h": "Cookie", "p": ["Il sito usa solo strumenti tecnici necessari, compresa la memorizzazione della chiusura dell'avviso cookie. Non sono attivi cookie di analisi o pubblicitari. Se li introdurremo, chiederemo prima il tuo consenso."] },
-      { "h": "I tuoi diritti", "p": ["Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento scrivendo a {email}. Puoi proporre reclamo al Garante per la protezione dei dati personali."] }
+      {
+        "h": "Titolare del trattamento",
+        "p": [
+          "{owner}, {address}. Email: {email}."
+        ]
+      },
+      {
+        "h": "Dati che trattiamo e perché",
+        "p": [
+          "Per gestire l'ordine e la spedizione trattiamo locker di consegna, numero di cellulare, nome ed email ricevuti da PayPal e i dati dell'ordine. Base giuridica: esecuzione del contratto (art. 6.1.b GDPR) e obblighi fiscali (art. 6.1.c).",
+          "I dati della carta o del conto restano a PayPal: non li riceviamo e non li conserviamo."
+        ]
+      },
+      {
+        "h": "A chi li comunichiamo",
+        "p": [
+          "PayPal per il pagamento, InPost per la consegna, il consulente fiscale per gli adempimenti obbligatori. Se ci scrivi su WhatsApp o sui social, i messaggi passano anche da Meta o TikTok secondo le loro condizioni."
+        ]
+      },
+      {
+        "h": "Per quanto tempo",
+        "p": [
+          "Dati degli ordini: 10 anni per obblighi fiscali. Dati di assistenza: fino alla chiusura della richiesta e per il tempo necessario a eventuali contestazioni."
+        ]
+      },
+      {
+        "h": "Cookie",
+        "p": [
+          "Il sito usa solo strumenti tecnici necessari, compresa la memorizzazione della chiusura dell'avviso cookie. Non sono attivi cookie di analisi o pubblicitari. Se li introdurremo, chiederemo prima il tuo consenso."
+        ]
+      },
+      {
+        "h": "I tuoi diritti",
+        "p": [
+          "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento scrivendo a {email}. Puoi proporre reclamo al Garante per la protezione dei dati personali."
+        ]
+      }
     ]
   },
   "terms": {
@@ -131,11 +212,36 @@
     "h1": "Condizioni di vendita",
     "draft": "Bozza da far validare a un legale prima della produzione",
     "sections": [
-      { "h": "Venditore", "p": ["{owner}, {address}. Email {email}."] },
-      { "h": "Prezzi e pagamento", "p": ["I prezzi sono in euro, IVA inclusa, e comprendono la spedizione nei paesi indicati. Il pagamento avviene tramite PayPal."] },
-      { "h": "Consegna", "p": ["Consegna al locker InPost indicato nell'ordine. Il pacco va ritirato entro i tempi indicati nel messaggio di InPost."] },
-      { "h": "Diritto di recesso", "p": ["Per i prodotti alimentari deperibili o sigillati e aperti il recesso può essere escluso (art. 59 Codice del Consumo). Il testo definitivo indicherà quali prodotti rientrano nelle eccezioni e come esercitare il recesso per gli altri."] },
-      { "h": "Problemi con il pacco", "p": ["Se il pacco arriva danneggiato o incompleto, scrivici entro 48 ore dal ritiro con una foto: rimediamo con un rimborso o una nuova spedizione."] }
+      {
+        "h": "Venditore",
+        "p": [
+          "{owner}, {address}. Email {email}."
+        ]
+      },
+      {
+        "h": "Prezzi e pagamento",
+        "p": [
+          "I prezzi sono in euro, IVA inclusa, e comprendono la spedizione nei paesi indicati. Il pagamento avviene tramite PayPal."
+        ]
+      },
+      {
+        "h": "Consegna",
+        "p": [
+          "Consegna al locker InPost indicato nell'ordine. Il pacco va ritirato entro i tempi indicati nel messaggio di InPost."
+        ]
+      },
+      {
+        "h": "Diritto di recesso",
+        "p": [
+          "Per i prodotti alimentari deperibili o sigillati e aperti il recesso può essere escluso (art. 59 Codice del Consumo). Il testo definitivo indicherà quali prodotti rientrano nelle eccezioni e come esercitare il recesso per gli altri."
+        ]
+      },
+      {
+        "h": "Problemi con il pacco",
+        "p": [
+          "Se il pacco arriva danneggiato o incompleto, scrivici entro 48 ore dal ritiro con una foto: rimediamo con un rimborso o una nuova spedizione."
+        ]
+      }
     ],
     "legalNote": ""
   },
@@ -156,7 +262,13 @@
     "h1": "Le proposte del momento",
     "empty": "Nessuna campagna attiva in questo momento. Intanto puoi <a href=\"{packs}\">scegliere un pacco</a>.",
     "example": "Esempio, non pubblicare",
-    "status": { "bozza": "Bozza", "in_revisione": "In revisione", "approvata": "Approvata", "pubblicata": "Pubblicata", "ritirata": "Ritirata" },
+    "status": {
+      "bozza": "Bozza",
+      "in_revisione": "In revisione",
+      "approvata": "Approvata",
+      "pubblicata": "Pubblicata",
+      "ritirata": "Ritirata"
+    },
     "share": "Condividi",
     "shareWhatsapp": "Invia su WhatsApp",
     "shareFacebook": "Condividi su Facebook",
@@ -181,5 +293,13 @@
     "h1": "Questo pacco non è mai partito.",
     "lead": "La pagina che cerchi non esiste o è stata spostata.",
     "cta": "Guarda i pacchi"
+  },
+  "configurator": {
+    "label": "Spazio nel pacco",
+    "sizes": "Misura del pacco",
+    "ok": "C'è ancora spazio: aggiungi pure.",
+    "warn": "Quasi pieno: resta poco spazio in questo pacco.",
+    "over": "Oltre l'XL: l'ordine si divide in {n} pacchi. Puoi continuare ad aggiungere.",
+    "value": "{f}% dello spazio"
   }
 }
