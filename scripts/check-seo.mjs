@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const prod = process.env.PUBLIC_DEPLOY_ENV === 'production';
 const pages = ['index.html', 'pacchi/index.html', 'pacchi/settimana-calabrese/index.html', 'come-funziona/index.html', 'privacy/index.html',
-  'en/index.html', 'es/paquetes/index.html', 'fr/colis/settimana-calabrese/index.html', 'pl/paczki/settimana-calabrese/index.html', 'pl/jak-to-dziala/index.html'];
+  'en/index.html', 'es/paquetes/index.html', 'fr/colis/settimana-calabrese/index.html', 'pl/paczki/settimana-calabrese/index.html', 'pl/jak-to-dziala/index.html',
+  'punti-di-ritiro/index.html', 'pl/punkty-odbioru/index.html', 'es/puntos-de-recogida/index.html'];
 for (const page of pages) {
   const html = await readFile('dist/' + page, 'utf8');
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, page + ' h1');
@@ -22,6 +23,9 @@ for (const p of ['en/order/thank-you', 'es/pedido/gracias', 'fr/commande/merci',
 const pack = await readFile('dist/pacchi/settimana-calabrese/index.html', 'utf8');
 assert.ok(pack.includes('"@type":"Product"') && pack.includes('"price":"100.00"'), 'Product JSON-LD');
 assert.ok(pack.includes('action="/backend/shop/api.php?action=create"'), 'checkout form');
+// Punti di ritiro: link in home e mappa collegata all'API dei PUDO
+assert.ok((await readFile('dist/index.html', 'utf8')).includes('href="/punti-di-ritiro/"'), 'link punti di ritiro in home');
+assert.ok((await readFile('dist/punti-di-ritiro/index.html', 'utf8')).includes('data-pickup-map'), 'mappa punti di ritiro');
 const robots = await readFile('dist/robots.txt', 'utf8');
 assert.match(robots, prod ? /Disallow: \/backend\// : /Disallow: \/\n/);
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');

@@ -1,0 +1,239 @@
+---
+// Mappa dei punti di ritiro InPost: SOLO negozi (InPost Point / PaczkoPunkt), mai locker.
+// Stessa ricerca e stessi criteri per la pagina pubblica (mode="browse") e per il checkout (mode="checkout").
+//  - Paesi = catalog.ship_to (gli stessi del checkout); dati da /backend/pudo/api.php.
+//  - checkout: con `address` preseleziona il punto più vicino; senza, riprende il punto salvato dal cliente;
+//    il punto scelto va nei campi hidden pudo_id, pudo_cc, pudo_name, pudo_address e nell'evento 'upakk:pudo-selected'.
+//  - browse: il cliente può salvare il punto preferito (solo nel suo browser), che il checkout gli riproporrà.
+import { shipTo } from '../site';
+import { type Lang, dict, countryName } from '../i18n/config';
+interface Props { lang: Lang; mode?: 'browse' | 'checkout'; address?: string; heading?: 'h2' | 'h3' }
+const { lang, mode = 'checkout', address = '', heading = 'h2' } = Astro.props;
+const t = dict(lang).pickup.map;
+const prefer: Partial<Record<Lang, string>> = { pl: 'PL', es: 'ES', fr: 'BE' };
+const start = prefer[lang] && shipTo.includes(prefer[lang]!) ? prefer[lang]! : shipTo[0];
+const H = heading;
+---
+<section class="pm" data-pickup-map data-lang={lang} data-mode={mode} data-start={start} data-address={address}
+  data-countries={JSON.stringify(shipTo)} data-t={JSON.stringify(t)}>
+  <H class="pm-title">{t.title}</H>
+
+  <div class="pm-cc" role="group" aria-label={t.countries}>
+    {shipTo.map((c) => <button type="button" class="pm-chip" data-cc={c} aria-pressed="false">{countryName(lang, c)}</button>)}
+  </div>
+
+  <div class="pm-search" role="search">
+    <label class="visually-hidden" for={`pm-q-${mode}`}>{t.placeholder}</label>
+    <input id={`pm-q-${mode}`} type="search" autocomplete="street-address" enterkeyhint="search" placeholder={t.placeholder} data-q />
+    <button type="button" class="up-btn up-btn-primary" data-go>{t.search}</button>
+    <button type="button" class="up-btn" data-geo>{t.nearMe}</button>
+  </div>
+
+  <p class="pm-msg" data-msg aria-live="polite"></p>
+
+  <div class="pm-body">
+    <div class="pm-map" data-map role="region" aria-label={t.mapLabel}></div>
+    <ol class="pm-list" data-list></ol>
+  </div>
+
+  <div class="pm-chosen" data-chosen hidden></div>
+
+  {mode === 'checkout' && (
+    <>
+      <input type="hidden" name="pudo_id" data-f="id" />
+      <input type="hidden" name="pudo_cc" data-f="cc" />
+      <input type="hidden" name="pudo_name" data-f="name" />
+      <input type="hidden" name="pudo_address" data-f="address" />
+    </>
+  )}
+</section>
+
+<style>
+  .pm { display: grid; gap: var(--space-4); }
+  .pm-title { margin: 0; }
+  .pm-cc { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pm-chip { min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .pm-chip[aria-pressed='true'] { background: var(--peperoncino); border-color: var(--peperoncino); color: var(--on-peperoncino); }
+  .pm-chip:focus-visible, .pm-search input:focus-visible { outline: 3px solid var(--mare); outline-offset: 2px; }
+  .pm-search { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pm-search input { flex: 1 1 260px; min-height: 48px; padding: 0 var(--space-4); font: inherit; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+  .pm-msg { min-height: 1.5em; margin: 0; font-size: 14px; color: var(--ink-muted); }
+  .pm-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-4); }
+  .pm-map { height: 480px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: var(--surface-sunken); z-index: 0; }
+  .pm-list { list-style: none; margin: 0; padding: 0; max-height: 480px; overflow: auto; display: grid; gap: var(--space-2); align-content: start; }
+  .pm-list :global(li) { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); cursor: pointer; }
+  .pm-list :global(li.sel) { border: 2px solid var(--peperoncino); background: var(--peperoncino-soft); }
+  .pm-list :global(.pm-head) { border: 0; background: none; padding: 0; cursor: default; font-weight: 700; }
+  .pm-list :global(.km) { float: right; font-weight: 700; white-space: nowrap; margin-left: var(--space-2); }
+  .pm-list :global(.nm) { font-weight: 700; }
+  .pm-list :global(.ad), .pm-list :global(.hr) { font-size: 14px; color: var(--ink-muted); }
+  .pm-list :global(.best) { display: inline-block; font-size: 12px; font-weight: 700; background: var(--olive-soft); color: var(--olive); border-radius: var(--radius-sm); padding: 0 6px; margin-bottom: 4px; }
+  .pm-chosen { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--kraft-soft); border-left: 4px solid var(--peperoncino); }
+  .pm-chosen :global(strong) { display: block; font-size: 1.1rem; }
+  .pm-chosen :global(.info) { margin: var(--space-2) 0 0; font-size: 14px; }
+  .pm-chosen :global(.up-btn) { margin-top: var(--space-3); }
+  .pm-chosen :global(.ok) { margin: var(--space-3) 0 0; font-weight: 700; color: var(--olive); }
+  .pm :global(.pm-pin) { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--peperoncino); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(36, 26, 20, 0.5); }
+  .pm :global(.pm-you) { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--mare); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--mare); }
+  .pm :global(.marker-cluster), .pm :global(.marker-cluster div) { background: rgba(184, 38, 28, 0.25); }
+  .pm :global(.marker-cluster div) { background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 700; }
+  .pm :global(.leaflet-popup-content button) { margin-top: 6px; min-height: 36px; font: inherit; cursor: pointer; }
+  @media (max-width: 760px) { .pm-body { grid-template-columns: 1fr; } .pm-map { height: 340px; } .pm-list { max-height: none; } }
+</style>
+
+<script>
+  import 'leaflet/dist/leaflet.css';
+  import 'leaflet.markercluster/dist/MarkerCluster.css';
+  import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+
+  type Row = [string, string, number, number, string, string, string, string, string[]];
+  type Pt = { id: string; name: string; lat: number; lng: number; street: string; zip: string; city: string; desc: string; hours: string[]; km?: number };
+  const API = '/backend/pudo/api.php';
+  const KEY = 'upakk_pudo';
+
+  async function init(root: HTMLElement) {
+    const L = (await import('leaflet')).default;
+    (window as any).L = L;
+    await import('leaflet.markercluster');
+
+    const T = JSON.parse(root.dataset.t || '{}');
+    const lang = root.dataset.lang || 'it';
+    const mode = root.dataset.mode || 'checkout';
+    const countries: string[] = JSON.parse(root.dataset.countries || '[]');
+    const startAddr = root.dataset.address || '';
+    const $ = <E extends Element>(s: string) => root.querySelector<E>(s)!;
+    const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const msg = (s = '') => { $('[data-msg]').textContent = s; };
+    const loadSaved = (): (Pt & { cc: string }) | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+    const save = (p: Pt & { cc: string }) => { try { localStorage.setItem(KEY, JSON.stringify(p)); return true; } catch { return false; } };
+
+    const CENTER: Record<string, [number, number, number]> = { BE: [50.6, 4.6, 8], LU: [49.7, 6.1, 9], ES: [40.2, -3.7, 6], PL: [52.1, 19.4, 6], IT: [42.5, 12.5, 6], FR: [46.6, 2.4, 6] };
+    const map = L.map($('[data-map]') as HTMLElement, { scrollWheelZoom: false }).setView([50, 10], 4);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    const cluster = (L as any).markerClusterGroup({ chunkedLoading: true, disableClusteringAtZoom: 15, showCoverageOnHover: false });
+    map.addLayer(cluster);
+    const pin = L.divIcon({ className: '', html: '<span class="pm-pin"></span>', iconSize: [18, 18] });
+    const you = L.divIcon({ className: '', html: '<span class="pm-you"></span>', iconSize: [14, 14] });
+
+    let cc = '', all: Pt[] = [], near: Pt[] = [], chosen: Pt | null = null, youMarker: any = null;
+    const dayIdx = () => (new Date().getDay() + 6) % 7;
+    const today = (h: string[]) => !Array.isArray(h) ? T.hoursNa : h[dayIdx()] ? `${T.today} ${h[dayIdx()].replace(/,/g, ' · ')}` : T.closedToday;
+    const addr = (p: Pt) => [p.street, [p.zip, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    const fromRow = (r: Row): Pt => ({ id: r[0], name: r[1], lat: r[2], lng: r[3], street: r[4], zip: r[5], city: r[6], desc: r[7], hours: r[8] });
+    const fmtN = (n: number) => String(T.found).replace('{n}', n.toLocaleString(lang));
+
+    async function loadCountry(code: string): Promise<boolean> {
+      cc = code; all = []; near = []; chosen = null; cluster.clearLayers(); renderList(); $('[data-chosen]').setAttribute('hidden', '');
+      if (youMarker) { map.removeLayer(youMarker); youMarker = null; }
+      root.querySelectorAll<HTMLButtonElement>('[data-cc]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cc === code)));
+      const c = CENTER[code] || [50, 10, 4]; map.setView([c[0], c[1]], c[2]);
+      msg(T.loading);
+      try {
+        const r = await fetch(`${API}?action=points&cc=${encodeURIComponent(code)}`, { headers: { Accept: 'application/json' } });
+        if (r.status === 404) { msg(T.soon); return false; }
+        if (!r.ok) { msg(T.error); return false; }
+        const d = await r.json();
+        all = (d.p as Row[]).map(fromRow);
+        cluster.addLayers(all.map((p) => L.marker([p.lat, p.lng], { icon: pin, title: p.name }).bindPopup(() => popup(p))));
+        msg(fmtN(all.length));
+        return true;
+      } catch { msg(T.error); return false; }
+    }
+
+    function popup(p: Pt) {
+      return `<strong>${esc(p.name)}</strong><br>${esc(addr(p))}<br><small>${esc(today(p.hours))}</small><br><button type="button" data-pick="${esc(p.id)}">${esc(T.choose)}</button>`;
+    }
+
+    async function nearest(params: Record<string, string>) {
+      msg(T.loading);
+      try {
+        const r = await fetch(`${API}?${new URLSearchParams({ action: 'nearest', cc, n: '5', ...params })}`, { headers: { Accept: 'application/json' } });
+        if (!r.ok) { msg(r.status === 404 ? (all.length ? T.notFound : T.soon) : T.error); return; }
+        const d = await r.json();
+        near = d.points || [];
+        if (youMarker) map.removeLayer(youMarker);
+        youMarker = L.marker([d.origin.lat, d.origin.lng], { icon: you, interactive: false }).addTo(map);
+        if (near[0]) {
+          select(near[0]);
+          map.fitBounds(L.latLngBounds([[d.origin.lat, d.origin.lng], ...near.map((p) => [p.lat, p.lng] as [number, number])]).pad(0.2));
+        }
+        renderList(); msg('');
+      } catch { msg(T.error); }
+    }
+
+    function renderList() {
+      $('[data-list]').innerHTML = (near.length ? `<li class="pm-head">${esc(T.nearestList)}</li>` : '') + near.map((p, i) => `
+        <li data-id="${esc(p.id)}" class="${chosen?.id === p.id ? 'sel' : ''}" tabindex="0">
+          ${i === 0 ? `<span class="best">${esc(T.nearest)}</span><br>` : ''}
+          <span class="km">${esc((p.km ?? 0).toLocaleString(lang, { maximumFractionDigits: 1 }))} km</span>
+          <span class="nm">${esc(p.name)}</span>
+          <div class="ad">${esc(addr(p))}</div>
+          <div class="hr">${esc(today(p.hours))}</div>
+        </li>`).join('');
+    }
+
+    function select(p: Pt, label?: string) {
+      chosen = p;
+      const set = (f: string, v: string) => { const el = root.querySelector<HTMLInputElement>(`[data-f="${f}"]`); if (el) el.value = v; };
+      set('id', p.id); set('cc', cc); set('name', p.name); set('address', addr(p));
+      const box = $('[data-chosen]');
+      box.removeAttribute('hidden');
+      const head = label ?? (mode === 'browse' ? '' : T.chosen);
+      box.innerHTML = `${esc(head)}<strong>${esc(p.name)}</strong>${esc(addr(p))}<br><small>${esc(today(p.hours))}${p.desc ? ' · ' + esc(p.desc) : ''}</small>
+        <p class="info">${esc(T.info)}</p>${mode === 'browse' ? `<button type="button" class="up-btn up-btn-primary" data-keep>${esc(T.keep)}</button>` : ''}`;
+      renderList();
+      window.dispatchEvent(new CustomEvent('upakk:pudo-selected', { detail: { ...p, cc } }));
+    }
+
+    function selectSaved(): boolean {
+      const s = loadSaved();
+      const p = s && s.cc === cc ? all.find((x) => x.id === s.id) : undefined;
+      if (!p) return false;
+      select(p, T.saved); map.setView([p.lat, p.lng], 15);
+      return true;
+    }
+
+    const search = () => { const q = $<HTMLInputElement>('[data-q]').value.trim(); if (q.length >= 2) nearest({ q }); };
+    root.querySelectorAll<HTMLButtonElement>('[data-cc]').forEach((b) => b.addEventListener('click', () => loadCountry(b.dataset.cc!)));
+    $('[data-go]').addEventListener('click', search);
+    $<HTMLInputElement>('[data-q]').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } });
+    $('[data-geo]').addEventListener('click', () => {
+      if (!navigator.geolocation) { msg(T.geoNo); return; }
+      navigator.geolocation.getCurrentPosition((pos) => nearest({ lat: String(pos.coords.latitude), lng: String(pos.coords.longitude) }), () => msg(T.geoNo), { timeout: 10000 });
+    });
+    const pickFromList = (e: Event) => {
+      const li = (e.target as Element).closest<HTMLElement>('li[data-id]');
+      const p = li && near.find((x) => x.id === li.dataset.id);
+      if (p) { select(p); map.setView([p.lat, p.lng], 16); }
+    };
+    $('[data-list]').addEventListener('click', pickFromList);
+    $('[data-list]').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') pickFromList(e); });
+    map.on('popupopen', (ev: any) => {
+      const btn = ev.popup.getElement()?.querySelector('[data-pick]') as HTMLButtonElement | null;
+      btn?.addEventListener('click', () => {
+        const p = all.find((x) => x.id === btn.dataset.pick);
+        if (p) { select(near.find((x) => x.id === p.id) ?? p); map.closePopup(); }
+      });
+    });
+    $('[data-chosen]').addEventListener('click', (e) => {
+      const b = (e.target as Element).closest('[data-keep]');
+      if (!b || !chosen) return;
+      const { km, ...p } = chosen;
+      const ok = save({ ...p, cc });
+      const note = document.createElement('p'); note.className = 'ok'; note.textContent = ok ? T.keptOk : T.error;
+      b.replaceWith(note);
+    });
+
+    // Avvio: paese salvato (se senza indirizzo) o preferito per lingua; se non ha ancora dati, il primo paese che li ha.
+    const saved = loadSaved();
+    const first = !startAddr && saved && countries.includes(saved.cc) ? saved.cc : root.dataset.start!;
+    const order = [first, ...countries.filter((c) => c !== first)];
+    let ok = false;
+    for (const c of order) { if ((ok = await loadCountry(c))) break; }
+    if (!ok) { await loadCountry(first); return; }
+    if (mode === 'checkout' && startAddr) { $<HTMLInputElement>('[data-q]').value = startAddr; nearest({ q: startAddr }); }
+    else selectSaved();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pickup-map]').forEach((el) => { init(el); });
+</script>

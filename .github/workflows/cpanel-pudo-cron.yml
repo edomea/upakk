@@ -1,0 +1,32 @@
+name: cPanel - cron punti di ritiro (staging)
+# Reinstalla il cron orario che scarica i punti InPost (solo PUDO) nella directory privata dello staging.
+# Il deploy di staging lo installa già da solo se manca: questo workflow serve per reinstallarlo e verificarlo.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  cron:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reinstalla il cron
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: bash scripts/cpanel-pudo-cron.sh reset
+      - name: Verifica dati Polonia
+        run: |
+          for i in $(seq 1 20); do
+            sleep 30
+            code=$(curl -sS -o /tmp/pl.json -w '%{http_code}' --max-time 30 'https://staging.upakk.com/backend/pudo/api.php?action=points&cc=PL' || echo 000)
+            if [ "$code" = 200 ]; then echo "✓ Punti PUDO Polonia online: $(jq -r '.count' /tmp/pl.json)"; exit 0; fi
+            echo "In attesa del primo download (HTTP $code)…"
+          done
+          echo "::warning::Dati non ancora disponibili dopo 10 minuti: controlla ~/upakk-private/staging/pudo-sync.log"

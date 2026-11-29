@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Cron dei punti di ritiro InPost sullo staging (cPanel API2 Cron).
+#   ensure  aggiunge il cron solo se manca (usato a ogni deploy di staging)
+#   reset   rimuove le righe esistenti e lo reinstalla (workflow manuale)
+# Richiede CPANEL_HOST, CPANEL_USER, CPANEL_TOKEN nell'ambiente.
+set -euo pipefail
+mode="${1:-ensure}"
+CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+echo "::add-mask::$CPANEL_HOST"
+AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+home=$(curl -sS --max-time 60 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/Variables/get_user_information" | jq -r '.data.home')
+echo "::add-mask::$home"
+{ test -n "$home" && test "$home" != null; } || { echo "::error::home dell'account non disponibile"; exit 1; }
+cmd="/opt/cpanel/ea-php84/root/usr/bin/php $home/staging.upakk.com/backend/pudo/sync.php staging >> $home/upakk-private/staging/pudo-sync.log 2>&1"
+api2() { curl -sS --max-time 60 -H "$AUTH" -G "https://$CPANEL_HOST:2083/json-api/cpanel" \
+  --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
+  --data-urlencode cpanel_jsonapi_module=Cron "$@"; }
+keys=$(api2 --data-urlencode cpanel_jsonapi_func=listcron | jq -r '.cpanelresult.data[]? | select((.command // "") | contains("backend/pudo/sync.php staging")) | .linekey')
+if [ "$mode" = ensure ] && [ -n "$keys" ]; then echo "✓ Cron punti di ritiro già presente"; exit 0; fi
+for key in $keys; do api2 --data-urlencode cpanel_jsonapi_func=remove_line --data-urlencode "line=$key" >/dev/null; echo "Rimossa riga cron precedente"; done
+minute=$(( ( $(date -u +%-M) + 2 ) % 60 ))
+r=$(api2 --data-urlencode cpanel_jsonapi_func=add_line --data-urlencode "command=$cmd" \
+  --data-urlencode "minute=$minute" --data-urlencode "hour=*" --data-urlencode "day=*" --data-urlencode "month=*" --data-urlencode "weekday=*")
+[ "$(jq -r '.cpanelresult.data[0].status // 0' <<<"$r")" = 1 ] || { echo "::error::Cron non installato: $(jq -c '.cpanelresult.error // .cpanelresult.data' <<<"$r")"; exit 1; }
+echo "✓ Cron punti di ritiro installato: ogni ora al minuto $minute (primo giro tra circa 2 minuti)"
