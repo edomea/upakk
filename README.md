@@ -37,4 +37,4 @@ I test `tests/*-mysql.php` girano in CI con MySQL 8 (`.github/workflows/ci.yml`)
 - Configurazione privata solo in `<home>/upakk-private/<ambiente>/config.php` (vedi `config.example.php`).
 - Produzione disattivata in `backend/site.php` finché staging, privacy e condizioni di vendita non sono collaudati.
 
-Documentazione: [`docs/architettura.md`](docs/architettura.md), [`docs/ui-brand.md`](docs/ui-brand.md), [`docs/social-tool.md`](docs/social-tool.md), [`docs/configurazione.md`](docs/configurazione.md), [`docs/github-setup.md`](docs/github-setup.md). Documenti del Core in `docs/core/`.
+Documentazione: [`docs/architettura.md`](docs/architettura.md), [`docs/ui-brand.md`](docs/ui-brand.md), [`docs/naming.md`](docs/naming.md), [`docs/social-tool.md`](docs/social-tool.md), [`docs/configurazione.md`](docs/configurazione.md), [`docs/github-setup.md`](docs/github-setup.md). Documenti del Core in `docs/core/`.
