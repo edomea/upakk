@@ -24,6 +24,8 @@ jobs:
       - run: node scripts/check-seo.mjs
         env:
           PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
+      - run: node scripts/check-brand.mjs
+      - run: node scripts/test-fillmeter.cjs
       - name: Cookie notice browser test
         if: matrix.deploy_env == 'staging'
         run: |

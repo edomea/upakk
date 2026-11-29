@@ -1,0 +1,112 @@
+/*
+ * uPakk — design token (fonte unica per Astro, PrestaShop e backend).
+ * Palette di marca vincolante (handover 29/11/2026, §3): paper, ink, peperoncino, kraft, olive, mare.
+ * Non modificare i sei colori senza autorizzazione del titolare.
+ * Copia sincronizzata in prestashop/themes/upakk/assets/css/tokens.css (verificata da `npm run check:brand`).
+ */
+:root, [data-theme="light"] {
+  /* Sei colori di marca */
+  --paper: #faf6ef;
+  --ink: #241a14;
+  --peperoncino: #b8261c;
+  --kraft: #c9a36b;
+  --olive: #4f6b2a;
+  --mare: #1f5f7a;
+
+  /* Token semantici complementari */
+  --surface: #ffffff;
+  --surface-sunken: #f3ece1;
+  --line: #e4d9c8;
+  --line-strong: #8f7f70;
+  --ink-muted: #6b5d52;
+  --on-peperoncino: #ffffff;
+  --peperoncino-ink: #b8261c;
+  --peperoncino-soft: #f6dcd6;
+  --kraft-soft: #efe2cc;
+  --olive-soft: #e3ead4;
+  --mare-soft: #dbe9ef;
+  --ambra: #8a5a00;
+  --ambra-soft: #f8e8c4;
+  --errore: #a3121c;
+  --errore-soft: #fbe1e1;
+
+  --shadow-card: 0 1px 2px rgba(36, 26, 20, 0.06), 0 4px 12px rgba(36, 26, 20, 0.06);
+  --shadow-pop: 0 12px 32px rgba(36, 26, 20, 0.16);
+}
+
+/* Tema scuro: solo backend, opzionale. Tonalità semantiche, non nuova palette di marca. */
+[data-theme="dark"] {
+  --paper: #17120e;
+  --surface: #221b16;
+  --surface-sunken: #100c09;
+  --line: #3a2f27;
+  --line-strong: #7d6d60;
+  --ink: #f4ece1;
+  --ink-muted: #b9a998;
+  --peperoncino: #c93a26;
+  --on-peperoncino: #ffffff;
+  --peperoncino-ink: #f08a78;
+  --peperoncino-soft: #3d1a14;
+  --kraft: #a8854f;
+  --kraft-soft: #3a2e20;
+  --olive: #9cbf6b;
+  --olive-soft: #263019;
+  --ambra: #e6b04a;
+  --ambra-soft: #3a2c10;
+  --mare: #7cc0de;
+  --mare-soft: #13303d;
+  --errore: #ff8a8a;
+  --errore-soft: #3f1416;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+:root {
+  /* Spaziature 4/8/12/16/24/32/48/64 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Raggi */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container: 1200px;
+  --gutter: 16px;
+
+  /*
+   * Tipografia.
+   * --font-heading: Myriad Variable Concept per H1–H4 (decisione del titolare, 29/11/2026).
+   *   Il font è proprietario Adobe: va caricato da kit Adobe Fonts (PUBLIC_ADOBE_FONTS_KIT)
+   *   oppure da file self-hosted con licenza webfont. Il primo nome è quello usato dai kit
+   *   Adobe Fonts: verificarlo nel CSS del kit e, se diverso, aggiornare solo questa riga.
+   * --font-display: Fraunces, solo prezzi e numeri editoriali grandi.
+   * --font-sans: Plus Jakarta Sans per testo, navigazione, form, pulsanti, backend.
+   * Il lettering del logo è un tracciato SVG e non dipende da questi font.
+   */
+  --font-heading: "myriad-variable-concept", "Myriad Variable Concept", "Myriad Variable", "Myriad Pro",
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-body: 1rem;        /* 16px */
+  --leading-body: 1.5;      /* 24px */
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+  --h1: clamp(2.125rem, 1.4rem + 3.4vw, 3.5rem);
+  --h2: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  --h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.625rem);
+  --h4: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 48px; }
+}

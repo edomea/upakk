@@ -164,3 +164,7 @@ app.key
 
 # Bundle QR generato in build (scripts/build-totp-qr.sh)
 backend/totp-qr-v1.js
+
+# Font proprietari (Myriad Variable Concept): mai nel repository pubblico
+public/fonts/myriad*
+prestashop/themes/upakk/assets/fonts/myriad*

@@ -1,5 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import rules from '../backend/social/channels.json';
+import catalog from '../backend/commerce/catalog.json';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
@@ -8,11 +10,51 @@ const blog = defineCollection({
     description: z.string().max(160),
     published: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    author: z.string().default('Redazione UPAKK'),
+    author: z.string().default('Redazione uPakk'),
     draft: z.boolean().default(true),
-    // Testo breve pensato per la condivisione sui social (modulo social, fase successiva).
+    // Testo breve pensato per la condivisione sui social.
     social: z.string().max(280).optional()
   })
 });
 
-export const collections = { blog };
+const ch = rules.channels;
+const packIds = catalog.packs.map((p) => p.id) as [string, ...string[]];
+const hashtag = z.string().regex(/^#?[\p{L}\p{N}_]{1,100}$/u, 'Hashtag senza spazi né punteggiatura');
+
+/**
+ * Campagne del Social Studio: una landing sul sito + varianti per canale.
+ * Flusso: bozza → in_revisione → approvata → pubblicata (→ ritirata). Solo l'amministratore approva e pubblica.
+ */
+const campagne = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/campagne' }),
+  schema: z.object({
+    title: z.string().min(4).max(70),
+    summary: z.string().min(20).max(160),
+    payoff: z.string().max(60).optional(),
+    status: z.enum(['bozza', 'in_revisione', 'approvata', 'pubblicata', 'ritirata']).default('bozza'),
+    example: z.boolean().default(false),
+    published: z.coerce.date().optional(),
+    author: z.string().default('Redazione uPakk'),
+    cover: z.string().regex(/^\/[a-z0-9/_.-]+\.(svg|png|jpe?g|webp)$/i).optional(),
+    cover_alt: z.string().max(160).default(''),
+    packs: z.array(z.enum(packIds)).max(4).default([]),
+    utm_campaign: z.string().regex(/^[a-z0-9-]{3,40}$/),
+    channels: z.object({
+      instagram: z.object({
+        caption: z.string().max(ch.instagram.hard_max),
+        hashtags: z.array(hashtag).max(ch.instagram.hashtags_max).default([]),
+        format: z.enum(['feed', 'carousel', 'reel', 'story']).default('feed'),
+        media: z.array(z.string()).default([])
+      }).optional(),
+      facebook: z.object({ text: z.string().max(ch.facebook.hard_max) }).optional(),
+      tiktok: z.object({
+        caption: z.string().max(ch.tiktok.hard_max),
+        format: z.enum(['video', 'photo']).default('video'),
+        media: z.array(z.string()).default([])
+      }).optional(),
+      whatsapp: z.object({ text: z.string().max(ch.whatsapp.hard_max) }).optional()
+    }).default({})
+  }).refine((d) => !d.cover || d.cover_alt.length > 0, { message: 'Immagine di copertina senza testo alternativo', path: ['cover_alt'] })
+});
+
+export const collections = { blog, campagne };

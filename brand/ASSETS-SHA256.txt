@@ -1,0 +1,4 @@
+5b876b8da671b2f629fa407411342998f78e3f463918ab937cf1bcf825e93a64  assets/upakk-logo.svg
+a67c0beab55a6c394c32199aa7dc0cd6d35bd598ac6e0a85e920cbbccf4f2aaa  assets/upakk-icon.svg
+f4e80e5558a2bc331f818bf3b80f16d1944ca963f2e5deb9e43f595da0e3e249  assets/upakk-logo.png
+f00aa75587a7d97c618eeed220e635301db2f4f21e73a9056cb1b23339162152  assets/upakk-icon.png

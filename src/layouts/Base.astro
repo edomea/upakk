@@ -1,14 +1,21 @@
 ---
 import '../styles/global.css';
-import { site, env } from '../site';
-interface Props { title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean }
-const { title, description, path = Astro.url.pathname, jsonLd, noindex = false } = Astro.props;
+import { site, env, fonts, whatsappLink } from '../site';
+import { visibleCampaigns } from '../social/visibility';
+interface Props {
+  title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean;
+  ogImage?: string; ogType?: 'website' | 'article'; bare?: boolean;
+}
+const { title, description, path = Astro.url.pathname, jsonLd, noindex = false, ogImage = '/og-upakk.png', ogType = 'website', bare = false } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 const robots = env === 'production' && !noindex ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href,
+  logo: new URL('/brand/upakk-logo.svg', Astro.site).href,
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
-const nav = [['/pacchi/', 'I pacchi'], ['/come-funziona/', 'Come funziona'], ['/blog/', 'Racconti']];
+const hasCampaigns = (await visibleCampaigns()).length > 0;
+const nav = [['/pacchi/', 'I pacchi'], ['/come-funziona/', 'Come funziona'], ['/blog/', 'Ricette e racconti'], ...(hasCampaigns ? [['/campagne/', 'Campagne']] : [])];
+const wa = whatsappLink('Ciao uPakk, vorrei informazioni sui pacchi.');
 ---
 <!doctype html>
 <html lang="it">
@@ -19,46 +26,71 @@ const nav = [['/pacchi/', 'I pacchi'], ['/come-funziona/', 'Come funziona'], ['/
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 <meta name="robots" content={robots} />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={ogType} />
 <meta property="og:locale" content="it_IT" />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta property="og:image" content={new URL('/og-upakk.png', Astro.site).href} />
+<meta property="og:image" content={new URL(ogImage, Astro.site).href} />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#12355b" />
+<meta name="theme-color" content="#FAF6EF" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{fonts.adobeKit && <link rel="preconnect" href="https://use.typekit.net" crossorigin />}
+{fonts.adobeKit && <link rel="stylesheet" href={`https://use.typekit.net/${fonts.adobeKit}.css`} />}
+{fonts.myriadSelfHosted && (
+  <style is:inline set:html={`@font-face{font-family:"Myriad Variable Concept";src:url("/fonts/myriad-variable-concept.woff2") format("woff2-variations"),url("/fonts/myriad-variable-concept.woff2") format("woff2");font-weight:100 900;font-stretch:75% 125%;font-display:swap;}`} />
+)}
 <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
 </head>
 <body>
+<a class="up-skip" href="#contenuto">Vai al contenuto</a>
 {env !== 'production' && <p class="env-banner">Ambiente di prova: ordini e pagamenti in modalità sandbox, nessun addebito reale.</p>}
-<header class="site-header">
-  <div class="wrap">
-    <a class="logo" href="/" aria-label="UPAKK, pagina iniziale">UPAK<span>K</span></a>
-    <nav class="nav" aria-label="Principale">
-      {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+{!bare && (
+<header class="up-header">
+  <div class="wrap up-header-row">
+    <a class="up-logo" href="/" aria-label={`${site.name}, pagina iniziale`}>
+      <img src="/brand/upakk-logo.svg" alt={site.name} width="150" height="50" />
+    </a>
+    <button class="up-menu-btn" type="button" aria-expanded="false" aria-controls="menu-principale" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>Menu</span>
+    </button>
+    <nav id="menu-principale" class="up-nav" aria-label="Principale">
+      <ul>
+        {nav.map(([href, label]) => <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}
+      </ul>
+      {wa && (
+        <a class="up-btn up-btn-sm up-nav-wa" href={wa} rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10.5H10L5.5 19.5v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
+          Ordina su WhatsApp
+        </a>
+      )}
     </nav>
   </div>
 </header>
-<main id="contenuto"><slot /></main>
-<footer class="site-footer">
-  <div class="wrap">
+)}
+<main id="contenuto" tabindex="-1"><slot /></main>
+{!bare && (
+<footer class="up-footer">
+  <div class="wrap up-footer-grid">
     <div>
-      <p class="logo">UPAK<span>K</span></p>
-      <p>U pacc: la Calabria che arriva fino a te. Preparato a {site.origin}.</p>
+      <img src="/brand/upakk-logo.svg" alt={site.name} width="168" height="56" />
+      <p>Pacchi gastronomici di piccoli produttori calabresi. Preparati a {site.origin}.</p>
     </div>
-    <div>
+    <nav aria-label="Informazioni">
       <ul>
         <li><a href="/pacchi/">I pacchi</a></li>
         <li><a href="/come-funziona/">Spedizione e ritiro</a></li>
+        <li><a href="/condizioni/">Condizioni di vendita</a></li>
         <li><a href="/privacy/">Privacy e cookie</a></li>
         <li><button type="button" data-cookie-reopen class="cookie-footer">Riapri informativa cookie</button></li>
       </ul>
-    </div>
+    </nav>
     <div>
       <p>{site.owner}<br />{site.ownerAddress}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
-      <ul>
+      <ul class="up-social">
         {site.social.instagram && <li><a href={site.social.instagram} rel="me">Instagram</a></li>}
         {site.social.facebook && <li><a href={site.social.facebook} rel="me">Facebook</a></li>}
         {site.social.tiktok && <li><a href={site.social.tiktok} rel="me">TikTok</a></li>}
@@ -66,13 +98,66 @@ const nav = [['/pacchi/', 'I pacchi'], ['/come-funziona/', 'Come funziona'], ['/
     </div>
   </div>
 </footer>
+)}
 <aside id="cookie-banner" hidden aria-labelledby="cookie-title">
   <button type="button" id="cookie-close" aria-label="Chiudi informativa cookie">×</button>
   <h2 id="cookie-title">Cookie e privacy</h2>
   <p>Usiamo solo strumenti tecnici necessari, compresa la memorizzazione della chiusura di questo avviso. Nessun cookie pubblicitario o di analisi è attivo.</p>
   <p><a href="/privacy/">Leggi l'informativa privacy e cookie</a></p>
-  <button type="button" id="cookie-ack" class="btn">Continua con i soli necessari</button>
+  <button type="button" id="cookie-ack" class="up-btn up-btn-primary">Continua con i soli necessari</button>
 </aside>
 <script is:inline src="/cookie-notice-v2.js" defer></script>
+<script>
+  // Menu mobile: senza JavaScript la navigazione resta visibile (nessun contenuto nascosto).
+  const btn = document.querySelector<HTMLButtonElement>('.up-menu-btn');
+  const nav = document.getElementById('menu-principale');
+  if (btn && nav) {
+    const mq = window.matchMedia('(max-width: 899px)');
+    const close = () => { btn.setAttribute('aria-expanded', 'false'); nav.dataset.open = 'false'; };
+    const sync = () => { btn.hidden = !mq.matches; if (mq.matches) close(); else nav.dataset.open = 'true'; };
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      nav.dataset.open = String(open);
+      if (open) nav.querySelector('a')?.focus();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { close(); btn.focus(); }
+    });
+    mq.addEventListener('change', sync);
+    sync();
+  }
+</script>
+<style>
+  .up-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .up-header-row { display: flex; align-items: center; gap: var(--space-6); min-height: 72px; flex-wrap: wrap; }
+  .up-logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .up-logo img { display: block; width: auto; height: 44px; }
+  .up-nav { display: flex; align-items: center; gap: var(--space-6); flex: 1; }
+  .up-nav ul { list-style: none; display: flex; gap: var(--space-6); margin: 0; padding: 0; flex: 1; }
+  .up-nav a:not(.up-btn) { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .up-nav a:not(.up-btn):hover { color: var(--peperoncino-ink); }
+  .up-nav a[aria-current='page'] { color: var(--peperoncino-ink); box-shadow: inset 0 -2px 0 var(--peperoncino); }
+  .up-menu-btn { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px; padding: 0 var(--space-3); font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); cursor: pointer; }
+  .up-menu-btn svg { width: 22px; height: 22px; }
+  .up-menu-btn[hidden] { display: none; }
+  @media (max-width: 899px) {
+    .up-header-row { min-height: 64px; gap: var(--space-3); }
+    .up-logo img { height: 38px; }
+    .up-nav { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: var(--space-2); padding-bottom: var(--space-4); }
+    .up-nav[data-open='false'] { display: none; }
+    .up-nav ul { flex-direction: column; gap: 0; }
+    .up-nav li + li { border-top: 1px solid var(--line); }
+    .up-nav a[aria-current='page'] { box-shadow: inset 3px 0 0 var(--peperoncino); padding-left: var(--space-3); }
+    .up-nav-wa { align-self: flex-start; }
+  }
+  .up-footer { background: var(--kraft-soft); border-top: 1px solid var(--line); padding: var(--space-12) 0 var(--space-8); font-size: var(--text-sm); color: var(--ink); }
+  .up-footer-grid { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .up-footer img { display: block; height: 56px; width: auto; margin-bottom: var(--space-3); }
+  .up-footer a, .up-footer .cookie-footer { color: var(--ink); }
+  .up-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .up-footer li a, .up-footer .cookie-footer { display: inline-flex; align-items: center; min-height: 44px; }
+  main:focus { outline: none; }
+</style>
 </body>
 </html>

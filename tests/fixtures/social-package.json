@@ -1,0 +1,43 @@
+{
+  "schema": "upakk.social-package/1",
+  "campaign": {
+    "slug": "esempio-domenica-calabrese",
+    "title": "La domenica calabrese, anche lontano da casa",
+    "utm_campaign": "esempio-domenica",
+    "landing": "https://upakk.com/campagne/esempio-domenica-calabrese/"
+  },
+  "posts": [
+    {
+      "channel": "instagram",
+      "text": "La domenica, in Calabria, il pranzo comincia la mattina presto. Nel pacco trovi primo, secondo e dolce per tutta la tavola, con i prodotti dei nostri piccoli produttori. Lo ritiri al locker InPost sotto casa. Link in bio.\n\n#upakk #calabria #pranzodelladomenica #cucinacalabrese",
+      "format": "feed",
+      "media": [
+        "https://upakk.com/campagne/domenica.jpg"
+      ],
+      "link": "https://upakk.com/campagne/esempio-domenica-calabrese/?utm_source=instagram&utm_medium=social&utm_campaign=esempio-domenica"
+    },
+    {
+      "channel": "facebook",
+      "text": "La domenica in famiglia, anche se vivi in Belgio, Lussemburgo o Spagna. Primo, secondo e dolce calabresi in un pacco solo, spedizione inclusa fino al locker InPost.\n\nhttps://upakk.com/campagne/esempio-domenica-calabrese/?utm_source=facebook&utm_medium=social&utm_campaign=esempio-domenica",
+      "format": null,
+      "media": [],
+      "link": "https://upakk.com/campagne/esempio-domenica-calabrese/?utm_source=facebook&utm_medium=social&utm_campaign=esempio-domenica"
+    },
+    {
+      "channel": "tiktok",
+      "text": "Il pranzo della domenica calabrese parte da Cirò Marina e arriva al tuo locker. #upakk #calabria",
+      "format": "video",
+      "media": [
+        "https://upakk.com/campagne/domenica.mp4"
+      ],
+      "link": "https://upakk.com/campagne/esempio-domenica-calabrese/?utm_source=tiktok&utm_medium=social&utm_campaign=esempio-domenica"
+    },
+    {
+      "channel": "whatsapp",
+      "text": "Ciao! Ti mando i dettagli del pacco della domenica?\n\nhttps://upakk.com/campagne/esempio-domenica-calabrese/?utm_source=whatsapp&utm_medium=messaging&utm_campaign=esempio-domenica",
+      "format": null,
+      "media": [],
+      "link": "https://upakk.com/campagne/esempio-domenica-calabrese/?utm_source=whatsapp&utm_medium=messaging&utm_campaign=esempio-domenica"
+    }
+  ]
+}

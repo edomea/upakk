@@ -14,7 +14,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: pos
   author: { '@type': 'Organization', name: post.data.author }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: url };
 const fmt = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
 ---
-<Base title={`${post.data.title} | UPAKK`} description={post.data.description} jsonLd={ld} noindex={post.data.draft}>
+<Base title={`${post.data.title} | uPakk`} description={post.data.description} jsonLd={ld} noindex={post.data.draft}>
   <article class="section wrap prose">
     <p><a href="/blog/">Tutti i racconti</a></p>
     <h1>{post.data.title}</h1>
@@ -22,4 +22,4 @@ const fmt = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long' });
     <Content />
   </article>
 </Base>
-<style>.prose { max-width: 720px; } .prose :global(h2) { font-size: var(--t-lg); margin-top: 2rem; } .meta { color: var(--muted); font-size: var(--t-sm); }</style>
+<style>.prose { max-width: 720px; } .prose :global(h2) { font-size: var(--h3); margin-top: 2rem; } .meta { color: var(--ink-muted); font-size: var(--text-sm); }</style>
