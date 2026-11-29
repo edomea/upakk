@@ -14,7 +14,8 @@ check(trim(file_get_contents($module . '/.htaccess')) === 'Require all denied', 
 
 // Configurazione reale del repository.
 $config = lhConfig($module);
-check(array_keys($config['markets']) === ['BE', 'LU', 'ES', 'PL'], 'mercati');
+check(array_keys($config['markets']) === ['PL', 'IT'], 'mercati: Polonia e Italia');
+check(count(array_filter($config['communities'], fn($c) => $c['country'] === 'IT')) > 0 && count(array_filter($config['communities'], fn($c) => $c['country'] === 'PL')) > 0, 'community per entrambi i mercati');
 check(count($config['topics']) >= 10 && count($config['communities']) > 0, 'temi o community vuoti');
 foreach ($config['communities'] as $c) {
     // Solo gruppi, pagine ed enti: niente campi che descrivono persone.
@@ -29,13 +30,19 @@ foreach ($config['topics'] as $t) foreach ($t['packs'] as $p) check(in_array($p,
 $seen = [];
 foreach ([
     ['id' => 'Bad Id'],
-    ['id' => 'x-1', 'name' => 'X', 'kind' => 'gruppo', 'platform' => 'facebook_group', 'country' => 'BE', 'audience' => 'italiani_estero', 'promo_policy' => 'consentita', 'status' => 'attiva', 'url' => 'http://example.com/'],
+    ['id' => 'x-1', 'name' => 'X', 'kind' => 'gruppo', 'platform' => 'facebook_group', 'country' => 'PL', 'audience' => 'italiani_estero', 'promo_policy' => 'consentita', 'status' => 'attiva', 'url' => 'http://example.com/'],
     ['id' => 'x-2', 'name' => 'X', 'kind' => 'gruppo', 'platform' => 'facebook_group', 'country' => 'FR', 'audience' => 'italiani_estero', 'promo_policy' => 'consentita', 'status' => 'attiva', 'url' => 'https://example.com/'],
-    ['id' => 'x-3', 'name' => 'X', 'kind' => 'gruppo', 'platform' => 'facebook_group', 'country' => 'BE', 'audience' => 'italiani_estero', 'promo_policy' => 'consentita', 'status' => 'attiva', 'url' => null],
+    ['id' => 'x-3', 'name' => 'X', 'kind' => 'gruppo', 'platform' => 'facebook_group', 'country' => 'PL', 'audience' => 'italiani_estero', 'promo_policy' => 'consentita', 'status' => 'attiva', 'url' => null],
 ] as $i => $bad) {
     try { lhValidateCommunity($bad, $config['markets'], $seen); throw new LogicException("community $i accettata"); }
     catch (RuntimeException|InvalidArgumentException) {}
 }
+
+// Logica del radar su dati di prova stabili (quattro mercati storici), indipendenti dai mercati attivi.
+$realModule = $module;
+$module = sys_get_temp_dir() . '/lh-module-' . bin2hex(random_bytes(4));
+mkdir($module);
+foreach (['markets.json', 'communities.json', 'topics.json', 'manual-signals.json'] as $f) copy(__DIR__ . '/fixtures/leadhunter-module/' . $f, $module . '/' . $f);
 
 // Nessuna rilevazione: radar vuoto, nessun errore.
 $empty = sys_get_temp_dir() . '/lh-empty-' . bin2hex(random_bytes(4));

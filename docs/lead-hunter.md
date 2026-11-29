@@ -41,7 +41,7 @@ Le rilevazioni non vengono committate: il repository è pubblico e gli esiti per
 | `backend/leadhunter/manifest.json` | Manifest compatibile con `twc-plugin-api-1` (id `upakk-lead-hunter`). Oggi il modulo è integrato nel Core come `commerce/` e `social/`: il Core non carica ancora plugin esterni (vedi `docs/core/twc-plugin-architecture.md`). |
 | `backend/leadhunter/src/leadhunter-core.php` | Validazione della configurazione, lettura delle rilevazioni, calcolo del radar, filtri e link tracciati. Nessuna chiamata di rete. |
 | `backend/leadhunter/src/leadhunter-view.php` | Sezione della dashboard. |
-| `backend/leadhunter/markets.json` | Mercati: Belgio, Lussemburgo, Spagna, Polonia con le loro lingue. |
+| `backend/leadhunter/markets.json` | Mercati attivi: **Polonia** (pl) e **Italia** (it), decisione del 29/11/2026: si parte con un solo paese estero più il mercato interno. I quattro mercati precedenti (BE, LU, ES, PL) restano nei dati di prova `tests/fixtures/leadhunter-module/` per i test. |
 | `backend/leadhunter/topics.json` | Temi da osservare, ricerche per lingua, hashtag (massimo 25), pacchi collegati. |
 | `backend/leadhunter/communities.json` | Mappa community. |
 | `backend/leadhunter/manual-signals.json` | Tendenze TikTok annotate a mano dal Creative Center. |
@@ -54,13 +54,13 @@ Permesso `leads.view`: Amministratore Tecnico (transitorio, finché è l'unica i
 
 Per ogni mercato e tema il radar calcola un **momentum**: la media delle variazioni settimana su settimana delle fonti disponibili.
 
-- Wikipedia misura l'interesse **per lingua**: le visite alla voce francese contano per Belgio e Lussemburgo, quelle olandesi per il Belgio, ecc.
+- Wikipedia misura l'interesse **per lingua**: le visite alla voce polacca contano per la Polonia, quelle italiane per l'Italia.
 - YouTube e Google Trends sono **per paese**.
 - Gli hashtag Instagram sono **globali** e pesano la metà.
 - Ogni fonte ha un pavimento (es. 30 visite per Wikipedia) e le variazioni sono limitate a ±300%: passare da 1 a 4 visite non è una tendenza.
 - Sopra +15% il tema «sale», sotto −15% «scende».
 
-Il risultato è una riga come «Belgio: sale 'Nduja (+50%)» con i pacchi del catalogo collegati a quel tema.
+Il risultato è una riga come «Polonia: sale 'Nduja (+50%)» con i pacchi del catalogo collegati a quel tema.
 
 ## Mappa community: come si usa
 
@@ -106,3 +106,8 @@ Google Cloud Console → nuovo progetto «upakk-lead-hunter» → *API e servizi
 - **WhatsApp Business**: da creare, serve per la parte 4.
 - **Chiave YouTube Data API** (progetto Google Cloud, gratuita entro la quota giornaliera).
 - **Google Trends API**: in alpha su invito; va richiesto l'accesso. Fino ad allora si usa il feed pubblico «Di tendenza ora».
+
+## Community di partenza (Polonia e Italia)
+- **Polonia**: italiani a Varsavia, Cracovia, Breslavia, Poznań, Danzica e gruppi nazionali; calabresi in Polonia; Camera di commercio italiana in Polonia; Istituti Italiani di Cultura di Varsavia e Cracovia; appassionati polacchi di cucina italiana (gruppi e hashtag in polacco).
+- **Italia**: polacchi in Italia e in Calabria (testi in polacco, spedizione italiana), associazioni polacche in Italia, calabresi fuori regione, gruppi di cucina calabrese.
+- Sono tutte voci «ricerca» o enti «da verificare»: i gruppi reali si registrano uno per uno dopo averne letto il regolamento. Nessun dato di persone.

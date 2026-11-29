@@ -1,9 +1,23 @@
 {
   "schema": "upakk.leadhunter.markets/1",
   "markets": [
-    { "code": "BE", "name": "Belgio", "languages": ["fr", "nl"], "youtube_region": "BE", "trends_geo": "BE" },
-    { "code": "LU", "name": "Lussemburgo", "languages": ["fr", "de"], "youtube_region": "LU", "trends_geo": "LU" },
-    { "code": "ES", "name": "Spagna", "languages": ["es"], "youtube_region": "ES", "trends_geo": "ES" },
-    { "code": "PL", "name": "Polonia", "languages": ["pl"], "youtube_region": "PL", "trends_geo": "PL" }
+    {
+      "code": "PL",
+      "name": "Polonia",
+      "languages": [
+        "pl"
+      ],
+      "youtube_region": "PL",
+      "trends_geo": "PL"
+    },
+    {
+      "code": "IT",
+      "name": "Italia",
+      "languages": [
+        "it"
+      ],
+      "youtube_region": "IT",
+      "trends_geo": "IT"
+    }
   ]
 }
