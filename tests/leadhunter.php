@@ -63,8 +63,11 @@ check(count($d['radar']['ES']['mentions']) === 2, 'menzioni ES');
 check($d['filters']['country'] === 'BE' && $d['filters']['platform'] === '' && $d['filters']['utm'] === 'domenica-calabrese', 'filtri');
 check($d['communities'] !== [] && !array_filter($d['communities'], fn($c) => $c['country'] !== 'BE'), 'filtro paese');
 check(isset($d['results']['ass-comites-bruxelles']) && !isset($d['results']['Bad Id']), 'esiti');
+file_put_contents($priv . '/results.json', json_encode(['schema' => 'upakk.leadhunter.results/1', 'period' => 'x', 'communities' => ['c-1' => ['visits' => 3]]]));
+check(lhLoadResults($priv)['c-1']['orders'] === null, 'ordini assenti restano null');
+file_put_contents($priv . '/results.json', json_encode(['schema' => 'upakk.leadhunter.results/1', 'period' => '2026-11', 'communities' => ['ass-comites-bruxelles' => ['visits' => 12, 'orders' => 1]]]));
 check(lhFilters(['utm' => 'Bad UTM!', 'country' => 'XX'], $config)['utm'] === '', 'utm non valido');
-check(lhUtmLink('https://upakk.com', 'facebook_group', 'domenica-calabrese', 'fb-1') === 'https://upakk.com/?utm_source=facebook&utm_medium=community&utm_campaign=domenica-calabrese&utm_content=fb-1', 'link utm');
+check(lhUtmLink('https://upakk.com', 'facebook_group', 'domenica-calabrese', 'fb-1') === 'https://upakk.com/?utm_source=facebook&utm_medium=community&utm_campaign=domenica-calabrese&utm_term=fb-1&utm_content=fb-1', 'link utm');
 
 // Rilevazione corrotta: messaggio, non pagina bianca.
 file_put_contents($priv . '/radar.json', '{"schema":"altro"}');

@@ -28,6 +28,7 @@ jobs:
       - run: node scripts/test-fillmeter.cjs
       - name: Lead Hunter collector (senza rete)
         run: LH_TEST_OUT=/tmp/lh-radar.json node scripts/leadhunter/test-collector.mjs
+      - run: node scripts/leadhunter/test-results.mjs
       - name: Cookie notice browser test
         if: matrix.deploy_env == 'staging'
         run: |

@@ -47,7 +47,7 @@ $f = $lh['filters'];
 <td><?= e($c['country']) ?></td><td><?= e($vocab['platform'][$c['platform']]) ?></td><td><?= e($vocab['audience'][$c['audience']]) ?></td>
 <td><?= $c['size'] !== null ? e(number_format($c['size'], 0, ',', '.')) . ($c['size_checked_at'] ? '<br><small>al ' . e($c['size_checked_at']) . '</small>' : '') : '—' ?></td>
 <td><?= e($vocab['promo_policy'][$c['promo_policy']]) ?></td><td><span class="status-pill <?= $c['status'] === 'attiva' ? 'active' : 'pending' ?>"><?= e($vocab['status'][$c['status']]) ?></span></td>
-<td><?= $res ? e($res['visits'] . ' visite · ' . $res['orders'] . ' ordini') . '<br><small>' . e($res['period']) . '</small>' : '—' ?></td>
+<td><?= $res ? e($res['visits'] . ' visite' . ($res['orders'] !== null ? ' · ' . $res['orders'] . ' ordini' : '')) . '<br><small>' . e($res['period']) . '</small>' : '—' ?></td>
 <?php if ($f['utm'] !== ''): ?><td><?php if ($c['kind'] === 'ricerca'): ?><small>Prima registra il gruppo reale</small><?php elseif ($c['promo_policy'] === 'vietata'): ?><small>Promozione vietata</small><?php else: ?><input class="lh-link" readonly value="<?= e(lhUtmLink($lh['origin'], $c['platform'], $f['utm'], $c['id'])) ?>" aria-label="Link tracciato per <?= e($c['name']) ?>"><?php endif; ?></td><?php endif; ?>
 </tr><?php endforeach; ?></tbody></table></div>
 <p>La mappa si aggiorna modificando <code>backend/leadhunter/communities.json</code> con una pull request. Non registrare mai nomi o profili di persone: solo gruppi, pagine ed enti.</p>
