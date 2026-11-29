@@ -1,0 +1,20 @@
+---
+// SizeSelector Regular / Medium / XL (XL predefinito). disabled = sola anteprima.
+import { type Lang, DEFAULT_LANG, dict } from '../i18n/config';
+interface Props { value?: 'regular' | 'medium' | 'XL'; lang?: Lang; disabled?: boolean; label?: string }
+const { value = 'XL', lang = DEFAULT_LANG, disabled = false, label } = Astro.props;
+const sizes = [['regular', 'Regular'], ['medium', 'Medium'], ['XL', 'XL']] as const;
+---
+<div class="up-sizes" role="radiogroup" aria-label={label ?? dict(lang).configurator.sizes} aria-disabled={disabled ? 'true' : undefined} data-up-sizes>
+  {sizes.map(([v, t]) => (
+    <button type="button" class="up-size" role="radio" data-size={v} aria-checked={v === value ? 'true' : 'false'} disabled={disabled}>{t}</button>
+  ))}
+</div>
+<script>
+  import { initSizes, updateMeter } from '../lib/fillmeter.js';
+  document.querySelectorAll<HTMLElement>('[data-up-sizes]').forEach(initSizes);
+  document.querySelectorAll<HTMLElement>('[data-up-meter]').forEach((el) => updateMeter(el, el.dataset.fill, el.dataset.packs));
+</script>
+<style>
+  .up-size:disabled { cursor: default; opacity: 1; }
+</style>

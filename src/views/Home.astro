@@ -1,0 +1,174 @@
+---
+import Base from '../layouts/Base.astro';
+import PackCard from '../components/PackCard.astro';
+import Icon from '../components/Icon.astro';
+import FillMeter from '../components/FillMeter.astro';
+import SizeSelector from '../components/SizeSelector.astro';
+import { getCollection } from 'astro:content';
+import { packs, whatsappLink, site, shipTo, env } from '../site';
+import { type Lang, dict, fmt, href, alternates, countryName, listIn, dateIn, packText } from '../i18n/config';
+import { postsFor } from '../i18n/content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict(lang);
+const h = t.home;
+const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
+const wa = whatsappLink(fmt(h.waText, { brand: site.name }));
+const hero = packs[0];
+const heroTxt = packText(lang, hero);
+const posts = (await postsFor(lang)).slice(0, 3);
+const icons = ['box', 'locker', 'recipe'] as const;
+---
+<Base lang={lang} title={fmt(h.title, { countries })} description={h.description} alternates={alternates('home')}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="payoff"><span aria-hidden="true">u</span> {h.payoff}</p>
+        <h1>{h.h1}</h1>
+        <p class="lead">{fmt(h.lead, { pack: heroTxt.name, count: hero.items_count, label: heroTxt.items_label, serves: heroTxt.serves, countries })}</p>
+        <div class="hero-actions">
+          <a class="up-btn up-btn-primary" href={href(lang, 'packs')}><Icon name="box" />{h.ctaPacks}</a>
+          {wa && <a class="up-btn" href={wa} rel="noopener"><Icon name="chat" />{h.ctaWhatsapp}</a>}
+        </div>
+        <ul class="trust" aria-label={h.trustLabel}>
+          <li><Icon name="truck" />{h.trust[0]}</li>
+          <li><Icon name="locker" />{h.trust[1]}</li>
+          <li><Icon name="card" />{h.trust[2]}</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <img src="/illustrations/pacco-ricette.svg" alt={h.heroAlt} width="400" height="500" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" role="note">
+    <div class="wrap">{h.strip.map((s, i) => <>{i > 0 && <span aria-hidden="true">·</span>}<span>{fmt(s, { countries })}</span></>)}</div>
+  </div>
+
+  <section class="section wrap" aria-labelledby="pacchi-title">
+    <div class="up-section-head">
+      <div><p class="up-eyebrow">{h.packsEyebrow}</p><h2 id="pacchi-title">{h.packsTitle}</h2></div>
+      <a href={href(lang, 'packs')}>{h.packsAll}</a>
+    </div>
+    <ul class="grid-packs">{packs.map((p) => <li><PackCard pack={p} lang={lang} /></li>)}</ul>
+  </section>
+
+  <section class="section-tight wrap" aria-labelledby="come-title">
+    <p class="up-eyebrow">{h.howEyebrow}</p>
+    <h2 id="come-title">{h.howTitle}</h2>
+    <ol class="steps">
+      {h.steps.map((s, i) => <li><span class="num" aria-hidden="true">{i + 1}</span><Icon name={icons[i]} /><h3>{s.h}</h3><p>{s.p}</p></li>)}
+    </ol>
+    <p><a href={href(lang, 'how')}>{h.howLink}</a></p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="config-title">
+    <div class="builder">
+      <div class="builder-info">
+        <p class="up-eyebrow">{h.builderEyebrow}</p>
+        <h2 id="config-title">{h.builderTitle}</h2>
+        <p>{h.builderText}</p>
+        <SizeSelector lang={lang} disabled label={h.builderSizes} />
+      </div>
+      <div class="builder-sum" aria-label={h.builderPreviewLabel}>
+        <p class="up-badge up-badge-info">{h.builderBadge}</p>
+        <FillMeter fill={62} lang={lang} />
+        <p class="note">{h.builderNote}</p>
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section-tight band" aria-labelledby="ricette-title">
+      <div class="wrap">
+        <div class="up-section-head">
+          <div><p class="up-eyebrow">{h.storiesEyebrow}</p><h2 id="ricette-title">{h.storiesTitle}</h2></div>
+          <a href={href(lang, 'blog')}>{h.storiesAll}</a>
+        </div>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li>
+              <p class="meta">{dateIn(lang, p.published)}{p.draft && <span class="up-badge up-badge-warn">{h.draft}</span>}</p>
+              <h3><a href={href(lang, 'post', p.id)} lang={p.lang}>{p.title}</a></h3>
+              <p lang={p.lang}>{p.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {wa && (
+    <section class="wa-band" aria-labelledby="wa-title">
+      <div class="wrap wa-row">
+        <div>
+          <p class="up-eyebrow">{h.waEyebrow}</p>
+          <h2 id="wa-title">{h.waTitle}</h2>
+          <p>{h.waTextBand}</p>
+        </div>
+        <a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />{h.waCta}</a>
+      </div>
+    </section>
+  )}
+
+  <section class="section wrap" aria-labelledby="nome-title">
+    <h2 id="nome-title">{h.whyTitle}</h2>
+    <p>{h.whyText}</p>
+  </section>
+</Base>
+<style>
+  .hero { background: radial-gradient(1200px 500px at 85% 0%, var(--peperoncino-soft), transparent 60%), var(--paper); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-12); align-items: center; padding-block: var(--space-16); }
+  .hero h1 { max-width: 15ch; }
+  .payoff { display: inline-flex; align-items: center; gap: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px var(--space-3) 4px 4px; font-size: 13px; font-weight: 600; margin-bottom: var(--space-6); }
+  .payoff span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 700; font-size: 13px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .trust { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: var(--space-6) 0 0; }
+  .trust li { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 6px var(--space-3); }
+  .trust :global(svg) { width: 18px; height: 18px; color: var(--peperoncino-ink); }
+  .hero-art { background: var(--kraft-soft); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); max-width: 460px; justify-self: end; width: 100%; }
+  .hero-art img { display: block; width: 100%; height: auto; }
+
+  .strip { background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 600; font-size: 14px; }
+  .strip .wrap { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); }
+  @media (max-width: 599px) { .strip .wrap { flex-direction: column; } .strip [aria-hidden] { display: none; } }
+
+  .grid-packs { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+  @media (min-width: 600px) { .grid-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .grid-packs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .section-tight { padding-block: var(--space-12); }
+  .steps { list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .steps li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .steps li > :global(svg) { width: 24px; height: 24px; color: var(--peperoncino-ink); margin-bottom: var(--space-4); }
+  .steps h3 { font-size: 1.25rem; }
+  .steps p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  .num { position: absolute; top: var(--space-3); right: var(--space-4); font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--kraft); }
+
+  .builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
+  .builder-info { background: var(--kraft-soft); padding: var(--space-8); }
+  .builder-sum { background: var(--surface); padding: var(--space-8); display: grid; gap: var(--space-4); align-content: center; }
+  .builder-sum > .up-badge { justify-self: start; margin: 0; }
+  .builder .up-size { cursor: default; }
+
+  .band { background: var(--kraft-soft); }
+  .posts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .posts li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .posts .meta { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-2); }
+  .posts h3 { font-size: 1.25rem; }
+  .posts h3 a { color: var(--ink); }
+  .posts p:last-child { margin: 0; color: var(--ink-muted); font-size: 15px; }
+
+  .wa-band { background: var(--mare-soft); }
+  .wa-row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: center; justify-content: space-between; padding-block: var(--space-12); }
+  .wa-row .up-eyebrow { color: var(--mare); }
+  .wa-row p:last-child { margin: 0; }
+
+  @media (max-width: 899px) {
+    .hero-grid { grid-template-columns: 1fr; padding-block: var(--space-8) var(--space-12); gap: var(--space-8); }
+    .hero-art { justify-self: center; max-width: 300px; }
+    .builder { grid-template-columns: 1fr; }
+    .builder-info, .builder-sum { padding: var(--space-6); }
+  }
+</style>

@@ -1,7 +1,12 @@
 {
   "currency": "EUR",
   "shipping_included": true,
-  "ship_to": ["BE", "LU", "ES"],
+  "ship_to": [
+    "BE",
+    "LU",
+    "ES",
+    "PL"
+  ],
   "packs": [
     {
       "id": "settimana-calabrese",
@@ -13,7 +18,11 @@
       "serves": "2 persone",
       "items_count": 7,
       "items_label": "ricette",
-      "contents": ["Ingredienti di dispensa per 7 ricette", "Schede ricetta stampate, passo per passo", "Prodotti di piccoli produttori calabresi"],
+      "contents": [
+        "Ingredienti di dispensa per 7 ricette",
+        "Schede ricetta stampate, passo per passo",
+        "Prodotti di piccoli produttori calabresi"
+      ],
       "purchasable": true
     },
     {
@@ -26,7 +35,11 @@
       "serves": "4–6 persone",
       "items_count": 10,
       "items_label": "aperitivi",
-      "contents": ["Conserve e sott'oli", "Taralli e prodotti da forno", "Abbinamenti consigliati per ogni aperitivo"],
+      "contents": [
+        "Conserve e sott'oli",
+        "Taralli e prodotti da forno",
+        "Abbinamenti consigliati per ogni aperitivo"
+      ],
       "purchasable": true
     },
     {
@@ -39,7 +52,11 @@
       "serves": "4–6 persone",
       "items_count": 3,
       "items_label": "portate",
-      "contents": ["Pasta e sugo per il primo", "Ingredienti per il secondo", "Dolce tradizionale"],
+      "contents": [
+        "Pasta e sugo per il primo",
+        "Ingredienti per il secondo",
+        "Dolce tradizionale"
+      ],
       "purchasable": true
     },
     {
@@ -52,7 +69,11 @@
       "serves": "dispensa",
       "items_count": 8,
       "items_label": "prodotti",
-      "contents": ["'Nduja e peperoncino", "Olio extravergine", "Conserve e confetture"],
+      "contents": [
+        "'Nduja e peperoncino",
+        "Olio extravergine",
+        "Conserve e confetture"
+      ],
       "purchasable": true
     }
   ]

@@ -1,0 +1,11 @@
+{
+  "_note": "Lingue del sito e pagine di esito ordine per lingua. Letto dal backend (redirect PayPal) e da Astro (rotte). Unica fonte.",
+  "default": "it",
+  "locales": {
+    "it": { "label": "Italiano", "paypal": "it-IT", "intl": "it-IT", "thanks": "/ordine/grazie/", "cancelled": "/ordine/annullato/" },
+    "en": { "label": "English", "paypal": "en-GB", "intl": "en-IE", "thanks": "/en/order/thank-you/", "cancelled": "/en/order/cancelled/" },
+    "es": { "label": "Español", "paypal": "es-ES", "intl": "es-ES", "thanks": "/es/pedido/gracias/", "cancelled": "/es/pedido/cancelado/" },
+    "fr": { "label": "Français", "paypal": "fr-FR", "intl": "fr-FR", "thanks": "/fr/commande/merci/", "cancelled": "/fr/commande/annulee/" },
+    "pl": { "label": "Polski", "paypal": "pl-PL", "intl": "pl-PL", "thanks": "/pl/zamowienie/dziekujemy/", "cancelled": "/pl/zamowienie/anulowane/" }
+  }
+}

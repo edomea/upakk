@@ -37,6 +37,28 @@ function commerceQuote(array $catalog, mixed $packId, string $env): array {
  throw new InvalidArgumentException('pack');
 }
 
+/** Lingua del cliente per PayPal e pagine di esito. Valori ammessi solo da locales.json; altrimenti la lingua predefinita. */
+function commerceLocales(?string $path = null): array {
+ static $cache = [];
+ $path ??= __DIR__.'/locales.json';
+ if (!isset($cache[$path])) {
+  $d = json_decode((string)file_get_contents($path), true, 16, JSON_THROW_ON_ERROR);
+  if (!is_array($d['locales'] ?? null) || !isset($d['locales'][$d['default'] ?? ''])) throw new RuntimeException('locales shape');
+  foreach ($d['locales'] as $code => $l) {
+   if (!preg_match('/^[a-z]{2}$/D', (string)$code) || !preg_match('/^[a-z]{2}-[A-Z]{2}$/D', (string)($l['paypal'] ?? ''))) throw new RuntimeException('locale');
+   foreach (['thanks', 'cancelled'] as $k) if (!preg_match('#^/(?:[a-z0-9-]+/)+$#D', (string)($l[$k] ?? ''))) throw new RuntimeException('locale path');
+  }
+  $cache[$path] = $d;
+ }
+ return $cache[$path];
+}
+
+function commerceLocale(mixed $lang, ?string $path = null): array {
+ $d = commerceLocales($path);
+ $code = is_string($lang) && isset($d['locales'][$lang]) ? $lang : $d['default'];
+ return ['code' => $code] + $d['locales'][$code];
+}
+
 function commerceValidateCheckout(array $post, array $catalog): array {
  $country = $post['country'] ?? null; $locker = $post['locker'] ?? null; $phone = $post['phone'] ?? null;
  if (!is_string($country) || !in_array($country, $catalog['ship_to'], true)) throw new InvalidArgumentException('country');

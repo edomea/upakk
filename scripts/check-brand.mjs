@@ -6,13 +6,12 @@ import { join } from 'node:path';
 const sha = async (p) => createHash('sha256').update(await readFile(p)).digest('hex');
 const manifest = Object.fromEntries((await readFile('brand/ASSETS-SHA256.txt', 'utf8')).trim().split('\n').map((l) => l.split(/\s+/).reverse()));
 const expectSvg = { 'upakk-logo.svg': manifest['assets/upakk-logo.svg'], 'upakk-icon.svg': manifest['assets/upakk-icon.svg'] };
-for (const dir of ['public/brand', 'prestashop/themes/upakk/assets/img'])
+for (const dir of ['public/brand'])
   for (const [f, h] of Object.entries(expectSvg)) assert.equal(await sha(join(dir, f)), h, `${dir}/${f} diverso dal master`);
 assert.equal(await sha('public/favicon.svg'), expectSvg['upakk-icon.svg'], 'favicon diversa dall\'icona master');
 for (const f of ['upakk-logo.png', 'upakk-icon.png']) assert.equal(await sha('brand/' + f), manifest['assets/' + f], `brand/${f}`);
 
 const tokens = await readFile('src/styles/tokens.css', 'utf8');
-assert.equal(await readFile('prestashop/themes/upakk/assets/css/tokens.css', 'utf8'), tokens, 'tokens.css del tema PrestaShop non sincronizzato');
 const palette = { paper: '#faf6ef', ink: '#241a14', peperoncino: '#b8261c', kraft: '#c9a36b', olive: '#4f6b2a', mare: '#1f5f7a' };
 const light = tokens.slice(0, tokens.indexOf('[data-theme="dark"]'));
 for (const [k, v] of Object.entries(palette)) assert.match(light, new RegExp(`--${k}: ${v};`, 'i'), `palette: ${k}`);

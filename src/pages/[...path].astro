@@ -1,0 +1,39 @@
+---
+// Dispatcher multilingua: genera tutte le pagine pubbliche per ogni lingua dalle rotte in src/i18n/config.ts.
+// Italiano senza prefisso (/pacchi/...), altre lingue con prefisso (/en/packs/...).
+import Home from '../views/Home.astro';
+import Packs from '../views/Packs.astro';
+import PackView from '../views/Pack.astro';
+import TextPage from '../views/TextPage.astro';
+import Blog from '../views/Blog.astro';
+import Post from '../views/Post.astro';
+import Campaigns from '../views/Campaigns.astro';
+import Campaign from '../views/Campaign.astro';
+import OrderResult from '../views/OrderResult.astro';
+import { packs } from '../site';
+import { LANGS, routePath, type Lang, type RouteKey } from '../i18n/config';
+import { postsFor, campaignsFor } from '../i18n/content';
+
+export async function getStaticPaths() {
+  const out: { params: { path: string | undefined }; props: Record<string, unknown> }[] = [];
+  const add = (lang: Lang, view: RouteKey, param?: string, extra: Record<string, unknown> = {}) =>
+    out.push({ params: { path: routePath(lang, view, param) }, props: { lang, view, ...extra } });
+  for (const lang of LANGS) {
+    for (const v of ['home', 'packs', 'how', 'privacy', 'terms', 'blog', 'campaigns', 'thanks', 'cancelled'] as RouteKey[]) add(lang, v);
+    for (const pack of packs) add(lang, 'pack', pack.id, { pack });
+    for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
+    for (const c of await campaignsFor(lang)) add(lang, 'campaign', c.id, { c });
+  }
+  return out;
+}
+const { lang, view, pack, post, c } = Astro.props as any;
+---
+{view === 'home' && <Home lang={lang} />}
+{view === 'packs' && <Packs lang={lang} />}
+{view === 'pack' && <PackView lang={lang} pack={pack} />}
+{(view === 'how' || view === 'privacy' || view === 'terms') && <TextPage lang={lang} page={view} />}
+{view === 'blog' && <Blog lang={lang} />}
+{view === 'post' && <Post lang={lang} post={post} />}
+{view === 'campaigns' && <Campaigns lang={lang} />}
+{view === 'campaign' && <Campaign lang={lang} c={c} />}
+{(view === 'thanks' || view === 'cancelled') && <OrderResult lang={lang} kind={view} />}

@@ -1,11 +1,21 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { packs, env } from '../site';
+import { LANGS, DEFAULT_LANG, href, type RouteKey } from '../i18n/config';
+
+// Sitemap multilingua con alternate hreflang (solo in produzione).
 export const GET: APIRoute = async ({ site }) => {
-  const camps = await getCollection('campagne', ({ data }) => data.status === 'pubblicata' && !data.example);
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  const paths = ['/', '/pacchi/', '/come-funziona/', '/blog/', '/privacy/', ...packs.map((p) => `/pacchi/${p.id}/`), ...posts.map((p) => `/blog/${p.id}/`), ...camps.map((c) => `/campagne/${c.id}/`)];
-  const urls = env === 'production' ? paths : [];
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((p) => `<url><loc>${new URL(p, site).href}</loc></url>`).join('\n')}\n</urlset>\n`;
+  const camps = await getCollection('campagne', ({ data }) => data.status === 'pubblicata' && !data.example);
+  const pages: [RouteKey, string?][] = [['home'], ['packs'], ['how'], ['blog'], ['privacy'],
+    ...packs.map((p) => ['pack', p.id] as [RouteKey, string]), ...posts.map((p) => ['post', p.id] as [RouteKey, string]),
+    ...camps.map((c) => ['campaign', c.id] as [RouteKey, string])];
+  const abs = (p: string) => new URL(p, site).href;
+  const urls = env !== 'production' ? [] : pages.flatMap(([k, p]) => LANGS.map((l) => {
+    const links = LANGS.map((a) => `<xhtml:link rel="alternate" hreflang="${a}" href="${abs(href(a, k, p))}"/>`).join('')
+      + `<xhtml:link rel="alternate" hreflang="x-default" href="${abs(href(DEFAULT_LANG, k, p))}"/>`;
+    return `<url><loc>${abs(href(l, k, p))}</loc>${links}</url>`;
+  }));
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
   return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 };

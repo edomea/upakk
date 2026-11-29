@@ -47,4 +47,11 @@ check($pp->verifyWebhook($hdr,'{"id":"WH-1"}','8PT597110X687430LKGECATA'),'webho
 check(!$pp->verifyWebhook($hdr,'{"id":"forged"}','8PT597110X687430LKGECATA'),'webhook forged');
 check(!$pp->verifyWebhook(array_slice($hdr,0,3,true),'{"id":"WH-1"}','8PT597110X687430LKGECATA'),'missing headers');
 check(!$pp->verifyWebhook($hdr,'not json','8PT597110X687430LKGECATA'),'bad body');
+// Lingue: solo quelle dichiarate, altrimenti italiano; percorsi di esito per lingua
+check(commerceLocale('pl')['paypal']==='pl-PL'&&commerceLocale('pl')['thanks']==='/pl/zamowienie/dziekujemy/','locale pl');
+check(commerceLocale('xx')['code']==='it'&&commerceLocale(null)['thanks']==='/ordine/grazie/','locale default');
+check(commerceLocale(['en'])['code']==='it','locale non string');
+foreach(['it','en','es','fr','pl'] as $l)check(isset(commerceLocales()['locales'][$l]),"locale $l");
+check(in_array('PL',commerceCatalog(__DIR__.'/../backend/commerce/catalog.json')['ship_to'],true),'Polonia tra i paesi');
+check(commerceValidateCheckout(['country'=>'PL','locker'=>'WAW01M','phone'=>'+48 501 234 567','terms'=>'1'],['ship_to'=>['PL']])['phone']==='+48501234567','checkout Polonia');
 echo "Commerce catalog, checkout and PayPal client checks passed\n";

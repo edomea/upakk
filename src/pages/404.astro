@@ -1,10 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import { LANGS, dict, href, localeInfo } from '../i18n/config';
 ---
-<Base title="Pagina non trovata | uPakk" description="La pagina richiesta non esiste." noindex>
+<Base title="404 | uPakk" description="404" noindex lang="it">
   <section class="section wrap">
-    <h1>Questo pacco non è mai partito.</h1>
-    <p class="lead">La pagina che cerchi non esiste o è stata spostata.</p>
-    <p><a class="btn" href="/pacchi/">Guarda i pacchi</a></p>
+    <h1>{dict('it').notFound.h1}</h1>
+    <p class="lead">{dict('it').notFound.lead}</p>
+    <ul class="nf">
+      {LANGS.map((l) => (
+        <li lang={l}><a class="up-btn" href={href(l, 'packs')}>{dict(l).notFound.cta}</a> <span class="meta">{localeInfo[l].label}</span></li>
+      ))}
+    </ul>
   </section>
 </Base>
+<style>.nf { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); } .nf li { display: flex; align-items: center; gap: var(--space-2); }</style>

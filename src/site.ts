@@ -33,10 +33,8 @@ export const sizeLabels: Record<string, string> = { regular: 'Regular', medium: 
 
 /** Un pacco è acquistabile solo se il catalogo lo consente e, in produzione, con prezzo confermato. */
 export const isBuyable = (p: Pack) => p.purchasable && (p.price_confirmed || env !== 'production');
-export const countries: Record<string, string> = { BE: 'Belgio', LU: 'Lussemburgo', ES: 'Spagna' };
-
-export const euro = (cents: number) =>
-  new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+/** Paesi di consegna dal catalogo (codici ISO); i nomi si localizzano con countryName(). */
+export const shipTo: string[] = catalog.ship_to;
 
 export function whatsappLink(text: string): string | null {
   if (!/^[0-9]{8,15}$/.test(site.whatsapp)) return null;

@@ -1,0 +1,554 @@
+{
+  "_meta": {
+    "lang": "es",
+    "machine": true,
+    "reviewed": false,
+    "source_hashes": {
+      "chrome.skip": "34ccc4792272",
+      "chrome.envBanner": "95176ceae35a",
+      "chrome.home": "a4c91f213c70",
+      "chrome.menu": "1340afc2c56c",
+      "chrome.navMain": "1bf68a58f8b8",
+      "chrome.navInfo": "bc3d505bb37e",
+      "chrome.nav.packs": "77eed2fe1816",
+      "chrome.nav.how": "fbfec67ba402",
+      "chrome.nav.blog": "2c987d3df717",
+      "chrome.nav.campaigns": "2c1af629fa21",
+      "chrome.whatsappOrder": "0e89c515754c",
+      "chrome.language": "7706fab82789",
+      "chrome.footerAbout": "5f8830367073",
+      "chrome.footer.packs": "77eed2fe1816",
+      "chrome.footer.shipping": "ae3489870f4f",
+      "chrome.footer.terms": "1c10288a59fd",
+      "chrome.footer.privacy": "69a2042157c6",
+      "chrome.footer.cookieReopen": "8be66953c99c",
+      "chrome.cookie.title": "37b2b29418ef",
+      "chrome.cookie.close": "3395adc0d378",
+      "chrome.cookie.text": "5155405d302e",
+      "chrome.cookie.link": "9adc7c35f856",
+      "chrome.cookie.ack": "83133a9c9130",
+      "pack.size": "9ea163a70ebf",
+      "pack.shippingIncluded": "04f10ac64419",
+      "pack.badgeAvailable": "5cc5b62006bb",
+      "pack.badgeProvisional": "7aef07a59280",
+      "pack.badgeSoon": "e59856369000",
+      "pack.choose": "b7074c3690f5",
+      "pack.discover": "fc5ab5c3ce02",
+      "pack.whatsapp": "675da64781cf",
+      "pack.waText": "49bd365b0fec",
+      "pack.back": "4da0b1385316",
+      "pack.factSize": "bf7047cfb340",
+      "pack.factContents": "ab3554a0bf45",
+      "pack.factServes": "da91406ebe30",
+      "pack.inside": "f366f12a8edc",
+      "pack.note": "40b1856a5d36",
+      "pack.buy": "9ba4d5bc9d65",
+      "pack.country": "71ab1c515893",
+      "pack.locker": "08ded9af2401",
+      "pack.lockerPlaceholder": "233e279a7c4d",
+      "pack.phone": "5d64ee4096bf",
+      "pack.terms": "bc607c42edb3",
+      "pack.pay": "cecb257e0881",
+      "pack.payNote": "1055693f3e49",
+      "pack.soon": "7f8c4143e3b7",
+      "pack.metaDescription": "d93d7e8cd8b8",
+      "home.title": "f10ad86fa7ca",
+      "home.description": "74155fbed10d",
+      "home.payoff": "78df35134e47",
+      "home.h1": "20cc5d23c80e",
+      "home.lead": "064859eb1c2b",
+      "home.ctaPacks": "0cca35554e4d",
+      "home.ctaWhatsapp": "c7d5a423b8c6",
+      "home.waText": "3117c463b176",
+      "home.trustLabel": "1bb687595be9",
+      "home.trust": "dbacec6e8f92",
+      "home.heroAlt": "6581f2e5b496",
+      "home.strip": "69e7290233ed",
+      "home.packsEyebrow": "dfc8f1519661",
+      "home.packsTitle": "0cca35554e4d",
+      "home.packsAll": "89633a70f09c",
+      "home.howEyebrow": "fbfec67ba402",
+      "home.howTitle": "6c3b23f27a5f",
+      "home.steps.0.h": "d48c1cd341cd",
+      "home.steps.0.p": "8a123cf89c4f",
+      "home.steps.1.h": "b4de05ac7bf6",
+      "home.steps.1.p": "83b681bd6430",
+      "home.steps.2.h": "7a31800ca382",
+      "home.steps.2.p": "2f59558cae46",
+      "home.howLink": "9e2b06823268",
+      "home.builderEyebrow": "3148a1ab9279",
+      "home.builderTitle": "d38fa6437385",
+      "home.builderText": "feb4f52c7fec",
+      "home.builderSizes": "640c9583318e",
+      "home.builderPreviewLabel": "a1c40591d400",
+      "home.builderBadge": "79a87a30f488",
+      "home.builderNote": "3b621dbb83f7",
+      "home.storiesEyebrow": "2c987d3df717",
+      "home.storiesTitle": "8bc74c209420",
+      "home.storiesAll": "84a0465b9872",
+      "home.draft": "85751e4b554a",
+      "home.waEyebrow": "19fb4c0a757c",
+      "home.waTitle": "9a783b386dc6",
+      "home.waTextBand": "7d7e7f7f3532",
+      "home.waCta": "141bbf93aa25",
+      "home.whyTitle": "03ab65a8a7c2",
+      "home.whyText": "a42b943c5c15",
+      "packs.title": "019e0efc2c06",
+      "packs.description": "d20cf9fba027",
+      "packs.eyebrow": "9e2f237c2b63",
+      "packs.h1": "77eed2fe1816",
+      "packs.lead": "1284eb1156dd",
+      "how.title": "736fc5a7276b",
+      "how.description": "1f981d2e6067",
+      "how.h1": "fbfec67ba402",
+      "how.lead": "61d0baaa8324",
+      "how.sections.0.h": "2f6656eaf629",
+      "how.sections.0.p": "67669b3b30ad",
+      "how.sections.1.h": "5615484a1df9",
+      "how.sections.1.p": "25acb0a69ee3",
+      "how.sections.2.h": "00400332771f",
+      "how.sections.2.p": "d0ff33e174a7",
+      "how.sections.3.h": "3c224d3fa848",
+      "how.sections.3.p": "74a34f706b00",
+      "privacy.title": "489df6798e15",
+      "privacy.description": "719aba0b5a8b",
+      "privacy.h1": "14370746c52a",
+      "privacy.draft": "8473c5cb3e04",
+      "privacy.sections.0.h": "e82b7bc709da",
+      "privacy.sections.0.p": "fe58b2b4c7ec",
+      "privacy.sections.1.h": "f7a744975701",
+      "privacy.sections.1.p": "1ed1128ea43e",
+      "privacy.sections.2.h": "651d8017ec0b",
+      "privacy.sections.2.p": "be659dcc9952",
+      "privacy.sections.3.h": "70eeff3086c0",
+      "privacy.sections.3.p": "5352d18ee967",
+      "privacy.sections.4.h": "1e78060fba54",
+      "privacy.sections.4.p": "2c723751cb78",
+      "privacy.sections.5.h": "9676ca14f574",
+      "privacy.sections.5.p": "acc615436164",
+      "terms.title": "fed3bd995d8b",
+      "terms.description": "160456e72007",
+      "terms.h1": "1c10288a59fd",
+      "terms.draft": "15cd3e944b57",
+      "terms.sections.0.h": "59682a35f9ec",
+      "terms.sections.0.p": "15be142bd97b",
+      "terms.sections.1.h": "09c135fcae4d",
+      "terms.sections.1.p": "d9cdc71407f5",
+      "terms.sections.2.h": "a841b1c83cfc",
+      "terms.sections.2.p": "f53567b09266",
+      "terms.sections.3.h": "1f876191128c",
+      "terms.sections.3.p": "74a89e3858d4",
+      "terms.sections.4.h": "30e821413c32",
+      "terms.sections.4.p": "c417fcdc2da3",
+      "blog.title": "659a434e83c4",
+      "blog.description": "3da4f7caa1e7",
+      "blog.h1": "fc14e7926c56",
+      "blog.lead": "0005965c88b2",
+      "blog.empty": "2c46a6b3cbae",
+      "blog.all": "84a0465b9872",
+      "blog.draft": "85751e4b554a",
+      "blog.author": "d3133b764072",
+      "campaigns.title": "7b4a8f775cf5",
+      "campaigns.description": "382a2ffdc908",
+      "campaigns.eyebrow": "2c1af629fa21",
+      "campaigns.h1": "3190c76863f6",
+      "campaigns.empty": "7ee7a74534d8",
+      "campaigns.example": "0bc8887217e6",
+      "campaigns.status.bozza": "85751e4b554a",
+      "campaigns.status.in_revisione": "2113e5b14b74",
+      "campaigns.status.approvata": "2fe7ddbb80bf",
+      "campaigns.status.pubblicata": "6685a1fda9cc",
+      "campaigns.status.ritirata": "e521a6bf6bef",
+      "campaigns.share": "d810d1788aaa",
+      "campaigns.shareWhatsapp": "1a230bbba517",
+      "campaigns.shareFacebook": "5a6501214fed",
+      "campaigns.copy": "9ae3ff7f7c20",
+      "campaigns.copied": "e9ec2cb97138",
+      "campaigns.copyFail": "4bac04d6a516",
+      "campaigns.packsTitle": "50b76cd0d909",
+      "order.thanksTitle": "52433479ff5b",
+      "order.thanksDescription": "08f409e3b21a",
+      "order.thanksH1": "0bd3a40ad8e7",
+      "order.thanksLead": "1b6eb3e1b8dd",
+      "order.thanksCta": "3a72566c2eca",
+      "order.cancelTitle": "c2d8f1376eaf",
+      "order.cancelDescription": "b7eb0fcd4393",
+      "order.cancelH1": "6688772dba17",
+      "order.cancelLead": "d943bb155b0c",
+      "order.cancelCta": "d2757212126e",
+      "notFound.h1": "938f3080b279",
+      "notFound.lead": "bdbaf09c3937",
+      "notFound.cta": "2fed9aafae33",
+      "configurator.label": "b145c635dbda",
+      "configurator.sizes": "0690d7a44d6a",
+      "configurator.ok": "37d0e6cb69de",
+      "configurator.warn": "549823fb0001",
+      "configurator.over": "f299e611382e",
+      "configurator.value": "adfc69fde098",
+      "catalog.settimana-calabrese.name": "142de55217d9",
+      "catalog.settimana-calabrese.short": "fd65a024ea9f",
+      "catalog.settimana-calabrese.items_label": "3c59034ac224",
+      "catalog.settimana-calabrese.serves": "ed9c3c9a6dc9",
+      "catalog.settimana-calabrese.contents": "2da4c6d30fe1",
+      "catalog.aperitivo-amici.name": "94f66a0431ab",
+      "catalog.aperitivo-amici.short": "33a44c7040d6",
+      "catalog.aperitivo-amici.items_label": "8df66a16fa28",
+      "catalog.aperitivo-amici.serves": "f1ad8bdf0f23",
+      "catalog.aperitivo-amici.contents": "f7546b12d1bf",
+      "catalog.domenica-in-famiglia.name": "acf944205937",
+      "catalog.domenica-in-famiglia.short": "f16f9134a26f",
+      "catalog.domenica-in-famiglia.items_label": "084344949d7a",
+      "catalog.domenica-in-famiglia.serves": "f1ad8bdf0f23",
+      "catalog.domenica-in-famiglia.contents": "2921a1e01754",
+      "catalog.dispensa-di-calabria.name": "b8aa010d8e3a",
+      "catalog.dispensa-di-calabria.short": "598f680e11de",
+      "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
+      "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
+      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+    }
+  },
+  "chrome": {
+    "skip": "Ir al contenido",
+    "envBanner": "Entorno de pruebas: pedidos y pagos en modo sandbox, sin cargos reales.",
+    "home": "página de inicio",
+    "menu": "Menú",
+    "navMain": "Principal",
+    "navInfo": "Información",
+    "nav": {
+      "packs": "Los paquetes",
+      "how": "Cómo funciona",
+      "blog": "Recetas e historias",
+      "campaigns": "Campañas"
+    },
+    "whatsappOrder": "Pide por WhatsApp",
+    "language": "Idioma",
+    "footerAbout": "Paquetes gastronómicos de pequeños productores calabreses. Preparados en {origin}.",
+    "footer": {
+      "packs": "Los paquetes",
+      "shipping": "Envío y recogida",
+      "terms": "Condiciones de venta",
+      "privacy": "Privacidad y cookies",
+      "cookieReopen": "Volver a abrir el aviso de cookies"
+    },
+    "machineNote": "Traducido automáticamente del italiano, en revisión.",
+    "cookie": {
+      "title": "Cookies y privacidad",
+      "close": "Cerrar el aviso de cookies",
+      "text": "Solo usamos herramientas técnicas necesarias, incluida la que recuerda que has cerrado este aviso. No hay cookies publicitarias ni de análisis activas.",
+      "link": "Lee la política de privacidad y cookies",
+      "ack": "Continuar solo con las necesarias"
+    }
+  },
+  "pack": {
+    "size": "Paquete {size}",
+    "shippingIncluded": "envío incluido",
+    "badgeAvailable": "Disponible",
+    "badgeProvisional": "Precio provisional",
+    "badgeSoon": "Próximamente",
+    "choose": "Elige este paquete",
+    "discover": "Descubre el paquete",
+    "whatsapp": "WhatsApp",
+    "waText": "Hola {brand}, quiero pedir el paquete \"{pack}\".",
+    "back": "← Todos los paquetes",
+    "factSize": "Tamaño",
+    "factContents": "Contenido",
+    "factServes": "Para",
+    "inside": "Qué encontrarás dentro",
+    "note": "Lista orientativa: la composición final depende de la temporada y de los productores. Los ingredientes y alérgenos se indican en cada producto y en las fichas.",
+    "buy": "Comprar",
+    "country": "País de entrega",
+    "locker": "Locker InPost de recogida",
+    "lockerPlaceholder": "Código o dirección del locker",
+    "phone": "Móvil para el aviso de recogida",
+    "terms": "He leído las <a href=\"{terms}\">condiciones de venta</a> y la <a href=\"{privacy}\">política de privacidad</a>.",
+    "pay": "Pagar con PayPal",
+    "payNote": "Te llevaremos a PayPal para pagar. Allí introduces tu nombre, email y dirección de facturación.",
+    "soon": "Este paquete estará disponible pronto.",
+    "metaDescription": "{short} {price} con envío incluido a {countries}."
+  },
+  "home": {
+    "title": "uPakk | Paquetes de productos calabreses enviados a {countries}",
+    "description": "Recetas y productos de pequeños productores calabreses en un solo paquete, enviado al locker InPost cerca de tu casa. Precio fijo, envío incluido.",
+    "payoff": "U pacc, de Cirò Marina a tu casa",
+    "h1": "Calabria en un paquete, hasta el locker de tu barrio.",
+    "lead": "{pack}: {count} {label} para {serves}, con ingredientes de pequeños productores calabreses. Lo preparamos en Cirò Marina y lo recoges en un locker InPost en {countries}.",
+    "ctaPacks": "Elige tu paquete",
+    "ctaWhatsapp": "Pregunta por WhatsApp",
+    "waText": "Hola {brand}, quiero información sobre los paquetes.",
+    "trustLabel": "En resumen",
+    "trust": [
+      "Envío incluido en el precio",
+      "Recogida en locker InPost",
+      "Pago con PayPal"
+    ],
+    "heroAlt": "Ilustración de un paquete de cartón kraft con lazo rojo y etiqueta de receta",
+    "strip": [
+      "Envío incluido a {countries}",
+      "De locker a locker",
+      "Pequeños productores calabreses"
+    ],
+    "packsEyebrow": "Paquetes listos",
+    "packsTitle": "Elige tu paquete",
+    "packsAll": "Todos los paquetes",
+    "howEyebrow": "Cómo funciona",
+    "howTitle": "Del paquete a la mesa",
+    "steps": [
+      {
+        "h": "Elige el paquete",
+        "p": "Pides en la web y pagas con PayPal, o nos escribes por WhatsApp."
+      },
+      {
+        "h": "Lo recoges en el locker",
+        "p": "Lo preparamos en Cirò Marina y viaja con InPost hasta el locker que has elegido."
+      },
+      {
+        "h": "Cocinas en casa",
+        "p": "Los ingredientes y alérgenos se indican en cada producto; las recetas se explican paso a paso."
+      }
+    ],
+    "howLink": "Plazos, países y recogida",
+    "builderEyebrow": "Configurador · próximamente",
+    "builderTitle": "Pronto podrás montar tu propio paquete.",
+    "builderText": "Elegirás los productos uno a uno: tamaño, espacio ocupado, precio y envío se actualizarán mientras añades. Si superas el XL, el pedido se dividirá en varios paquetes, sin bloquearte.",
+    "builderSizes": "Tamaños del paquete (vista previa)",
+    "builderPreviewLabel": "Vista previa ilustrativa, no es un presupuesto",
+    "builderBadge": "Vista previa, datos no reales",
+    "builderNote": "La capacidad, los precios y los gastos de envío vendrán de las reglas de la tienda, no de esta página.",
+    "storiesEyebrow": "Recetas e historias",
+    "storiesTitle": "En cada paquete, una historia",
+    "storiesAll": "Todas las historias",
+    "draft": "Borrador",
+    "waEyebrow": "WhatsApp también es un canal de venta",
+    "waTitle": "¿Prefieres escribirnos? También se pide por chat.",
+    "waTextBand": "Pregunta qué hay en el paquete, elige con nosotros y paga con PayPal. Te responde una persona.",
+    "waCta": "Abrir WhatsApp",
+    "whyTitle": "Por qué uPakk",
+    "whyText": "En calabrés, \"u pacc\" es el paquete: el que la familia prepara para quien vive lejos, lleno de cosas que no se encuentran en otro sitio. uPakk hace lo mismo, con productos seleccionados y recetas para usarlos."
+  },
+  "packs": {
+    "title": "Los paquetes uPakk | Recetas y productos calabreses",
+    "description": "Cuatro paquetes a precio fijo con envío incluido a {countries}: recetas de la semana, aperitivos, comida del domingo y despensa.",
+    "eyebrow": "Paquetes listos",
+    "h1": "Los paquetes",
+    "lead": "Cada paquete tiene un precio fijo, envío incluido. Pronto también podrás montar el tuyo, eligiendo los productos uno a uno."
+  },
+  "how": {
+    "title": "Cómo funciona el envío de uPakk | Lockers InPost",
+    "description": "Enviamos los paquetes uPakk desde Cirò Marina a lockers InPost en {countries}. Cómo pedir, preparación, recogida y atención.",
+    "h1": "Cómo funciona",
+    "lead": "Enviamos desde Cirò Marina, en Calabria, con el servicio locker a locker de InPost.",
+    "sections": [
+      {
+        "h": "Países a los que enviamos",
+        "p": [
+          "Por ahora entregamos en {countries}. Más adelante llegarán otros países."
+        ]
+      },
+      {
+        "h": "Pedido y pago",
+        "p": [
+          "Pagas con PayPal, también con tarjeta, sin registrarte en la web. Si lo prefieres, puedes pedir escribiéndonos por WhatsApp: te enviamos nosotros el enlace de pago."
+        ]
+      },
+      {
+        "h": "Preparación y recogida",
+        "p": [
+          "Preparamos el paquete en nuestra tienda, que es punto de envío concertado. Cuando el paquete llega al locker que has elegido, recibes un mensaje con el código para abrirlo."
+        ]
+      },
+      {
+        "h": "Plazos de entrega",
+        "p": [
+          "Estamos midiendo los plazos reales para cada país: los publicaremos aquí antes de abrir las ventas."
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Política de privacidad y cookies | uPakk",
+    "description": "Cómo trata uPakk los datos personales para pedidos, envíos y atención al cliente.",
+    "h1": "Política de privacidad y cookies",
+    "draft": "Borrador pendiente de validar antes de la puesta en producción",
+    "sections": [
+      {
+        "h": "Responsable del tratamiento",
+        "p": [
+          "{owner}, {address}. Email: {email}."
+        ]
+      },
+      {
+        "h": "Qué datos tratamos y por qué",
+        "p": [
+          "Para gestionar el pedido y el envío tratamos el locker de entrega, el número de móvil, el nombre y el email que recibimos de PayPal y los datos del pedido. Base jurídica: ejecución del contrato (art. 6.1.b RGPD) y obligaciones fiscales (art. 6.1.c).",
+          "Los datos de la tarjeta o de la cuenta se quedan en PayPal: no los recibimos ni los conservamos."
+        ]
+      },
+      {
+        "h": "A quién los comunicamos",
+        "p": [
+          "A PayPal para el pago, a InPost para la entrega y al asesor fiscal para las obligaciones legales. Si nos escribes por WhatsApp o redes sociales, los mensajes pasan también por Meta o TikTok según sus condiciones."
+        ]
+      },
+      {
+        "h": "Durante cuánto tiempo",
+        "p": [
+          "Datos de los pedidos: 10 años por obligaciones fiscales. Datos de atención: hasta el cierre de la solicitud y el tiempo necesario para posibles reclamaciones."
+        ]
+      },
+      {
+        "h": "Cookies",
+        "p": [
+          "La web solo usa herramientas técnicas necesarias, incluida la que recuerda el cierre del aviso de cookies. No hay cookies de análisis ni publicitarias activas. Si las introducimos, te pediremos antes tu consentimiento."
+        ]
+      },
+      {
+        "h": "Tus derechos",
+        "p": [
+          "Puedes solicitar el acceso, la rectificación, la supresión, la limitación, la portabilidad y oponerte al tratamiento escribiendo a {email}. Puedes presentar una reclamación ante la autoridad italiana de protección de datos (Garante per la protezione dei dati personali)."
+        ]
+      }
+    ]
+  },
+  "terms": {
+    "title": "Condiciones de venta | uPakk",
+    "description": "Condiciones de venta de los paquetes uPakk: precios, pago, envío, desistimiento y atención.",
+    "h1": "Condiciones de venta",
+    "draft": "Borrador pendiente de validación jurídica antes de la puesta en producción",
+    "sections": [
+      {
+        "h": "Vendedor",
+        "p": [
+          "{owner}, {address}. Email {email}."
+        ]
+      },
+      {
+        "h": "Precios y pago",
+        "p": [
+          "Los precios están en euros, IVA incluido, e incluyen el envío a los países indicados. El pago se realiza a través de PayPal."
+        ]
+      },
+      {
+        "h": "Entrega",
+        "p": [
+          "Entrega en el locker InPost indicado en el pedido. El paquete debe recogerse en el plazo indicado en el mensaje de InPost."
+        ]
+      },
+      {
+        "h": "Derecho de desistimiento",
+        "p": [
+          "En los productos alimentarios perecederos o precintados que se hayan abierto, el desistimiento puede quedar excluido (art. 59 del Código del Consumo italiano). El texto definitivo indicará qué productos entran en estas excepciones y cómo ejercer el desistimiento para los demás."
+        ]
+      },
+      {
+        "h": "Problemas con el paquete",
+        "p": [
+          "Si el paquete llega dañado o incompleto, escríbenos en las 48 horas siguientes a la recogida con una foto: lo solucionamos con un reembolso o un nuevo envío."
+        ]
+      }
+    ],
+    "legalNote": "Traducción automática de un texto en borrador. Las condiciones definitivas se revisarán en cada idioma antes de abrir las ventas."
+  },
+  "blog": {
+    "title": "Historias de Calabria | uPakk",
+    "description": "Recetas, productores e historias detrás de los paquetes uPakk.",
+    "h1": "Historias",
+    "lead": "Recetas, productores e historias detrás de cada paquete.",
+    "empty": "Las primeras historias están en preparación.",
+    "all": "Todas las historias",
+    "draft": "Borrador",
+    "author": "Redacción uPakk"
+  },
+  "campaigns": {
+    "title": "Campañas | uPakk",
+    "description": "Las propuestas del momento de uPakk: paquetes, recetas y temporadas de Calabria.",
+    "eyebrow": "Campañas",
+    "h1": "Las propuestas del momento",
+    "empty": "No hay campañas activas en este momento. Mientras tanto puedes <a href=\"{packs}\">elegir un paquete</a>.",
+    "example": "Ejemplo, no publicar",
+    "status": {
+      "bozza": "Borrador",
+      "in_revisione": "En revisión",
+      "approvata": "Aprobada",
+      "pubblicata": "Publicada",
+      "ritirata": "Retirada"
+    },
+    "share": "Compartir",
+    "shareWhatsapp": "Enviar por WhatsApp",
+    "shareFacebook": "Compartir en Facebook",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "copyFail": "No se ha podido copiar",
+    "packsTitle": "Los paquetes de esta propuesta"
+  },
+  "order": {
+    "thanksTitle": "Pedido recibido | uPakk",
+    "thanksDescription": "Tu pedido uPakk está pagado.",
+    "thanksH1": "Pedido recibido, ¡gracias!",
+    "thanksLead": "El pago se ha completado. PayPal te enviará la confirmación por email y nosotros un mensaje cuando el paquete salga.",
+    "thanksCta": "Volver a la página de inicio",
+    "cancelTitle": "Pago no completado | uPakk",
+    "cancelDescription": "El pago del pedido uPakk no se ha completado.",
+    "cancelH1": "Pago no completado",
+    "cancelLead": "No se te ha cobrado nada. Puedes intentarlo de nuevo desde la página del paquete o pedir escribiéndonos por WhatsApp.",
+    "cancelCta": "Volver a los paquetes"
+  },
+  "notFound": {
+    "h1": "Este paquete nunca salió.",
+    "lead": "La página que buscas no existe o se ha movido.",
+    "cta": "Ver los paquetes"
+  },
+  "catalog": {
+    "settimana-calabrese": {
+      "name": "Una semana de recetas calabresas",
+      "short": "Siete recetas, los ingredientes adecuados y las instrucciones para cocinarlas en casa.",
+      "items_label": "recetas",
+      "serves": "2 personas",
+      "contents": [
+        "Ingredientes de despensa para 7 recetas",
+        "Fichas de receta impresas, paso a paso",
+        "Productos de pequeños productores calabreses"
+      ]
+    },
+    "aperitivo-amici": {
+      "name": "10 aperitivos para disfrutar con amigos",
+      "short": "Embutidos, conservas y taralli para diez aperitivos para compartir.",
+      "items_label": "aperitivos",
+      "serves": "4–6 personas",
+      "contents": [
+        "Conservas y verduras en aceite",
+        "Taralli y productos de horno",
+        "Maridajes recomendados para cada aperitivo"
+      ]
+    },
+    "domenica-in-famiglia": {
+      "name": "El domingo en familia",
+      "short": "La comida del domingo calabresa: primero, segundo y postre para toda la mesa.",
+      "items_label": "platos",
+      "serves": "4–6 personas",
+      "contents": [
+        "Pasta y salsa para el primero",
+        "Ingredientes para el segundo",
+        "Postre tradicional"
+      ]
+    },
+    "dispensa-di-calabria": {
+      "name": "La despensa de Calabria",
+      "short": "Los productos que echa de menos quien vive lejos, para llenar la despensa.",
+      "items_label": "productos",
+      "serves": "despensa",
+      "contents": [
+        "'Nduja y guindilla",
+        "Aceite de oliva virgen extra",
+        "Conservas y mermeladas"
+      ]
+    }
+  },
+  "configurator": {
+    "label": "Espacio en el paquete",
+    "sizes": "Tamaño del paquete",
+    "ok": "Todavía hay sitio: sigue añadiendo.",
+    "warn": "Casi lleno: queda poco espacio en este paquete.",
+    "over": "Más allá del XL: el pedido se divide en {n} paquetes. Puedes seguir añadiendo.",
+    "value": "{f} % del espacio"
+  }
+}

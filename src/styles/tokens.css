@@ -1,8 +1,8 @@
 /*
- * uPakk — design token (fonte unica per Astro, PrestaShop e backend).
+ * uPakk — design token (fonte unica per la vetrina Astro, l'e-commerce proprietario e il backend).
  * Palette di marca vincolante (handover 29/11/2026, §3): paper, ink, peperoncino, kraft, olive, mare.
  * Non modificare i sei colori senza autorizzazione del titolare.
- * Copia sincronizzata in prestashop/themes/upakk/assets/css/tokens.css (verificata da `npm run check:brand`).
+ * Palette verificata da `npm run check:brand`.
  */
 :root, [data-theme="light"] {
   /* Sei colori di marca */
