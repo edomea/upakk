@@ -11,6 +11,21 @@ AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
 home=$(curl -sS --max-time 60 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/Variables/get_user_information" | jq -r '.data.home')
 echo "::add-mask::$home"
 { test -n "$home" && test "$home" != null; } || { echo "::error::home dell'account non disponibile"; exit 1; }
+# Credenziali InPost Global API (ES, BE, NL, LU): se i secret esistono, le scrive nella directory privata (0600).
+if [ -n "${INPOST_GLOBAL_CLIENT_ID:-}" ] && [ -n "${INPOST_GLOBAL_CLIENT_SECRET:-}" ]; then
+  echo "::add-mask::$INPOST_GLOBAL_CLIENT_SECRET"
+  envdir="$home/upakk-private/staging"
+  content=$(jq -cn --arg id "$INPOST_GLOBAL_CLIENT_ID" --arg s "$INPOST_GLOBAL_CLIENT_SECRET" --arg api "${INPOST_GLOBAL_API:-production}" '{client_id:$id, client_secret:$s, api:$api}')
+  w=$(curl -sS --max-time 60 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/Fileman/save_file_content" \
+    --data-urlencode "dir=$envdir" --data-urlencode "file=inpost-global.json" --data-urlencode "content=$content")
+  [ "$(jq -r '.status' <<<"$w")" = 1 ] || { echo "::error::Credenziali InPost Global non scritte: $(jq -c '.errors' <<<"$w")"; exit 1; }
+  curl -sS --max-time 60 -H "$AUTH" "https://$CPANEL_HOST:2083/json-api/cpanel" --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" \
+    --data-urlencode cpanel_jsonapi_apiversion=2 --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop \
+    --data-urlencode op=chmod --data-urlencode "sourcefiles=$envdir/inpost-global.json" --data-urlencode metadata=0600 >/dev/null
+  echo "✓ Credenziali InPost Global aggiornate (Spagna, Belgio, Olanda, Lussemburgo)"
+else
+  echo "Credenziali InPost Global non presenti nei secret: Spagna, Belgio, Olanda e Lussemburgo restano senza punti"
+fi
 cmd="/opt/cpanel/ea-php84/root/usr/bin/php $home/staging.upakk.com/backend/pudo/sync.php staging >> $home/upakk-private/staging/pudo-sync.log 2>&1"
 api2() { curl -sS --max-time 60 -H "$AUTH" -G "https://$CPANEL_HOST:2083/json-api/cpanel" \
   --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \

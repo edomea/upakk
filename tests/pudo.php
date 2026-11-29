@@ -19,5 +19,22 @@ $ok($f[1][4] === 'Rynek 1', 'indirizzo di ripiego');
 $n = pudoNearest($f, 52.23, 21.0, 2);
 $ok($n[0]['id'] === 'WAW01APP' && $n[0]['km'] < 1 && $n[1]['id'] === 'KRA01APP' && $n[1]['km'] > 200, 'più vicino per primo, ripiego su tutto il paese');
 $ok(abs(pudoHaversineKm(52.2297, 21.0122, 50.0647, 19.945) - 252) < 5, 'distanza Varsavia-Cracovia');
-$ok(pudoCountries() === ['BE', 'LU', 'ES', 'PL'] || count(pudoCountries()) > 0, 'paesi dal catalogo');
+$ok(pudoCountries() === ['IT', 'PL', 'ES', 'BE', 'NL', 'LU'], 'paesi dal catalogo (Italia e Olanda compresi)');
+$ok(array_diff(pudoCountries(), array_keys(pudoSources())) === [], 'ogni paese del catalogo ha una fonte dati');
+
+// Global API (ES, BE, NL, LU): solo PUDO, paese giusto, orari in formati diversi
+$g = [
+ ['id' => 'ES_12345', 'type' => 'PUDO', 'country' => 'ES', 'coordinates' => ['latitude' => 40.4168, 'longitude' => -3.7038], 'displayName' => 'Estanco Sol',
+  'address' => ['street' => 'Calle Mayor', 'buildingNumber' => '1', 'postalCode' => '28013', 'city' => 'Madrid'],
+  'openingHours' => [['dayOfWeek' => 'MONDAY', 'from' => '09:00', 'to' => '14:00'], ['dayOfWeek' => 'MONDAY', 'from' => '17:00', 'to' => '20:30'], ['dayOfWeek' => 'SATURDAY', 'from' => '10:00:00', 'to' => '13:00:00']]],
+ ['id' => 'ES_99999', 'type' => 'APM', 'country' => 'ES', 'coordinates' => ['latitude' => 40.4, 'longitude' => -3.7]],
+ ['id' => 'PT_11111', 'type' => 'PUDO', 'country' => 'PT', 'coordinates' => ['latitude' => 38.7, 'longitude' => -9.1]],
+ ['id' => 'ES_00000', 'type' => 'PUDO', 'country' => 'ES', 'coordinates' => ['latitude' => 0, 'longitude' => 0]],
+ ['id' => 'ES_22222', 'type' => ['PUDO'], 'country' => 'ES', 'coordinates' => ['latitude' => 41.38, 'longitude' => 2.17], 'openingHours' => ['monday' => [['start' => 540, 'end' => 1200]]]],
+];
+$gp = array_values(array_filter(array_map(fn($i) => pudoGlobalCompact($i, 'ES'), $g)));
+$ok(count($gp) === 2 && $gp[0][0] === 'ES_12345' && $gp[1][0] === 'ES_22222', 'Global API: solo PUDO del paese, coordinate valide');
+$ok($gp[0][4] === 'Calle Mayor 1' && $gp[0][5] === '28013' && $gp[0][6] === 'Madrid', 'Global API: indirizzo');
+$ok($gp[0][8][0] === '09:00-14:00,17:00-20:30' && $gp[0][8][5] === '10:00-13:00' && $gp[0][8][1] === '', 'Global API: orari a fasce');
+$ok($gp[1][8][0] === '09:00-20:00', 'Global API: orari in minuti');
 echo "PUDO checks passed\n";

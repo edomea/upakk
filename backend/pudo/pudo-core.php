@@ -16,10 +16,75 @@ require_once __DIR__.'/../site-config.php';
 /** Fonti per paese. Solo i paesi presenti qui hanno dati; gli altri risultano "presto disponibili". */
 function pudoSources(): array {
  return [
-  // Elenco pubblico InPost Polonia, senza token.
+  // Elenchi pubblici InPost, senza token.
+  'IT' => ['type' => 'public', 'url' => 'https://api-it-local-points.easypack24.net/v1/points'],
   'PL' => ['type' => 'public', 'url' => 'https://api-pl-points.easypack24.net/v1/points'],
-  // BE, LU, ES: InPost Global API (OAuth2, credenziali nel config privato) — da attivare.
+  // InPost Global API (OAuth2 client credentials, scope api:points:read): attiva quando esiste
+  // <dir privata>/inpost-global.json con client_id e client_secret.
+  'ES' => ['type' => 'global'], 'BE' => ['type' => 'global'], 'NL' => ['type' => 'global'], 'LU' => ['type' => 'global'],
  ];
+}
+
+const PUDO_GLOBAL_BASE = ['production' => 'https://api.inpost-group.com', 'stage' => 'https://stage-api.inpost-group.com'];
+
+/** Credenziali Global API dalla directory privata, oppure null se non ancora configurate. */
+function pudoGlobalCredentials(string $env): ?array {
+ $f = webCorePrivateDir($env).'/inpost-global.json';
+ if (!is_file($f) || is_link($f)) return null;
+ @chmod($f, 0600);
+ $c = json_decode((string)file_get_contents($f), true);
+ if (!is_array($c) || !is_string($c['client_id'] ?? null) || !is_string($c['client_secret'] ?? null) || $c['client_id'] === '' || $c['client_secret'] === '') return null;
+ $api = in_array($c['api'] ?? 'production', ['production', 'stage'], true) ? ($c['api'] ?? 'production') : 'production';
+ $test = PHP_SAPI === 'cli' ? getenv('PUDO_TEST_GLOBAL_BASE') : false; // solo test locali (tests/pudo-sync.sh)
+ $base = is_string($test) && str_starts_with($test, 'http://127.0.0.1:') ? $test : PUDO_GLOBAL_BASE[$api];
+ return ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'base' => $base];
+}
+
+/**
+ * Converte un punto della Global API (location/v1/points) nel formato compatto.
+ * Campi documentati: id (es. "ES_12345"), type ("APM" | "PUDO"), country, coordinates{latitude,longitude}.
+ * Nomi, indirizzo e orari letti in modo tollerante: lo schema completo va confermato al primo download reale.
+ */
+function pudoGlobalCompact(array $it, string $cc): ?array {
+ $types = array_map(fn($t) => strtoupper((string)$t), (array)($it['type'] ?? []));
+ if (!in_array('PUDO', $types, true)) return null;                         // solo negozi, mai APM (locker)
+ if (isset($it['country']) && strtoupper((string)$it['country']) !== $cc) return null;
+ $st = strtoupper((string)($it['status'] ?? ''));
+ if ($st !== '' && in_array($st, ['NONOPERATING', 'NON_OPERATING', 'DISABLED', 'REMOVED', 'INACTIVE', 'CLOSED'], true)) return null;
+ $lat = $it['coordinates']['latitude'] ?? null; $lng = $it['coordinates']['longitude'] ?? null; $id = $it['id'] ?? null;
+ if (!is_string($id) || !preg_match('/^[A-Z0-9_-]{3,40}$/Di', $id) || !is_numeric($lat) || !is_numeric($lng) || ((float)$lat == 0.0 && (float)$lng == 0.0)) return null;
+ $a = is_array($it['address'] ?? null) ? $it['address'] : [];
+ $street = pudoClean(trim(($a['street'] ?? $a['line1'] ?? '').' '.($a['buildingNumber'] ?? $a['building_number'] ?? '')));
+ $desc = pudoClean(is_string($it['description'] ?? null) ? $it['description'] : '');
+ $name = pudoClean($it['displayName'] ?? $it['name'] ?? '') ?: ($desc ?: $id);
+ return [$id, $name, round((float)$lat, 6), round((float)$lng, 6), $street, pudoClean($a['postalCode'] ?? $a['postCode'] ?? $a['post_code'] ?? '', 12),
+  pudoClean($a['city'] ?? '', 80), $desc, pudoGlobalHours($it)];
+}
+
+/** Orari lun..dom da forme diverse: [{dayOfWeek|day, from|open|start, to|close|end}] oppure {monday:[...]}. */
+function pudoGlobalHours(array $it): array {
+ $src = $it['openingHours'] ?? $it['operatingHours'] ?? $it['opening_hours'] ?? null;
+ $out = array_fill(0, 7, '');
+ if (!is_array($src)) return $out;
+ $dayIdx = fn($d) => array_search(strtolower(substr((string)$d, 0, 3)), ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], true);
+ $hm = function ($v): ?string {
+  if (is_int($v) || (is_string($v) && ctype_digit($v))) { $v = (int)$v; return sprintf('%02d:%02d', intdiv($v, 60) % 24, $v % 60); }
+  return is_string($v) && preg_match('/^(\d{1,2}):(\d{2})/', $v, $m) ? sprintf('%02d:%s', (int)$m[1], $m[2]) : null;
+ };
+ $slots = [];
+ foreach ($src as $k => $v) {
+  if (is_string($k) && is_array($v) && ($i = $dayIdx($k)) !== false) { foreach ($v as $s) if (is_array($s)) $slots[] = [$i, $s]; }
+  elseif (is_array($v) && ($i = $dayIdx($v['dayOfWeek'] ?? $v['day'] ?? '')) !== false) {
+   if (isset($v['hours']) && is_array($v['hours'])) { foreach ($v['hours'] as $s) if (is_array($s)) $slots[] = [$i, $s]; } else $slots[] = [$i, $v];
+  }
+ }
+ $parts = array_fill(0, 7, []);
+ foreach ($slots as [$i, $s]) {
+  $a = $hm($s['from'] ?? $s['open'] ?? $s['start'] ?? null); $b = $hm($s['to'] ?? $s['close'] ?? $s['end'] ?? null);
+  if ($a && $b) $parts[$i][] = "$a-$b";
+ }
+ foreach ($parts as $i => $p) $out[$i] = implode(',', $p);
+ return $out;
 }
 
 const PUDO_DAYS = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
@@ -68,7 +133,7 @@ function pudoClean(mixed $s, int $max = 160): string {
 
 function pudoCompact(array $it): ?array {
  $lat = $it['location']['latitude'] ?? null; $lng = $it['location']['longitude'] ?? null; $id = $it['name'] ?? null;
- if (!is_string($id) || !preg_match('/^[A-Z0-9_-]{3,32}$/Di', $id) || !is_numeric($lat) || !is_numeric($lng)) return null;
+ if (!is_string($id) || !preg_match('/^[A-Z0-9_-]{3,40}$/Di', $id) || !is_numeric($lat) || !is_numeric($lng)) return null;
  $ad = is_array($it['address_details'] ?? null) ? $it['address_details'] : [];
  $street = pudoClean(trim(($ad['street'] ?? '').' '.($ad['building_number'] ?? '')));
  if ($street === '') $street = pudoClean($it['address']['line1'] ?? '');

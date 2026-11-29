@@ -56,7 +56,7 @@ const size = sizeLabels[pack.size] ?? pack.size;
             <input name="locker" required maxlength="120" placeholder={t.lockerPlaceholder} autocomplete="off" />
           </label>
           <label class="up-field">{t.phone}
-            <input name="phone" type="tel" required maxlength="20" pattern="^\+?[0-9 ]{8,20}$" autocomplete="tel" placeholder="+32 / +34 / +48 …" />
+            <input name="phone" type="tel" required maxlength="20" pattern="^\+?[0-9 ]{8,20}$" autocomplete="tel" placeholder="+39 / +48 / +34 / +32 …" />
           </label>
           <label class="check"><input type="checkbox" name="terms" value="1" required /><span set:html={fmt(t.terms, { terms: href(lang, 'terms'), privacy: href(lang, 'privacy') })} /></label>
           <button class="up-btn up-btn-primary up-btn-block" type="submit">{t.pay}</button>

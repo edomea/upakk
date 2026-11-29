@@ -1,12 +1,7 @@
 {
   "currency": "EUR",
   "shipping_included": true,
-  "ship_to": [
-    "BE",
-    "LU",
-    "ES",
-    "PL"
-  ],
+  "ship_to": ["IT", "PL", "ES", "BE", "NL", "LU"],
   "packs": [
     {
       "id": "settimana-calabrese",
