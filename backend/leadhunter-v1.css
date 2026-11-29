@@ -1,0 +1,12 @@
+/* Lead Hunter (sezione dashboard). Solo token del Control Panel: var(--line), var(--muted), var(--panel). */
+.lh-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.lh-tabs a{padding:8px 12px;border:1px solid var(--line);border-radius:100px;text-decoration:none;color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.lh-markets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:12px}
+.lh-market{border:1px solid var(--line);border-radius:12px;padding:14px}.lh-market h3{margin:0 0 4px;font-size:17px}
+.lh-code{font-size:12px;color:var(--muted);font-weight:600}.lh-headline{font-weight:650;margin:0 0 8px}
+.lh-trend{font-weight:650;white-space:nowrap}.lh-sale{color:#16794a}.lh-scende{color:#a3361f}.lh-stabile{color:var(--muted)}
+.lh-warn{color:#a3361f}.lh-sources{margin-top:16px}
+.lh-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}.lh-filters label{display:flex;flex-direction:column;font-weight:600;gap:4px}
+.lh-filters select,.lh-filters input,.lh-filters button{min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.lh-link{width:100%;min-width:260px;font:12px/1.4 ui-monospace,monospace;padding:6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
+.lh-next{color:var(--muted);font-weight:650}
+@media (prefers-color-scheme:dark){.lh-sale{color:#5fd49a}.lh-scende{color:#ff8a70}.lh-warn{color:#ff8a70}}

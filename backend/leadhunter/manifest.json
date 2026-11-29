@@ -1,0 +1,17 @@
+{
+  "id": "upakk-lead-hunter",
+  "name": "uPakk Lead Hunter",
+  "version": "0.1.0",
+  "api": "twc-plugin-api-1",
+  "entrypoint": "src/leadhunter-core.php",
+  "capabilities": [
+    "dashboard.section.leads",
+    "permission.leads.view",
+    "data.private.leadhunter",
+    "source.wikipedia-pageviews",
+    "source.youtube-data-api",
+    "source.google-trends-rss",
+    "source.instagram-hashtag-search",
+    "source.manual-tiktok-creative-center"
+  ]
+}
