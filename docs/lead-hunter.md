@@ -71,6 +71,32 @@ Il risultato è una riga come «Belgio: sale 'Nduja (+50%)» con i pacchi del ca
 
 Nella mappa non si registrano mai persone: solo gruppi, pagine ed enti.
 
+## Collettori (GitHub Actions)
+
+Workflow **Lead Hunter - radar** (`.github/workflows/lead-hunter-radar.yml`): ogni lunedì alle 05:17 UTC, oppure a mano scegliendo l'ambiente.
+
+1. Scarica la rilevazione precedente (artifact `leadhunter-radar`): serve solo per gli hashtag Instagram, che l'API restituisce sulle ultime 24 ore.
+2. `scripts/leadhunter/collect-radar.mjs` interroga le fonti configurate sull'ultima settimana chiusa (lunedì–domenica) e su quella prima.
+3. `scripts/leadhunter/validate-radar.php` la valida con lo stesso codice della dashboard: temi o mercati sconosciuti bloccano la pubblicazione.
+4. `scripts/leadhunter/cpanel-publish.sh` la scrive in `~/upakk-private/<ambiente>/leadhunter/radar.json` (cartella 0700, file 0600).
+
+| Fonte | Cosa misura | Configurazione (environment `cpanel-upakk`) | Costo |
+|---|---|---|---|
+| Wikipedia | visite settimanali alla voce del tema, per lingua | nessuna | gratis |
+| YouTube Data API | video nuovi per settimana, per paese e lingua | secret `YOUTUBE_API_KEY` | quota gratuita: 10.000 unità/giorno, il collettore ne usa al massimo `LH_YOUTUBE_BUDGET` (8.000) |
+| Google Trends RSS | ricerche «di tendenza ora» nel paese, solo quelle di cucina | nessuna | gratis |
+| Google Trends API | interesse per tema e paese | da aggiungere quando Google concede l'accesso alpha | — |
+| Instagram hashtag | post nelle ultime 24 ore per hashtag | variabile `IG_USER_ID`, secret `META_ACCESS_TOKEN` | gratis, 30 hashtag unici ogni 7 giorni |
+| TikTok | trend annotati a mano | `backend/leadhunter/manual-signals.json` | — |
+
+Senza nessun secret il radar funziona già con Wikipedia e Google Trends RSS. L'artifact `leadhunter-radar` contiene solo dati aggregati e pubblici, ma in un repository pubblico è scaricabile da chiunque: gli esiti per community (`results.json`) non vengono mai caricati come artifact.
+
+Test senza rete: `node scripts/leadhunter/test-collector.mjs`.
+
+### Come ottenere la chiave YouTube
+
+Google Cloud Console → nuovo progetto «upakk-lead-hunter» → *API e servizi* → abilita **YouTube Data API v3** → *Credenziali* → *Crea credenziali* → *Chiave API*. Limita la chiave alla sola YouTube Data API e salvala come secret `YOUTUBE_API_KEY` nell'environment `cpanel-upakk`.
+
 ## Prerequisiti
 
 - **Pagina Facebook + account Instagram Business** (Meta Business): servono per la ricerca hashtag e per la parte 3. La ricerca hashtag richiede la revisione dell'app Meta con la funzione *Instagram Public Content Access*; limite di 30 hashtag unici ogni 7 giorni.
