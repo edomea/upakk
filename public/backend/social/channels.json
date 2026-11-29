@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "_note": "Regole dei canali condivise da Social Studio (Astro) e connettore PHP. hard_max = limite tecnico della piattaforma; soft_max = consiglio editoriale uPakk. Verificare i limiti sulla documentazione ufficiale prima di attivare la pubblicazione automatica.",
+  "channels": {
+    "instagram": {
+      "label": "Instagram",
+      "field": "caption",
+      "hard_max": 2200,
+      "soft_max": 600,
+      "hashtags_max": 30,
+      "formats": ["feed", "carousel", "reel", "story"],
+      "aspect": { "feed": "4:5", "carousel": "4:5", "reel": "9:16", "story": "9:16" },
+      "links_clickable": false,
+      "media_required": true,
+      "automation": "Instagram Graph API, Content Publishing: account professionale, permesso instagram_business_content_publish, media su URL pubblico, contenitore e poi media_publish."
+    },
+    "facebook": {
+      "label": "Facebook",
+      "field": "text",
+      "hard_max": 63206,
+      "soft_max": 400,
+      "links_clickable": true,
+      "media_required": false,
+      "automation": "Graph API, post sulla Pagina con token di Pagina (pages_manage_posts) e link alla landing."
+    },
+    "tiktok": {
+      "label": "TikTok",
+      "field": "caption",
+      "hard_max": 2200,
+      "soft_max": 300,
+      "formats": ["video", "photo"],
+      "aspect": { "video": "9:16", "photo": "9:16" },
+      "links_clickable": false,
+      "media_required": true,
+      "automation": "Content Posting API (Direct Post): finché l'app non supera l'audit TikTok i post sono solo privati e al massimo 5 utenti in 24 ore."
+    },
+    "whatsapp": {
+      "label": "WhatsApp",
+      "field": "text",
+      "hard_max": 4096,
+      "soft_max": 700,
+      "links_clickable": true,
+      "media_required": false,
+      "automation": "Nessuna API ufficiale per i Canali WhatsApp: condivisione manuale. Invii a clienti solo con template marketing approvati e consenso (Cloud API / Marketing Messages API)."
+    }
+  },
+  "tone_lint": ["solo oggi", "ultimi pezzi", "ultime ore", "scade tra", "affrettati", "corri", "esaurimento", "ultimissimi", "countdown", "spedizione gratis ovunque", "tutta europa"]
+}
