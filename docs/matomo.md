@@ -34,9 +34,9 @@ Per SEO e query di ricerca resta **Search Console**, che non usa cookie sul sito
    - *Privacy → Compliance*: lancia il controllo CNIL e applica le impostazioni proposte. L'esenzione dal consenso della CNIL richiede tra l'altro niente Visitor Log/Profile e niente e-commerce: gli ordini li contiamo dal nostro backend, non in Matomo.
 4. *Amministrazione → Sistema → Impostazioni generali*: disattiva Visitor Log e Visitor Profile.
 5. Crea l'utente `leadhunter-reader` con permesso **sola visualizzazione** sul sito e genera un token di autenticazione. Servirà al Lead Hunter.
-6. Su GitHub, environment `cpanel-upakk`:
-   - variabili `PUBLIC_MATOMO_URL=https://stats.upakk.com/` e `PUBLIC_MATOMO_SITE_ID=<id>`
-   - secret `MATOMO_TOKEN` (il token del punto 5)
+6. Su GitHub:
+   - **variabili del repository** (*Settings → Secrets and variables → Actions → Variables*, come `PUBLIC_WHATSAPP`): `PUBLIC_MATOMO_URL=https://stats.upakk.com/` e `PUBLIC_MATOMO_SITE_ID=<id>`. La build del sito non usa l'environment, quindi le variabili d'environment non le vedrebbe.
+   - secret `MATOMO_TOKEN` nell'environment `cpanel-upakk` (il token del punto 5)
 
 Al deploy successivo la misura parte.
 
