@@ -4,7 +4,7 @@ declare(strict_types=1);
  * uPakk — API pubblica dei punti di ritiro InPost (solo PUDO).
  *
  *   GET ?action=points&cc=PL                     tutti i PUDO del paese (per la mappa)
- *   GET ?action=nearest&cc=PL&q=indirizzo&n=5    i più vicini a un indirizzo o CAP
+ *   GET ?action=nearest&cc=PL&q=indirizzo&n=5    i più vicini a un indirizzo o CAP (&kind=P negozi, &kind=L locker)
  *   GET ?action=nearest&cc=PL&lat=..&lng=..&n=5  i più vicini a una posizione
  *
  * Usata dalla pagina "Punti di ritiro" e dal checkout: stessa ricerca, stessi criteri.
@@ -71,7 +71,8 @@ try {
    $o = pudoGeocode($env, $q, $cc);
    if ($o === null) pudoOut(404, ['error' => 'not_found']);
   }
-  pudoOut(200, ['origin' => $o, 'updated' => $doc['updated'] ?? null, 'points' => pudoNearest($doc['p'], $o['lat'], $o['lng'], $n)]);
+  $kind = in_array($_GET['kind'] ?? '', ['P', 'L'], true) ? $_GET['kind'] : null;
+  pudoOut(200, ['origin' => $o, 'updated' => $doc['updated'] ?? null, 'points' => pudoNearest($doc['p'], $o['lat'], $o['lng'], $n, $kind)]);
  }
  pudoOut(400, ['error' => 'action']);
 } catch (Throwable $e) {
