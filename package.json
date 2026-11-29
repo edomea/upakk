@@ -8,10 +8,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "check:seo": "node scripts/check-seo.mjs",
-    "test:php": "sh scripts/test-php.sh"
+    "test:php": "sh scripts/test-php.sh",
+    "check:brand": "node scripts/check-brand.mjs",
+    "test:fillmeter": "node scripts/test-fillmeter.cjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.2.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource-variable/roboto": "^5.3.0",
     "astro": "5.16.0"
   }
 }

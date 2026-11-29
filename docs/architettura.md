@@ -11,7 +11,8 @@
 1. **Core (regia)** — Trasys Web Core: accessi, ruoli, MFA, SMTP, backup, plugin, in futuro SEO/analytics. Copiato da Fotovoltaico Pro e reso parametrico (`backend/site.php` + `backend/site-config.php`).
 2. **Frontend Astro** — sito, pagine pacco, blog ("Racconti"), contenuti da riversare sui social. Ogni articolo ha un campo `social` per il testo di condivisione.
 3. **Shop** — per l'MVP è un modulo nativo del Core (`backend/commerce/`). PrestaShop resta un'opzione per la fase del configuratore di pacchi personalizzati: si valuterà quando servirà l'anagrafica prodotti con dimensioni.
-4. **Connettore social** — non ancora sviluppato (Facebook, Instagram, TikTok, WhatsApp).
+4. **Social Studio e connettore social** — la redazione compone le campagne in `/studio/` (landing + varianti per canale); distribuzione manuale assistita, connettore PHP in dry-run. Vedi `docs/social-tool.md`.
+5. **Tema PrestaShop** — child di Hummingbird in `prestashop/themes/upakk/`, stessi token e componenti `up-*` della vetrina.
 
 ## Perimetro del primo test
 
@@ -37,5 +38,5 @@ Controlli: origine della richiesta, limite di tentativi per IP (hash, mai in chi
 - Tempi di consegna InPost per paese, selezione del locker con mappa (widget InPost).
 - Notifica email dell'ordine al negozio e al cliente tramite SMTP del Core.
 - Dashboard traffico/funnel/SEO (Search Console, GA4 con consenso).
-- Connettore social e pubblicazione automatica.
+- Pubblicazione automatica sui social: endpoint autenticato, coda idempotente, app Meta/TikTok approvate (vedi `docs/social-tool.md`).
 - Deploy staging via FTPS (workflow separato, come Fotovoltaico Pro).

@@ -1,0 +1,368 @@
+---
+// Social Studio: strumento interno della redazione. Non indicizzato, escluso da sitemap e robots.
+// In produzione va servito solo dietro autenticazione del backend (vedi docs/social-tool.md).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { packs, env } from '../../site';
+import { channelRules, CHANNELS } from '../../social/campaign';
+const enabled = env !== 'production' || import.meta.env.PUBLIC_STUDIO_ENABLED === '1';
+const api = import.meta.env.PUBLIC_SOCIAL_API || '';
+const existing = enabled
+  ? (await getCollection('campagne')).map((c) => ({ ...c.data, slug: c.id, body: c.body ?? '', published: undefined }))
+  : [];
+const data = { campaigns: existing, packs: packs.map((p) => ({ id: p.id, name: p.name })), site: Astro.site!.href, api };
+---
+<Base title="Social Studio | uPakk" description="Strumento interno della redazione uPakk." noindex>
+  {!enabled ? (
+    <section class="section wrap"><h1>Social Studio</h1><p>Lo Studio è disponibile solo nel pannello riservato della redazione.</p></section>
+  ) : (
+  <section class="studio wrap" aria-labelledby="studio-title">
+    <div class="studio-top">
+      <div>
+        <p class="up-eyebrow">Strumento redazione · interno</p>
+        <h1 id="studio-title">Social Studio</h1>
+        <p class="lead">Scrivi la campagna una volta: landing sul sito e testi per Instagram, Facebook, TikTok e WhatsApp, con anteprime e controlli.</p>
+      </div>
+      <div class="studio-open up-field">
+        <label for="open">Apri campagna</label>
+        <select id="open">
+          <option value="">Nuova campagna</option>
+          <optgroup label="Nel sito (repository)" id="open-repo"></optgroup>
+          <optgroup label="Bozze su questo dispositivo" id="open-local"></optgroup>
+        </select>
+      </div>
+    </div>
+    <p id="studio-status" class="studio-status" role="status" aria-live="polite"></p>
+
+    <form id="studio-form" class="studio-grid" novalidate>
+      <div class="studio-edit">
+        <fieldset class="up-panel">
+          <legend>Landing sul sito</legend>
+          <div class="up-field"><label for="f-title">Titolo</label><input id="f-title" data-k="title" maxlength="70" required /><p class="up-hint" data-count="title" data-max="70"></p></div>
+          <div class="up-field"><label for="f-slug">Indirizzo</label><div class="prefix"><span>/campagne/</span><input id="f-slug" data-k="slug" pattern="[a-z0-9-]{3,40}" required /></div></div>
+          <div class="up-field"><label for="f-summary">Sommario (SEO e anteprima link)</label><textarea id="f-summary" data-k="summary" rows="2" maxlength="160" required></textarea><p class="up-hint" data-count="summary" data-max="160"></p></div>
+          <div class="row2">
+            <div class="up-field"><label for="f-payoff">Payoff (facoltativo)</label><input id="f-payoff" data-k="payoff" maxlength="60" /></div>
+            <div class="up-field"><label for="f-utm">Codice campagna (UTM)</label><input id="f-utm" data-k="utm_campaign" pattern="[a-z0-9-]{3,40}" required /></div>
+          </div>
+          <div class="row2">
+            <div class="up-field"><label for="f-cover">Copertina (percorso o URL)</label><input id="f-cover" data-k="cover" placeholder="/campagne/nome.jpg" /></div>
+            <div class="up-field"><label for="f-alt">Testo alternativo copertina</label><input id="f-alt" data-k="cover_alt" maxlength="160" /></div>
+          </div>
+          <fieldset class="packs"><legend class="up-label">Pacchi collegati</legend>
+            {packs.map((p) => <label class="chk"><input type="checkbox" name="packs" value={p.id} />{p.name}</label>)}
+          </fieldset>
+          <div class="up-field"><label for="f-body">Testo della landing (Markdown)</label><textarea id="f-body" data-k="body" rows="6"></textarea></div>
+        </fieldset>
+
+        {CHANNELS.map((k) => {
+          const r = channelRules[k];
+          return (
+            <fieldset class="up-panel channel" data-channel={k}>
+              <legend><label class="chk chk-strong"><input type="checkbox" data-toggle={k} />Pubblica su {r.label}</label></legend>
+              <div class="channel-body">
+                <div class="up-field">
+                  <label for={`c-${k}`}>{k === 'instagram' || k === 'tiktok' ? 'Didascalia' : 'Testo'}</label>
+                  <textarea id={`c-${k}`} data-c={k} data-f={r.field} rows="5"></textarea>
+                  <p class="up-hint" data-ccount={k}></p>
+                </div>
+                {k === 'instagram' && <div class="up-field"><label for="c-ig-tags">Hashtag (separati da spazio, max {r.hashtags_max})</label><input id="c-ig-tags" data-c="instagram" data-f="hashtags" /></div>}
+                {'formats' in r && (
+                  <div class="up-field"><label for={`c-${k}-fmt`}>Formato</label>
+                    <select id={`c-${k}-fmt`} data-c={k} data-f="format">{(r as any).formats.map((f: string) => <option value={f}>{f} ({(r as any).aspect[f]})</option>)}</select>
+                  </div>
+                )}
+                {r.media_required && <div class="up-field"><label for={`c-${k}-media`}>Media (uno per riga, URL pubblico o percorso del sito)</label><textarea id={`c-${k}-media`} data-c={k} data-f="media" rows="2"></textarea></div>}
+                <p class="up-hint">{r.links_clickable ? 'Il link alla landing con UTM viene aggiunto automaticamente.' : 'Link non cliccabili su questo canale: rimanda alla bio.'}</p>
+              </div>
+            </fieldset>
+          );
+        })}
+      </div>
+
+      <aside class="studio-side" aria-label="Anteprime e controlli">
+        <div class="up-panel">
+          <div role="tablist" aria-label="Anteprima per canale" class="tabs">
+            {CHANNELS.map((k, i) => <button type="button" role="tab" id={`tab-${k}`} aria-controls={`pv-${k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{channelRules[k].label}</button>)}
+          </div>
+          {CHANNELS.map((k, i) => (
+            <div role="tabpanel" id={`pv-${k}`} aria-labelledby={`tab-${k}`} hidden={i !== 0} class={`pv pv-${k}`}>
+              <div class="pv-off">Canale non attivo per questa campagna.</div>
+              <div class="pv-on">
+                {k === 'instagram' && <div class="ig"><div class="ig-head"><img src="/brand/upakk-icon.svg" alt="" width="28" height="28" /><b>upakk</b></div><div class="ig-media" data-pv-media><span>Nessun media</span></div><p class="ig-cap" data-pv-text></p></div>}
+                {k === 'facebook' && <div class="fb"><div class="fb-head"><img src="/brand/upakk-icon.svg" alt="" width="36" height="36" /><b>uPakk</b></div><p class="fb-text" data-pv-text></p><div class="fb-card"><div class="fb-img" data-pv-cover></div><div class="fb-meta"><small data-pv-domain></small><b data-pv-title></b><span data-pv-summary></span></div></div></div>}
+                {k === 'tiktok' && <div class="tt"><div class="tt-media" data-pv-media><span>Video 9:16</span></div><p class="tt-cap" data-pv-text></p></div>}
+                {k === 'whatsapp' && <div class="wa"><p class="wa-bubble" data-pv-text></p></div>}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="up-panel">
+          <h2 class="side-title">Controlli prima della revisione</h2>
+          <ul id="checks" class="checks"></ul>
+        </div>
+
+        <div class="up-panel actions">
+          <h2 class="side-title">Salva e invia</h2>
+          <button type="button" class="up-btn" data-act="save"><Icon name="check" />Salva bozza su questo dispositivo</button>
+          <button type="button" class="up-btn" data-act="md"><Icon name="download" />Esporta campagna per il sito (.md)</button>
+          <button type="button" class="up-btn" data-act="pkg"><Icon name="download" />Esporta pacchetto social (.json)</button>
+          <button type="button" class="up-btn up-btn-primary" data-act="submit" aria-describedby="submit-hint">Invia in revisione</button>
+          <p id="submit-hint" class="up-hint">{api ? 'La campagna arriva all\'amministratore, che approva e pubblica.' : 'Invio diretto non ancora attivo: esporta il file .md e consegnalo in revisione (branch/PR).'}</p>
+        </div>
+      </aside>
+    </form>
+
+    <section class="up-panel distrib" aria-labelledby="distrib-title">
+      <h2 id="distrib-title">Distribuzione</h2>
+      <p class="up-hint">Da usare solo per campagne approvate. Finché il connettore automatico non è attivo, pubblica con questi testi già pronti.</p>
+      <div class="distrib-grid">
+        {CHANNELS.map((k) => (
+          <div class="dist" data-dist={k}>
+            <h3>{channelRules[k].label}</h3>
+            <pre data-dist-text></pre>
+            <div class="dist-actions">
+              <button type="button" class="up-btn up-btn-sm" data-copy-ch={k}><Icon name="copy" /><span>Copia testo</span></button>
+              {k === 'facebook' && <a class="up-btn up-btn-sm" data-share="facebook" target="_blank" rel="noopener"><Icon name="share" />Condividi</a>}
+              {k === 'whatsapp' && <a class="up-btn up-btn-sm" data-share="whatsapp" target="_blank" rel="noopener"><Icon name="chat" />Apri WhatsApp</a>}
+            </div>
+            <p class="up-hint">{channelRules[k].automation}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </section>
+  )}
+  <script type="application/json" id="studio-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</Base>
+<script>
+  import { lint, channelText, shareLinks, toMarkdown, toPackage, charCount, slugify, channelRules, CHANNELS, type CampaignDraft, type ChannelId } from '../../social/campaign';
+
+  const root = document.getElementById('studio-form') as HTMLFormElement | null;
+  const raw = document.getElementById('studio-data');
+  if (root && raw) {
+    const DATA = JSON.parse(raw.textContent || '{}');
+    const base: string = DATA.site;
+    const status = document.getElementById('studio-status')!;
+    const say = (t: string) => { status.textContent = t; };
+    const KEY = 'upakk.studio.drafts.v1';
+    const store = {
+      all(): Record<string, CampaignDraft> { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } },
+      put(c: CampaignDraft) { try { const a = store.all(); a[c.slug] = c; localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch { return false; } }
+    };
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s);
+    const qa = <T extends Element>(s: string) => Array.from(root.querySelectorAll<T>(s));
+    let slugTouched = false;
+
+    const empty = (): CampaignDraft => ({ slug: '', title: '', summary: '', payoff: '', body: '', cover: '', cover_alt: '', packs: [], utm_campaign: '', channels: {} });
+
+    function read(): CampaignDraft {
+      const c = empty();
+      qa<HTMLInputElement | HTMLTextAreaElement>('[data-k]').forEach((el) => { (c as any)[el.dataset.k!] = el.value.trim(); });
+      c.packs = qa<HTMLInputElement>('input[name="packs"]:checked').map((i) => i.value);
+      for (const k of CHANNELS) {
+        if (!q<HTMLInputElement>(`[data-toggle="${k}"]`)!.checked) continue;
+        const obj: Record<string, unknown> = {};
+        qa<HTMLInputElement>(`[data-c="${k}"]`).forEach((el) => {
+          const f = el.dataset.f!;
+          if (f === 'hashtags') obj[f] = el.value.split(/[\s,]+/).map((s) => s.replace(/^#+/, '')).filter(Boolean);
+          else if (f === 'media') obj[f] = el.value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+          else obj[f] = el.value;
+        });
+        (c.channels as any)[k] = obj;
+      }
+      return c;
+    }
+
+    function write(c: CampaignDraft) {
+      qa<HTMLInputElement | HTMLTextAreaElement>('[data-k]').forEach((el) => { el.value = ((c as any)[el.dataset.k!] ?? '') as string; });
+      qa<HTMLInputElement>('input[name="packs"]').forEach((i) => { i.checked = c.packs.includes(i.value); });
+      for (const k of CHANNELS) {
+        const ch = (c.channels as any)[k];
+        q<HTMLInputElement>(`[data-toggle="${k}"]`)!.checked = !!ch;
+        qa<HTMLInputElement>(`[data-c="${k}"]`).forEach((el) => {
+          const v = ch?.[el.dataset.f!];
+          el.value = Array.isArray(v) ? (el.dataset.f === 'hashtags' ? v.map((h: string) => '#' + h.replace(/^#/, '')).join(' ') : v.join('\n')) : (v ?? (el.tagName === 'SELECT' ? (el as any).options[0].value : ''));
+        });
+      }
+      slugTouched = !!c.slug;
+      update();
+    }
+
+    const counter = (n: number, max: number, soft?: number) =>
+      n > max ? `${n}/${max} caratteri: oltre il limite` : soft && n > soft ? `${n}/${max} caratteri: oltre il consigliato (${soft})` : `${n}/${max} caratteri`;
+
+    function update() {
+      const c = read();
+      // Contatori campi sito
+      qa<HTMLElement>('[data-count]').forEach((p) => { const n = charCount((c as any)[p.dataset.count!] ?? ''); const max = +p.dataset.max!; p.textContent = counter(n, max); p.classList.toggle('up-hint-err', n > max); });
+      for (const k of CHANNELS) {
+        const on = !!c.channels[k];
+        const fs = q<HTMLElement>(`[data-channel="${k}"]`)!; fs.dataset.on = String(on);
+        const text = on ? channelText(c, k, base) : '';
+        const r = channelRules[k]; const n = charCount(text);
+        const cc = q<HTMLElement>(`[data-ccount="${k}"]`)!;
+        cc.textContent = on ? `Testo finale ${counter(n, r.hard_max, r.soft_max)}` : '';
+        cc.classList.toggle('up-hint-err', n > r.hard_max);
+        // Anteprima
+        const pv = document.getElementById(`pv-${k}`)!; pv.dataset.on = String(on);
+        const t = pv.querySelector<HTMLElement>('[data-pv-text]'); if (t) t.textContent = text;
+        const media = (c.channels as any)[k]?.media?.[0] || c.cover;
+        pv.querySelectorAll<HTMLElement>('[data-pv-media],[data-pv-cover]').forEach((m) => {
+          const safe = typeof media === 'string' && /^(\/|https:\/\/)[^"'()\s\\]+$/.test(media) ? media : '';
+          m.style.backgroundImage = safe ? `url("${safe}")` : '';
+          m.classList.toggle('has', !!safe);
+        });
+        const set = (sel: string, v: string) => { const el = pv.querySelector<HTMLElement>(sel); if (el) el.textContent = v; };
+        set('[data-pv-domain]', new URL(base).host); set('[data-pv-title]', c.title); set('[data-pv-summary]', c.summary);
+        // Distribuzione
+        const d = document.querySelector<HTMLElement>(`[data-dist="${k}"]`)!;
+        d.hidden = !on; d.querySelector('pre')!.textContent = text;
+      }
+      const links = shareLinks(c, base);
+      document.querySelectorAll<HTMLAnchorElement>('[data-share]').forEach((a) => { a.href = (links as any)[a.dataset.share!]; });
+      // Controlli
+      const issues = lint(c, base);
+      const ul = document.getElementById('checks')!;
+      ul.replaceChildren(...(issues.length ? issues : [{ level: 'ok', text: 'Nessun problema: pronta per la revisione.' } as const]).map((i) => {
+        const li = document.createElement('li'); li.dataset.level = i.level;
+        const b = document.createElement('span'); b.className = 'up-badge ' + (i.level === 'error' ? 'up-badge-err' : i.level === 'warn' ? 'up-badge-warn' : 'up-badge-ok');
+        b.textContent = i.level === 'error' ? 'Da correggere' : i.level === 'warn' ? 'Attenzione' : 'OK';
+        li.append(b, document.createTextNode(' ' + i.text)); return li;
+      }));
+      return { c, issues };
+    }
+
+    // Slug e UTM automatici dal titolo finché l'editor non li modifica
+    q<HTMLInputElement>('#f-title')!.addEventListener('input', (e) => {
+      if (slugTouched) return;
+      const s = slugify((e.target as HTMLInputElement).value);
+      q<HTMLInputElement>('#f-slug')!.value = s; q<HTMLInputElement>('#f-utm')!.value = s;
+    });
+    q<HTMLInputElement>('#f-slug')!.addEventListener('input', () => { slugTouched = true; });
+    root.addEventListener('input', update);
+    root.addEventListener('change', update);
+
+    // Tab anteprime (frecce sinistra/destra)
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (t: HTMLButtonElement) => tabs.forEach((x) => {
+      const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus();
+      });
+    });
+
+    // Apri campagna
+    const open = document.getElementById('open') as HTMLSelectElement;
+    const fill = () => {
+      const repo = document.getElementById('open-repo')!; const local = document.getElementById('open-local')!;
+      repo.replaceChildren(...DATA.campaigns.map((c: any) => new Option(`${c.title} (${c.status})`, 'repo:' + c.slug)));
+      local.replaceChildren(...Object.values(store.all()).map((c) => new Option(c.title || c.slug, 'local:' + c.slug)));
+    };
+    fill();
+    open.addEventListener('change', () => {
+      const [src, slug] = open.value.split(':');
+      if (!open.value) { write(empty()); say('Nuova campagna.'); return; }
+      const c = src === 'repo' ? DATA.campaigns.find((x: any) => x.slug === slug) : store.all()[slug];
+      if (c) { write({ ...empty(), ...c }); say(`Aperta: ${c.title}.`); }
+    });
+
+    const download = (name: string, text: string, type: string) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', async () => {
+      const { c, issues } = update();
+      const blocking = issues.filter((i) => i.level === 'error').length;
+      const act = b.dataset.act;
+      if (act === 'save') { if (!c.slug) return say('Serve almeno un titolo per salvare.'); say(store.put(c) ? 'Bozza salvata su questo dispositivo.' : 'Salvataggio locale non disponibile in questo browser.'); fill(); return; }
+      if (blocking) return say(`Ci sono ${blocking} problemi da correggere prima di ${act === 'submit' ? 'inviare' : 'esportare'}.`);
+      if (act === 'md') { download(`${c.slug}.md`, toMarkdown(c), 'text/markdown'); say(`Esportato ${c.slug}.md: va in src/content/campagne/ con stato "in_revisione".`); }
+      if (act === 'pkg') { download(`${c.slug}.social.json`, JSON.stringify(toPackage(c, base), null, 2), 'application/json'); say('Pacchetto social esportato.'); }
+      if (act === 'submit') {
+        if (!DATA.api) { say('Invio diretto non ancora attivo: usa "Esporta campagna per il sito".'); return; }
+        b.disabled = true; say('Invio in corso…');
+        try {
+          const r = await fetch(DATA.api + '?action=submit', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ markdown: toMarkdown(c), package: toPackage(c, base) }) });
+          say(r.ok ? 'Inviata in revisione.' : `Invio non riuscito (${r.status}). Riprova o esporta il file.`);
+        } catch { say('Rete non disponibile. La bozza resta qui: salvala o esportala.'); }
+        finally { b.disabled = false; }
+      }
+    }));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-ch]').forEach((b) => b.addEventListener('click', async () => {
+      const text = channelText(read(), b.dataset.copyCh as ChannelId, base); const span = b.querySelector('span')!;
+      try { await navigator.clipboard.writeText(text); span.textContent = 'Copiato'; } catch { span.textContent = 'Copia non riuscita'; }
+      setTimeout(() => { span.textContent = 'Copia testo'; }, 2000);
+    }));
+
+    // Prima apertura: la prima campagna del repository, altrimenti vuota
+    if (DATA.campaigns[0]) { open.value = 'repo:' + DATA.campaigns[0].slug; open.dispatchEvent(new Event('change')); } else write(empty());
+  }
+</script>
+<style>
+  .studio { padding-block: var(--space-8) var(--space-16); }
+  .studio-top { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: end; justify-content: space-between; }
+  .studio-top .lead { margin: 0; }
+  .studio-open { min-width: min(100%, 320px); }
+  .studio-status { min-height: 24px; margin: var(--space-4) 0; font-weight: 600; color: var(--mare); }
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  .studio-edit { display: grid; gap: var(--space-4); }
+  .studio-edit fieldset.up-panel { margin: 0; display: grid; gap: var(--space-4); }
+  legend { font-family: var(--font-heading); font-weight: 700; font-size: 1.125rem; padding: 0 var(--space-2); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .prefix { display: flex; align-items: stretch; }
+  .prefix span { display: inline-flex; align-items: center; padding: 0 var(--space-3); background: var(--surface-sunken); border: 1px solid var(--line-strong); border-right: 0; border-radius: var(--radius-md) 0 0 var(--radius-md); font-size: 14px; color: var(--ink-muted); }
+  .prefix input { border-radius: 0 var(--radius-md) var(--radius-md) 0 !important; }
+  .packs { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+  .chk { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 15px; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--peperoncino); }
+  .chk-strong { font-weight: 700; font-family: var(--font-sans); font-size: 1rem; }
+  .channel[data-on='false'] .channel-body { display: none; }
+  .studio-side { display: grid; gap: var(--space-4); position: sticky; top: 96px; }
+  .side-title { font-size: 1.125rem; margin-bottom: var(--space-3); }
+  .tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 var(--space-3); background: none; border: 0; color: var(--ink-muted); cursor: pointer; }
+  .tabs button[aria-selected='true'] { color: var(--peperoncino-ink); box-shadow: inset 0 -2px 0 var(--peperoncino); }
+  .pv[data-on='false'] .pv-on, .pv[data-on='true'] .pv-off { display: none; }
+  .pv-off { color: var(--ink-muted); font-size: 14px; padding: var(--space-6) 0; }
+  [data-pv-text] { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; margin: 0; max-width: none; }
+  [data-pv-media], [data-pv-cover] { background: var(--kraft-soft) center / cover no-repeat; display: grid; place-items: center; color: var(--ink-muted); font-size: 13px; }
+  [data-pv-media].has span, [data-pv-cover].has span { display: none; }
+  .ig { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; max-width: 360px; margin-inline: auto; background: var(--surface); }
+  .ig-head, .fb-head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font-size: 14px; }
+  .ig-head img, .fb-head img { border-radius: 50%; background: var(--paper); }
+  .ig-media { aspect-ratio: 4 / 5; }
+  .ig-cap { padding: var(--space-3); max-height: 220px; overflow: auto; }
+  .fb { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); max-width: 420px; margin-inline: auto; }
+  .fb-text { padding: 0 var(--space-3) var(--space-3); }
+  .fb-card { border-top: 1px solid var(--line); }
+  .fb-img { aspect-ratio: 1.91 / 1; }
+  .fb-meta { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); background: var(--surface-sunken); font-size: 13px; }
+  .fb-meta small { text-transform: uppercase; color: var(--ink-muted); }
+  .tt { position: relative; aspect-ratio: 9 / 16; max-width: 260px; margin-inline: auto; border-radius: var(--radius-lg); overflow: hidden; background: var(--ink); }
+  .tt-media { position: absolute; inset: 0; opacity: .9; }
+  .tt-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-6) var(--space-3) var(--space-3); color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); max-height: 60%; overflow: auto; }
+  .wa { background: var(--surface-sunken); border-radius: var(--radius-md); padding: var(--space-4); }
+  .wa-bubble { background: var(--olive-soft); border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 2px; padding: var(--space-3); max-width: 85%; }
+  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); font-size: 14px; }
+  .checks .up-badge { margin-right: var(--space-1); }
+  .actions { display: grid; gap: var(--space-2); }
+  .actions .up-btn { justify-content: flex-start; }
+  .distrib { margin-top: var(--space-6); }
+  .distrib-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin-top: var(--space-4); }
+  .dist { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-3); align-content: start; }
+  .dist h3 { font-size: 1.125rem; margin: 0; }
+  .dist pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; background: var(--surface-sunken); border-radius: var(--radius-sm); padding: var(--space-3); margin: 0; max-height: 180px; overflow: auto; }
+  .dist-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  @media (max-width: 999px) { .studio-grid { grid-template-columns: 1fr; } .studio-side { position: static; } }
+  @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+</style>

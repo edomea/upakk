@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { packs, euro, env, site, countries, whatsappLink, type Pack } from '../../site';
+import { packs, euro, env, site, countries, whatsappLink, packImage, sizeLabels, isBuyable, type Pack } from '../../site';
 import catalog from '../../../backend/commerce/catalog.json';
 export function getStaticPaths() { return packs.map((pack) => ({ params: { id: pack.id }, props: { pack } })); }
 const { pack } = Astro.props as { pack: Pack };
-const buyable = pack.purchasable && (pack.price_confirmed || env !== 'production');
-const wa = whatsappLink(`Ciao UPAKK, vorrei ordinare il pacco "${pack.name}".`);
+const buyable = isBuyable(pack);
+const wa = whatsappLink(`Ciao ${site.name}, vorrei ordinare il pacco "${pack.name}".`);
 const url = new URL(`/pacchi/${pack.id}/`, Astro.site).href;
 const product = {
   '@context': 'https://schema.org', '@type': 'Product', name: pack.name, description: pack.short, url,
@@ -15,12 +15,13 @@ const product = {
     shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'EUR' },
       shippingDestination: catalog.ship_to.map((c) => ({ '@type': 'DefinedRegion', addressCountry: c })) } }
 };
-const sizeLabel = { regular: 'regular', medium: 'medium', XL: 'XL' }[pack.size];
+const sizeLabel = sizeLabels[pack.size] ?? pack.size;
 ---
-<Base title={`${pack.name} | UPAKK`} description={`${pack.short} ${euro(pack.price_cents)} con spedizione inclusa in Belgio, Lussemburgo e Spagna.`} jsonLd={product}>
+<Base title={`${pack.name} | uPakk`} description={`${pack.short} ${euro(pack.price_cents)} con spedizione inclusa in Belgio, Lussemburgo e Spagna.`} jsonLd={product}>
   <article class="section wrap pack">
     <div>
-      <p><a href="/pacchi/">Tutti i pacchi</a></p>
+      <p class="back"><a href="/pacchi/">← Tutti i pacchi</a></p>
+      <figure class="pack-media"><img src={packImage(pack.id)} alt="" width="400" height="500" /></figure>
       <h1>{pack.name}</h1>
       <p class="lead">{pack.short}</p>
       <dl class="facts">
@@ -34,46 +35,47 @@ const sizeLabel = { regular: 'regular', medium: 'medium', XL: 'XL' }[pack.size];
     </div>
 
     <aside class="buy" aria-labelledby="buy-title">
-      <h2 id="buy-title">{euro(pack.price_cents)} <small>spedizione inclusa</small></h2>
-      {!pack.price_confirmed && env !== 'production' && <p><span class="pill pill-warn">Prezzo provvisorio</span></p>}
+      <h2 id="buy-title" class="visually-hidden">Acquista</h2>
+      <p class="up-price">{euro(pack.price_cents)}<small>spedizione inclusa</small></p>
+      {!pack.price_confirmed && env !== 'production' && <p><span class="up-badge up-badge-warn">Prezzo provvisorio</span></p>}
       {buyable ? (
-        <form method="post" action={`${site.checkoutApi}?action=create`}>
+        <form class="buy-form" method="post" action={`${site.checkoutApi}?action=create`}>
           <input type="hidden" name="pack" value={pack.id} />
-          <label>Paese di consegna
+          <label class="up-field">Paese di consegna
             <select name="country" required>
               {catalog.ship_to.map((c) => <option value={c}>{countries[c]}</option>)}
             </select>
           </label>
-          <label>Locker InPost dove ritirare
+          <label class="up-field">Locker InPost dove ritirare
             <input name="locker" required maxlength="120" placeholder="Codice o indirizzo del locker" autocomplete="off" />
           </label>
-          <label>Cellulare per l'avviso di ritiro
+          <label class="up-field">Cellulare per l'avviso di ritiro
             <input name="phone" type="tel" required maxlength="20" pattern="^\+?[0-9 ]{8,20}$" autocomplete="tel" placeholder="+32 ..." />
           </label>
           <label class="check"><input type="checkbox" name="terms" value="1" required /><span>Ho letto le <a href="/condizioni/">condizioni di vendita</a> e l'<a href="/privacy/">informativa privacy</a>.</span></label>
-          <button class="btn" type="submit">Paga con PayPal</button>
+          <button class="up-btn up-btn-primary up-btn-block" type="submit">Paga con PayPal</button>
           <p class="note">Verrai portato su PayPal per pagare. Nome, email e indirizzo di fatturazione li inserisci lì.</p>
         </form>
-      ) : <p>Questo pacco sarà disponibile a breve.</p>}
-      {wa && <p><a class="btn btn-whatsapp" href={wa} rel="noopener">Ordina su WhatsApp</a></p>}
+      ) : <p><span class="up-badge up-badge-warn">In arrivo</span> Questo pacco sarà disponibile a breve.</p>}
+      {wa && buyable && <p><a class="up-btn up-btn-block" href={wa} rel="noopener">Ordina su WhatsApp</a></p>}
     </aside>
   </article>
 </Base>
 <style>
-  .pack { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
-  .facts { display: flex; flex-wrap: wrap; gap: 0 2.5rem; margin: 1.5rem 0 2.5rem; border-block: 2px solid var(--tirreno); padding: 0.9rem 0; }
-  .facts dt { font-size: var(--t-sm); color: var(--muted); font-weight: 600; }
-  .facts dd { margin: 0; font-weight: 800; font-size: var(--t-md); }
+  .pack { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
+  .back { margin-bottom: var(--space-4); }
+  .pack-media { margin: 0 0 var(--space-6); max-width: 320px; border-radius: var(--radius-lg); overflow: hidden; background: var(--kraft-soft); }
+  .pack-media img { display: block; width: 100%; height: auto; }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-8); margin: var(--space-6) 0 var(--space-8); border-block: 1px solid var(--line); padding: var(--space-4) 0; }
+  .facts dt { font-size: var(--text-sm); color: var(--ink-muted); font-weight: 600; }
+  .facts dd { margin: 0; font-weight: 700; font-size: 1.125rem; }
   .contents { padding-left: 1.2rem; }
-  .contents li { margin-bottom: 0.4rem; }
-  .note { font-size: var(--t-sm); color: var(--muted); }
-  .buy { background: var(--kraft-light); border: 2px solid var(--tirreno); padding: 1.6rem; border-radius: 3px; position: sticky; top: 1rem; }
-  .buy h2 { font-size: var(--t-xl); }
-  .buy h2 small { font-size: var(--t-sm); font-weight: 500; font-variation-settings: 'wdth' 100; }
-  form { display: grid; gap: 1rem; }
-  label { display: grid; gap: 0.3rem; font-weight: 600; font-size: var(--t-sm); }
-  input, select { font: inherit; padding: 0.7rem; border: 1.5px solid var(--tirreno); border-radius: 3px; background: var(--carta); color: var(--tirreno); }
-  .check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 500; }
-  .check input { margin-top: 0.25rem; }
-  @media (max-width: 820px) { .pack { grid-template-columns: 1fr; } .buy { position: static; } }
+  .contents li { margin-bottom: var(--space-2); }
+  .buy { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-6); position: sticky; top: 96px; }
+  .buy .up-price { font-size: 2rem; line-height: 1.1; margin-bottom: var(--space-4); }
+  .buy-form { display: grid; gap: var(--space-4); }
+  .buy-form .up-field { font-size: 14px; font-weight: 600; }
+  .check { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; }
+  .check input { margin-top: 3px; width: 20px; height: 20px; flex: none; accent-color: var(--peperoncino); }
+  @media (max-width: 899px) { .pack { grid-template-columns: 1fr; } .buy { position: static; } }
 </style>

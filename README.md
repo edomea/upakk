@@ -12,6 +12,10 @@ Costruito sul **Trasys Web Core** (implementazione di riferimento: Fotovoltaico 
 | Core (regia tecnico-amministrativa): login MFA, ruoli, SMTP, backup, plugin | PHP 8.4 + MySQL 8 | `backend/` |
 | Shop MVP: 4 pacchi predefiniti, ordini, PayPal | PHP, modulo nativo | `backend/commerce/`, `backend/shop/` |
 | Catalogo pacchi (unica fonte di prezzi) | JSON | `backend/commerce/catalog.json` |
+| Social Studio (campagne redazione) e landing campagne | Astro | `src/pages/studio/`, `src/pages/campagne/`, `src/social/` |
+| Connettore social (validazione + piano in dry-run) | PHP | `backend/social/` |
+| Tema shop PrestaShop 9 (child di Hummingbird) | Smarty/CSS/JS | `prestashop/themes/upakk/` |
+| Marchio e token condivisi | SVG master, CSS | `brand/`, `public/brand/`, `src/styles/tokens.css` |
 
 ## Sviluppo
 
@@ -20,6 +24,8 @@ npm install
 npm run dev              # frontend su http://localhost:4321
 npm run build            # build statica in dist/
 npm run check:seo        # controlli SEO sulla build
+npm run check:brand      # master SVG, palette e token sincronizzati
+npm run test:fillmeter   # soglie del FillMeter del configuratore
 sh scripts/test-php.sh   # lint e test PHP senza database
 ```
 
@@ -31,4 +37,4 @@ I test `tests/*-mysql.php` girano in CI con MySQL 8 (`.github/workflows/ci.yml`)
 - Configurazione privata solo in `<home>/upakk-private/<ambiente>/config.php` (vedi `config.example.php`).
 - Produzione disattivata in `backend/site.php` finché staging, privacy e condizioni di vendita non sono collaudati.
 
-Documentazione: [`docs/architettura.md`](docs/architettura.md), [`docs/configurazione.md`](docs/configurazione.md), [`docs/github-setup.md`](docs/github-setup.md). Documenti del Core in `docs/core/`.
+Documentazione: [`docs/architettura.md`](docs/architettura.md), [`docs/ui-brand.md`](docs/ui-brand.md), [`docs/social-tool.md`](docs/social-tool.md), [`docs/configurazione.md`](docs/configurazione.md), [`docs/github-setup.md`](docs/github-setup.md). Documenti del Core in `docs/core/`.

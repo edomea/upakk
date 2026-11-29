@@ -1,0 +1,53 @@
+---
+// PackCard: media 4:5, misura, nome, contenuto, prezzo con spedizione dichiarata, una CTA primaria + WhatsApp secondaria.
+// Un solo badge significativo. Il pacco non acquistabile non mostra pulsanti d'acquisto.
+import { euro, env, packImage, sizeLabels, isBuyable, whatsappLink, site, type Pack } from '../site';
+interface Props { pack: Pack; headingLevel?: 'h2' | 'h3'; campaign?: string }
+const { pack, headingLevel = 'h3', campaign } = Astro.props;
+const H = headingLevel;
+const buyable = isBuyable(pack);
+const href = `/pacchi/${pack.id}/${campaign ? `?utm_campaign=${encodeURIComponent(campaign)}` : ''}`;
+const wa = whatsappLink(`Ciao ${site.name}, vorrei ordinare il pacco "${pack.name}".`);
+const badge = !buyable
+  ? { cls: 'up-badge-warn', text: 'In arrivo' }
+  : !pack.price_confirmed && env !== 'production'
+    ? { cls: 'up-badge-warn', text: 'Prezzo provvisorio' }
+    : { cls: 'up-badge-ok', text: 'Disponibile' };
+---
+<article class="up-card">
+  <div class="up-card-media">
+    <img src={packImage(pack.id)} alt="" width="400" height="500" loading="lazy" decoding="async" />
+    <span class={`up-badge ${badge.cls}`}>{badge.text}</span>
+  </div>
+  <div class="up-card-body">
+    <p class="up-eyebrow">{pack.items_count} {pack.items_label} · Pacco {sizeLabels[pack.size] ?? pack.size}</p>
+    <H class="up-card-title"><a href={href}>{pack.name}</a></H>
+    <p class="up-card-text">{pack.short}</p>
+    <p class="up-price">{euro(pack.price_cents)}<small>spedizione inclusa</small></p>
+  </div>
+  <div class="up-card-actions">
+    {buyable
+      ? <a class="up-btn up-btn-primary" href={href}>Scegli questo pacco</a>
+      : <a class="up-btn" href={href}>Scopri il pacco</a>}
+    {wa && buyable && <a class="up-btn up-btn-ghost" href={wa} rel="noopener">WhatsApp</a>}
+  </div>
+</article>
+<style>
+  .up-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; display: flex; flex-direction: column; height: 100%; }
+  .up-card-media { aspect-ratio: 4 / 5; background: var(--kraft-soft); position: relative; }
+  .up-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .up-card-media .up-badge { position: absolute; top: var(--space-3); left: var(--space-3); }
+  .up-card-body { padding: var(--space-4) var(--space-4) var(--space-2); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
+  .up-card-body .up-eyebrow { margin: 0; }
+  .up-card-title { font-size: 1.375rem; line-height: 1.2; margin: 0; }
+  .up-card-title a { color: var(--ink); text-decoration: none; }
+  .up-card-title a:hover { text-decoration: underline; }
+  .up-card-text { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
+  .up-price { margin-top: auto; padding-top: var(--space-2); }
+  .up-card-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4) var(--space-4); }
+  .up-card-actions .up-btn-primary { flex: 1 1 auto; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .up-card { transition: transform .18s ease, box-shadow .18s ease; }
+    .up-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
+  }
+</style>

@@ -1,60 +1,177 @@
 ---
 import Base from '../layouts/Base.astro';
-import ShippingLabel from '../components/ShippingLabel.astro';
-import PackTag from '../components/PackTag.astro';
-import { packs, whatsappLink, site } from '../site';
-const title = 'UPAKK | Box di prodotti calabresi spediti in Belgio, Lussemburgo e Spagna';
+import PackCard from '../components/PackCard.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { packs, whatsappLink, site, countries, env } from '../site';
+const title = 'uPakk | Pacchi di prodotti calabresi spediti in Belgio, Lussemburgo e Spagna';
 const description = 'Ricette e prodotti di piccoli produttori calabresi in un unico pacco, spedito al locker InPost vicino a casa tua. Prezzo fisso, spedizione inclusa.';
-const wa = whatsappLink('Ciao UPAKK, vorrei informazioni sui pacchi.');
+const wa = whatsappLink(`Ciao ${site.name}, vorrei informazioni sui pacchi.`);
+const hero = packs[0];
+const countryList = Object.values(countries).join(', ').replace(/, ([^,]*)$/, ' e $1');
+const posts = (await getCollection('blog', ({ data }) => env !== 'production' || !data.draft))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf()).slice(0, 3);
 ---
 <Base title={title} description={description}>
   <section class="hero">
     <div class="wrap hero-grid">
-      <div>
-        <h1>La Calabria, impacchettata e spedita fino a casa tua.</h1>
-        <p class="lead">Ricette e prodotti di piccoli produttori calabresi in un pacco solo. Lo prepariamo a Cirò Marina e lo ritiri al locker InPost sotto casa, in Belgio, Lussemburgo o Spagna.</p>
-        <div class="actions">
-          <a class="btn" href="/pacchi/">Scegli il tuo pacco</a>
-          {wa && <a class="btn btn-whatsapp" href={wa} rel="noopener">Scrivici su WhatsApp</a>}
+      <div class="hero-copy">
+        <p class="payoff"><span aria-hidden="true">u</span> U pacc, da Cirò Marina a casa tua</p>
+        <h1>La Calabria in un pacco, fino al locker sotto casa.</h1>
+        <p class="lead">{hero.name}: {hero.items_count} {hero.items_label} per {hero.serves}, con ingredienti di piccoli produttori calabresi. Lo prepariamo a Cirò Marina e lo ritiri al locker InPost in {countryList}.</p>
+        <div class="hero-actions">
+          <a class="up-btn up-btn-primary" href="/pacchi/"><Icon name="box" />Scegli il tuo pacco</a>
+          {wa && <a class="up-btn" href={wa} rel="noopener"><Icon name="chat" />Chiedi su WhatsApp</a>}
         </div>
+        <ul class="trust" aria-label="In breve">
+          <li><Icon name="truck" />Spedizione inclusa nel prezzo</li>
+          <li><Icon name="locker" />Ritiro in locker InPost</li>
+          <li><Icon name="card" />Pagamento con PayPal</li>
+        </ul>
       </div>
-      <ShippingLabel />
+      <div class="hero-art">
+        <img src="/illustrations/pacco-ricette.svg" alt="Illustrazione di un pacco kraft con nastro rosso e cartellino ricetta" width="400" height="500" fetchpriority="high" />
+      </div>
     </div>
   </section>
+
+  <div class="strip" role="note">
+    <div class="wrap"><span>Spedizione inclusa in {countryList}</span><span aria-hidden="true">·</span><span>Da locker a locker</span><span aria-hidden="true">·</span><span>Piccoli produttori calabresi</span></div>
+  </div>
 
   <section class="section wrap" aria-labelledby="pacchi-title">
-    <h2 id="pacchi-title">Quattro pacchi, prezzo fisso</h2>
-    <p class="lead">Il prezzo comprende già la spedizione. Il disegno accanto a ogni pacco mostra la sua misura reale.</p>
-    <div class="tags">{packs.map((p) => <PackTag pack={p} />)}</div>
+    <div class="up-section-head">
+      <div><p class="up-eyebrow">I pacchi pronti</p><h2 id="pacchi-title">Scegli il tuo pacco</h2></div>
+      <a href="/pacchi/">Tutti i pacchi</a>
+    </div>
+    <ul class="grid-packs">{packs.map((p) => <li><PackCard pack={p} /></li>)}</ul>
   </section>
 
-  <section class="band" aria-labelledby="come-title">
-    <div class="wrap section">
-      <h2 id="come-title">Dal negozio al tuo locker</h2>
-      <ol class="steps">
-        <li><h3>Ordini</h3><p>Scegli il pacco e paghi con PayPal, oppure ordini scrivendoci su WhatsApp.</p></li>
-        <li><h3>Prepariamo</h3><p>Componiamo il pacco a Cirò Marina con i prodotti dei produttori, controllando peso e misura.</p></li>
-        <li><h3>Ritiri</h3><p>Il pacco viaggia con InPost fino al locker che hai indicato. Ricevi il codice per aprirlo.</p></li>
-      </ol>
-      <p><a href="/come-funziona/">Tempi, paesi serviti e ritiro</a></p>
+  <section class="section-tight wrap" aria-labelledby="come-title">
+    <p class="up-eyebrow">Come funziona</p>
+    <h2 id="come-title">Dal pacco alla tavola</h2>
+    <ol class="steps">
+      <li><span class="num" aria-hidden="true">1</span><Icon name="box" /><h3>Scegli il pacco</h3><p>Ordini sul sito e paghi con PayPal, oppure ci scrivi su WhatsApp.</p></li>
+      <li><span class="num" aria-hidden="true">2</span><Icon name="locker" /><h3>Lo ritiri al locker</h3><p>Lo prepariamo a Cirò Marina e viaggia con InPost fino al locker che hai indicato.</p></li>
+      <li><span class="num" aria-hidden="true">3</span><Icon name="recipe" /><h3>Cucini a casa tua</h3><p>Ingredienti e allergeni sono indicati su ogni prodotto; le ricette sono spiegate passo per passo.</p></li>
+    </ol>
+    <p><a href="/come-funziona/">Tempi, paesi serviti e ritiro</a></p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="config-title">
+    <div class="builder">
+      <div class="builder-info">
+        <p class="up-eyebrow">Configuratore · in arrivo</p>
+        <h2 id="config-title">Presto potrai comporre il tuo pacco.</h2>
+        <p>Sceglierai i prodotti uno per uno: misura, spazio occupato, prezzo e spedizione si aggiorneranno mentre aggiungi. Se superi l'XL, l'ordine si dividerà in più pacchi, senza bloccarti.</p>
+        <div class="up-sizes" role="radiogroup" aria-label="Misure del pacco (anteprima)">
+          <span class="up-size" role="radio" aria-checked="false" aria-disabled="true">Regular</span>
+          <span class="up-size" role="radio" aria-checked="false" aria-disabled="true">Medium</span>
+          <span class="up-size" role="radio" aria-checked="true" aria-disabled="true">XL</span>
+        </div>
+      </div>
+      <div class="builder-sum" aria-label="Anteprima illustrativa, non un preventivo">
+        <p class="up-badge up-badge-info">Anteprima, dati non reali</p>
+        <div class="up-meter" data-state="ok">
+          <div class="up-meter-head"><span>Spazio nel pacco</span><span class="up-tabular">62%</span></div>
+          <div class="up-meter-track"><div class="up-meter-fill" style="width:62%"></div></div>
+          <p class="up-meter-msg">C'è ancora spazio: aggiungi pure.</p>
+        </div>
+        <p class="note">Capacità, prezzi e costi di spedizione arriveranno dalle regole del negozio, non da questa pagina.</p>
+      </div>
     </div>
   </section>
 
+  {posts.length > 0 && (
+    <section class="section-tight band" aria-labelledby="ricette-title">
+      <div class="wrap">
+        <div class="up-section-head">
+          <div><p class="up-eyebrow">Ricette e racconti</p><h2 id="ricette-title">Dentro ogni pacco, una storia</h2></div>
+          <a href="/blog/">Tutti i racconti</a>
+        </div>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li>
+              <p class="meta">{p.data.published.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}{p.data.draft && <span class="up-badge up-badge-warn">Bozza</span>}</p>
+              <h3><a href={`/blog/${p.id}/`}>{p.data.title}</a></h3>
+              <p>{p.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {wa && (
+    <section class="wa-band" aria-labelledby="wa-title">
+      <div class="wrap wa-row">
+        <div>
+          <p class="up-eyebrow">WhatsApp è un canale di vendita</p>
+          <h2 id="wa-title">Preferisci scriverci? Si ordina anche in chat.</h2>
+          <p>Chiedi cosa c'è nel pacco, scegli insieme a noi e paga con PayPal. Ti risponde una persona.</p>
+        </div>
+        <a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />Apri WhatsApp</a>
+      </div>
+    </section>
+  )}
+
   <section class="section wrap" aria-labelledby="nome-title">
-    <h2 id="nome-title">Perché UPAKK</h2>
-    <p>In calabrese "u pacc" è il pacco: quello che la famiglia prepara per chi vive lontano, pieno delle cose che altrove non si trovano. UPAKK fa lo stesso, con prodotti scelti e ricette per usarli.</p>
+    <h2 id="nome-title">Perché uPakk</h2>
+    <p>In calabrese "u pacc" è il pacco: quello che la famiglia prepara per chi vive lontano, pieno delle cose che altrove non si trovano. uPakk fa lo stesso, con prodotti scelti e ricette per usarli.</p>
   </section>
 </Base>
 <style>
-  .hero { background: var(--kraft-light); border-bottom: 2px solid var(--tirreno); overflow: hidden; }
-  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-block: clamp(3rem, 7vw, 5.5rem); }
-  .hero h1 { max-width: 14ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.6rem; }
-  .tags { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); column-gap: 3rem; }
-  .band { background: var(--tirreno); color: var(--carta); }
-  .band a { color: var(--bergamotto); font-weight: 700; }
-  .steps { list-style: none; counter-reset: step; padding: 0; margin: 2rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; }
-  .steps li { counter-increment: step; border-top: 2px solid var(--bergamotto); padding-top: 1rem; }
-  .steps li::before { content: counter(step); display: block; font-size: var(--t-xl); font-weight: 900; color: var(--bergamotto); font-variation-settings: 'wdth' 125; line-height: 1; margin-bottom: 0.5rem; }
-  @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero { background: radial-gradient(1200px 500px at 85% 0%, var(--peperoncino-soft), transparent 60%), var(--paper); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-12); align-items: center; padding-block: var(--space-16); }
+  .hero h1 { max-width: 15ch; }
+  .payoff { display: inline-flex; align-items: center; gap: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px var(--space-3) 4px 4px; font-size: 13px; font-weight: 600; margin-bottom: var(--space-6); }
+  .payoff span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 700; font-size: 13px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .trust { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: var(--space-6) 0 0; }
+  .trust li { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 6px var(--space-3); }
+  .trust :global(svg) { width: 18px; height: 18px; color: var(--peperoncino-ink); }
+  .hero-art { background: var(--kraft-soft); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); max-width: 460px; justify-self: end; width: 100%; }
+  .hero-art img { display: block; width: 100%; height: auto; }
+
+  .strip { background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 600; font-size: 14px; }
+  .strip .wrap { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); }
+  @media (max-width: 599px) { .strip .wrap { flex-direction: column; } .strip [aria-hidden] { display: none; } }
+
+  .grid-packs { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+  @media (min-width: 600px) { .grid-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .grid-packs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .section-tight { padding-block: var(--space-12); }
+  .steps { list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .steps li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .steps li > :global(svg) { width: 24px; height: 24px; color: var(--peperoncino-ink); margin-bottom: var(--space-4); }
+  .steps h3 { font-size: 1.25rem; }
+  .steps p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  .num { position: absolute; top: var(--space-3); right: var(--space-4); font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--kraft); }
+
+  .builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
+  .builder-info { background: var(--kraft-soft); padding: var(--space-8); }
+  .builder-sum { background: var(--surface); padding: var(--space-8); display: grid; gap: var(--space-4); align-content: center; }
+  .builder-sum > .up-badge { justify-self: start; margin: 0; }
+  .builder .up-size { cursor: default; }
+
+  .band { background: var(--kraft-soft); }
+  .posts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .posts li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .posts .meta { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-2); }
+  .posts h3 { font-size: 1.25rem; }
+  .posts h3 a { color: var(--ink); }
+  .posts p:last-child { margin: 0; color: var(--ink-muted); font-size: 15px; }
+
+  .wa-band { background: var(--mare-soft); }
+  .wa-row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: center; justify-content: space-between; padding-block: var(--space-12); }
+  .wa-row .up-eyebrow { color: var(--mare); }
+  .wa-row p:last-child { margin: 0; }
+
+  @media (max-width: 899px) {
+    .hero-grid { grid-template-columns: 1fr; padding-block: var(--space-8) var(--space-12); gap: var(--space-8); }
+    .hero-art { justify-self: center; max-width: 300px; }
+    .builder { grid-template-columns: 1fr; }
+    .builder-info, .builder-sum { padding: var(--space-6); }
+  }
 </style>
