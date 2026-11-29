@@ -20,13 +20,22 @@ jobs:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          INPOST_GLOBAL_CLIENT_ID: ${{ secrets.INPOST_GLOBAL_CLIENT_ID }}
+          INPOST_GLOBAL_CLIENT_SECRET: ${{ secrets.INPOST_GLOBAL_CLIENT_SECRET }}
+          INPOST_GLOBAL_API: ${{ vars.INPOST_GLOBAL_API }}
         run: bash scripts/cpanel-pudo-cron.sh reset
       - name: Verifica dati Polonia
         run: |
           for i in $(seq 1 20); do
             sleep 30
             code=$(curl -sS -o /tmp/pl.json -w '%{http_code}' --max-time 30 'https://staging.upakk.com/backend/pudo/api.php?action=points&cc=PL' || echo 000)
-            if [ "$code" = 200 ]; then echo "✓ Punti PUDO Polonia online: $(jq -r '.count' /tmp/pl.json)"; exit 0; fi
+            if [ "$code" = 200 ]; then
+              for cc in IT PL ES BE NL LU; do
+                c=$(curl -sS -o /tmp/p.json -w '%{http_code}' --max-time 60 "https://staging.upakk.com/backend/pudo/api.php?action=points&cc=$cc" || echo 000)
+                [ "$c" = 200 ] && echo "✓ $cc: $(jq -r '.count' /tmp/p.json) punti PUDO" || echo "• $cc: nessun dato (HTTP $c)"
+              done
+              exit 0
+            fi
             echo "In attesa del primo download (HTTP $code)…"
           done
           echo "::warning::Dati non ancora disponibili dopo 10 minuti: controlla ~/upakk-private/staging/pudo-sync.log"
