@@ -454,7 +454,8 @@
         "unavailable": "«{name}» non è più disponibile: rimuovilo.",
         "unconfirmed": "«{name}» non è ancora in vendita.",
         "unconfirmed_rules": "Lo shop su misura apre a breve.",
-        "country": "Non spediamo ancora in questo paese."
+        "country": "Non spediamo ancora in questo paese.",
+        "stock": "Di «{name}» ne restano solo {n}: riduci la quantità."
       }
     },
     "checkout": {
@@ -465,9 +466,53 @@
       "verified": "Pacco verificato: composizione e prezzo confermati dal nostro sistema.",
       "offline": "Non riusciamo a verificare ora: lo faremo al momento del pagamento.",
       "changed": "Il prezzo verificato è diverso dalla stima: controlla il totale prima di pagare.",
-      "back": "← Torna al pacco"
+      "back": "← Torna al pacco",
+      "shopsOnly": "Il tuo pacco contiene prodotti che temono il caldo: puoi ritirarlo solo in un negozio InPost, non nei locker."
     },
-    "recipeLine": "Ricetta INT'UPAKK"
+    "recipeLine": "Ricetta INT'UPAKK",
+    "info": {
+      "title": "Scheda prodotto",
+      "ingredients": "Ingredienti",
+      "allergens": "Allergeni",
+      "traces": "Può contenere tracce di",
+      "noAllergens": "Nessuno dei 14 allergeni principali",
+      "nutrition": "Valori nutrizionali per 100 g / 100 ml",
+      "energy": "Energia",
+      "fat": "Grassi",
+      "saturates": "di cui acidi grassi saturi",
+      "carbs": "Carboidrati",
+      "sugars": "di cui zuccheri",
+      "fibre": "Fibre",
+      "protein": "Proteine",
+      "salt": "Sale",
+      "net": "Quantità netta",
+      "storage": "Conservazione",
+      "usage": "Uso",
+      "warnings": "Avvertenze",
+      "materials": "Materiali",
+      "producer": "Produttore",
+      "origin": "Origine",
+      "dateNote": "Lotto e data di scadenza sono sulla confezione e sull'etichetta tradotta che ricevi.",
+      "pieces": "pz"
+    },
+    "allergenNames": {
+      "glutine": "Cereali con glutine",
+      "crostacei": "Crostacei",
+      "uova": "Uova",
+      "pesce": "Pesce",
+      "arachidi": "Arachidi",
+      "soia": "Soia",
+      "latte": "Latte",
+      "frutta_guscio": "Frutta a guscio",
+      "sedano": "Sedano",
+      "senape": "Senape",
+      "sesamo": "Sesamo",
+      "solfiti": "Anidride solforosa e solfiti",
+      "lupini": "Lupini",
+      "molluschi": "Molluschi"
+    },
+    "soldOut": "Esaurito",
+    "fewLeft": "Ultimi {n} pezzi"
   },
   "shopItems": {
     "frese-integrali": {

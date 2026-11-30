@@ -16,9 +16,11 @@ const cases = [
   { name: 'Polonia, XL più basso', cc: 'PL', env: 'staging', lines: [many('recipe', 'frese-pomodorini-origano', 2), many('product', 'tagliere-ulivo', 1)] },
   { name: 'articolo sconosciuto', cc: 'IT', env: 'staging', lines: [many('product', 'inesistente', 1)] },
   { name: 'produzione con prezzi provvisori', cc: 'IT', env: 'production', lines: [many('recipe', 'fileja-nduja', 1)] },
-  { name: 'paese non servito', cc: 'FR', env: 'staging', lines: [many('product', 'olio-evo-bio-500', 1)] }
+  { name: 'paese non servito', cc: 'FR', env: 'staging', lines: [many('product', 'olio-evo-bio-500', 1)] },
+  { name: 'giacenza insufficiente', cc: 'IT', env: 'staging', lines: [many('recipe', 'fileja-nduja', 1), many('product', 'nduja-200', 1)], stock: { 'nduja-200': 1, 'fileja-500': 0 } },
+  { name: 'giacenza sufficiente', cc: 'IT', env: 'staging', lines: [many('product', 'nduja-200', 2)], stock: { 'nduja-200': 5 } }
 ];
-const results = cases.map((k) => ({ ...k, expect: quote(c, k.lines, k.cc, k.env) }));
+const results = cases.map((k) => ({ ...k, expect: quote(c, k.lines, k.cc, k.env, k.stock ?? null) }));
 const path = new URL('../tests/fixtures/shop-quotes.json', import.meta.url);
 if (process.argv.includes('--write')) { await writeFile(path, JSON.stringify(results, null, 1) + '\n'); console.log('fixture scritta'); process.exit(0); }
 const fixture = JSON.parse(await readFile(path, 'utf8'));
@@ -42,5 +44,9 @@ assert.ok(by['oltre la capienza'].reasons.some((r) => r.code === 'volume' && r.o
 assert.deepEqual(by['articolo sconosciuto'].reasons.map((r) => r.code), ['unavailable']);
 assert.ok(by['produzione con prezzi provvisori'].reasons.some((r) => r.code === 'unconfirmed'));
 assert.ok(by['paese non servito'].reasons.some((r) => r.code === 'country'));
+assert.deepEqual(by['giacenza insufficiente'].reasons, [{ code: 'stock', id: 'nduja-200', available: 1 }], 'solo i prodotti a lotti contano la giacenza');
+assert.equal(by['giacenza sufficiente'].ok, true);
+assert.equal(by['giacenza sufficiente'].shops_only, true, "la 'nduja teme il caldo: solo negozi");
+assert.equal(by['ricetta del titolare'].shops_only, false);
 for (const r of results) assert.equal(r.expect.total_cents, r.expect.subtotal_cents + r.expect.shipping_cents, r.name + ' totale');
 console.log('shop quote OK (' + results.length + ' casi)');

@@ -762,7 +762,8 @@
         "unavailable": "«{name}» ya no está disponible: quítalo.",
         "unconfirmed": "«{name}» aún no está a la venta.",
         "unconfirmed_rules": "La tienda a medida abre pronto.",
-        "country": "Aún no enviamos a este país."
+        "country": "Aún no enviamos a este país.",
+        "stock": "Solo quedan {n} de «{name}»: reduce la cantidad."
       }
     },
     "checkout": {
@@ -773,9 +774,53 @@
       "verified": "Paquete verificado: contenido y precio confirmados por nuestro sistema.",
       "offline": "No podemos verificar ahora: lo haremos al pagar.",
       "changed": "El precio verificado difiere de la estimación: revisa el total antes de pagar.",
-      "back": "← Volver al paquete"
+      "back": "← Volver al paquete",
+      "shopsOnly": "Tu paquete contiene productos sensibles al calor: solo puedes recogerlo en una tienda InPost, no en un locker."
     },
-    "recipeLine": "Receta INT'UPAKK"
+    "recipeLine": "Receta INT'UPAKK",
+    "info": {
+      "title": "Ficha del producto",
+      "ingredients": "Ingredientes",
+      "allergens": "Alérgenos",
+      "traces": "Puede contener trazas de",
+      "noAllergens": "Ninguno de los 14 alérgenos principales",
+      "nutrition": "Valores nutricionales por 100 g / 100 ml",
+      "energy": "Valor energético",
+      "fat": "Grasas",
+      "saturates": "de las cuales saturadas",
+      "carbs": "Hidratos de carbono",
+      "sugars": "de los cuales azúcares",
+      "fibre": "Fibra alimentaria",
+      "protein": "Proteínas",
+      "salt": "Sal",
+      "net": "Cantidad neta",
+      "storage": "Conservación",
+      "usage": "Modo de empleo",
+      "warnings": "Advertencias",
+      "materials": "Materiales",
+      "producer": "Productor",
+      "origin": "Origen",
+      "dateNote": "El lote y la fecha de caducidad están en el envase y en la etiqueta traducida que recibes.",
+      "pieces": "uds"
+    },
+    "allergenNames": {
+      "glutine": "Cereales con gluten",
+      "crostacei": "Crustáceos",
+      "uova": "Huevos",
+      "pesce": "Pescado",
+      "arachidi": "Cacahuetes",
+      "soia": "Soja",
+      "latte": "Leche",
+      "frutta_guscio": "Frutos de cáscara",
+      "sedano": "Apio",
+      "senape": "Mostaza",
+      "sesamo": "Sésamo",
+      "solfiti": "Sulfitos",
+      "lupini": "Altramuces",
+      "molluschi": "Moluscos"
+    },
+    "soldOut": "Agotado",
+    "fewLeft": "Últimas {n} unidades"
   },
   "shopItems": {
     "frese-integrali": {

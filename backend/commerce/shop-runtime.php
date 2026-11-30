@@ -25,7 +25,7 @@ function shopRuntime(string $env): array {
  $pdo = webCorePdo($db);
  commerceSchema($pdo);
  shopCartSchema($pdo);
- return ['env' => $env, 'dir' => $dir, 'pdo' => $pdo, 'key' => $key, 'paypal' => $cfg['paypal'], 'catalog' => commerceCatalog(), 'shop' => shopCatalog()];
+ return ['env' => $env, 'dir' => $dir, 'pdo' => $pdo, 'key' => $key, 'paypal' => $cfg['paypal'], 'catalog' => commerceCatalog(), 'shop' => shopCatalogFor($dir)];
 }
 
 /** Limite tentativi: per IP (hash, mai in chiaro) e globale, finestra 10 minuti. $bucket separa i contatori (es. preventivi). */

@@ -12,6 +12,8 @@ Prima implementazione del modello funzionale v1.0 ([`upakk-modello-funzionale.md
 
 ## Dove stanno i dati
 
+> Dal 30/11/2026 i prodotti si gestiscono dalla dashboard: vedi [`anagrafica-prodotti.md`](anagrafica-prodotti.md). Quando l'anagrafica è pubblicata, lo shop usa quella; `shop.json` resta per capienza, spedizione e come catalogo di prova.
+
 - **`backend/commerce/shop.json`** è l'unica fonte di prezzi, misure, pesi, distinte delle ricette (`bom`, versionate con `bom_version`), parametri del pacco e spedizione. **Tutti i valori sono provvisori** (`price_confirmed`, `capacity.confirmed`, `shipping.confirmed` a `false`): vanno sostituiti con i dati del sourcing e delle prove fisiche.
 - **Testi** (nomi, descrizioni, formati, ingredienti da procurare) in `src/i18n/locales/*.json`, chiavi `shop` e `shopItems.<id>`. Passano dalla pipeline traduzioni come il resto dell'interfaccia.
 - Le illustrazioni dei prodotti (`ShopGlyph`) sono segnaposto finché non arrivano le foto autorizzate.

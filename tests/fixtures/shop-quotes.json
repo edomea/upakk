@@ -15,6 +15,7 @@
    "fill_pct": 0,
    "gross_g": 0,
    "box": "regular",
+   "shops_only": false,
    "subtotal_cents": 0,
    "shipping_cents": 590,
    "total_cents": 590,
@@ -102,6 +103,7 @@
    "fill_pct": 10,
    "gross_g": 1460,
    "box": "medium",
+   "shops_only": false,
    "subtotal_cents": 1990,
    "shipping_cents": 690,
    "total_cents": 2680,
@@ -248,6 +250,7 @@
    "fill_pct": 25,
    "gross_g": 3710,
    "box": "medium",
+   "shops_only": true,
    "subtotal_cents": 4470,
    "shipping_cents": 690,
    "total_cents": 5160,
@@ -320,6 +323,7 @@
    "fill_pct": 1,
    "gross_g": 240,
    "box": "regular",
+   "shops_only": false,
    "subtotal_cents": 1430,
    "shipping_cents": 590,
    "total_cents": 2020,
@@ -392,6 +396,7 @@
    "fill_pct": 146,
    "gross_g": 9960,
    "box": null,
+   "shops_only": false,
    "subtotal_cents": 9600,
    "shipping_cents": 790,
    "total_cents": 10390,
@@ -503,6 +508,7 @@
    "fill_pct": 22,
    "gross_g": 3370,
    "box": "medium",
+   "shops_only": false,
    "subtotal_cents": 6880,
    "shipping_cents": 1390,
    "total_cents": 8270,
@@ -532,6 +538,7 @@
    "fill_pct": 0,
    "gross_g": 0,
    "box": "regular",
+   "shops_only": false,
    "subtotal_cents": 0,
    "shipping_cents": 590,
    "total_cents": 590,
@@ -567,6 +574,7 @@
    "fill_pct": 0,
    "gross_g": 0,
    "box": "regular",
+   "shops_only": false,
    "subtotal_cents": 0,
    "shipping_cents": 590,
    "total_cents": 590,
@@ -622,6 +630,7 @@
    "fill_pct": 1,
    "gross_g": 620,
    "box": "regular",
+   "shops_only": false,
    "subtotal_cents": 990,
    "shipping_cents": 0,
    "total_cents": 990,
@@ -632,6 +641,170 @@
      "cc": "FR"
     }
    ]
+  }
+ },
+ {
+  "name": "giacenza insufficiente",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "recipe",
+    "id": "fileja-nduja",
+    "qty": 1
+   },
+   {
+    "type": "product",
+    "id": "nduja-200",
+    "qty": 1
+   }
+  ],
+  "stock": {
+   "nduja-200": 1,
+   "fileja-500": 0
+  },
+  "expect": {
+   "ok": false,
+   "country": "IT",
+   "lines": [
+    {
+     "type": "recipe",
+     "id": "fileja-nduja",
+     "qty": 1,
+     "unit_cents": 1690,
+     "total_cents": 1690,
+     "bom_version": 1
+    },
+    {
+     "type": "product",
+     "id": "nduja-200",
+     "qty": 1,
+     "unit_cents": 690,
+     "total_cents": 690
+    }
+   ],
+   "skus": [
+    {
+     "sku": "fileja-500",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "nduja-200",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      },
+      {
+       "type": "product",
+       "id": "nduja-200",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "pomodorini-latta-400",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "peperoncino-macinato",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "volume_ml": 5032,
+   "usable_ml": 74592,
+   "residual_ml": 69560,
+   "fill_pct": 7,
+   "gross_g": 1990,
+   "box": "medium",
+   "shops_only": true,
+   "subtotal_cents": 2380,
+   "shipping_cents": 690,
+   "total_cents": 3070,
+   "confirmed": false,
+   "reasons": [
+    {
+     "code": "stock",
+     "id": "nduja-200",
+     "available": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "giacenza sufficiente",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "product",
+    "id": "nduja-200",
+    "qty": 2
+   }
+  ],
+  "stock": {
+   "nduja-200": 5
+  },
+  "expect": {
+   "ok": true,
+   "country": "IT",
+   "lines": [
+    {
+     "type": "product",
+     "id": "nduja-200",
+     "qty": 2,
+     "unit_cents": 690,
+     "total_cents": 1380
+    }
+   ],
+   "skus": [
+    {
+     "sku": "nduja-200",
+     "qty": 2,
+     "from": [
+      {
+       "type": "product",
+       "id": "nduja-200",
+       "qty": 2
+      }
+     ]
+    }
+   ],
+   "volume_ml": 1260,
+   "usable_ml": 74592,
+   "residual_ml": 73332,
+   "fill_pct": 2,
+   "gross_g": 460,
+   "box": "regular",
+   "shops_only": true,
+   "subtotal_cents": 1380,
+   "shipping_cents": 590,
+   "total_cents": 1970,
+   "confirmed": false,
+   "reasons": []
   }
  }
 ]

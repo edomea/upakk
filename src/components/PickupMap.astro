@@ -125,11 +125,28 @@ const H = heading;
     map.addLayer(cluster);
     // Se la mappa sta in una finestra che si apre dopo (checkout), chi la apre invia 'upakk:pudo-resize'.
     root.addEventListener('upakk:pudo-resize', () => map.invalidateSize());
+    root.addEventListener('upakk:pudo-shops-only', (e) => {
+      const on = !!(e as CustomEvent).detail?.on;
+      if (on === shopsOnly) return;
+      shopsOnly = on;
+      if (!all.length) return;
+      $('[data-kinds]').toggleAttribute('hidden', !all.some((p) => p.kind === 'L') || shopsOnly);
+      if (shopsOnly && chosen?.kind === 'L') {
+        chosen = null;
+        root.querySelectorAll<HTMLInputElement>('[data-f]').forEach((el) => { el.value = ''; });
+        $('[data-chosen]').setAttribute('hidden', '');
+        near = near.filter((p) => p.kind !== 'L');
+        renderList();
+      }
+      setKind(shopsOnly ? 'P' : '', true);
+    });
     const pin = L.divIcon({ className: '', html: '<span class="pm-pin"></span>', iconSize: [18, 18] });
     const lockPin = L.divIcon({ className: '', html: '<span class="pm-lock"></span>', iconSize: [18, 18] });
     const you = L.divIcon({ className: '', html: '<span class="pm-you"></span>', iconSize: [14, 14] });
 
     let cc = '', all: Pt[] = [], near: Pt[] = [], chosen: Pt | null = null, youMarker: any = null, kind = '', lastQuery: Record<string, string> | null = null;
+    // Solo negozi (niente locker): per i pacchi con prodotti che temono il caldo. Lo shop lo attiva con 'upakk:pudo-shops-only'.
+    let shopsOnly = root.dataset.shopsOnly === '1';
     const kindLabel = (p: Pt) => p.kind === 'L' ? T.locker : T.shop;
     function drawMarkers() {
       cluster.clearLayers();
@@ -157,8 +174,8 @@ const H = heading;
         const d = await r.json();
         all = (d.p as Row[]).map(fromRow);
         const hasLockers = all.some((p) => p.kind === 'L');
-        $('[data-kinds]').toggleAttribute('hidden', !hasLockers);
-        setKind('', false);
+        $('[data-kinds]').toggleAttribute('hidden', !hasLockers || shopsOnly);
+        setKind(shopsOnly ? 'P' : '', false);
         msg(fmtN(all.length));
         return true;
       } catch { msg(T.error); return false; }
@@ -221,7 +238,7 @@ const H = heading;
     function selectSaved(): boolean {
       const s = loadSaved();
       const p = s && s.cc === cc ? all.find((x) => x.id === s.id) : undefined;
-      if (!p) return false;
+      if (!p || (shopsOnly && p.kind === 'L')) return false;
       select(p, T.saved); map.setView([p.lat, p.lng], 15);
       return true;
     }

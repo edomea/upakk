@@ -762,7 +762,8 @@
         "unavailable": "« {name} » n'est plus disponible : retire-le.",
         "unconfirmed": "« {name} » n'est pas encore en vente.",
         "unconfirmed_rules": "La boutique sur mesure ouvre bientôt.",
-        "country": "Nous ne livrons pas encore ce pays."
+        "country": "Nous ne livrons pas encore ce pays.",
+        "stock": "Il ne reste que {n} « {name} » : réduis la quantité."
       }
     },
     "checkout": {
@@ -773,9 +774,53 @@
       "verified": "Colis vérifié : contenu et prix confirmés par notre système.",
       "offline": "Vérification impossible pour l'instant : nous la ferons au paiement.",
       "changed": "Le prix vérifié diffère de l'estimation : vérifie le total avant de payer.",
-      "back": "← Retour au colis"
+      "back": "← Retour au colis",
+      "shopsOnly": "Ton colis contient des produits sensibles à la chaleur : retrait uniquement dans un point InPost, pas en consigne."
     },
-    "recipeLine": "Recette INT'UPAKK"
+    "recipeLine": "Recette INT'UPAKK",
+    "info": {
+      "title": "Fiche produit",
+      "ingredients": "Ingrédients",
+      "allergens": "Allergènes",
+      "traces": "Peut contenir des traces de",
+      "noAllergens": "Aucun des 14 allergènes majeurs",
+      "nutrition": "Valeurs nutritionnelles pour 100 g / 100 ml",
+      "energy": "Énergie",
+      "fat": "Matières grasses",
+      "saturates": "dont acides gras saturés",
+      "carbs": "Glucides",
+      "sugars": "dont sucres",
+      "fibre": "Fibres alimentaires",
+      "protein": "Protéines",
+      "salt": "Sel",
+      "net": "Quantité nette",
+      "storage": "Conservation",
+      "usage": "Utilisation",
+      "warnings": "Avertissements",
+      "materials": "Matériaux",
+      "producer": "Producteur",
+      "origin": "Origine",
+      "dateNote": "Le lot et la date de consommation figurent sur l'emballage et sur l'étiquette traduite que tu reçois.",
+      "pieces": "pcs"
+    },
+    "allergenNames": {
+      "glutine": "Céréales contenant du gluten",
+      "crostacei": "Crustacés",
+      "uova": "Œufs",
+      "pesce": "Poissons",
+      "arachidi": "Arachides",
+      "soia": "Soja",
+      "latte": "Lait",
+      "frutta_guscio": "Fruits à coque",
+      "sedano": "Céleri",
+      "senape": "Moutarde",
+      "sesamo": "Sésame",
+      "solfiti": "Sulfites",
+      "lupini": "Lupin",
+      "molluschi": "Mollusques"
+    },
+    "soldOut": "Épuisé",
+    "fewLeft": "Plus que {n}"
   },
   "shopItems": {
     "frese-integrali": {
