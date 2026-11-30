@@ -11,6 +11,7 @@
       "chrome.navMain": "1bf68a58f8b8",
       "chrome.navInfo": "bc3d505bb37e",
       "chrome.nav.packs": "77eed2fe1816",
+      "chrome.nav.pickup": "282495f94529",
       "chrome.nav.how": "fbfec67ba402",
       "chrome.nav.blog": "2c987d3df717",
       "chrome.nav.campaigns": "2c1af629fa21",
@@ -275,6 +276,7 @@
     "navInfo": "Informacje",
     "nav": {
       "packs": "Paczki",
+      "pickup": "Punkty odbioru",
       "how": "Jak to działa",
       "blog": "Przepisy i historie",
       "campaigns": "Kampanie"

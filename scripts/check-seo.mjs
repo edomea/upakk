@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 const prod = process.env.PUBLIC_DEPLOY_ENV === 'production';
 const pages = ['index.html', 'pacchi/index.html', 'pacchi/settimana-calabrese/index.html', 'come-funziona/index.html', 'privacy/index.html',
-  'en/index.html', 'es/paquetes/index.html', 'fr/colis/settimana-calabrese/index.html', 'pl/paczki/settimana-calabrese/index.html', 'pl/jak-to-dziala/index.html',
-  'punti-di-ritiro/index.html', 'pl/punkty-odbioru/index.html', 'es/puntos-de-recogida/index.html'];
+  'en/index.html', 'en/packs/settimana-calabrese/index.html', 'pl/paczki/settimana-calabrese/index.html', 'pl/jak-to-dziala/index.html',
+  'punti-di-ritiro/index.html', 'pl/punkty-odbioru/index.html', 'en/pickup-points/index.html'];
 for (const page of pages) {
   const html = await readFile('dist/' + page, 'utf8');
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, page + ' h1');
@@ -11,15 +12,19 @@ for (const page of pages) {
     assert.ok(html.includes(token), page + ' ' + token);
   assert.ok(html.includes(prod ? 'index,follow' : 'noindex,nofollow'), page + ' robots');
   assert.ok(!/fotovoltaico/i.test(html), page + ' residuo Fotovoltaico Pro');
-  const lang = (page.match(/^(en|es|fr|pl)\//) || [, 'it'])[1];
+  const lang = (page.match(/^(en|pl)\//) || [, 'it'])[1];
   assert.ok(html.includes(`<html lang="${lang}"`), page + ' lang');
-  for (const l of ['it', 'en', 'es', 'fr', 'pl', 'x-default']) assert.ok(html.includes(`hreflang="${l}"`), page + ' hreflang ' + l);
+  for (const l of ['it', 'en', 'pl', 'x-default']) assert.ok(html.includes(`hreflang="${l}"`), page + ' hreflang ' + l);
+  for (const l of ['es', 'fr']) assert.ok(!html.includes(`hreflang="${l}"`), page + ' lingua nascosta ' + l);
+  assert.ok(html.includes(`href="${lang === 'it' ? '/punti-di-ritiro/' : lang === 'en' ? '/en/pickup-points/' : '/pl/punkty-odbioru/'}"`), page + ' menu: punti di ritiro');
 }
 // Checkout in lingua: il modulo passa la lingua al backend
 assert.ok((await readFile('dist/pl/paczki/settimana-calabrese/index.html', 'utf8')).includes('name="lang" value="pl"'), 'lingua checkout');
 assert.ok((await readFile('dist/pl/paczki/settimana-calabrese/index.html', 'utf8')).includes('value="PL"'), 'Polonia nel checkout');
-for (const p of ['en/order/thank-you', 'es/pedido/gracias', 'fr/commande/merci', 'pl/zamowienie/dziekujemy', 'pl/zamowienie/anulowane', 'ordine/grazie'])
+for (const p of ['en/order/thank-you', 'pl/zamowienie/dziekujemy', 'pl/zamowienie/anulowane', 'ordine/grazie'])
   await readFile(`dist/${p}/index.html`, 'utf8');
+// Spagnolo e francese nascosti: nessuna pagina generata
+for (const p of ['es', 'fr']) assert.ok(!existsSync(`dist/${p}`), `lingua nascosta generata: ${p}`);
 const pack = await readFile('dist/pacchi/settimana-calabrese/index.html', 'utf8');
 assert.ok(pack.includes('"@type":"Product"') && pack.includes('"price":"100.00"'), 'Product JSON-LD');
 assert.ok(pack.includes('action="/backend/shop/api.php?action=create"'), 'checkout form');

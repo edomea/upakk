@@ -15,7 +15,8 @@ import { join, basename, dirname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const LOCALES = JSON.parse(await readFile(join(ROOT, 'backend/commerce/locales.json'), 'utf8'));
-const TARGETS = Object.keys(LOCALES.locales).filter((l) => l !== LOCALES.default);
+// Solo le lingue pubblicate: quelle nascoste (enabled: false) vengono riallineate quando si riattivano.
+const TARGETS = Object.keys(LOCALES.locales).filter((l) => l !== LOCALES.default && LOCALES.locales[l].enabled !== false);
 const NAMES = { en: 'English', es: 'Spanish (Spain)', fr: 'French', pl: 'Polish' };
 const GLOSSARY = {
   en: 'Use "box" for "pacco". Use "InPost locker". Use "aperitivo/aperitivos".',

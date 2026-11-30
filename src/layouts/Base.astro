@@ -23,7 +23,7 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: s
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 const hasCampaigns = (await visibleCampaigns()).length > 0;
-const nav = [[href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
+const nav = [[href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'pickup'), t.chrome.nav.pickup], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
   ...(hasCampaigns ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
 const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
 const alt = LANGS.filter((l) => alternates[l]);
@@ -75,9 +75,9 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
         {nav.map(([href, label]) => <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}
       </ul>
       {wa && (
-        <a class="up-btn up-btn-sm up-nav-wa" href={wa} rel="noopener">
+        <a class="up-btn up-btn-sm up-nav-wa" href={wa} rel="noopener" aria-label={t.chrome.whatsappOrder} title={t.chrome.whatsappOrder}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10.5H10L5.5 19.5v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
-          {t.chrome.whatsappOrder}
+          WhatsApp
         </a>
       )}
       <ul class="up-lang" aria-label={t.chrome.language}>
@@ -101,6 +101,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
     <nav aria-label={t.chrome.navInfo}>
       <ul>
         <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
+        <li><a href={href(lang, 'pickup')}>{t.chrome.nav.pickup}</a></li>
         <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>
         <li><a href={href(lang, 'terms')}>{t.chrome.footer.terms}</a></li>
         <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
@@ -131,7 +132,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
   const btn = document.querySelector<HTMLButtonElement>('.up-menu-btn');
   const nav = document.getElementById('menu-principale');
   if (btn && nav) {
-    const mq = window.matchMedia('(max-width: 899px)');
+    const mq = window.matchMedia('(max-width: 1179px)');
     const close = () => { btn.setAttribute('aria-expanded', 'false'); nav.dataset.open = 'false'; };
     const sync = () => { btn.hidden = !mq.matches; if (mq.matches) close(); else nav.dataset.open = 'true'; };
     btn.addEventListener('click', () => {
@@ -153,10 +154,11 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
   .up-logo { display: inline-flex; align-items: center; min-height: 44px; }
   .up-logo img { display: block; width: auto; height: 44px; }
   .up-nav { display: flex; align-items: center; gap: var(--space-6); flex: 1; }
-  .up-nav ul { list-style: none; display: flex; gap: var(--space-6); margin: 0; padding: 0; flex: 1; }
-  .up-nav a:not(.up-btn) { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; }
+  .up-nav ul { list-style: none; display: flex; gap: var(--space-5, 20px); margin: 0; padding: 0; flex: 1; }
+  .up-nav a:not(.up-btn) { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .up-nav a:not(.up-btn):hover { color: var(--peperoncino-ink); }
   .up-nav a[aria-current='page'] { color: var(--peperoncino-ink); box-shadow: inset 0 -2px 0 var(--peperoncino); }
+  .up-nav-wa { white-space: nowrap; }
   .up-lang { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; }
   .up-lang a { display: inline-grid; place-items: center; min-width: 40px; min-height: 44px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--ink-muted); text-decoration: none; border-radius: var(--radius-sm); }
   .up-lang a:hover { color: var(--ink); background: var(--surface-sunken); }
@@ -165,7 +167,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
   .up-menu-btn { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px; padding: 0 var(--space-3); font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); cursor: pointer; }
   .up-menu-btn svg { width: 22px; height: 22px; }
   .up-menu-btn[hidden] { display: none; }
-  @media (max-width: 899px) {
+  @media (max-width: 1179px) {
     .up-header-row { min-height: 64px; gap: var(--space-3); }
     .up-logo img { height: 38px; }
     .up-nav { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: var(--space-2); padding-bottom: var(--space-4); }
