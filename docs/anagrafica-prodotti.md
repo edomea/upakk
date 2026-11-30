@@ -22,6 +22,19 @@ Dove si inseriscono prodotti, ricette, categorie, lotti e scadenze di uPakk. Das
 
 Lo stato **Attivo** richiede i dati obbligatori (misure, peso, prezzo, quantità netta, produttore; per gli alimentari anche ingredienti, allergeni, tabella nutrizionale, tipo di data, indirizzo del produttore). Gli altri mancanti (traduzioni, foto, prezzo da confermare) sono avvisi.
 
+## Assistente AI (Claude)
+
+Riquadro **Censisci con l'assistente AI** nella scheda Prodotti: si scrive un codice a barre, un nome o una descrizione (più eventuali indicazioni) e il server:
+1. se è un codice a barre, legge i dati pubblici di **Open Food Facts**;
+2. chiede a **Claude** (API Anthropic, modello `CATALOG_AI_MODEL` in `backend/catalog/catalog-ai.php`) di cercare il prodotto sul web (fino a 5 ricerche) e di compilare la scheda con uno strumento a schema fisso;
+3. apre il modulo **Nuovo prodotto già compilato in bozza**, con affidabilità, fonti consultate e un elenco di cose da controllare.
+
+Regole: l'AI non salva nulla e non attiva nulla; non compila prezzo, costo né fornitore; misure, peso, ingredienti, allergeni e valori nutrizionali solo se trovati in una fonte (altrimenti vuoti). I testi arrivano già in it, en, pl, es, fr. Nelle schede esistenti (prodotti e ricette) il pulsante **Traduci con l'AI le lingue mancanti** propone le traduzioni dall'italiano salvato: si controllano e si salvano.
+
+- Chiave: `<privata>/anthropic.key` (0600), scritta dal workflow **cPanel - chiave AI** dal secret `ANTHROPIC_API_KEY`, che prima verifica chiave e modello e fa una prova reale (`scripts/ai-smoke.php`).
+- Limite: 30 richieste all'ora per utente. Costo indicativo: ricerche web 10 $ ogni 1.000, più i token.
+- Test con risposte simulate: `tests/catalog-ai.php`.
+
 ## Lotti e scadenze
 
 - Ogni consegna è un lotto: codice, scadenza/TMC (obbligatoria per gli alimentari), data di arrivo, pezzi, DDT, costo. Avviso se la vita residua è sotto il minimo del prodotto.
@@ -56,4 +69,3 @@ Prodotti che **temono il caldo**: se un pacco ne contiene uno, la mappa del chec
 
 - Allocazione dei lotti all'ordine pagato e scarico automatico all'impacchettamento.
 - Etichette DYMO e packing list dai dati dell'anagrafica.
-- Traduzione automatica dei testi dalla dashboard.
