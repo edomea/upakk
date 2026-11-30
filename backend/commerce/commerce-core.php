@@ -59,17 +59,58 @@ function commerceLocale(mixed $lang, ?string $path = null): array {
  return ['code' => $code] + $d['locales'][$code];
 }
 
+/** Testo breve senza caratteri di controllo né markup, spazi normalizzati, troncato a $max caratteri. */
+function commerceCleanText(mixed $s, int $max): string {
+ if (!is_string($s) || !mb_check_encoding($s, 'UTF-8')) return '';
+ $s = trim(preg_replace('/\s+/u', ' ', $s) ?? '');
+ if (preg_match('/[\x00-\x1F\x7F<>]/u', $s)) return '';
+ return mb_substr($s, 0, $max);
+}
+
+/**
+ * Punto di ritiro scelto sulla mappa (campi pudo_* di PickupMap). null se il modulo non li invia (ripiego testuale).
+ * @return array{id:string,cc:string,name:string,address:string}|null
+ */
+function commercePickupFromPost(array $post): ?array {
+ $id = $post['pudo_id'] ?? null;
+ if ($id === null || $id === '') return null;
+ if (!is_string($id) || !preg_match('/^[A-Za-z0-9_-]{3,40}$/D', $id)) throw new InvalidArgumentException('pudo_id');
+ $cc = $post['pudo_cc'] ?? null;
+ if (!is_string($cc) || !preg_match('/^[A-Z]{2}$/D', $cc)) throw new InvalidArgumentException('pudo_cc');
+ return ['id' => $id, 'cc' => $cc, 'name' => commerceCleanText($post['pudo_name'] ?? '', 80), 'address' => commerceCleanText($post['pudo_address'] ?? '', 160)];
+}
+
+/** Codice del punto di ritiro dal riepilogo salvato ("CODICE | nome | indirizzo"); per il robot delle etichette. */
+function commercePickupId(string $locker): string {
+ return trim(explode(' | ', $locker, 2)[0]);
+}
+
+/** Vero se il codice esiste tra i punti sincronizzati del paese (righe compatte: indice 0 = codice). */
+function commercePickupKnown(array $rows, string $id): bool {
+ foreach ($rows as $r) if (is_array($r) && ($r[0] ?? null) === $id) return true;
+ return false;
+}
+
 function commerceValidateCheckout(array $post, array $catalog): array {
- $country = $post['country'] ?? null; $locker = $post['locker'] ?? null; $phone = $post['phone'] ?? null;
+ $pickup = commercePickupFromPost($post);
+ $country = $post['country'] ?? null; $phone = $post['phone'] ?? null;
+ // Con la mappa il paese è quello del punto scelto; se il modulo lo invia comunque, deve coincidere.
+ if ($pickup !== null && ($country === null || $country === '')) $country = $pickup['cc'];
  if (!is_string($country) || !in_array($country, $catalog['ship_to'], true)) throw new InvalidArgumentException('country');
- if (!is_string($locker)) throw new InvalidArgumentException('locker');
- $locker = trim(preg_replace('/\s+/u', ' ', $locker) ?? '');
- if (mb_strlen($locker) < 3 || mb_strlen($locker) > 120 || preg_match('/[\x00-\x1F\x7F<>]/u', $locker) || !mb_check_encoding($locker, 'UTF-8')) throw new InvalidArgumentException('locker');
+ if ($pickup !== null) {
+  if ($pickup['cc'] !== $country) throw new InvalidArgumentException('country');
+  $locker = mb_substr(implode(' | ', array_filter([$pickup['id'], $pickup['name'], $pickup['address']], 'strlen')), 0, 250);
+ } else {
+  $locker = $post['locker'] ?? null;
+  if (!is_string($locker)) throw new InvalidArgumentException('locker');
+  $locker = trim(preg_replace('/\s+/u', ' ', $locker) ?? '');
+  if (mb_strlen($locker) < 3 || mb_strlen($locker) > 120 || preg_match('/[\x00-\x1F\x7F<>]/u', $locker) || !mb_check_encoding($locker, 'UTF-8')) throw new InvalidArgumentException('locker');
+ }
  if (!is_string($phone)) throw new InvalidArgumentException('phone');
  $phone = str_replace(' ', '', trim($phone));
  if (!preg_match('/^\+?[0-9]{8,15}$/D', $phone)) throw new InvalidArgumentException('phone');
  if (($post['terms'] ?? null) !== '1') throw new InvalidArgumentException('terms');
- return ['country' => $country, 'locker' => $locker, 'phone' => $phone];
+ return ['country' => $country, 'locker' => $locker, 'phone' => $phone, 'pudo_id' => $pickup['id'] ?? null];
 }
 
 function commerceFormatAmount(int $cents): string { return intdiv($cents, 100).'.'.str_pad((string)($cents % 100), 2, '0', STR_PAD_LEFT); }

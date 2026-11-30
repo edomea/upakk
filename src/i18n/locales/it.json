@@ -54,34 +54,50 @@
     "note": "Elenco indicativo: la composizione definitiva dipende dalla stagione e dai produttori. Ingredienti e allergeni sono indicati su ogni prodotto e sulle schede.",
     "buy": "Acquista",
     "country": "Paese di consegna",
-    "locker": "Locker InPost dove ritirare",
-    "lockerPlaceholder": "Codice o indirizzo del locker",
+    "locker": "Punto di ritiro InPost",
+    "lockerPlaceholder": "Codice del punto di ritiro",
     "phone": "Cellulare per l'avviso di ritiro",
     "terms": "Ho letto le <a href=\"{terms}\">condizioni di vendita</a> e l'<a href=\"{privacy}\">informativa privacy</a>.",
     "pay": "Paga con PayPal",
     "payNote": "Verrai portato su PayPal per pagare. Nome, email e indirizzo di fatturazione li inserisci lì.",
     "soon": "Questo pacco sarà disponibile a breve.",
-    "metaDescription": "{short} {price} con spedizione inclusa in {countries}."
+    "metaDescription": "{short} {price} con spedizione inclusa in {countries}.",
+    "delivery": {
+      "title": "Consegna con InPost",
+      "choose": "Selezionare un punto di ritiro",
+      "change": "Cambia punto di ritiro",
+      "chosen": "Ritirerai il pacco qui:",
+      "required": "Scegli il punto di ritiro per continuare.",
+      "dialog": "Dove vuoi ritirare il pacco?",
+      "close": "Chiudi",
+      "pop": "negozio InPost Point",
+      "parcel_locker": "Paczkomat (locker 24/7)",
+      "pointsLine": "ritiro in {points}",
+      "eta": "circa {days} giorni lavorativi dalla spedizione, più la preparazione del pacco",
+      "etaUnknown": "tempi in verifica, li indicheremo prima dell'apertura delle vendite",
+      "noscript": "Per scegliere il punto sulla mappa serve JavaScript. In alternativa indica qui paese e codice del punto InPost.",
+      "confirm": "Ritira qui"
+    }
   },
   "home": {
     "title": "uPakk | Pacchi di prodotti calabresi spediti in {countries}",
-    "description": "Ricette e prodotti di piccoli produttori calabresi in un unico pacco, spedito al locker InPost vicino a casa tua. Prezzo fisso, spedizione inclusa.",
+    "description": "Ricette e prodotti di piccoli produttori calabresi in un unico pacco, da ritirare in un punto InPost vicino a casa tua. Prezzo fisso, spedizione inclusa.",
     "payoff": "U pacc, da Cirò Marina a casa tua",
-    "h1": "La Calabria in un pacco, fino al locker sotto casa.",
-    "lead": "{pack}: {count} {label} per {serves}, con ingredienti di piccoli produttori calabresi. Lo prepariamo a Cirò Marina e lo ritiri al locker InPost in {countries}.",
+    "h1": "La Calabria in un pacco, da ritirare sotto casa.",
+    "lead": "{pack}: {count} {label} per {serves}, con ingredienti di piccoli produttori calabresi. Lo prepariamo a Cirò Marina e lo ritiri in un punto InPost in {countries}.",
     "ctaPacks": "Scegli il tuo pacco",
     "ctaWhatsapp": "Chiedi su WhatsApp",
     "waText": "Ciao {brand}, vorrei informazioni sui pacchi.",
     "trustLabel": "In breve",
     "trust": [
       "Spedizione inclusa nel prezzo",
-      "Ritiro in locker InPost",
+      "Ritiro in un punto InPost vicino a te",
       "Pagamento con PayPal"
     ],
     "heroAlt": "Illustrazione di un pacco kraft con nastro rosso e cartellino ricetta",
     "strip": [
       "Spedizione inclusa in {countries}",
-      "Da locker a locker",
+      "Ritiro vicino a casa",
       "Piccoli produttori calabresi"
     ],
     "packsEyebrow": "I pacchi pronti",
@@ -95,8 +111,8 @@
         "p": "Ordini sul sito e paghi con PayPal, oppure ci scrivi su WhatsApp."
       },
       {
-        "h": "Lo ritiri al locker",
-        "p": "Lo prepariamo a Cirò Marina e viaggia con InPost fino al locker che hai indicato."
+        "h": "Lo ritiri vicino a casa",
+        "p": "Lo prepariamo a Cirò Marina e viaggia con InPost fino al punto di ritiro che hai scelto: un negozio InPost Point o, in Polonia, anche un Paczkomat."
       },
       {
         "h": "Cucini a casa tua",
@@ -131,10 +147,10 @@
     "lead": "Ogni pacco ha un prezzo fisso, spedizione inclusa. Presto potrai anche comporre il tuo, scegliendo i prodotti uno per uno."
   },
   "how": {
-    "title": "Come funziona la spedizione uPakk | Locker InPost",
-    "description": "Spediamo i pacchi uPakk da Cirò Marina ai locker InPost in {countries}. Come ordinare, preparazione, ritiro e assistenza.",
+    "title": "Come funziona la spedizione uPakk | Punti di ritiro InPost",
+    "description": "Spediamo i pacchi uPakk da Cirò Marina ai punti di ritiro InPost in {countries}. Come ordinare, preparazione, ritiro e assistenza.",
     "h1": "Come funziona",
-    "lead": "Spediamo da Cirò Marina, in Calabria, con il servizio InPost locker-to-locker.",
+    "lead": "Spediamo da Cirò Marina, in Calabria, con InPost: ritiri il pacco in un negozio InPost Point o, in Polonia, anche in un Paczkomat.",
     "sections": [
       {
         "h": "Paesi serviti",
@@ -151,7 +167,7 @@
       {
         "h": "Preparazione e ritiro",
         "p": [
-          "Prepariamo il pacco nel nostro negozio, che è punto di spedizione convenzionato. Quando il pacco arriva al locker che hai scelto ricevi un messaggio con il codice per aprirlo."
+          "Prepariamo il pacco nel nostro negozio, che è punto di spedizione convenzionato. Quando il pacco arriva al punto di ritiro che hai scelto ricevi un messaggio con il codice per ritirarlo."
         ]
       },
       {
@@ -177,7 +193,7 @@
       {
         "h": "Dati che trattiamo e perché",
         "p": [
-          "Per gestire l'ordine e la spedizione trattiamo locker di consegna, numero di cellulare, nome ed email ricevuti da PayPal e i dati dell'ordine. Base giuridica: esecuzione del contratto (art. 6.1.b GDPR) e obblighi fiscali (art. 6.1.c).",
+          "Per gestire l'ordine e la spedizione trattiamo il punto di ritiro scelto, il numero di cellulare, nome ed email ricevuti da PayPal e i dati dell'ordine. Base giuridica: esecuzione del contratto (art. 6.1.b GDPR) e obblighi fiscali (art. 6.1.c).",
           "I dati della carta o del conto restano a PayPal: non li riceviamo e non li conserviamo."
         ]
       },
@@ -228,7 +244,7 @@
       {
         "h": "Consegna",
         "p": [
-          "Consegna al locker InPost indicato nell'ordine. Il pacco va ritirato entro i tempi indicati nel messaggio di InPost."
+          "Consegna al punto di ritiro InPost indicato nell'ordine (negozio InPost Point o, in Polonia, Paczkomat). Il pacco va ritirato entro i tempi indicati nel messaggio di InPost."
         ]
       },
       {
