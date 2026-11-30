@@ -32,7 +32,13 @@ try {
    $quote = commerceQuote($rt['catalog'], $_POST['pack'] ?? null, $env);
    $checkout = commerceValidateCheckout($_POST, $rt['catalog']);
   } catch (InvalidArgumentException $e) {
-   shopFail(400, 'Controlla i dati del modulo: paese, locker, cellulare e accettazione delle condizioni sono obbligatori.');
+   shopFail(400, 'Controlla i dati del modulo: punto di ritiro, cellulare e accettazione delle condizioni sono obbligatori.');
+  }
+  // Il punto scelto sulla mappa deve esistere tra quelli sincronizzati (se i dati del paese sono disponibili).
+  if ($checkout['pudo_id'] !== null) {
+   require_once __DIR__.'/../pudo/pudo-core.php';
+   $points = pudoLoad($env, $checkout['country']);
+   if ($points !== null && !commercePickupKnown($points['p'], $checkout['pudo_id'])) shopFail(400, 'Il punto di ritiro scelto non è più disponibile: scegline un altro.');
   }
   $loc = commerceLocale($_POST['lang'] ?? null);
   $orderId = commerceCreateOrder($pdo, $quote, $checkout, $env, $rt['key']);
