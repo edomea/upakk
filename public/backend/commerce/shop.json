@@ -32,7 +32,7 @@
     { "id": "origano-sila", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [160, 110, 40], "gross_g": 50, "fragile": false, "price_cents": 350, "price_confirmed": false, "purchasable": true },
     { "id": "olio-evo-bio-500", "cat": "condimenti", "food": true, "pack": "lattina", "size_mm": [190, 80, 55], "gross_g": 620, "fragile": false, "price_cents": 990, "price_confirmed": false, "purchasable": true },
     { "id": "sale-dolce-peperoncino", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [120, 80, 50], "gross_g": 230, "fragile": false, "price_cents": 490, "price_confirmed": false, "purchasable": true },
-    { "id": "nduja-200", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [140, 90, 50], "gross_g": 230, "fragile": false, "price_cents": 690, "price_confirmed": false, "purchasable": true },
+    { "id": "nduja-200", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [140, 90, 50], "gross_g": 230, "fragile": false, "stock_mode": "lots", "heat_sensitive": true, "price_cents": 690, "price_confirmed": false, "purchasable": true },
     { "id": "pomodorini-latta-400", "cat": "conserve", "food": true, "pack": "latta", "size_mm": [110, 75, 75], "gross_g": 470, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true },
     { "id": "fileja-500", "cat": "pasta", "food": true, "pack": "busta", "size_mm": [220, 140, 70], "gross_g": 530, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true },
     { "id": "peperoncino-macinato", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [140, 90, 30], "gross_g": 60, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true },

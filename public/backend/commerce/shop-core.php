@@ -9,8 +9,23 @@ const SHOP_BOX_ORDER = ['regular', 'medium', 'XL'];
 function shopCatalog(?string $path = null): array {
  $path ??= __DIR__.'/shop.json';
  $raw = is_file($path) ? file_get_contents($path) : false;
- if (!is_string($raw) || strlen($raw) > 200000) throw new RuntimeException('shop catalog');
- $c = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+ if (!is_string($raw) || strlen($raw) > 2000000) throw new RuntimeException('shop catalog');
+ return shopCatalogValidate(json_decode($raw, true, 32, JSON_THROW_ON_ERROR));
+}
+
+/** Catalogo pubblicato dall'anagrafica prodotti (dashboard), se presente: <privata>/catalog/published.json. */
+function shopCatalogPublished(string $privateDir): ?array {
+ $p = $privateDir.'/catalog/published.json';
+ if (!is_file($p)) return null;
+ try { return shopCatalog($p); }
+ catch (Throwable $e) { error_log('UPAKK shop: catalogo pubblicato non valido, uso quello del repository'); return null; }
+}
+
+/** Catalogo in uso: quello pubblicato dall'anagrafica, altrimenti i segnaposto del repository. */
+function shopCatalogFor(string $privateDir): array { return shopCatalogPublished($privateDir) ?? shopCatalog(); }
+
+function shopCatalogValidate(mixed $c): array {
+ if (!is_array($c)) throw new RuntimeException('shop shape');
  if (($c['currency'] ?? null) !== 'EUR' || !is_array($c['products'] ?? null) || !is_array($c['recipes'] ?? null) || !is_array($c['capacity']['boxes'] ?? null)) throw new RuntimeException('shop shape');
  $cap = $c['capacity'];
  if (!is_int($cap['wall_mm'] ?? null) || !is_int($cap['reserve_pct'] ?? null) || $cap['reserve_pct'] < 0 || $cap['reserve_pct'] > 80) throw new RuntimeException('shop capacity');
@@ -22,6 +37,7 @@ function shopCatalog(?string $path = null): array {
  foreach ($c['products'] as $p) {
   shopValidItem($p, $skus);
   if (!shopValidDims($p['size_mm'] ?? null) || !is_int($p['gross_g'] ?? null) || $p['gross_g'] < 1 || !is_bool($p['fragile'] ?? null) || !is_bool($p['food'] ?? null)) throw new RuntimeException('shop product');
+  if (!in_array($p['stock_mode'] ?? 'free', ['lots', 'free'], true)) throw new RuntimeException('shop stock mode');
   $skus[$p['id']] = true;
  }
  $ids = $skus;
@@ -93,8 +109,9 @@ function shopFitsDims(array $size, array $inner): bool {
 /**
  * Preventivo del carrello: espansione ricette in SKU (quantità sommate, provenienza conservata), capienza, pacco, prezzi.
  * Non lancia eccezioni per righe sconosciute: le segnala in reasons, così il cliente può correggere.
+ * $stock: pezzi vendibili per SKU (solo con l'anagrafica); null = nessun controllo di giacenza.
  */
-function shopQuote(array $c, array $lines, string $cc, string $env): array {
+function shopQuote(array $c, array $lines, string $cc, string $env, ?array $stock = null): array {
  $products = array_column($c['products'], null, 'id');
  $recipes = array_column($c['recipes'], null, 'id');
  $reasons = []; $outLines = []; $skus = []; $subtotal = 0; $confirmed = true;
@@ -112,6 +129,12 @@ function shopQuote(array $c, array $lines, string $cc, string $env): array {
    $skus[$b['sku']]['qty'] += $b['qty'] * $l['qty'];
    $skus[$b['sku']]['from'][] = ['type' => $l['type'], 'id' => $l['id'], 'qty' => $b['qty'] * $l['qty']];
   }
+ }
+ // Giacenza (anagrafica con lotti): pezzi vendibili per prodotto gestito a lotti.
+ if ($stock !== null) foreach ($skus as $s) {
+  if (($products[$s['sku']]['stock_mode'] ?? 'free') !== 'lots') continue;
+  $have = (int)($stock[$s['sku']] ?? 0);
+  if ($s['qty'] > $have) $reasons[] = ['code' => 'stock', 'id' => $s['sku'], 'available' => $have];
  }
  $volume = 0; $weight = 0;
  foreach ($skus as $s) { $volume += shopItemMl($products[$s['sku']], $c) * $s['qty']; $weight += $products[$s['sku']]['gross_g'] * $s['qty']; }
@@ -146,6 +169,7 @@ function shopQuote(array $c, array $lines, string $cc, string $env): array {
   'fill_pct' => $big['usable_ml'] > 0 ? (int)round($volume * 100 / $big['usable_ml']) : 0,
   'gross_g' => $weight,
   'box' => $box,
+  'shops_only' => (bool)array_filter($skus, fn($s) => !empty($products[$s['sku']]['heat_sensitive'])),
   'subtotal_cents' => $subtotal,
   'shipping_cents' => $shipping ?? 0,
   'total_cents' => $subtotal + ($shipping ?? 0),

@@ -1,0 +1,70 @@
+/* Anagrafica prodotti e Lotti e scadenze — dashboard operativa (token di webcore-ui-v100.css, tema chiaro e scuro) */
+.dash .cat-head p{color:var(--muted);max-width:80ch}
+.dash .cat-notice{background:var(--success-bg);color:var(--success-fg);font-weight:600}
+.dash .cat-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;border-bottom:1px solid var(--line)}
+.dash .cat-tabs a{padding:9px 14px;border-radius:9px 9px 0 0;color:var(--text);text-decoration:none;font-weight:600;border:1px solid transparent;border-bottom:0}
+.dash .cat-tabs a:hover{background:var(--hover)}
+.dash .cat-tabs a[aria-current=page]{background:var(--panel);border-color:var(--line);color:var(--primary);margin-bottom:-1px}
+.dash .cat-toolbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.dash .cat-filter{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.dash .cat-filter label,.dash .cat-inline label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.dash .cat-filter input,.dash .cat-filter select,.dash .cat-inline input,.dash .cat-inline select,.dash .cat-table input,.dash .cat-bom select,.dash .cat-bom input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;min-width:0}
+.dash .cat-filter button,.dash .cat-inline button,.dash .cat-actions button,.dash .cat-table button,.dash .cat-form button{border:0;border-radius:9px;background:var(--primary);color:var(--primary-text);padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
+.dash .cat-table{font-size:13px}
+.dash .cat-table th,.dash .cat-table td{border-bottom:1px solid var(--line)!important;vertical-align:top}
+.dash .cat-table img,.dash .cat-photos img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.dash .cat-table small{color:var(--muted)}
+.dash .cat-table tr.cat-next td{background:var(--success-bg)}
+.dash .cat-nophoto{display:grid;place-items:center;width:56px;height:56px;border-radius:8px;background:var(--hover);color:var(--muted)}
+.dash .cat-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;margin:1px 0}
+.dash .cat-ok{background:var(--success-bg);color:var(--success-fg)}
+.dash .cat-warn{background:var(--warn-bg);color:var(--warn-fg)}
+.dash .cat-bad{background:#fde8e8;color:#a3141d}
+body.dash[data-theme=dark] .cat-bad{background:#4a1f22;color:#ffb3b8}
+.dash .cat-muted{background:var(--hover);color:var(--muted)}
+.dash .cat-mini{margin:0;padding-left:18px}
+.dash .cat-form-panel h2 small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
+.dash .cat-status{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 20px}
+.dash .cat-status p{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dash .cat-fit{color:var(--muted);font-size:13px}
+.dash .cat-status ul{margin:8px 0 0;padding-left:18px}
+.dash .cat-errors{border:1px solid #d33;border-radius:12px;background:#fde8e8;color:#7d1017;padding:12px 16px;margin:12px 0 20px}
+body.dash[data-theme=dark] .cat-errors{background:#4a1f22;color:#ffd5d8}
+.dash .cat-errors ul{margin:6px 0;padding-left:18px}
+.dash .cat-form fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 16px;min-width:0}
+.dash .cat-form legend{font-weight:700;padding:0 6px}
+.dash .cat-form h3{font-size:14px;margin:16px 0 8px}
+.dash .cat-help{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:90ch}
+.dash .cat-help code{background:var(--hover);padding:1px 5px;border-radius:5px}
+.dash .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px}
+.dash .cat-field{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:13px;min-width:0}
+.dash .cat-field.cat-wide{grid-column:1/-1}
+.dash .cat-field input,.dash .cat-field select,.dash .cat-field textarea{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-weight:400;width:100%;box-sizing:border-box}
+.dash .cat-field textarea{resize:vertical}
+.dash .cat-field input[readonly]{background:var(--hover);color:var(--muted)}
+.dash .cat-field small,.dash .cat-check small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.dash [aria-invalid=true]{border-color:#d33!important;box-shadow:0 0 0 2px #d333}
+.dash .cat-checks{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px}
+.dash .cat-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.dash .cat-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer}
+.dash .cat-check input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:var(--primary)}
+.dash .cat-lang{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px}
+.dash .cat-lang summary,.dash details summary{cursor:pointer;font-weight:600}
+.dash .cat-lang[open] summary{margin-bottom:10px}
+.dash .cat-nutri{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.dash .cat-photos{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:16px}
+.dash .cat-photos li{display:grid;gap:4px}
+.dash .cat-photos img{width:96px;height:96px}
+.dash .cat-bom{border-collapse:collapse}
+.dash .cat-bom td,.dash .cat-bom th{padding:4px 8px 4px 0;text-align:left}
+.dash .cat-bom select{width:min(420px,60vw)}
+.dash .cat-bom input{width:80px}
+.dash .cat-actions{display:flex;gap:16px;align-items:center;position:sticky;bottom:0;background:var(--panel);padding:12px 0;border-top:1px solid var(--line)}
+.dash .cat-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.dash .cat-inline input[name=qty]{width:80px}
+.dash .cat-inline input[name=reason]{width:180px}
+.dash .cat-table td>form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dash .cat-table td input[type=number]{width:70px}
+.dash .cat-table td input:not([type]){width:120px}
+@media(max-width:720px){.dash .cat-grid{grid-template-columns:minmax(0,1fr)}.dash .cat-actions{position:static}}
+.dash .cat-cols+.cat-grid{margin-top:14px}
