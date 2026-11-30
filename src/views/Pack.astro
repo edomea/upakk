@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import InPostBadge from '../components/InPostBadge.astro';
 import { env, site, whatsappLink, packImage, sizeLabels, isBuyable, shipTo, type Pack } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, packText, intl } from '../i18n/config';
 import catalog from '../../backend/commerce/catalog.json';
@@ -60,6 +61,7 @@ const deliveryRows = catalog.ship_to.map((cc) => {
           <input type="hidden" name="lang" value={lang} />
           <fieldset class="delivery" aria-describedby="delivery-msg">
             <legend>{dl.title}</legend>
+            <InPostBadge lang={lang} size="sm" label={false} />
             <ul class="delivery-list">
               {deliveryRows.map((r) => <li><strong>{r.name}</strong> · {r.service}<br /><span>{r.points}</span><br /><span class="eta">{r.eta}</span>{r.seasonal && <><br /><span class="eta">{dl.seasonal}</span></>}</li>)}
             </ul>

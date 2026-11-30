@@ -37,7 +37,8 @@
       "text": "Usiamo solo strumenti tecnici necessari, compresa la memorizzazione della chiusura di questo avviso. Nessun cookie pubblicitario o di analisi è attivo.",
       "link": "Leggi l'informativa privacy e cookie",
       "ack": "Continua con i soli necessari"
-    }
+    },
+    "deliveredBy": "Consegna con"
   },
   "pack": {
     "size": "Pacco {size}",

@@ -30,6 +30,7 @@
       "chrome.cookie.text": "5155405d302e",
       "chrome.cookie.link": "9adc7c35f856",
       "chrome.cookie.ack": "83133a9c9130",
+      "chrome.deliveredBy": "c51156685126",
       "pack.size": "9ea163a70ebf",
       "pack.shippingIncluded": "04f10ac64419",
       "pack.badgeAvailable": "5cc5b62006bb",
@@ -466,7 +467,8 @@
       "text": "Używamy wyłącznie niezbędnych narzędzi technicznych, w tym zapamiętania zamknięcia tej informacji. Nie są aktywne żadne cookies reklamowe ani analityczne.",
       "link": "Przeczytaj politykę prywatności i cookies",
       "ack": "Kontynuuj tylko z niezbędnymi"
-    }
+    },
+    "deliveredBy": "Dostarcza"
   },
   "pack": {
     "size": "Paczka {size}",
