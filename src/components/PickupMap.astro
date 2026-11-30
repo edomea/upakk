@@ -123,6 +123,8 @@ const H = heading;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
     const cluster = (L as any).markerClusterGroup({ chunkedLoading: true, disableClusteringAtZoom: 15, showCoverageOnHover: false });
     map.addLayer(cluster);
+    // Se la mappa sta in una finestra che si apre dopo (checkout), chi la apre invia 'upakk:pudo-resize'.
+    root.addEventListener('upakk:pudo-resize', () => map.invalidateSize());
     const pin = L.divIcon({ className: '', html: '<span class="pm-pin"></span>', iconSize: [18, 18] });
     const lockPin = L.divIcon({ className: '', html: '<span class="pm-lock"></span>', iconSize: [18, 18] });
     const you = L.divIcon({ className: '', html: '<span class="pm-you"></span>', iconSize: [14, 14] });

@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import { env, site, whatsappLink, packImage, sizeLabels, isBuyable, shipTo, type Pack } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, packText, intl } from '../i18n/config';
 import catalog from '../../backend/commerce/catalog.json';
+import shipping from '../../backend/commerce/shipping.json';
+import PickupMap from '../components/PickupMap.astro';
 interface Props { lang: Lang; pack: Pack }
 const { lang, pack } = Astro.props;
 const t = dict(lang).pack;
@@ -21,6 +23,15 @@ const product = {
       shippingDestination: catalog.ship_to.map((c) => ({ '@type': 'DefinedRegion', addressCountry: c })) } }
 };
 const size = sizeLabels[pack.size] ?? pack.size;
+// Consegna come raccomanda InPost: nome del servizio, tipo di punto e tempi accanto al prezzo, per ogni paese.
+const dl = t.delivery;
+const orList = (items: string[]) => new Intl.ListFormat(intl(lang), { type: 'disjunction' }).format(items);
+const deliveryRows = catalog.ship_to.map((cc) => {
+  const c = (shipping.countries as Record<string, { service: string; points: string[]; eta_days: number | null }>)[cc];
+  const pts = (c?.points ?? ['pop']).map((k) => (dl as Record<string, string>)[k] ?? k).reverse();
+  return { cc, name: countryName(lang, cc), service: c?.service ?? 'InPost', points: fmt(dl.pointsLine, { points: orList(pts) }),
+    eta: c?.eta_days ? fmt(dl.eta, { days: c.eta_days }) : dl.etaUnknown };
+});
 ---
 <Base lang={lang} title={`${txt.name} | uPakk`} description={fmt(t.metaDescription, { short: txt.short, price, countries })} jsonLd={product} alternates={alternates('pack', pack.id)}>
   <article class="section wrap pack">
@@ -47,14 +58,36 @@ const size = sizeLabels[pack.size] ?? pack.size;
         <form class="buy-form" method="post" action={`${site.checkoutApi}?action=create`}>
           <input type="hidden" name="pack" value={pack.id} />
           <input type="hidden" name="lang" value={lang} />
-          <label class="up-field">{t.country}
-            <select name="country" required>
-              {catalog.ship_to.map((c) => <option value={c} selected={c === lang.toUpperCase()}>{countryName(lang, c)}</option>)}
-            </select>
-          </label>
-          <label class="up-field">{t.locker}
-            <input name="locker" required maxlength="120" placeholder={t.lockerPlaceholder} autocomplete="off" />
-          </label>
+          <fieldset class="delivery" aria-describedby="delivery-msg">
+            <legend>{dl.title}</legend>
+            <ul class="delivery-list">
+              {deliveryRows.map((r) => <li><strong>{r.name}</strong> · {r.service}<br /><span>{r.points}</span><br /><span class="eta">{r.eta}</span></li>)}
+            </ul>
+            <div class="delivery-chosen" data-chosen-out hidden aria-live="polite"></div>
+            <button type="button" class="up-btn up-btn-block" data-open-pickup data-change={dl.change}>{dl.choose}</button>
+            <p id="delivery-msg" class="up-hint up-hint-err" data-pickup-err role="alert" hidden>{dl.required}</p>
+            <noscript>
+              <p class="up-hint">{dl.noscript}</p>
+              <label class="up-field">{t.country}
+                <select name="country" required>
+                  {catalog.ship_to.map((c) => <option value={c} selected={c === lang.toUpperCase()}>{countryName(lang, c)}</option>)}
+                </select>
+              </label>
+              <label class="up-field">{t.locker}
+                <input name="locker" required maxlength="120" placeholder={t.lockerPlaceholder} autocomplete="off" />
+              </label>
+            </noscript>
+            <dialog class="pickup-dialog" aria-labelledby="pickup-dialog-title" data-pickup-dialog>
+              <div class="pickup-dialog-bar">
+                <h2 id="pickup-dialog-title">{dl.dialog}</h2>
+                <button type="button" class="up-btn up-btn-ghost" data-close-pickup>{dl.close}</button>
+              </div>
+              <PickupMap lang={lang} mode="checkout" heading="h3" />
+              <div class="pickup-dialog-foot">
+                <button type="button" class="up-btn up-btn-primary" data-confirm-pickup disabled>{dl.confirm}</button>
+              </div>
+            </dialog>
+          </fieldset>
           <label class="up-field">{t.phone}
             <input name="phone" type="tel" required maxlength="20" pattern="^\+?[0-9 ]{8,20}$" autocomplete="tel" placeholder="+39 / +48 / +34 / +32 …" />
           </label>
@@ -67,7 +100,61 @@ const size = sizeLabels[pack.size] ?? pack.size;
     </aside>
   </article>
 </Base>
+<script>
+  // Checkout: il punto di ritiro si sceglie sulla mappa in una finestra (100% su mobile, 90% su desktop, come da guida InPost).
+  document.querySelectorAll<HTMLFormElement>('.buy-form').forEach((form) => {
+    const dialog = form.querySelector<HTMLDialogElement>('[data-pickup-dialog]');
+    const openBtn = form.querySelector<HTMLButtonElement>('[data-open-pickup]');
+    const out = form.querySelector<HTMLElement>('[data-chosen-out]');
+    const err = form.querySelector<HTMLElement>('[data-pickup-err]');
+    const confirm = form.querySelector<HTMLButtonElement>('[data-confirm-pickup]');
+    const id = form.querySelector<HTMLInputElement>('input[name="pudo_id"]');
+    if (!dialog || !openBtn || !out || !err || !confirm || !id) return;
+    const labels = { choose: openBtn.textContent ?? '', change: openBtn.dataset.change ?? '' };
+    const open = () => {
+      dialog.showModal();
+      requestAnimationFrame(() => dialog.querySelector('[data-pickup-map]')?.dispatchEvent(new Event('upakk:pudo-resize')));
+    };
+    const close = () => dialog.close();
+    openBtn.addEventListener('click', open);
+    form.querySelector('[data-close-pickup]')?.addEventListener('click', close);
+    confirm.addEventListener('click', close);
+    window.addEventListener('upakk:pudo-selected', () => {
+      const box = dialog.querySelector('[data-chosen]');
+      out.innerHTML = box ? box.innerHTML : '';
+      out.querySelectorAll('button, .info').forEach((n) => n.remove());
+      out.hidden = !id.value;
+      confirm.disabled = !id.value;
+      err.hidden = true;
+      if (id.value && labels.change) openBtn.textContent = labels.change;
+    });
+    form.addEventListener('submit', (e) => {
+      if (id.value) return;
+      e.preventDefault();
+      err.hidden = false;
+      open();
+    });
+  });
+</script>
 <style>
+  .delivery { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); margin: 0; display: grid; gap: var(--space-3); }
+  .delivery legend { font-weight: 700; padding: 0 var(--space-1); }
+  .delivery-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: 14px; }
+  .delivery-list .eta { color: var(--ink-muted); }
+  .delivery-chosen { background: var(--kraft-soft); border-left: 4px solid var(--peperoncino); border-radius: var(--radius-md); padding: var(--space-3); font-size: 14px; }
+  .delivery-chosen :global(strong) { display: block; }
+  .pickup-dialog { width: 90vw; height: 90vh; max-width: none; max-height: none; padding: 0; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); background: var(--paper); color: var(--ink); }
+  .pickup-dialog::backdrop { background: rgba(36, 26, 20, .55); }
+  .pickup-dialog[open] { display: flex; flex-direction: column; }
+  .pickup-dialog > :global(.pm) { flex: 1; overflow: auto; padding: var(--space-4) var(--space-6); }
+  .pickup-dialog-bar, .pickup-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-6); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .pickup-dialog-foot { border-bottom: 0; border-top: 1px solid var(--line); justify-content: flex-end; }
+  .pickup-dialog-bar h2 { font-size: var(--h4); margin: 0; }
+  @media (max-width: 767px) {
+    .pickup-dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+    .pickup-dialog > :global(.pm) { padding: var(--space-4); }
+    .pickup-dialog-bar, .pickup-dialog-foot { padding: var(--space-3) var(--space-4); }
+  }
   .pack { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
   .back { margin-bottom: var(--space-4); }
   .pack-media { margin: 0 0 var(--space-6); max-width: 320px; border-radius: var(--radius-lg); overflow: hidden; background: var(--kraft-soft); }

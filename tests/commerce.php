@@ -54,4 +54,12 @@ check(commerceLocale(['en'])['code']==='it','locale non string');
 foreach(['it','en','es','fr','pl'] as $l)check(isset(commerceLocales()['locales'][$l]),"locale $l");
 check(in_array('PL',commerceCatalog(__DIR__.'/../backend/commerce/catalog.json')['ship_to'],true),'Polonia tra i paesi');
 check(commerceValidateCheckout(['country'=>'PL','locker'=>'WAW01M','phone'=>'+48 501 234 567','terms'=>'1'],['ship_to'=>['PL']])['phone']==='+48501234567','checkout Polonia');
+// Punto di ritiro dalla mappa: paese dal punto, riepilogo "CODICE | nome | indirizzo", codice estraibile per il robot
+$pc=['pudo_id'=>'KRA01APP','pudo_cc'=>'PL','pudo_name'=>' Żabka  Rynek ','pudo_address'=>'Rynek 1, 31-001 Kraków','phone'=>'+48 501 234 567','terms'=>'1'];
+$v=commerceValidateCheckout($pc,['ship_to'=>['IT','PL']]);
+check($v['country']==='PL'&&$v['pudo_id']==='KRA01APP'&&$v['locker']==='KRA01APP | Żabka Rynek | Rynek 1, 31-001 Kraków','pudo checkout');
+check(commercePickupId($v['locker'])==='KRA01APP'&&commercePickupId('WAW01M Marszałkowska')==='WAW01M Marszałkowska','pudo id');
+foreach([['pudo_cc'=>'IT','country'=>'PL'],['pudo_cc'=>'FR'],['pudo_id'=>'<x>'],['pudo_id'=>['a']],['pudo_cc'=>'pl']] as $b){$t=false;try{commerceValidateCheckout($b+$pc,['ship_to'=>['IT','PL']]);}catch(InvalidArgumentException){$t=true;}check($t,'pudo invalid '.json_encode($b));}
+check(commerceValidateCheckout(['pudo_name'=>'<b>x</b>']+$pc,['ship_to'=>['PL']])['locker']==='KRA01APP | Rynek 1, 31-001 Kraków','pudo name markup dropped');
+check(commercePickupKnown([['KRA01APP','x'],['WAW02M','y']],'WAW02M')&&!commercePickupKnown([['KRA01APP']],'NOPE'),'pudo known');
 echo "Commerce catalog, checkout and PayPal client checks passed\n";

@@ -2,7 +2,7 @@
 kind: "campagne"
 lang: "pl"
 source: "esempio-domenica-calabrese"
-source_hash: "e00bb47c22e2c63181e343ce73551be73341a6099409e011efa38824092283ee"
+source_hash: "791b4e5515068419b6f014b50304fa09103cf19b8e7121bba6958d167b00fcff"
 machine: true
 reviewed: false
 title: "Kalabryjska niedziela, nawet z dala od domu"

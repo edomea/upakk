@@ -12,14 +12,14 @@ utm_campaign: esempio-domenica
 channels:
   instagram:
     format: feed
-    caption: "La domenica, in Calabria, il pranzo comincia la mattina presto. Nel pacco trovi primo, secondo e dolce per tutta la tavola, con i prodotti dei nostri piccoli produttori. Lo ritiri al locker InPost sotto casa. Link in bio."
+    caption: "La domenica, in Calabria, il pranzo comincia la mattina presto. Nel pacco trovi primo, secondo e dolce per tutta la tavola, con i prodotti dei nostri piccoli produttori. Lo ritiri in un punto InPost sotto casa. Link in bio."
     hashtags: [upakk, calabria, pranzodelladomenica, cucinacalabrese]
     media: [/illustrations/pacco-dolci.svg]
   facebook:
-    text: "La domenica in famiglia, anche se vivi in Belgio, Lussemburgo o Spagna. Primo, secondo e dolce calabresi in un pacco solo, spedizione inclusa fino al locker InPost."
+    text: "La domenica in famiglia, anche se vivi lontano dalla Calabria. Primo, secondo e dolce calabresi in un pacco solo, spedizione inclusa fino al punto di ritiro InPost."
   tiktok:
     format: video
-    caption: "Il pranzo della domenica calabrese parte da Cirò Marina e arriva al tuo locker. #upakk #calabria"
+    caption: "Il pranzo della domenica calabrese parte da Cirò Marina e arriva al punto di ritiro sotto casa. #upakk #calabria"
   whatsapp:
     text: "Ciao! Questa settimana prepariamo il pacco della domenica calabrese: primo, secondo e dolce per tutta la tavola. Ti mando i dettagli?"
 ---

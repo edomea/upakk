@@ -40,10 +40,18 @@ Paesi = `ship_to` del catalogo: oggi **IT, PL**. Le fonti per ES, BE, NL, LU res
 ## Da fare
 
 - Con Italia e Olanda nel catalogo il checkout accetta ordini anche verso IT e NL, con la stessa spedizione inclusa.
-- Collegare `PickupMap` (mode `checkout`) al modulo d'ordine al posto del campo testuale "locker" e salvare il codice del punto nell'ordine.
-- Aggiornare i testi del sito che parlano ancora di "locker".
+- ~~Collegare `PickupMap` al checkout~~ fatto (30/11/2026): vedi "Checkout" sotto.
+- ~~Aggiornare i testi "locker"~~ fatto nelle 5 lingue: negozi InPost Point ovunque, Paczkomat in Polonia.
 - Volumi alti: valutare un servizio di geocodifica e di mappe a pagamento (policy d'uso di Nominatim e delle tile OSM).
 
 ## Etichette
 - Italia → Italia: InPost Direct (S 4,99 / M 5,99 / L 6,99 €, IVA inclusa).
 - Italia → Polonia: InPost Easy (inposteasy.com), consegna a Paczkomat o PaczkoPunkt: S 8,99 / M 9,99 / L 11,99 € IVA inclusa (prezzi rilevati il 29/11/2026). Il formato grande per l'estero è **39 × 38 × 64 cm**.
+
+## Checkout (30/11/2026)
+
+Secondo la guida InPost per il checkout internazionale (18/05/2026):
+- blocco **Consegna con InPost** nella pagina del pacco: per ogni paese il nome del servizio (`InPost`, `InPost International`), il tipo di punto e i tempi accanto al prezzo (`backend/commerce/shipping.json`; `eta_days: null` = "in verifica");
+- pulsante con il testo ufficiale InPost nella lingua del sito ("Selezionare un punto di ritiro", "Wybierz punkt odbioru", …) che apre `PickupMap` in una finestra: 100% dello schermo su mobile, 90% su desktop;
+- senza punto scelto il modulo non parte (messaggio e riapertura della mappa); senza JavaScript resta il ripiego paese + codice;
+- backend (`commerceValidateCheckout`): il paese è quello del punto (`pudo_cc`), il punto deve esistere tra quelli sincronizzati del paese (`commercePickupKnown`), nell'ordine si salva `CODICE | nome | indirizzo` cifrato; `commercePickupId()` restituisce il codice per il robot delle etichette.
