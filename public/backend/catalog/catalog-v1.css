@@ -68,3 +68,12 @@ body.dash[data-theme=dark] .cat-errors{background:#4a1f22;color:#ffd5d8}
 .dash .cat-table td input:not([type]){width:120px}
 @media(max-width:720px){.dash .cat-grid{grid-template-columns:minmax(0,1fr)}.dash .cat-actions{position:static}}
 .dash .cat-cols+.cat-grid{margin-top:14px}
+.dash .cat-ai{border:1px solid var(--accent)}
+.dash .cat-ai h2::before{content:"✦ ";color:var(--primary)}
+.dash .cat-actions-inline{position:static;border-top:0;padding-bottom:0}
+.dash .cat-aibox{border:1px solid var(--primary);background:var(--accent);border-radius:12px;padding:12px 16px;margin:12px 0 16px}
+.dash .cat-aibox p{margin:4px 0}
+.dash .cat-aibox ul{margin:4px 0 8px;padding-left:18px}
+.dash .cat-ai-tr{margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;align-items:center}
+.dash .cat-ai-tr button{background:var(--accent);color:var(--primary)}
+.dash .cat-ai-tr button:disabled,.dash .cat-ai-form button:disabled{opacity:.7;cursor:progress}

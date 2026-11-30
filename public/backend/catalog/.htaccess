@@ -1,4 +1,4 @@
-# Anagrafica prodotti: solo il foglio di stile della dashboard è raggiungibile dal web, la logica PHP no.
+# Anagrafica prodotti: solo foglio di stile e script della dashboard sono raggiungibili dal web, la logica PHP no.
 <FilesMatch "\.php$">
   Require all denied
 </FilesMatch>

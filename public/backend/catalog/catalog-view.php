@@ -81,7 +81,22 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
 <section class="panel cat-form-panel">
  <p><a href="?section=products">← Elenco prodotti</a></p>
  <h2><?= $isNew ? 'Nuovo prodotto' : $h(catalogName($prod)).' <small>'.$h($prod['id']).' · versione '.(int)$prod['version'].' · modificato il '.$h($prod['updated_at']).' UTC da '.$h($prod['updated_by']).'</small>' ?></h2>
- <?php $errorBox('catalog_product_save'); ?>
+ <?php $errorBox('catalog_product_save'); $errorBox('catalog_ai_translate'); ?>
+ <?php if ($isNew && $d['ai']): $m = $d['ai']; ?>
+  <div class="cat-aibox" role="status">
+   <p><strong>Proposta dell'assistente AI</strong> per «<?= $h($m['query']) ?>» — affidabilità <?= $badge($m['confidence'] === 'alta' ? 'ok' : ($m['confidence'] === 'media' ? 'warn' : 'bad'), $m['confidence']) ?><?= $m['found'] ? '' : ' '.$badge('bad', 'prodotto non identificato con certezza') ?></p>
+   <p>È una <strong>bozza da verificare</strong>: confronta ingredienti, allergeni e valori nutrizionali con l'etichetta che hai in mano, poi misura e pesa la confezione. Prezzo, costo e fornitore restano da inserire.</p>
+   <?php if ($m['verify']): ?><p><strong>Da controllare:</strong></p><ul><?php foreach ($m['verify'] as $v): ?><li><?= $h($v) ?></li><?php endforeach; ?></ul><?php endif; ?>
+   <?php if ($m['sources']): ?><details><summary>Fonti consultate (<?= count($m['sources']) ?>)</summary><ul><?php foreach ($m['sources'] as $src): ?><li><a href="<?= $h($src['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $h($src['title']) ?></a></li><?php endforeach; ?></ul></details><?php endif; ?>
+  </div>
+ <?php endif; ?>
+ <?php if (!$isNew && $d['ai_ready']): ?>
+  <form method="post" class="cat-inline cat-ai-tr" data-ai="Traduzione in corso…"><?= $csrf ?><input type="hidden" name="id" value="<?= $h($prod['id']) ?>"><input type="hidden" name="kind" value="product">
+   <button name="action" value="catalog_ai_translate">Traduci con l'AI le lingue mancanti</button>
+   <label class="cat-check"><input type="checkbox" name="overwrite" value="1"> <span>Rifai anche le traduzioni esistenti</span></label>
+   <span class="cat-help" data-ai-status hidden>Claude sta traducendo dai testi italiani salvati…</span>
+  </form>
+ <?php endif; ?>
  <?php if ($comp): ?>
   <div class="cat-status">
    <p><?= $badge($prod['status'] === 'active' ? 'ok' : ($prod['status'] === 'draft' ? 'warn' : 'muted'), $statusLabel[$prod['status']]) ?>
@@ -198,6 +213,23 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
  $rows = array_filter($d['products'], fn($p) => ($f['cat'] === '' || $p['category_id'] === $f['cat']) && ($f['status'] === '' || $p['status'] === $f['status'])
   && ($f['q'] === '' || stripos($p['id'].' '.catalogName($p).' '.$p['producer'].' '.($p['ean'] ?? ''), $f['q']) !== false));
 ?>
+<section class="panel cat-ai">
+ <h2>Censisci con l'assistente AI</h2>
+ <?php $errorBox('catalog_ai_lookup'); ?>
+ <?php if (!$d['ai_ready']): ?>
+  <p class="cat-help">L'assistente non è ancora attivo su questo server: manca la chiave API di Claude. Si attiva con il workflow GitHub "cPanel - chiave AI".</p>
+ <?php else: $in = ($form['form'] ?? '') === 'catalog_ai_lookup' ? $form['input'] : []; ?>
+  <p class="cat-help">Scrivi il codice a barre, il nome o una descrizione. Claude cerca il prodotto (sito del produttore, Open Food Facts, rivenditori), compila una <strong>bozza</strong> della scheda e la traduce in inglese, polacco, spagnolo e francese. Prima di salvare controlla tutto sull'etichetta reale e misura e pesa la confezione: l'AI può sbagliare.</p>
+  <form method="post" class="cat-form cat-ai-form" data-ai="Ricerca in corso… può servire fino a un minuto"><?= $csrf ?>
+   <div class="cat-grid">
+    <?php $text('ai_query', 'Codice a barre, nome o descrizione', ['required' => true, 'maxlength' => 200, 'placeholder' => "es. 8001234567897 · 'Nduja di Spilinga 200 g Salumificio …", 'wide' => true]); ?>
+    <?php $text('ai_extra', 'Indicazioni in più (facoltativo)', ['maxlength' => 500, 'placeholder' => 'es. versione in latta, produttore di Tropea', 'wide' => true]); ?>
+   </div>
+   <div class="cat-actions cat-actions-inline"><button name="action" value="catalog_ai_lookup">Cerca e compila con l'AI</button><span class="cat-help" data-ai-status hidden>Claude sta cercando il prodotto e traducendo i testi…</span></div>
+  </form>
+ <?php endif; ?>
+</section>
+
 <section class="panel">
  <div class="cat-toolbar">
   <a class="staff-link" href="?section=products&amp;new=1">+ Nuovo prodotto</a>
@@ -243,7 +275,13 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
 <section class="panel cat-form-panel">
  <p><a href="?section=products&amp;tab=recipes">← Elenco ricette</a></p>
  <h2><?= $isNew ? 'Nuova ricetta INT\'UPAKK' : $h(catalogName($rec)).' <small>'.$h($rec['id']).' · distinta v'.(int)$rec['bom_version'].' · modificata il '.$h($rec['updated_at']).' UTC</small>' ?></h2>
- <?php $errorBox('catalog_recipe_save'); ?>
+ <?php $errorBox('catalog_recipe_save'); $errorBox('catalog_ai_translate'); ?>
+ <?php if (!$isNew && $d['ai_ready']): ?>
+  <form method="post" class="cat-inline cat-ai-tr" data-ai="Traduzione in corso…"><?= $csrf ?><input type="hidden" name="id" value="<?= $h($rec['id']) ?>"><input type="hidden" name="kind" value="recipe">
+   <button name="action" value="catalog_ai_translate">Traduci con l'AI le lingue mancanti</button>
+   <label class="cat-check"><input type="checkbox" name="overwrite" value="1"> <span>Rifai anche le traduzioni esistenti</span></label>
+  </form>
+ <?php endif; ?>
  <form method="post" class="cat-form"><?= $csrf ?><input type="hidden" name="mode" value="<?= $isNew ? 'new' : 'edit' ?>">
   <fieldset><legend>Ricetta</legend><div class="cat-grid">
    <?php $text('id', 'Codice ricetta', ['required' => true, 'maxlength' => 60, 'readonly' => !$isNew, 'pattern' => '[a-z0-9][a-z0-9-]{1,58}[a-z0-9]']); ?>
