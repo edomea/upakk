@@ -1,0 +1,549 @@
+---
+// Shop su misura (upakk.com/shop): ricette (INT'U-PAKK) e prodotti singoli nello stesso pacco uPakk (docs/upakk-modello-funzionale.md).
+// Il browser stima spazio e prezzo con src/lib/shop-quote.js; il backend (action=quote / action=cart) è l'autorità
+// e rivalida tutto prima di PayPal. Nessuna divisione implicita in più colli: se non entra, il cliente corregge.
+import Base from '../layouts/Base.astro';
+import PackCard from '../components/PackCard.astro';
+import FillMeter from '../components/FillMeter.astro';
+import PickupMap from '../components/PickupMap.astro';
+import ShopGlyph from '../components/ShopGlyph.astro';
+import Icon from '../components/Icon.astro';
+import { env, site, packs, shipTo } from '../site';
+import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, intl } from '../i18n/config';
+import shop from '../../backend/commerce/shop.json';
+import shipping from '../../backend/commerce/shipping.json';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const t = d.shop;
+const tp = d.pack;
+const items = d.shopItems as Record<string, { name: string; desc: string; format?: string; procure?: string[] }>;
+const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
+const sellable = (p: { purchasable: boolean; price_confirmed: boolean }) => p.purchasable && (p.price_confirmed || env !== 'production');
+const products = shop.products.filter(sellable);
+const recipes = shop.recipes.filter(sellable);
+const cats = [...new Set(products.map((p) => p.cat))];
+const nameOf = (id: string) => items[id]?.name ?? id;
+const catName = (c: string) => (t.cats as Record<string, string>)[c] ?? c;
+const provisional = env !== 'production' && (!shop.capacity.confirmed || !shop.shipping.confirmed || [...products, ...recipes].some((p) => !p.price_confirmed));
+const startCc = lang === 'pl' && shipTo.includes('PL') ? 'PL' : shipTo.includes('IT') ? 'IT' : shipTo[0];
+const url = new URL(href(lang, 'shop'), Astro.site).href;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: t.h1, url,
+  itemListElement: [...recipes, ...products].map((p, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: { '@type': 'Product', name: nameOf(p.id), description: items[p.id]?.desc, brand: { '@type': 'Brand', name: site.name },
+      offers: { '@type': 'Offer', price: (p.price_cents / 100).toFixed(2), priceCurrency: shop.currency, url,
+        availability: p.price_confirmed ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' } }
+  }))
+};
+// Dati per lo script: solo ciò che serve alla stima (il backend ricalcola comunque tutto).
+const client = {
+  env, lang, intl: intl(lang), api: site.checkoutApi, cc: startCc, shipTo, brand: site.name,
+  wa: /^[0-9]{8,15}$/.test(site.whatsapp) ? site.whatsapp : '',
+  shop: { currency: shop.currency, limits: shop.limits, capacity: shop.capacity, shipping: shop.shipping,
+    products: shop.products.map(({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable }) => ({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable })),
+    recipes: shop.recipes.map(({ id, bom, bom_version, price_cents, price_confirmed, purchasable }) => ({ id, bom, bom_version, price_cents, price_confirmed, purchasable })) },
+  names: Object.fromEntries([...shop.products, ...shop.recipes].map((p) => [p.id, nameOf(p.id)])),
+  t: { cart: t.cart, checkout: t.checkout, recipeBadge: t.recipeBadge, less: t.less, more: t.more, remove: t.remove, add: t.add, qty: t.qty }
+};
+const dl = tp.delivery;
+const orList = (xs: string[]) => new Intl.ListFormat(intl(lang), { type: 'disjunction' }).format(xs);
+const deliveryRows = shipTo.map((cc) => {
+  const c = (shipping.countries as Record<string, { service: string; points: string[]; eta_days: number | null; seasonal?: boolean }>)[cc];
+  const pts = (c?.points ?? ['pop']).map((k) => (dl as Record<string, string>)[k] ?? k).reverse();
+  return { cc, name: countryName(lang, cc), service: c?.service ?? 'InPost', points: fmt(dl.pointsLine, { points: orList(pts) }),
+    eta: c?.eta_days ? fmt(dl.eta, { days: c.eta_days }) : dl.etaUnknown, seasonal: !!c?.seasonal };
+});
+---
+<Base lang={lang} title={t.title} description={fmt(t.description, { countries })} jsonLd={ld} alternates={alternates('shop')}>
+  <section class="shop-hero wrap">
+    <p class="up-eyebrow">{t.eyebrow}</p>
+    <h1>{t.h1}</h1>
+    <p class="lead">{t.lead}</p>
+    <ol class="shop-steps">{t.steps.map((s, i) => <li><span aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
+    {provisional && <p class="shop-provisional"><span class="up-badge up-badge-warn">{tp.badgeProvisional}</span> {t.provisional}</p>}
+  </section>
+
+  <div class="wrap shop-layout" data-shop>
+    <div class="shop-catalog">
+      <div class="shop-filters" role="group" aria-label={t.filterLabel} data-filters>
+        <button type="button" class="shop-chip" data-filter="" aria-pressed="true">{t.filterAll}</button>
+        <button type="button" class="shop-chip" data-filter="recipe" aria-pressed="false">{t.recipesTitle}</button>
+        {cats.map((c) => <button type="button" class="shop-chip" data-filter={`cat:${c}`} aria-pressed="false">{catName(c)}</button>)}
+        <button type="button" class="shop-chip" data-filter="ready" aria-pressed="false">{t.readyTitle}</button>
+      </div>
+
+      <section class="shop-sec" aria-labelledby="sec-recipes" data-sec="recipe">
+        <h2 id="sec-recipes">{t.recipesTitle}</h2>
+        <p class="shop-sec-lead">{t.recipesLead}</p>
+        <ul class="grid-recipes">
+          {recipes.map((r) => {
+            const tx = items[r.id];
+            return (
+              <li data-kind="recipe" data-cat="recipe">
+                <article class="shop-card shop-recipe" data-item={`recipe:${r.id}`}>
+                  <div class="shop-recipe-media"><img src="/illustrations/pacco-ricette.svg" alt="" width="400" height="500" loading="lazy" decoding="async" /></div>
+                  <div class="shop-card-body">
+                    <p class="up-eyebrow">{t.recipeLine} · {fmt(t.serves, { n: r.serves })} · {fmt(t.minutes, { n: r.minutes })}</p>
+                    <h3 class="shop-card-title">{tx.name}</h3>
+                    <p class="shop-card-text">{tx.desc}</p>
+                    <div class="shop-bom">
+                      <div>
+                        <h4>{t.included}</h4>
+                        <ul>{r.bom.map((b) => <li><span class="up-tabular">{b.qty}×</span> {nameOf(b.sku)} <small>{items[b.sku]?.format}</small></li>)}</ul>
+                      </div>
+                      {tx.procure?.length ? <div><h4>{t.procure}</h4><ul class="procure">{tx.procure.map((x) => <li>{x}</li>)}</ul></div> : null}
+                    </div>
+                  </div>
+                  <div class="shop-card-foot">
+                    <p class="up-price">{euroIn(lang, r.price_cents)}</p>
+                    <div class="shop-qty" data-qty-for={`recipe:${r.id}`}></div>
+                    <button type="button" class="up-btn up-btn-primary" data-add={`recipe:${r.id}`}>{t.add}</button>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section class="shop-sec" aria-labelledby="sec-products" data-sec="product">
+        <h2 id="sec-products">{t.productsTitle}</h2>
+        <p class="shop-sec-lead">{t.productsLead}</p>
+        <ul class="grid-products">
+          {products.map((p) => {
+            const tx = items[p.id];
+            return (
+              <li data-kind="product" data-cat={`cat:${p.cat}`}>
+                <article class="shop-card" data-item={`product:${p.id}`}>
+                  <div class="shop-card-media"><ShopGlyph pack={p.pack} cat={p.cat} /></div>
+                  <div class="shop-card-body">
+                    <p class="up-eyebrow">{catName(p.cat)}</p>
+                    <h3 class="shop-card-title">{tx.name}</h3>
+                    <p class="shop-card-format">{tx.format}</p>
+                    <p class="shop-card-text">{tx.desc}</p>
+                  </div>
+                  <div class="shop-card-foot">
+                    <p class="up-price">{euroIn(lang, p.price_cents)}</p>
+                    <div class="shop-qty" data-qty-for={`product:${p.id}`}></div>
+                    <button type="button" class="up-btn up-btn-primary" data-add={`product:${p.id}`}>{t.add}</button>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+        <p class="note">{t.imgNote}</p>
+      </section>
+
+      <section class="shop-sec" aria-labelledby="sec-ready" data-sec="ready">
+        <h2 id="sec-ready">{t.readyTitle}</h2>
+        <p class="shop-sec-lead">{t.readyLead}</p>
+        <ul class="grid-ready">{packs.map((p) => <li data-kind="ready" data-cat="ready"><PackCard pack={p} headingLevel="h3" lang={lang} /></li>)}</ul>
+      </section>
+    </div>
+
+    <aside class="shop-cart" id="shop-cart" aria-labelledby="cart-title" data-cart>
+      <div class="shop-cart-head">
+        <h2 id="cart-title">{t.cart.title} <span class="up-tabular" data-count></span></h2>
+        <button type="button" class="up-btn up-btn-ghost up-btn-sm shop-cart-close" data-cart-close>{t.cart.close}</button>
+      </div>
+      <p class="shop-cart-empty" data-empty>{t.cart.empty}</p>
+      <ul class="shop-lines" data-lines></ul>
+      <FillMeter fill={0} lang={lang} id="shop-meter" msgs={t.cart.meter} />
+      <ul class="shop-facts">
+        <li data-box></li>
+        <li data-residual></li>
+        <li data-weight></li>
+      </ul>
+      <ul class="shop-reasons" data-reasons role="alert"></ul>
+      <details class="shop-skus" data-skus-wrap hidden>
+        <summary>{t.cart.contents}</summary>
+        <ul data-skus></ul>
+      </details>
+      <div class="shop-ship" role="group" aria-label={t.cart.shipTo}>
+        <span>{t.cart.shipTo}</span>
+        {shipTo.map((c) => <button type="button" class="shop-chip" data-cc={c} aria-pressed={c === startCc ? 'true' : 'false'}>{countryName(lang, c)}</button>)}
+      </div>
+      <dl class="shop-totals">
+        <div><dt>{t.cart.subtotal}</dt><dd class="up-tabular" data-subtotal>–</dd></div>
+        <div><dt>{t.cart.shipping} <span data-ship-box></span></dt><dd class="up-tabular" data-shipping>–</dd></div>
+        <div class="grand"><dt>{t.cart.total}</dt><dd class="up-tabular" data-total>–</dd></div>
+      </dl>
+      <button type="button" class="up-btn up-btn-primary up-btn-block" data-go-checkout disabled>{t.cart.checkout}</button>
+      <a class="up-btn up-btn-block" data-wa hidden rel="noopener">{t.cart.waOrder}</a>
+      <p class="note">{t.cart.estimate}</p>
+    </aside>
+
+    <button type="button" class="shop-bar" aria-controls="shop-cart" aria-expanded="false" data-cart-open>
+      <Icon name="box" /><span>{t.cart.open}</span><span class="up-tabular" data-bar-count></span>
+      <span class="shop-bar-fill"><span data-bar-fill></span></span>
+      <strong class="up-tabular" data-bar-total></strong>
+    </button>
+  </div>
+
+  <dialog class="shop-checkout" aria-labelledby="co-title" data-checkout>
+    <form class="shop-co-form" method="post" action={`${site.checkoutApi}?action=cart`} data-co-form>
+      <div class="shop-co-bar">
+        <button type="button" class="up-btn up-btn-ghost up-btn-sm" data-co-close>{t.checkout.back}</button>
+        <h2 id="co-title">{t.checkout.title}</h2>
+      </div>
+      <div class="shop-co-body">
+        <input type="hidden" name="cart" data-co-cart />
+        <input type="hidden" name="lang" value={lang} />
+        <section class="shop-co-summary" aria-live="polite">
+          <p class="shop-co-sum" data-co-summary></p>
+          <dl class="shop-totals">
+            <div><dt>{t.cart.subtotal}</dt><dd class="up-tabular" data-co-subtotal></dd></div>
+            <div><dt>{t.cart.shipping} <span data-co-country></span></dt><dd class="up-tabular" data-co-shipping></dd></div>
+            <div class="grand"><dt>{t.cart.total}</dt><dd class="up-tabular" data-co-total></dd></div>
+          </dl>
+          <p class="up-hint" data-co-status></p>
+          <ul class="shop-reasons" data-co-reasons></ul>
+        </section>
+        <fieldset class="shop-co-delivery">
+          <legend>{dl.title}</legend>
+          <ul class="delivery-list">
+            {deliveryRows.map((r) => <li><strong>{r.name}</strong> · {r.service} — <span>{r.points}</span><br /><span class="eta">{r.eta}</span>{r.seasonal && <><br /><span class="eta">{dl.seasonal}</span></>}</li>)}
+          </ul>
+          <p class="up-hint">{t.checkout.countryNote}</p>
+          <PickupMap lang={lang} mode="checkout" heading="h3" />
+          <p class="up-hint up-hint-err" data-co-pudo-err role="alert" hidden>{dl.required}</p>
+        </fieldset>
+        <label class="up-field">{tp.phone}
+          <input name="phone" type="tel" required maxlength="20" pattern="^\+?[0-9 ]{8,20}$" autocomplete="tel" placeholder="+39 / +48 …" />
+        </label>
+        <label class="check"><input type="checkbox" name="terms" value="1" required /><span set:html={fmt(tp.terms, { terms: href(lang, 'terms'), privacy: href(lang, 'privacy') })} /></label>
+        <button class="up-btn up-btn-primary up-btn-block" type="submit" data-co-pay>{tp.pay}</button>
+        <p class="note">{tp.payNote}</p>
+      </div>
+    </form>
+  </dialog>
+  <script type="application/json" id="shop-data" set:html={JSON.stringify(client)} />
+</Base>
+
+<script>
+  import { quote } from '../lib/shop-quote.js';
+  import { updateMeter } from '../lib/fillmeter.js';
+
+  const root = document.querySelector<HTMLElement>('[data-shop]');
+  const dataEl = document.getElementById('shop-data');
+  if (root && dataEl) {
+    const D = JSON.parse(dataEl.textContent || '{}');
+    const T = D.t; const TC = T.cart; const TK = T.checkout;
+    const KEY = 'upakk-shop-cart-v1';
+    const $ = <E extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<E>(s)!;
+    const $$ = (s: string, el: ParentNode = document) => [...el.querySelectorAll<HTMLElement>(s)];
+    const eur = (c: number) => new Intl.NumberFormat(D.intl, { style: 'currency', currency: 'EUR' }).format(c / 100);
+    const num = (n: number, f = 1) => new Intl.NumberFormat(D.intl, { maximumFractionDigits: f, minimumFractionDigits: f }).format(n);
+    const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    const boxLabel = (b: string | null) => (b === 'XL' ? 'XL' : b ? b[0].toUpperCase() + b.slice(1) : '');
+    const known = new Set([...D.shop.products.map((p: any) => 'product:' + p.id), ...D.shop.recipes.map((r: any) => 'recipe:' + r.id)]);
+
+    type Line = { type: 'recipe' | 'product'; id: string; qty: number };
+    let lines: Line[] = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (Array.isArray(saved)) lines = saved.filter((l) => l && known.has(l.type + ':' + l.id) && Number.isInteger(l.qty) && l.qty > 0).slice(0, D.shop.limits.max_lines);
+    } catch { /* storage non disponibile: carrello solo in memoria */ }
+    let cc: string = D.cc;
+    let q = quote(D.shop, lines, cc, D.env);
+
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* ignora */ } };
+    const find = (key: string) => lines.find((l) => l.type + ':' + l.id === key);
+    const setQty = (key: string, qty: number) => {
+      const [type, id] = key.split(':') as [Line['type'], string];
+      const max = D.shop.limits.max_qty;
+      qty = Math.max(0, Math.min(max, qty));
+      const l = find(key);
+      if (l && qty === 0) lines = lines.filter((x) => x !== l);
+      else if (l) l.qty = qty;
+      else if (qty > 0 && lines.length < D.shop.limits.max_lines) lines.push({ type, id, qty });
+      save(); render();
+    };
+
+    const reasonText = (r: any) => {
+      const R = TC.reasons;
+      switch (r.code) {
+        case 'volume': return fill(R.volume, { l: num(r.over_ml / 1000) });
+        case 'weight': return fill(R.weight, { kg: num(r.over_g / 1000) });
+        case 'dimension': case 'unavailable': case 'unconfirmed': return fill(R[r.code], { name: D.names[r.id] ?? r.id });
+        default: return R[r.code] ?? r.code;
+      }
+    };
+
+    const stepper = (key: string, qty: number) => {
+      const name = esc(D.names[key.split(':')[1]] ?? '');
+      return `<button type="button" class="shop-step" data-step="-1" data-key="${key}" aria-label="${esc(fill(T.less, { name }))}">−</button>` +
+        `<output class="up-tabular" aria-label="${esc(fill(T.qty, { name }))}">${qty}</output>` +
+        `<button type="button" class="shop-step" data-step="1" data-key="${key}" aria-label="${esc(fill(T.more, { name }))}">+</button>`;
+    };
+
+    function render() {
+      q = quote(D.shop, lines, cc, D.env);
+      const n = lines.reduce((s, l) => s + l.qty, 0);
+      // Schede del catalogo: "Aggiungi" oppure il selettore di quantità
+      $$('[data-qty-for]').forEach((box) => {
+        const key = box.dataset.qtyFor!; const l = find(key);
+        const add = $(`[data-add="${key}"]`);
+        box.innerHTML = l ? stepper(key, l.qty) : '';
+        box.hidden = !l; add.hidden = !!l;
+        box.closest('.shop-card')?.classList.toggle('is-in', !!l);
+      });
+      // Righe del carrello
+      $('[data-empty]').hidden = lines.length > 0;
+      $('[data-lines]').innerHTML = q.lines.map((l: any) => {
+        const key = l.type + ':' + l.id;
+        return `<li class="shop-line"><div><span class="shop-line-kind">${l.type === 'recipe' ? esc(T.recipeBadge) : esc(TC.single)}</span>` +
+          `<strong>${esc(D.names[l.id] ?? l.id)}</strong><span class="up-tabular">${eur(l.total_cents)}</span></div>` +
+          `<div class="shop-qty">${stepper(key, l.qty)}<button type="button" class="shop-rm" data-rm="${key}">${esc(T.remove)}</button></div></li>`;
+      }).join('') + q.reasons.filter((r: any) => r.code === 'unavailable' || r.code === 'unconfirmed').map((r: any) =>
+        `<li class="shop-line is-off"><div><strong>${esc(D.names[r.id] ?? r.id)}</strong></div><div class="shop-qty"><button type="button" class="shop-rm" data-rm="${r.type}:${r.id}">${esc(T.remove)}</button></div></li>`).join('');
+      // Spazio, pacco, peso
+      const meter = $('#shop-meter');
+      updateMeter(meter, q.fill_pct, 1);
+      const hasItems = q.skus.length > 0;
+      $('[data-box]').textContent = !hasItems ? '' : q.box ? fill(TC.box, { box: boxLabel(q.box) }) : TC.boxNone;
+      $('[data-residual]').textContent = fill(TC.residual, { l: num(Math.max(0, q.residual_ml) / 1000) });
+      $('[data-weight]').textContent = hasItems ? fill(TC.weight, { kg: num(q.gross_g / 1000) }) : '';
+      $('[data-reasons]').innerHTML = hasItems || lines.length ? q.reasons.filter((r: any) => r.code !== 'empty').map((r: any) => `<li>${esc(reasonText(r))}</li>`).join('') : '';
+      // Distinta aggregata: quantità sommate, con la provenienza delle righe
+      const skuWrap = $('[data-skus-wrap]'); skuWrap.hidden = !hasItems;
+      $('[data-skus]').innerHTML = q.skus.map((s: any) => {
+        const from = s.from.map((f: any) => (f.type === 'recipe' ? D.names[f.id] : TC.single) + (s.from.length > 1 ? ` (${f.qty})` : ''));
+        return `<li><span class="up-tabular">${s.qty}×</span> ${esc(D.names[s.sku] ?? s.sku)}<small>${esc(fill(TC.fromRecipes, { list: from.join(', ') }))}</small></li>`;
+      }).join('');
+      $('[data-subtotal]').textContent = hasItems ? eur(q.subtotal_cents) : '–';
+      $('[data-shipping]').textContent = hasItems ? eur(q.shipping_cents) : '–';
+      $('[data-ship-box]').textContent = hasItems && q.box ? `(${boxLabel(q.box)})` : '';
+      $('[data-total]').textContent = hasItems ? eur(q.total_cents) : '–';
+      $<HTMLButtonElement>('[data-go-checkout]').disabled = !q.ok;
+      $('[data-count]').textContent = n ? `(${n})` : '';
+      $('[data-bar-count]').textContent = n ? String(n) : '';
+      $('[data-bar-total]').textContent = hasItems ? eur(q.total_cents) : '';
+      const bf = $('[data-bar-fill]'); bf.style.width = Math.min(100, q.fill_pct) + '%'; bf.dataset.state = meter.dataset.state || 'ok';
+      // WhatsApp: stesso contenuto, per chi preferisce ordinare in chat
+      const wa = $<HTMLAnchorElement>('[data-wa]');
+      if (D.wa && q.lines.length) {
+        const list = q.lines.map((l: any) => `${l.qty}× ${D.names[l.id]}`).join(', ');
+        wa.href = `https://wa.me/${D.wa}?text=${encodeURIComponent(fill(TC.waText, { brand: D.brand, items: list }))}`; wa.hidden = false;
+      } else wa.hidden = true;
+    }
+
+    // Aggiunte e quantità (delegato: schede e carrello)
+    document.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-add],[data-step],[data-rm]');
+      if (!el) return;
+      if (el.dataset.add) { setQty(el.dataset.add, 1); $<HTMLElement>(`[data-qty-for="${el.dataset.add}"] [data-step="1"]`)?.focus(); }
+      else if (el.dataset.step) { const k = el.dataset.key!; setQty(k, (find(k)?.qty ?? 0) + Number(el.dataset.step)); $<HTMLElement>(`[data-step="${el.dataset.step}"][data-key="${k}"]`)?.focus(); }
+      else if (el.dataset.rm) setQty(el.dataset.rm, 0);
+    });
+
+    // Paese di spedizione (stima); al checkout vale il paese del punto di ritiro
+    $$('[data-cc]', $('[data-cart]')).forEach((b) => b.addEventListener('click', () => {
+      cc = b.dataset.cc!; $$('[data-cc]', $('[data-cart]')).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render();
+    }));
+
+    // Filtri del catalogo
+    const chips = $$('[data-filter]');
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const f = c.dataset.filter || '';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      $$('[data-kind]').forEach((li) => { li.hidden = !!f && li.dataset.cat !== f && !(f === 'recipe' && li.dataset.kind === 'recipe'); });
+      $$('[data-sec]').forEach((s) => { s.hidden = !$$('[data-kind]', s).some((li) => !li.hidden); });
+    }));
+
+    // Carrello come pannello su mobile
+    const cart = $('[data-cart]'); const bar = $('[data-cart-open]');
+    const openCart = (open: boolean) => { cart.toggleAttribute('data-open', open); bar.setAttribute('aria-expanded', String(open)); if (open) $('#cart-title').focus?.(); };
+    $('#cart-title').tabIndex = -1;
+    bar.addEventListener('click', () => openCart(!cart.hasAttribute('data-open')));
+    $('[data-cart-close]').addEventListener('click', () => { openCart(false); bar.focus(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cart.hasAttribute('data-open')) { openCart(false); bar.focus(); } });
+
+    // Checkout: ritiro InPost, rivalidazione sul server, poi PayPal
+    const dlg = $<HTMLDialogElement>('[data-checkout]');
+    const form = $<HTMLFormElement>('[data-co-form]');
+    const pudoId = $<HTMLInputElement>('input[name="pudo_id"]', form);
+    let coCc = cc; let estimate = 0; let seq = 0;
+    const paintCheckout = (qq: any, status: string) => {
+      const n = qq.lines.reduce((s: number, l: any) => s + l.qty, 0);
+      $('[data-co-summary]').textContent = fill(TK.summary, { box: boxLabel(qq.box) || 'XL', n });
+      $('[data-co-subtotal]').textContent = eur(qq.subtotal_cents);
+      $('[data-co-shipping]').textContent = eur(qq.shipping_cents);
+      $('[data-co-country]').textContent = `(${new Intl.DisplayNames([D.intl], { type: 'region' }).of(qq.country) ?? qq.country})`;
+      $('[data-co-total]').textContent = eur(qq.total_cents);
+      $('[data-co-reasons]').innerHTML = qq.reasons.map((r: any) => `<li>${esc(reasonText(r))}</li>`).join('');
+      $('[data-co-status]').textContent = status;
+      $<HTMLButtonElement>('[data-co-pay]').disabled = !qq.ok;
+    };
+    const verify = async () => {
+      const local = quote(D.shop, lines, coCc, D.env);
+      estimate = local.total_cents;
+      paintCheckout(local, TK.verifying);
+      if (!local.ok) return;
+      const mine = ++seq;
+      try {
+        const res = await fetch(`${D.api}?action=quote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cart: lines, country: coCc }) });
+        if (!res.ok) throw new Error(String(res.status));
+        const srv = await res.json();
+        if (mine !== seq) return;
+        paintCheckout(srv, srv.total_cents !== estimate ? TK.changed : TK.verified);
+      } catch { if (mine === seq) paintCheckout(local, TK.offline); }
+    };
+    $('[data-go-checkout]').addEventListener('click', () => {
+      if (!q.ok) return;
+      openCart(false);
+      coCc = cc;
+      $<HTMLInputElement>('[data-co-cart]').value = JSON.stringify(lines);
+      dlg.showModal();
+      requestAnimationFrame(() => form.querySelector('[data-pickup-map]')?.dispatchEvent(new Event('upakk:pudo-resize')));
+      verify();
+    });
+    $('[data-co-close]').addEventListener('click', () => dlg.close());
+    window.addEventListener('upakk:pudo-selected', (e) => {
+      const next = (e as CustomEvent).detail?.cc;
+      $('[data-co-pudo-err]').hidden = true;
+      if (next && next !== coCc && dlg.open) { coCc = next; verify(); }
+    });
+    // Prima il punto di ritiro (il browser controlla poi cellulare e condizioni).
+    $('[data-co-pay]').addEventListener('click', (e) => {
+      if (pudoId?.value) return;
+      e.preventDefault();
+      $('[data-co-pudo-err]').hidden = false;
+      form.querySelector<HTMLElement>('[data-pickup-map] [data-q]')?.focus();
+    });
+
+    render();
+  }
+</script>
+
+<style is:global>
+  /* Globale perché righe e selettori del carrello sono generati dallo script; tutte le classi hanno il prefisso shop-. */
+  .shop-hero { padding-block: var(--space-12) var(--space-6); }
+  .shop-hero .lead { max-width: 60ch; }
+  .shop-steps { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); font-weight: 600; }
+  .shop-steps li { display: flex; align-items: center; gap: var(--space-2); }
+  .shop-steps span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--peperoncino); color: var(--on-peperoncino); font-size: 14px; }
+  .shop-provisional { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink-muted); }
+
+  .shop-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-8); align-items: start; padding-bottom: var(--space-16); }
+  .shop-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); position: sticky; top: 72px; z-index: 2; background: var(--paper); padding-block: var(--space-2); }
+  .shop-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-pill); padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+  .shop-chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .shop-chip:focus-visible, .shop-step:focus-visible, .shop-rm:focus-visible { outline: 3px solid var(--mare); outline-offset: 2px; }
+
+  .shop-sec { margin-bottom: var(--space-12); }
+  .shop-sec h2 { margin-bottom: var(--space-2); }
+  .shop-sec-lead { color: var(--ink-muted); margin: 0 0 var(--space-6); max-width: 60ch; }
+  .grid-recipes, .grid-products, .grid-ready { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+  .grid-recipes { grid-template-columns: 1fr; }
+  .grid-products { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .grid-ready { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  [data-kind][hidden], .shop-sec[hidden] { display: none; }
+
+  .shop-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; display: flex; flex-direction: column; height: 100%; transition: border-color .15s ease; }
+  .shop-card.is-in { border-color: var(--olive); box-shadow: 0 0 0 1px var(--olive), var(--shadow-card); }
+  .shop-card-media { aspect-ratio: 4 / 3; background: var(--kraft-soft); padding: var(--space-4); }
+  .shop-card-body { padding: var(--space-4) var(--space-4) var(--space-2); display: flex; flex-direction: column; gap: var(--space-1); flex: 1; }
+  .shop-card-body .up-eyebrow { margin: 0; }
+  .shop-card-title { font-size: 1.125rem; line-height: 1.25; margin: 0; hyphens: auto; overflow-wrap: anywhere; }
+  .shop-card-format { font-size: var(--text-sm); font-weight: 600; margin: 0; }
+  .shop-card-text { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
+  .shop-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-4) var(--space-4); }
+  .shop-card-foot .up-price { margin: 0; }
+  .shop-card-foot .up-btn[hidden], .shop-qty[hidden] { display: none; }
+
+  .shop-recipe { display: grid; grid-template-columns: 180px minmax(0, 1fr); grid-template-rows: 1fr auto; }
+  .shop-recipe-media { grid-row: 1 / 3; background: var(--kraft-soft); }
+  .shop-recipe-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shop-recipe .shop-card-title { font-size: 1.375rem; }
+  .shop-bom { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-3); font-size: var(--text-sm); }
+  .shop-bom h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); margin: 0 0 var(--space-1); font-family: inherit; }
+  .shop-bom ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+  .shop-bom small { color: var(--ink-muted); }
+  .shop-bom .procure li::before { content: "+ "; color: var(--ink-muted); }
+
+  .shop-qty { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .shop-step { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+  .shop-step:hover { border-color: var(--ink); }
+  .shop-qty output { min-width: 2ch; text-align: center; font-weight: 700; }
+  .shop-rm { background: none; border: 0; color: var(--peperoncino-ink); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; margin-left: var(--space-2); padding: 4px; }
+
+  .shop-cart { position: sticky; top: 88px; max-height: calc(100vh - 104px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-6); display: grid; gap: var(--space-4); }
+  .shop-cart-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .shop-cart-head h2 { font-size: var(--h4, 1.375rem); margin: 0; }
+  .shop-cart-close { display: none; }
+  .shop-cart-empty { color: var(--ink-muted); margin: 0; }
+  .shop-cart-empty[hidden] { display: none; }
+  .shop-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+  .shop-line { display: grid; gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); font-size: 14px; }
+  .shop-line > div:first-child { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-2); }
+  .shop-line-kind { grid-column: 1 / -1; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); }
+  .shop-line.is-off strong { text-decoration: line-through; color: var(--ink-muted); }
+  .shop-facts { list-style: none; margin: 0; padding: 0; font-size: 14px; display: grid; gap: 2px; }
+  .shop-facts li:first-child { font-weight: 700; }
+  .shop-reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  .shop-reasons:empty { display: none; }
+  .shop-reasons li { background: var(--errore-soft); color: var(--errore); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-size: 14px; font-weight: 600; }
+  .shop-skus { font-size: 14px; }
+  .shop-skus[hidden] { display: none; }
+  .shop-skus summary { cursor: pointer; font-weight: 600; }
+  .shop-skus ul { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: var(--space-1); }
+  .shop-skus small { display: block; color: var(--ink-muted); padding-left: 2.2em; }
+  .shop-ship { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 14px; font-weight: 600; }
+  .shop-totals { margin: 0; display: grid; gap: var(--space-1); font-size: 15px; }
+  .shop-totals div { display: flex; justify-content: space-between; gap: var(--space-2); }
+  .shop-totals dd { margin: 0; }
+  .shop-totals .grand { border-top: 1px solid var(--line); padding-top: var(--space-2); font-weight: 700; font-size: 1.25rem; }
+  .shop-cart .note { margin: 0; font-size: 13px; }
+  .shop-cart [data-wa][hidden] { display: none; }
+
+  .shop-bar { display: none; }
+
+  .shop-checkout { width: min(760px, 94vw); max-height: 94vh; padding: 0; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); background: var(--paper); color: var(--ink); }
+  .shop-checkout::backdrop { background: rgba(36, 26, 20, .55); }
+  .shop-co-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-6); background: var(--surface); border-bottom: 1px solid var(--line); }
+  .shop-co-bar h2 { font-size: var(--h4, 1.375rem); margin: 0; }
+  .shop-co-body { padding: var(--space-6); display: grid; gap: var(--space-6); }
+  .shop-co-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-2); }
+  .shop-co-sum { font-weight: 700; margin: 0; }
+  .shop-co-delivery { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); margin: 0; display: grid; gap: var(--space-3); min-width: 0; }
+  .shop-co-delivery legend { font-weight: 700; padding: 0 var(--space-1); }
+  .shop-checkout .delivery-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: 14px; }
+  .shop-checkout .delivery-list .eta { color: var(--ink-muted); }
+  .shop-co-body .up-field { font-size: 14px; font-weight: 600; }
+  .shop-checkout .check { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 14px; }
+  .shop-checkout .check input { margin-top: 3px; width: 20px; height: 20px; flex: none; accent-color: var(--peperoncino); }
+
+  @media (max-width: 1099px) {
+    .shop-layout { grid-template-columns: 1fr; }
+    .shop-cart { position: fixed; z-index: 30; inset: auto 0 0 0; top: auto; max-height: 85dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; transform: translateY(105%); transition: transform .2s ease; visibility: hidden; padding: var(--space-4) var(--space-4) var(--space-6); }
+    .shop-cart[data-open] { transform: none; visibility: visible; box-shadow: var(--shadow-pop); }
+    .shop-cart-close { display: inline-flex; }
+    .shop-bar { position: fixed; z-index: 31; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-pop); }
+    .shop-bar [data-bar-count]:not(:empty) { background: var(--peperoncino); border-radius: var(--radius-pill); padding: 0 8px; font-size: 13px; }
+    .shop-bar-fill { flex: 1; height: 6px; border-radius: 3px; background: rgba(250, 246, 239, .25); overflow: hidden; }
+    .shop-bar-fill span { display: block; height: 100%; width: 0; background: var(--olive-soft); transition: width .2s ease; }
+    .shop-bar-fill span[data-state="warn"] { background: var(--ambra-soft); }
+    .shop-bar-fill span[data-state="over"] { background: #ff8a8a; }
+    .shop-filters { top: 64px; }
+    body:has([data-shop]) main { padding-bottom: 72px; }
+    .shop-cart[data-open] ~ .shop-bar { display: none; }
+  }
+  @media (max-width: 640px) {
+    .shop-recipe { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .shop-recipe-media { grid-row: auto; aspect-ratio: 16 / 9; }
+    .shop-bom { grid-template-columns: 1fr; }
+    .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+    .shop-card-media { padding: var(--space-2); }
+    .shop-card-body { padding: var(--space-3) var(--space-3) var(--space-1); }
+    .shop-card-foot { padding: var(--space-2) var(--space-3) var(--space-3); }
+    .shop-card-foot .up-btn { width: 100%; justify-content: center; }
+    .shop-checkout { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+    .shop-co-body { padding: var(--space-4); }
+  }
+  @media (prefers-reduced-motion: reduce) { .shop-cart, .shop-bar-fill span { transition: none; } }
+</style>

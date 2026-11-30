@@ -147,3 +147,4 @@ jobs:
           echo "Shop API:      HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 'https://staging.upakk.com/backend/shop/api.php?action=none' || echo errore)"
           for cc in IT PL ES BE NL LU; do echo "Punti di ritiro $cc: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "https://staging.upakk.com/backend/pudo/api.php?action=points&cc=$cc" || echo errore) (404 = nessun dato ancora)"; done
           echo "Catalogo protetto: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://staging.upakk.com/backend/commerce/catalog.json || echo errore)"
+          echo "Shop protetto: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://staging.upakk.com/backend/commerce/shop.json || echo errore)"

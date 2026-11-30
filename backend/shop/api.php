@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-// API pubblica dello shop UPAKK: crea ordine → PayPal → ritorno/cattura → webhook.
+// API pubblica dello shop UPAKK: crea ordine (pacco pronto o UPAKK su misura) → PayPal → ritorno/cattura → webhook.
+// quote: preventivo JSON del carrello su misura (autorità su prezzi e capienza); cart: ordine dal carrello su misura.
 ini_set('display_errors', '0');
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
@@ -18,6 +19,16 @@ $method = $_SERVER['REQUEST_METHOD'] ?? '';
 function shopRedirect(string $url): never { header('Location: '.$url, true, 303); exit; }
 function shopFail(int $code, string $text): never { http_response_code($code); header('Content-Type: text/plain; charset=UTF-8'); echo $text, "\n"; exit; }
 function shopLog(string $what, Throwable $e): void { error_log('UPAKK shop '.$what.': '.get_class($e).' '.preg_replace('/[^A-Za-z0-9 _.\/-]/', '', substr($e->getMessage(), 0, 120))); }
+function shopJson(int $code, array $data): never { http_response_code($code); header('Content-Type: application/json; charset=UTF-8'); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n"; exit; }
+/** Il punto scelto sulla mappa deve esistere tra quelli sincronizzati (se i dati del paese sono disponibili). */
+function shopCheckPickup(string $env, array $checkout): void {
+ if ($checkout['pudo_id'] === null) return;
+ require_once __DIR__.'/../pudo/pudo-core.php';
+ $points = pudoLoad($env, $checkout['country']);
+ if ($points === null) return;
+ $rows = pudoSeasonFilter($points['p'], pudoLockersBlocked(pudoSeasonLoad($env), $checkout['country']));
+ if (!commercePickupKnown($rows, $checkout['pudo_id'])) shopFail(400, 'Il punto di ritiro scelto non è disponibile in questo periodo: scegline un altro.');
+}
 
 try {
  $rt = shopRuntime($env);
@@ -34,17 +45,46 @@ try {
   } catch (InvalidArgumentException $e) {
    shopFail(400, 'Controlla i dati del modulo: punto di ritiro, cellulare e accettazione delle condizioni sono obbligatori.');
   }
-  // Il punto scelto sulla mappa deve esistere tra quelli sincronizzati (se i dati del paese sono disponibili).
-  if ($checkout['pudo_id'] !== null) {
-   require_once __DIR__.'/../pudo/pudo-core.php';
-   $points = pudoLoad($env, $checkout['country']);
-   if ($points !== null) {
-    $rows = pudoSeasonFilter($points['p'], pudoLockersBlocked(pudoSeasonLoad($env), $checkout['country']));
-    if (!commercePickupKnown($rows, $checkout['pudo_id'])) shopFail(400, 'Il punto di ritiro scelto non è disponibile in questo periodo: scegline un altro.');
-   }
-  }
+  shopCheckPickup($env, $checkout);
   $loc = commerceLocale($_POST['lang'] ?? null);
   $orderId = commerceCreateOrder($pdo, $quote, $checkout, $env, $rt['key']);
+  [$ppId, $approve] = $paypal->createOrder($orderId, 'uPakk - '.$quote['name'], $quote['amount_cents'], $quote['currency'],
+   $site.'/backend/shop/api.php?action=return&lang='.$loc['code'], $site.'/backend/shop/api.php?action=cancel&lang='.$loc['code'], 'uPakk', $loc['paypal']);
+  commerceAttachPayPal($pdo, $orderId, $ppId);
+  shopRedirect($approve);
+ }
+
+ if ($action === 'quote' && $method === 'POST') {
+  if (!shopSameOrigin($_SERVER, $host)) shopJson(403, ['error' => 'origin']);
+  try { shopRateLimit($rt['dir'], (string)($_SERVER['REMOTE_ADDR'] ?? ''), 120, 3000, 'quote'); }
+  catch (OverflowException) { shopJson(429, ['error' => 'rate']); }
+  $raw = file_get_contents('php://input', false, null, 0, 8193);
+  $in = is_string($raw) && strlen($raw) <= 8192 ? json_decode($raw, true, 6) : null;
+  $cc = is_array($in) && is_string($in['country'] ?? null) && in_array($in['country'], $rt['catalog']['ship_to'], true) ? $in['country'] : null;
+  if ($cc === null) shopJson(400, ['error' => 'country']);
+  try { $lines = shopParseCart($in['cart'] ?? null, $rt['shop']); }
+  catch (InvalidArgumentException) { shopJson(400, ['error' => 'cart']); }
+  shopJson(200, shopQuote($rt['shop'], $lines, $cc, $env));
+ }
+
+ if ($action === 'cart' && $method === 'POST') {
+  if (!shopSameOrigin($_SERVER, $host)) shopFail(403, 'Richiesta non valida.');
+  try { shopRateLimit($rt['dir'], (string)($_SERVER['REMOTE_ADDR'] ?? '')); }
+  catch (OverflowException) { shopFail(429, 'Troppe richieste. Riprova tra qualche minuto.'); }
+  try {
+   $lines = shopParseCart($_POST['cart'] ?? null, $rt['shop']);
+   $checkout = commerceValidateCheckout($_POST, $rt['catalog']);
+  } catch (InvalidArgumentException $e) {
+   shopFail(400, 'Controlla i dati del modulo: pacco, punto di ritiro, cellulare e accettazione delle condizioni sono obbligatori.');
+  }
+  // Rivalidazione server prima del pagamento: composizione, prezzi e capienza dal catalogo, paese dal punto di ritiro.
+  $sq = shopQuote($rt['shop'], $lines, $checkout['country'], $env);
+  if (!$sq['ok']) shopFail(409, 'Il tuo UPAKK non si può confermare così com\'è (spazio, peso o disponibilità): torna allo shop e correggilo.');
+  shopCheckPickup($env, $checkout);
+  $loc = commerceLocale($_POST['lang'] ?? null);
+  $quote = ['id' => 'upakk-'.$sq['box'], 'name' => shopOrderLabel($sq), 'amount_cents' => $sq['total_cents'], 'currency' => $rt['shop']['currency']];
+  $orderId = commerceCreateOrder($pdo, $quote, $checkout, $env, $rt['key']);
+  shopSaveComposition($pdo, $orderId, $sq, $rt['shop']);
   [$ppId, $approve] = $paypal->createOrder($orderId, 'uPakk - '.$quote['name'], $quote['amount_cents'], $quote['currency'],
    $site.'/backend/shop/api.php?action=return&lang='.$loc['code'], $site.'/backend/shop/api.php?action=cancel&lang='.$loc['code'], 'uPakk', $loc['paypal']);
   commerceAttachPayPal($pdo, $orderId, $ppId);
@@ -112,5 +152,6 @@ try {
 } catch (Throwable $e) {
  shopLog('failure', $e);
  if ($action === 'webhook') shopFail(500, 'error');
+ if ($action === 'quote') shopJson(500, ['error' => 'server']);
  shopRedirect($site.(isset($loc) ? $loc['cancelled'] : '/ordine/annullato/'));
 }

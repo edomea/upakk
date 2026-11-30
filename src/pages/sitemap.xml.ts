@@ -7,7 +7,7 @@ import { LANGS, DEFAULT_LANG, href, type RouteKey } from '../i18n/config';
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   const camps = await getCollection('campagne', ({ data }) => data.status === 'pubblicata' && !data.example);
-  const pages: [RouteKey, string?][] = [['home'], ['packs'], ['how'], ['pickup'], ['blog'], ['privacy'],
+  const pages: [RouteKey, string?][] = [['home'], ['shop'], ['packs'], ['how'], ['pickup'], ['blog'], ['privacy'],
     ...packs.map((p) => ['pack', p.id] as [RouteKey, string]), ...posts.map((p) => ['post', p.id] as [RouteKey, string]),
     ...camps.map((c) => ['campaign', c.id] as [RouteKey, string])];
   const abs = (p: string) => new URL(p, site).href;

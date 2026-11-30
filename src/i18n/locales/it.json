@@ -16,7 +16,8 @@
       "pickup": "Punti di ritiro",
       "how": "Come funziona",
       "blog": "Ricette e racconti",
-      "campaigns": "Campagne"
+      "campaigns": "Campagne",
+      "shop": "Shop"
     },
     "whatsappOrder": "Ordina su WhatsApp",
     "language": "Lingua",
@@ -26,7 +27,8 @@
       "shipping": "Spedizione e ritiro",
       "terms": "Condizioni di vendita",
       "privacy": "Privacy e cookie",
-      "cookieReopen": "Riapri informativa cookie"
+      "cookieReopen": "Riapri informativa cookie",
+      "shop": "Componi il tuo uPakk"
     },
     "machineNote": "",
     "cookie": {
@@ -147,7 +149,8 @@
     "description": "Quattro pacchi a prezzo fisso con spedizione inclusa in {countries}: ricette della settimana, aperitivi, pranzo della domenica e dispensa.",
     "eyebrow": "Pacchi pronti",
     "h1": "I pacchi",
-    "lead": "Ogni pacco ha un prezzo fisso, spedizione inclusa. Presto potrai anche comporre il tuo, scegliendo i prodotti uno per uno."
+    "lead": "Ogni pacco ha un prezzo fisso, spedizione inclusa.",
+    "shopCta": "Vuoi scegliere tu? Componi il tuo uPakk nello shop"
   },
   "how": {
     "title": "Come funziona la spedizione uPakk | Punti di ritiro InPost",
@@ -374,6 +377,185 @@
       "locker": "Locker InPost (24/7)",
       "shop": "Negozio InPost Point",
       "open247": "Aperto 24 ore su 24"
+    }
+  },
+  "shop": {
+    "title": "Shop uPakk | Componi il tuo pacco di Calabria",
+    "description": "Scegli ricette INT'UPAKK e prodotti calabresi uno per uno: li mettiamo nello stesso uPakk e lo spediamo in {countries} con ritiro InPost.",
+    "eyebrow": "Shop",
+    "h1": "Componi il tuo uPakk",
+    "lead": "uPakk è il pacco che ti spediamo. Dentro metti quello che vuoi: ricette INT'UPAKK con gli ingredienti già scelti, prodotti singoli, o tutti e due insieme.",
+    "steps": [
+      "Scegli ricette e prodotti",
+      "Guarda lo spazio nel pacco",
+      "Ritira con InPost"
+    ],
+    "filterLabel": "Filtra il catalogo",
+    "filterAll": "Tutto",
+    "recipesTitle": "Ricette INT'UPAKK",
+    "recipesLead": "Ogni ricetta porta nel pacco i prodotti che servono, nelle quantità giuste. Gli ingredienti freschi li trovi indicati a parte.",
+    "productsTitle": "Prodotti singoli",
+    "productsLead": "Aggiungili a una ricetta o compra solo questi: il pacco li tiene insieme.",
+    "readyTitle": "Pacchi pronti",
+    "readyLead": "Composizioni pensate da noi, a prezzo fisso con spedizione inclusa.",
+    "recipeBadge": "Ricetta",
+    "serves": "per {n} persone",
+    "minutes": "{n} min",
+    "included": "Nel pacco",
+    "procure": "Da procurare tu",
+    "add": "Aggiungi al pacco",
+    "less": "Togli uno: {name}",
+    "more": "Aggiungi uno: {name}",
+    "qty": "Quantità nel pacco: {name}",
+    "remove": "Rimuovi",
+    "provisional": "Prezzi, misure e spedizione provvisori: stiamo ancora selezionando i produttori.",
+    "imgNote": "Le foto dei prodotti arrivano con i produttori: per ora vedi un'illustrazione.",
+    "cats": {
+      "forno": "Forno",
+      "spezie": "Spezie e sale",
+      "condimenti": "Olio e condimenti",
+      "conserve": "Conserve",
+      "pasta": "Pasta",
+      "dolci": "Dolci",
+      "casa": "Casa e artigianato"
+    },
+    "cart": {
+      "title": "Il tuo uPakk",
+      "empty": "Il pacco è vuoto. Aggiungi una ricetta o un prodotto: il pacco si adatta a quello che scegli.",
+      "open": "Il tuo uPakk",
+      "close": "Chiudi",
+      "single": "Prodotto singolo",
+      "shipTo": "Spedisci in",
+      "box": "Pacco consigliato: {box}",
+      "boxNone": "Non entra in un solo pacco",
+      "residual": "Spazio libero stimato: {l} L",
+      "weight": "Peso stimato: {kg} kg",
+      "subtotal": "Articoli",
+      "shipping": "Spedizione InPost",
+      "total": "Totale",
+      "estimate": "Lo spazio è una stima: prima del pagamento verifichiamo composizione, prezzi e misure.",
+      "checkout": "Ritiro e pagamento",
+      "contents": "Cosa va nel pacco, articolo per articolo",
+      "fromRecipes": "da: {list}",
+      "waOrder": "Ordina questo pacco su WhatsApp",
+      "waText": "Ciao {brand}! Vorrei questo uPakk: {items}",
+      "meter": {
+        "label": "Spazio nel pacco XL",
+        "ok": "C'è ancora spazio: aggiungi pure.",
+        "warn": "Quasi pieno: resta poco spazio.",
+        "over": "Troppo pieno: togli qualcosa per poter confermare.",
+        "value": "{f}% dello spazio"
+      },
+      "reasons": {
+        "empty": "Aggiungi almeno una ricetta o un prodotto.",
+        "volume": "Non c'è più spazio: togli circa {l} L di prodotti.",
+        "weight": "Troppo pesante: togli circa {kg} kg.",
+        "dimension": "«{name}» non entra in nessun pacco.",
+        "unavailable": "«{name}» non è più disponibile: rimuovilo.",
+        "unconfirmed": "«{name}» non è ancora in vendita.",
+        "unconfirmed_rules": "Lo shop su misura apre a breve.",
+        "country": "Non spediamo ancora in questo paese."
+      }
+    },
+    "checkout": {
+      "title": "Ritiro e pagamento",
+      "summary": "Il tuo uPakk {box}: {n} articoli",
+      "countryNote": "Il prezzo della spedizione dipende dal paese del punto di ritiro che scegli.",
+      "verifying": "Verifichiamo il pacco…",
+      "verified": "Pacco verificato: composizione e prezzo confermati dal nostro sistema.",
+      "offline": "Non riusciamo a verificare ora: lo faremo al momento del pagamento.",
+      "changed": "Il prezzo verificato è diverso dalla stima: controlla il totale prima di pagare.",
+      "back": "← Torna al pacco"
+    },
+    "recipeLine": "Ricetta INT'UPAKK"
+  },
+  "shopItems": {
+    "frese-integrali": {
+      "name": "Frese integrali",
+      "desc": "Pane biscottato di grano integrale, da bagnare e condire.",
+      "format": "busta da 500 g"
+    },
+    "origano-sila": {
+      "name": "Origano della Sila",
+      "desc": "Raccolto in montagna ed essiccato in mazzetti.",
+      "format": "busta da 30 g"
+    },
+    "olio-evo-bio-500": {
+      "name": "Olio extravergine bio",
+      "desc": "Olio di Calabria in lattina: viaggia senza rischi di rottura.",
+      "format": "lattina da 500 ml"
+    },
+    "sale-dolce-peperoncino": {
+      "name": "Sale dolce di Cervia ai peperoncini di Calabria",
+      "desc": "Sale marino delicato con peperoncino calabrese.",
+      "format": "busta da 200 g"
+    },
+    "nduja-200": {
+      "name": "'Nduja",
+      "desc": "Salume piccante spalmabile, sottovuoto.",
+      "format": "sottovuoto da 200 g"
+    },
+    "pomodorini-latta-400": {
+      "name": "Pomodorini in latta",
+      "desc": "Pomodorini interi per sughi veloci.",
+      "format": "latta da 400 g"
+    },
+    "fileja-500": {
+      "name": "Fileja calabresi",
+      "desc": "Pasta arrotolata a mano attorno al ferretto.",
+      "format": "busta da 500 g"
+    },
+    "peperoncino-macinato": {
+      "name": "Peperoncino calabrese macinato",
+      "desc": "Per dare carattere a sughi, legumi e pane.",
+      "format": "busta da 50 g"
+    },
+    "taralli-finocchietto": {
+      "name": "Taralli al finocchietto",
+      "desc": "Croccanti, per l'aperitivo e per il viaggio.",
+      "format": "busta da 250 g"
+    },
+    "liquirizia-pura": {
+      "name": "Liquirizia pura di Calabria",
+      "desc": "Pastiglie di liquirizia in lattina.",
+      "format": "lattina da 40 g"
+    },
+    "sapone-bergamotto": {
+      "name": "Sapone al bergamotto",
+      "desc": "Sapone solido con il profumo della costa di Reggio.",
+      "format": "saponetta da 100 g"
+    },
+    "tagliere-ulivo": {
+      "name": "Tagliere in legno d'ulivo",
+      "desc": "Fatto a mano: per servire salumi, formaggi e frese.",
+      "format": "30 cm circa"
+    },
+    "tote-upakk": {
+      "name": "Borsa uPakk",
+      "desc": "Borsa di tela con una scritta in calabrese.",
+      "format": "tela di cotone"
+    },
+    "frese-pomodorini-origano": {
+      "name": "Frese integrali all'olio, pomodorini e origano",
+      "desc": "Il pranzo d'estate calabrese: frese bagnate, condite con olio bio, sale ai peperoncini e origano della Sila.",
+      "procure": [
+        "pomodorini freschi"
+      ]
+    },
+    "fileja-nduja": {
+      "name": "Fileja alla 'nduja",
+      "desc": "Pasta fatta a mano con sugo di pomodorini e 'nduja: piccante, pronta in mezz'ora.",
+      "procure": [
+        "1 cipolla",
+        "pecorino da grattugiare"
+      ]
+    },
+    "aperitivo-nduja-taralli": {
+      "name": "Aperitivo calabrese con 'nduja e taralli",
+      "desc": "Frese spezzate e spalmate di 'nduja, taralli al finocchietto: un tavolo per sei amici.",
+      "procure": [
+        "qualcosa da bere"
+      ]
     }
   }
 }

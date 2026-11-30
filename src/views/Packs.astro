@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PackCard from '../components/PackCard.astro';
 import { packs, shipTo } from '../site';
-import { type Lang, dict, fmt, alternates, countryName, listIn } from '../i18n/config';
+import { type Lang, dict, fmt, href, alternates, countryName, listIn } from '../i18n/config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = dict(lang).packs;
@@ -13,6 +13,7 @@ const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
     <p class="up-eyebrow">{t.eyebrow}</p>
     <h1>{t.h1}</h1>
     <p class="lead">{t.lead}</p>
+    <p><a class="up-btn" href={href(lang, 'shop')}>{t.shopCta}</a></p>
     <ul class="grid-packs">{packs.map((p) => <li><PackCard pack={p} headingLevel="h2" lang={lang} /></li>)}</ul>
   </section>
 </Base>

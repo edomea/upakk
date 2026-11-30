@@ -1,0 +1,21 @@
+---
+// Illustrazione segnaposto per i prodotti dello shop, in base alla confezione (non il logo, non foto reali).
+// Sostituire con le foto autorizzate dei produttori quando arrivano. Decorativa: aria-hidden.
+interface Props { pack: string; cat?: string }
+const { pack, cat = '' } = Astro.props;
+const tone: Record<string, string> = { forno: 'var(--kraft)', spezie: 'var(--olive)', condimenti: 'var(--olive)', conserve: 'var(--peperoncino)', pasta: 'var(--kraft)', dolci: 'var(--ink)', casa: 'var(--mare)' };
+const c = tone[cat] ?? 'var(--kraft)';
+const shapes: Record<string, string> = {
+  busta: '<path d="M38 26h44l6 12v54a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V38z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M32 38h56" stroke="var(--ink)" stroke-width="3"/><rect x="44" y="52" width="32" height="26" rx="4" fill="C"/>',
+  lattina: '<rect x="40" y="30" width="40" height="66" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M50 30v-7h20v7" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="50" width="40" height="26" fill="C"/>',
+  latta: '<path d="M36 40c0-5 48-5 48 0v44c0 5-48 5-48 0z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><ellipse cx="60" cy="40" rx="24" ry="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><rect x="36" y="52" width="48" height="22" fill="C"/>',
+  sottovuoto: '<rect x="30" y="36" width="60" height="50" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><ellipse cx="60" cy="61" rx="20" ry="13" fill="C"/>',
+  carta: '<rect x="30" y="44" width="60" height="36" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M60 44v36M30 62h60" stroke="C" stroke-width="5"/>',
+  piegata: '<path d="M34 36h52v52H34z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M48 36v-6a12 12 0 0 1 24 0v6" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M34 66h52" stroke="C" stroke-width="6"/>'
+};
+const svg = (shapes[pack] ?? shapes.busta).replaceAll('"C"', `"${c}"`);
+---
+<svg class="shop-glyph" viewBox="0 0 120 120" aria-hidden="true" focusable="false" set:html={svg} />
+<style>
+  .shop-glyph { display: block; width: 100%; height: 100%; }
+</style>

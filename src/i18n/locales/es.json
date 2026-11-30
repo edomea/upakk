@@ -278,7 +278,8 @@
       "pickup": "Puntos de recogida",
       "how": "Cómo funciona",
       "blog": "Recetas e historias",
-      "campaigns": "Campañas"
+      "campaigns": "Campañas",
+      "shop": "Tienda"
     },
     "whatsappOrder": "Pide por WhatsApp",
     "language": "Idioma",
@@ -288,7 +289,8 @@
       "shipping": "Envío y recogida",
       "terms": "Condiciones de venta",
       "privacy": "Privacidad y cookies",
-      "cookieReopen": "Volver a abrir el aviso de cookies"
+      "cookieReopen": "Volver a abrir el aviso de cookies",
+      "shop": "Arma tu uPakk"
     },
     "machineNote": "Traducido automáticamente del italiano, en revisión.",
     "cookie": {
@@ -409,7 +411,8 @@
     "description": "Cuatro paquetes a precio fijo con envío incluido a {countries}: recetas de la semana, aperitivos, comida del domingo y despensa.",
     "eyebrow": "Paquetes listos",
     "h1": "Los paquetes",
-    "lead": "Cada paquete tiene un precio fijo, envío incluido. Pronto también podrás montar el tuyo, eligiendo los productos uno a uno."
+    "lead": "Cada paquete tiene un precio fijo, envío incluido.",
+    "shopCta": "¿Quieres elegir tú? Arma tu uPakk en la tienda"
   },
   "how": {
     "title": "Cómo funciona el envío de uPakk | Puntos de recogida InPost",
@@ -682,6 +685,185 @@
       "locker": "Locker InPost (24/7)",
       "shop": "Tienda InPost Point",
       "open247": "Abierto las 24 horas"
+    }
+  },
+  "shop": {
+    "title": "Tienda uPakk | Arma tu paquete de Calabria",
+    "description": "Elige recetas INT'UPAKK y productos calabreses uno a uno: los ponemos en el mismo uPakk y lo enviamos a {countries} con recogida InPost.",
+    "eyebrow": "Tienda",
+    "h1": "Arma tu uPakk",
+    "lead": "uPakk es el paquete que te enviamos. Dentro pones lo que quieras: recetas INT'UPAKK con los ingredientes ya elegidos, productos sueltos o ambos a la vez.",
+    "steps": [
+      "Elige recetas y productos",
+      "Mira el espacio del paquete",
+      "Recógelo en InPost"
+    ],
+    "filterLabel": "Filtrar el catálogo",
+    "filterAll": "Todo",
+    "recipesTitle": "Recetas INT'UPAKK",
+    "recipesLead": "Cada receta mete en el paquete los productos necesarios, en las cantidades justas. Los ingredientes frescos se indican aparte.",
+    "productsTitle": "Productos sueltos",
+    "productsLead": "Añádelos a una receta o compra solo estos: el paquete los mantiene juntos.",
+    "readyTitle": "Paquetes listos",
+    "readyLead": "Composiciones pensadas por nosotros, a precio fijo con envío incluido.",
+    "recipeBadge": "Receta",
+    "serves": "para {n} personas",
+    "minutes": "{n} min",
+    "included": "En el paquete",
+    "procure": "Lo pones tú",
+    "add": "Añadir al paquete",
+    "less": "Quitar uno: {name}",
+    "more": "Añadir uno: {name}",
+    "qty": "Cantidad en el paquete: {name}",
+    "remove": "Quitar",
+    "provisional": "Precios, medidas y envío provisionales: todavía estamos seleccionando productores.",
+    "imgNote": "Las fotos llegarán con los productores: por ahora ves una ilustración.",
+    "cats": {
+      "forno": "Horno",
+      "spezie": "Especias y sal",
+      "condimenti": "Aceite y condimentos",
+      "conserve": "Conservas",
+      "pasta": "Pasta",
+      "dolci": "Dulces",
+      "casa": "Casa y artesanía"
+    },
+    "cart": {
+      "title": "Tu uPakk",
+      "empty": "El paquete está vacío. Añade una receta o un producto: el paquete se adapta a lo que elijas.",
+      "open": "Tu uPakk",
+      "close": "Cerrar",
+      "single": "Producto suelto",
+      "shipTo": "Enviar a",
+      "box": "Paquete aconsejado: {box}",
+      "boxNone": "No cabe en un solo paquete",
+      "residual": "Espacio libre estimado: {l} L",
+      "weight": "Peso estimado: {kg} kg",
+      "subtotal": "Artículos",
+      "shipping": "Envío InPost",
+      "total": "Total",
+      "estimate": "El espacio es una estimación: antes del pago verificamos contenido, precios y medidas.",
+      "checkout": "Recogida y pago",
+      "contents": "Qué va en el paquete, artículo por artículo",
+      "fromRecipes": "de: {list}",
+      "waOrder": "Pide este paquete por WhatsApp",
+      "waText": "¡Hola {brand}! Quiero este uPakk: {items}",
+      "meter": {
+        "label": "Espacio en el paquete XL",
+        "ok": "Aún hay espacio: sigue añadiendo.",
+        "warn": "Casi lleno: queda poco espacio.",
+        "over": "Demasiado lleno: quita algo para confirmar.",
+        "value": "{f}% del espacio"
+      },
+      "reasons": {
+        "empty": "Añade al menos una receta o un producto.",
+        "volume": "No queda espacio: quita unos {l} L de productos.",
+        "weight": "Demasiado pesado: quita unos {kg} kg.",
+        "dimension": "«{name}» no cabe en ningún paquete.",
+        "unavailable": "«{name}» ya no está disponible: quítalo.",
+        "unconfirmed": "«{name}» aún no está a la venta.",
+        "unconfirmed_rules": "La tienda a medida abre pronto.",
+        "country": "Aún no enviamos a este país."
+      }
+    },
+    "checkout": {
+      "title": "Recogida y pago",
+      "summary": "Tu uPakk {box}: {n} artículos",
+      "countryNote": "El precio del envío depende del país del punto de recogida que elijas.",
+      "verifying": "Verificando el paquete…",
+      "verified": "Paquete verificado: contenido y precio confirmados por nuestro sistema.",
+      "offline": "No podemos verificar ahora: lo haremos al pagar.",
+      "changed": "El precio verificado difiere de la estimación: revisa el total antes de pagar.",
+      "back": "← Volver al paquete"
+    },
+    "recipeLine": "Receta INT'UPAKK"
+  },
+  "shopItems": {
+    "frese-integrali": {
+      "name": "Frese integrales",
+      "desc": "Pan bizcochado integral, para mojar y aliñar.",
+      "format": "bolsa de 500 g"
+    },
+    "origano-sila": {
+      "name": "Orégano de la Sila",
+      "desc": "Recogido en la montaña y secado en ramilletes.",
+      "format": "bolsa de 30 g"
+    },
+    "olio-evo-bio-500": {
+      "name": "Aceite de oliva virgen extra ecológico",
+      "desc": "Aceite de Calabria en lata: viaja sin riesgo de rotura.",
+      "format": "lata de 500 ml"
+    },
+    "sale-dolce-peperoncino": {
+      "name": "Sal dulce de Cervia con guindillas de Calabria",
+      "desc": "Sal marina suave con guindilla calabresa.",
+      "format": "bolsa de 200 g"
+    },
+    "nduja-200": {
+      "name": "'Nduja",
+      "desc": "Embutido picante para untar, al vacío.",
+      "format": "envase al vacío de 200 g"
+    },
+    "pomodorini-latta-400": {
+      "name": "Tomates cherry en lata",
+      "desc": "Tomates cherry enteros para salsas rápidas.",
+      "format": "lata de 400 g"
+    },
+    "fileja-500": {
+      "name": "Fileja calabreses",
+      "desc": "Pasta enrollada a mano en una varilla.",
+      "format": "bolsa de 500 g"
+    },
+    "peperoncino-macinato": {
+      "name": "Guindilla calabresa molida",
+      "desc": "Da carácter a salsas, legumbres y pan.",
+      "format": "bolsa de 50 g"
+    },
+    "taralli-finocchietto": {
+      "name": "Taralli al hinojo",
+      "desc": "Crujientes, para el aperitivo y el viaje.",
+      "format": "bolsa de 250 g"
+    },
+    "liquirizia-pura": {
+      "name": "Regaliz puro de Calabria",
+      "desc": "Pastillas de regaliz en lata.",
+      "format": "lata de 40 g"
+    },
+    "sapone-bergamotto": {
+      "name": "Jabón de bergamota",
+      "desc": "Jabón sólido con el aroma de la costa de Reggio.",
+      "format": "pastilla de 100 g"
+    },
+    "tagliere-ulivo": {
+      "name": "Tabla de madera de olivo",
+      "desc": "Hecha a mano: para servir embutidos, quesos y frese.",
+      "format": "unos 30 cm"
+    },
+    "tote-upakk": {
+      "name": "Bolsa uPakk",
+      "desc": "Bolsa de lona con una frase en calabrés.",
+      "format": "lona de algodón"
+    },
+    "frese-pomodorini-origano": {
+      "name": "Frese integrales con aceite, tomates cherry y orégano",
+      "desc": "El almuerzo de verano calabrés: frese mojadas, aliñadas con aceite ecológico, sal con guindilla y orégano de la Sila.",
+      "procure": [
+        "tomates cherry frescos"
+      ]
+    },
+    "fileja-nduja": {
+      "name": "Fileja con 'nduja",
+      "desc": "Pasta hecha a mano con salsa de tomate cherry y 'nduja: picante, lista en media hora.",
+      "procure": [
+        "1 cebolla",
+        "pecorino para rallar"
+      ]
+    },
+    "aperitivo-nduja-taralli": {
+      "name": "Aperitivo calabrés con 'nduja y taralli",
+      "desc": "Frese troceadas untadas con 'nduja y taralli al hinojo: una mesa para seis amigos.",
+      "procure": [
+        "algo de beber"
+      ]
     }
   }
 }

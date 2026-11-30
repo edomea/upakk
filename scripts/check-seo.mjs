@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs';
 const prod = process.env.PUBLIC_DEPLOY_ENV === 'production';
 const pages = ['index.html', 'pacchi/index.html', 'pacchi/settimana-calabrese/index.html', 'come-funziona/index.html', 'privacy/index.html',
   'en/index.html', 'en/packs/settimana-calabrese/index.html', 'pl/paczki/settimana-calabrese/index.html', 'pl/jak-to-dziala/index.html',
-  'punti-di-ritiro/index.html', 'pl/punkty-odbioru/index.html', 'en/pickup-points/index.html'];
+  'punti-di-ritiro/index.html', 'pl/punkty-odbioru/index.html', 'en/pickup-points/index.html',
+  'shop/index.html', 'en/shop/index.html', 'pl/sklep/index.html'];
 for (const page of pages) {
   const html = await readFile('dist/' + page, 'utf8');
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, page + ' h1');
@@ -31,6 +32,12 @@ assert.ok(pack.includes('action="/backend/shop/api.php?action=create"'), 'checko
 // Punti di ritiro: link in home e mappa collegata all'API dei PUDO
 assert.ok((await readFile('dist/index.html', 'utf8')).includes('href="/punti-di-ritiro/"'), 'link punti di ritiro in home');
 assert.ok((await readFile('dist/punti-di-ritiro/index.html', 'utf8')).includes('data-pickup-map'), 'mappa punti di ritiro');
+// Shop su misura: ordine dal carrello, lingua al backend, catalogo strutturato, link nel menu
+const shopHtml = await readFile('dist/shop/index.html', 'utf8');
+assert.ok(shopHtml.includes('action="/backend/shop/api.php?action=cart"'), 'shop: modulo ordine carrello');
+assert.ok(shopHtml.includes('"@type":"ItemList"') && shopHtml.includes('id="shop-data"'), 'shop: ItemList e dati');
+assert.ok((await readFile('dist/pl/sklep/index.html', 'utf8')).includes('name="lang" value="pl"'), 'shop: lingua checkout');
+assert.ok((await readFile('dist/index.html', 'utf8')).includes('href="/shop/"'), 'shop: link nel menu');
 const robots = await readFile('dist/robots.txt', 'utf8');
 assert.match(robots, prod ? /Disallow: \/backend\// : /Disallow: \/\n/);
 const sitemap = await readFile('dist/sitemap.xml', 'utf8');
