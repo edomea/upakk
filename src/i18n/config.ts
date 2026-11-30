@@ -7,7 +7,8 @@ import fr from './locales/fr.json';
 import pl from './locales/pl.json';
 
 export type Lang = 'it' | 'en' | 'es' | 'fr' | 'pl';
-export const LANGS = Object.keys(locales.locales) as Lang[];
+/** Lingue pubblicate (enabled in locales.json). Le altre restano nei dizionari ma non generano pagine. */
+export const LANGS = (Object.keys(locales.locales) as Lang[]).filter((l) => (locales.locales as Record<string, { enabled?: boolean }>)[l].enabled !== false);
 export const DEFAULT_LANG = locales.default as Lang;
 export const localeInfo = locales.locales as Record<Lang, { label: string; paypal: string; intl: string; thanks: string; cancelled: string }>;
 

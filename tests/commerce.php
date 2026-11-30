@@ -62,4 +62,5 @@ check(commercePickupId($v['locker'])==='KRA01APP'&&commercePickupId('WAW01M Mars
 foreach([['pudo_cc'=>'IT','country'=>'PL'],['pudo_cc'=>'FR'],['pudo_id'=>'<x>'],['pudo_id'=>['a']],['pudo_cc'=>'pl']] as $b){$t=false;try{commerceValidateCheckout($b+$pc,['ship_to'=>['IT','PL']]);}catch(InvalidArgumentException){$t=true;}check($t,'pudo invalid '.json_encode($b));}
 check(commerceValidateCheckout(['pudo_name'=>'<b>x</b>']+$pc,['ship_to'=>['PL']])['locker']==='KRA01APP | Rynek 1, 31-001 Kraków','pudo name markup dropped');
 check(commercePickupKnown([['KRA01APP','x'],['WAW02M','y']],'WAW02M')&&!commercePickupKnown([['KRA01APP']],'NOPE'),'pudo known');
+check(commerceLocale('es')['code']==='it'&&commerceLocale('fr')['code']==='it'&&commerceLocale('en')['code']==='en','lingue nascoste: esito ordine in italiano');
 echo "Commerce catalog, checkout and PayPal client checks passed\n";
