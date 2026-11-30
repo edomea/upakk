@@ -10,7 +10,7 @@ check(count($c['recipes'])>=1&&count($c['products'])>=4,'catalogo shop');
 $fx=json_decode((string)file_get_contents(__DIR__.'/fixtures/shop-quotes.json'),true,32,JSON_THROW_ON_ERROR);
 foreach($fx as $k){
  $lines=shopParseCart(json_encode($k['lines']),$c);
- $got=shopQuote($c,$lines,$k['cc'],$k['env']);
+ $got=shopQuote($c,$lines,$k['cc'],$k['env'],$k['stock']??null);
  check(json_encode($got)===json_encode($k['expect']),'parità JS/PHP: '.$k['name']);
 }
 // Il browser non può imporre prezzi, misure o righe anomale

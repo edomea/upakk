@@ -23,8 +23,8 @@ const fitsDims = (size, inner) => {
   return s[0] <= inner[0] && s[1] <= inner[1] && s[2] <= inner[2];
 };
 
-/** @param {object} c shop.json @param {{type:'recipe'|'product', id:string, qty:number}[]} lines */
-export function quote(c, lines, cc, env = 'staging') {
+/** @param {object} c shop.json @param {{type:'recipe'|'product', id:string, qty:number}[]} lines @param {Record<string,number>|null} stock pezzi vendibili per SKU */
+export function quote(c, lines, cc, env = 'staging', stock = null) {
   const products = Object.fromEntries(c.products.map((p) => [p.id, p]));
   const recipes = Object.fromEntries(c.recipes.map((r) => [r.id, r]));
   const reasons = []; const outLines = []; const skus = new Map(); let subtotal = 0; let confirmed = true;
@@ -42,6 +42,11 @@ export function quote(c, lines, cc, env = 'staging') {
       s.qty += b.qty * l.qty;
       s.from.push({ type: l.type, id: l.id, qty: b.qty * l.qty });
     }
+  }
+  if (stock) for (const s of skus.values()) {
+    if ((products[s.sku].stock_mode ?? 'free') !== 'lots') continue;
+    const have = stock[s.sku] ?? 0;
+    if (s.qty > have) reasons.push({ code: 'stock', id: s.sku, available: have });
   }
   let volume = 0; let weight = 0;
   for (const s of skus.values()) { volume += itemMl(products[s.sku], c) * s.qty; weight += products[s.sku].gross_g * s.qty; }
@@ -76,6 +81,7 @@ export function quote(c, lines, cc, env = 'staging') {
     fill_pct: big.usable_ml > 0 ? Math.round((volume * 100) / big.usable_ml) : 0,
     gross_g: weight,
     box,
+    shops_only: [...skus.values()].some((s) => !!products[s.sku].heat_sensitive),
     subtotal_cents: subtotal,
     shipping_cents: shipping ?? 0,
     total_cents: subtotal + (shipping ?? 0),

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 // API pubblica dello shop UPAKK: crea ordine (pacco pronto o UPAKK su misura) → PayPal → ritorno/cattura → webhook.
 // quote: preventivo JSON del carrello su misura (autorità su prezzi e capienza); cart: ordine dal carrello su misura.
+// catalog: catalogo pubblico dall'anagrafica (con disponibilità); img: foto dei prodotti dell'anagrafica.
 ini_set('display_errors', '0');
 header('Cache-Control: no-store, private');
 header('X-Robots-Tag: noindex, nofollow');
@@ -21,13 +22,21 @@ function shopFail(int $code, string $text): never { http_response_code($code); h
 function shopLog(string $what, Throwable $e): void { error_log('UPAKK shop '.$what.': '.get_class($e).' '.preg_replace('/[^A-Za-z0-9 _.\/-]/', '', substr($e->getMessage(), 0, 120))); }
 function shopJson(int $code, array $data): never { http_response_code($code); header('Content-Type: application/json; charset=UTF-8'); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n"; exit; }
 /** Il punto scelto sulla mappa deve esistere tra quelli sincronizzati (se i dati del paese sono disponibili). */
-function shopCheckPickup(string $env, array $checkout): void {
+function shopCheckPickup(string $env, array $checkout, bool $shopsOnly = false): void {
  if ($checkout['pudo_id'] === null) return;
  require_once __DIR__.'/../pudo/pudo-core.php';
  $points = pudoLoad($env, $checkout['country']);
  if ($points === null) return;
- $rows = pudoSeasonFilter($points['p'], pudoLockersBlocked(pudoSeasonLoad($env), $checkout['country']));
- if (!commercePickupKnown($rows, $checkout['pudo_id'])) shopFail(400, 'Il punto di ritiro scelto non è disponibile in questo periodo: scegline un altro.');
+ // Locker esclusi con il blocco estivo, o sempre se il pacco contiene prodotti che temono il caldo.
+ $rows = pudoSeasonFilter($points['p'], $shopsOnly || pudoLockersBlocked(pudoSeasonLoad($env), $checkout['country']));
+ if (!commercePickupKnown($rows, $checkout['pudo_id'])) shopFail(400, $shopsOnly ? 'Il tuo pacco contiene prodotti che temono il caldo: scegli un negozio InPost, non un locker.' : 'Il punto di ritiro scelto non è disponibile in questo periodo: scegline un altro.');
+}
+/** Giacenza vendibile dall'anagrafica (solo se lo shop usa il catalogo pubblicato). */
+function shopStock(PDO $pdo, array $shop): ?array {
+ if (($shop['source'] ?? '') !== 'anagrafica') return null;
+ require_once __DIR__.'/../catalog/catalog-core.php';
+ catalogSchema($pdo);
+ return catalogStockMap($pdo);
 }
 
 try {
@@ -54,6 +63,36 @@ try {
   shopRedirect($approve);
  }
 
+ if ($action === 'catalog' && $method === 'GET') {
+  // Catalogo pubblico: solo se pubblicato dall'anagrafica; i segnaposto del repository sono già nella pagina statica.
+  $c = $rt['shop'];
+  if (($c['source'] ?? '') !== 'anagrafica') shopJson(200, ['source' => 'repo']);
+  $stock = shopStock($pdo, $c);
+  $c['stock'] = array_map(fn($n) => min(99, (int)$n), array_intersect_key($stock ?? [], array_flip(array_column($c['products'], 'id'))));
+  if ($env === 'production') {
+   $c['products'] = array_values(array_filter($c['products'], fn($p) => $p['price_confirmed']));
+   $ids = array_flip(array_column($c['products'], 'id'));
+   $c['recipes'] = array_values(array_filter($c['recipes'], fn($r) => $r['price_confirmed'] && !array_diff_key(array_flip(array_column($r['bom'], 'sku')), $ids)));
+  }
+  unset($c['_note']);
+  header('Cache-Control: public, max-age=60');
+  shopJson(200, $c);
+ }
+
+ if ($action === 'img' && $method === 'GET') {
+  require_once __DIR__.'/../catalog/catalog-core.php';
+  $f = is_string($_GET['f'] ?? null) ? $_GET['f'] : '';
+  $path = $rt['dir'].'/catalog/media/'.$f;
+  if (!catalogImageValidName($f) || !is_file($path)) shopFail(404, 'Not found');
+  $type = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($f, PATHINFO_EXTENSION)];
+  header('Content-Type: '.$type);
+  header('Content-Length: '.filesize($path));
+  header('Cache-Control: public, max-age=31536000, immutable');
+  header_remove('X-Robots-Tag');
+  readfile($path);
+  exit;
+ }
+
  if ($action === 'quote' && $method === 'POST') {
   if (!shopSameOrigin($_SERVER, $host)) shopJson(403, ['error' => 'origin']);
   try { shopRateLimit($rt['dir'], (string)($_SERVER['REMOTE_ADDR'] ?? ''), 120, 3000, 'quote'); }
@@ -64,7 +103,7 @@ try {
   if ($cc === null) shopJson(400, ['error' => 'country']);
   try { $lines = shopParseCart($in['cart'] ?? null, $rt['shop']); }
   catch (InvalidArgumentException) { shopJson(400, ['error' => 'cart']); }
-  shopJson(200, shopQuote($rt['shop'], $lines, $cc, $env));
+  shopJson(200, shopQuote($rt['shop'], $lines, $cc, $env, shopStock($pdo, $rt['shop'])));
  }
 
  if ($action === 'cart' && $method === 'POST') {
@@ -78,9 +117,9 @@ try {
    shopFail(400, 'Controlla i dati del modulo: pacco, punto di ritiro, cellulare e accettazione delle condizioni sono obbligatori.');
   }
   // Rivalidazione server prima del pagamento: composizione, prezzi e capienza dal catalogo, paese dal punto di ritiro.
-  $sq = shopQuote($rt['shop'], $lines, $checkout['country'], $env);
+  $sq = shopQuote($rt['shop'], $lines, $checkout['country'], $env, shopStock($pdo, $rt['shop']));
   if (!$sq['ok']) shopFail(409, 'Il tuo UPAKK non si può confermare così com\'è (spazio, peso o disponibilità): torna allo shop e correggilo.');
-  shopCheckPickup($env, $checkout);
+  shopCheckPickup($env, $checkout, $sq['shops_only']);
   $loc = commerceLocale($_POST['lang'] ?? null);
   $quote = ['id' => 'upakk-'.$sq['box'], 'name' => shopOrderLabel($sq), 'amount_cents' => $sq['total_cents'], 'currency' => $rt['shop']['currency']];
   $orderId = commerceCreateOrder($pdo, $quote, $checkout, $env, $rt['key']);
