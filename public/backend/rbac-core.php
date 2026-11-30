@@ -25,7 +25,7 @@ function roleCatalog():array{return [
 function roleAllows(string $role,string $permission):bool{return in_array($permission,roleCatalog()[$role][1]??[],true);}
 function backendSectionPermission(string $section):?string{return [
  'home'=>'dashboard.view','profile'=>'profile.self','users'=>'users.directory','smtp'=>'smtp.manage','backup'=>'backup.manage','plugins'=>'plugins.manage','staging'=>'staging.manage','updates'=>'updates.manage','security'=>'security.manage','settings'=>'settings.technical',
- 'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','ai'=>'ai.manage','commerce'=>'commerce.manage'
+ 'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','ai'=>'ai.manage','commerce'=>'commerce.manage','logistics'=>'logistics.manage'
  ][$section]??null;}
 function backendActionPermission(string $action):?string{return [
  'plugin_prepare'=>'plugins.manage','plugin_install'=>'plugins.manage','plugin_remove'=>'plugins.manage','logout'=>'profile.self','invite_save'=>'users.operational.provision','invite_send'=>'users.operational.provision','invite_save_send'=>'users.operational.provision','invite_revoke'=>'users.operational.provision','operational_provision'=>'users.operational.provision','admin_profile_save'=>'users.technical.manage','change_password'=>'profile.self','change_email'=>'profile.self','mfa_begin'=>'profile.self','mfa_finish'=>'profile.self','mfa_cancel'=>'profile.self','smtp_save'=>'smtp.manage','smtp_test'=>'smtp.manage','revoke_others'=>'security.manage'
