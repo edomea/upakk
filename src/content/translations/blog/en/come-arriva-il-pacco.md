@@ -2,7 +2,7 @@
 kind: "blog"
 lang: "en"
 source: "come-arriva-il-pacco"
-source_hash: "baf52edb4b2dc3c9284f660229bcdccb6958e5075cdc145f66dbb1b45f1d00c3"
+source_hash: "302d9ad2b5f71800fa6fd3d7674e5579bc0e7a36cb11054629dcb2cbd0e1c55f"
 machine: true
 reviewed: false
 title: "How your box travels from Cirò Marina"
@@ -15,7 +15,7 @@ We pack every box in our shop in Cirò Marina, which is also an affiliated InPos
 
 1. Once we receive your order, we put the box together with our producers' products.
 2. We hand it over to InPost.
-3. You get a message with the pickup code when the box is at the point you chose: an InPost Point shop or, in Poland, a Paczkomat locker too.
+3. You get a message with the pickup code when the box is at the point you chose: an InPost Point shop or an InPost locker.
 
 ## Before publication
 

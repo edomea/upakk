@@ -60,12 +60,14 @@
       "pack.delivery.dialog": "fca3edfc7a09",
       "pack.delivery.close": "2b2cd4587c1d",
       "pack.delivery.pop": "a3ce170da6d3",
-      "pack.delivery.parcel_locker": "1b11906ab4c5",
       "pack.delivery.pointsLine": "d1d11f3df6ab",
       "pack.delivery.eta": "c39096a9a583",
       "pack.delivery.etaUnknown": "07a57fc31788",
       "pack.delivery.noscript": "1f2ce75027a4",
       "pack.delivery.confirm": "63e6da053a02",
+      "pack.delivery.locker": "5e4488f97f55",
+      "pack.delivery.paczkomat": "1b11906ab4c5",
+      "pack.delivery.seasonal": "cba7526350da",
       "home.title": "f10ad86fa7ca",
       "home.description": "57840ae5927f",
       "home.payoff": "78df35134e47",
@@ -86,7 +88,7 @@
       "home.steps.0.h": "d48c1cd341cd",
       "home.steps.0.p": "8a123cf89c4f",
       "home.steps.1.h": "fc851bf7347f",
-      "home.steps.1.p": "6823bae2b4d9",
+      "home.steps.1.p": "1a702388051a",
       "home.steps.2.h": "7a31800ca382",
       "home.steps.2.p": "2f59558cae46",
       "home.howLink": "9e2b06823268",
@@ -116,7 +118,7 @@
       "how.title": "ab632b78bc38",
       "how.description": "ff9a567c2cdf",
       "how.h1": "fbfec67ba402",
-      "how.lead": "ae73143c9ee0",
+      "how.lead": "35c7ae083431",
       "how.sections.0.h": "2f6656eaf629",
       "how.sections.0.p": "67669b3b30ad",
       "how.sections.1.h": "5615484a1df9",
@@ -150,7 +152,7 @@
       "terms.sections.1.h": "09c135fcae4d",
       "terms.sections.1.p": "d9cdc71407f5",
       "terms.sections.2.h": "a841b1c83cfc",
-      "terms.sections.2.p": "30bf8456243a",
+      "terms.sections.2.p": "4b3f82ce6bff",
       "terms.sections.3.h": "1f876191128c",
       "terms.sections.3.p": "74a89e3858d4",
       "terms.sections.4.h": "30e821413c32",
@@ -203,7 +205,7 @@
       "pickup.title": "23b8a0a64267",
       "pickup.description": "ba0946e90f6e",
       "pickup.h1": "79a923c588c8",
-      "pickup.lead": "ff291b97d952",
+      "pickup.lead": "ad94956c5b30",
       "pickup.note": "56843905a60e",
       "pickup.howTitle": "13e950c2a64f",
       "pickup.steps.0.h": "f391b5f1af67",
@@ -211,7 +213,7 @@
       "pickup.steps.1.h": "9bbaddc9ea14",
       "pickup.steps.1.p": "24a3b98c0245",
       "pickup.steps.2.h": "a87df3d55f79",
-      "pickup.steps.2.p": "2d51b0cba982",
+      "pickup.steps.2.p": "3a7a9cdaaee3",
       "pickup.map.title": "9f50a1fe5b66",
       "pickup.map.search": "c68134e68ea4",
       "pickup.map.nearMe": "b837731be315",
@@ -239,7 +241,7 @@
       "pickup.map.filterAll": "fb84dec50814",
       "pickup.map.filterLockers": "8458179f71f0",
       "pickup.map.filterShops": "e82028038589",
-      "pickup.map.locker": "f79ce179d2e0",
+      "pickup.map.locker": "bccf13d52876",
       "pickup.map.shop": "30965056eb16",
       "pickup.map.open247": "4aea96548e9d",
       "catalog.settimana-calabrese.name": "142de55217d9",
@@ -331,12 +333,14 @@
       "dialog": "Où veux-tu retirer ton colis ?",
       "close": "Fermer",
       "pop": "commerce InPost Point",
-      "parcel_locker": "Paczkomat (locker 24 h/24)",
       "pointsLine": "retrait en {points}",
       "eta": "environ {days} jours ouvrés après l'expédition, plus la préparation du colis",
       "etaUnknown": "délais en cours de vérification, nous les indiquerons avant l'ouverture des ventes",
       "noscript": "JavaScript est nécessaire pour choisir le point sur la carte. Sinon, indique ici le pays et le code du point InPost.",
-      "confirm": "Retirer ici"
+      "confirm": "Retirer ici",
+      "locker": "locker InPost (24 h/24)",
+      "paczkomat": "Paczkomat (locker 24 h/24)",
+      "seasonal": "En été, à cause de la chaleur, les lockers en Italie peuvent ne pas être disponibles : pendant cette période, tu retires en commerce."
     }
   },
   "home": {
@@ -372,7 +376,7 @@
       },
       {
         "h": "Tu le retires près de chez toi",
-        "p": "Nous le préparons à Cirò Marina et il voyage avec InPost jusqu'au point de retrait choisi : un commerce InPost Point ou, en Pologne, aussi un Paczkomat."
+        "p": "Nous le préparons à Cirò Marina et il voyage avec InPost jusqu'au point de retrait choisi : un commerce InPost Point ou un locker InPost."
       },
       {
         "h": "Tu cuisines chez toi",
@@ -410,7 +414,7 @@
     "title": "Comment fonctionne la livraison uPakk | Points de retrait InPost",
     "description": "Nous expédions les colis uPakk de Cirò Marina vers les points de retrait InPost en {countries}. Commande, préparation, retrait et assistance.",
     "h1": "Comment ça marche",
-    "lead": "Nous expédions depuis Cirò Marina, en Calabre, avec InPost : tu retires ton colis dans un commerce InPost Point ou, en Pologne, aussi dans un Paczkomat.",
+    "lead": "Nous expédions depuis Cirò Marina, en Calabre, avec InPost : tu retires ton colis dans un commerce InPost Point ou dans un locker InPost (en Pologne : Paczkomat).",
     "sections": [
       {
         "h": "Pays desservis",
@@ -504,7 +508,7 @@
       {
         "h": "Livraison",
         "p": [
-          "Livraison au point de retrait InPost indiqué dans la commande (commerce InPost Point ou, en Pologne, Paczkomat). Le colis doit être retiré dans le délai indiqué dans le message d'InPost."
+          "Livraison au point de retrait InPost indiqué dans la commande (commerce InPost Point ou locker InPost). Le colis doit être retiré dans le délai indiqué dans le message d'InPost."
         ]
       },
       {
@@ -629,7 +633,7 @@
     "title": "Points de retrait InPost | uPakk",
     "description": "Trouve le commerce InPost le plus proche pour retirer ton colis uPakk en {countries}.",
     "h1": "Retire ton colis là où ça t’arrange",
-    "lead": "Nous expédions les colis uPakk dans les commerces InPost Point (marchands de journaux, bureaux de tabac et commerces de proximité) et, en Pologne, aussi dans les Paczkomat : les consignes InPost ouvertes 24 h/24. Recherche ton adresse pour trouver le point le plus proche.",
+    "lead": "Nous expédions les colis uPakk dans les commerces InPost Point (marchands de journaux, bureaux de tabac et commerces de quartier) et dans les lockers InPost, ouverts 24 h/24 (en Pologne on les appelle Paczkomat). En été, à cause de la chaleur, les lockers en Italie peuvent ne pas être disponibles. Cherche ton adresse et découvre le point le plus proche.",
     "note": "Enregistre ici ton point préféré : il sera présélectionné lors de ta prochaine commande.",
     "howTitle": "Comment fonctionne le retrait",
     "steps": [
@@ -643,7 +647,7 @@
       },
       {
         "h": "Retire ton colis",
-        "p": "Au commerce, présente le code aux heures d’ouverture ; au Paczkomat, saisis-le sur l’écran ou ouvre la case avec l’app InPost, à toute heure."
+        "p": "Au commerce, tu montres le code pendant les heures d'ouverture ; au locker, tu le saisis sur l'écran ou tu ouvres le casier avec l'appli InPost, à toute heure."
       }
     ],
     "map": {
@@ -674,7 +678,7 @@
       "filterAll": "Tous",
       "filterLockers": "Consignes 24/7",
       "filterShops": "Commerces",
-      "locker": "Paczkomat (consigne InPost)",
+      "locker": "Locker InPost (24 h/24)",
       "shop": "Commerce InPost Point",
       "open247": "Ouvert 24 h/24"
     }

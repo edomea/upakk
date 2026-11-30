@@ -2,7 +2,7 @@
 kind: "blog"
 lang: "pl"
 source: "come-arriva-il-pacco"
-source_hash: "baf52edb4b2dc3c9284f660229bcdccb6958e5075cdc145f66dbb1b45f1d00c3"
+source_hash: "302d9ad2b5f71800fa6fd3d7674e5579bc0e7a36cb11054629dcb2cbd0e1c55f"
 machine: true
 reviewed: false
 title: "Jak Twoja paczka dociera z Cirò Marina"
@@ -15,7 +15,7 @@ Każdą paczkę pakujemy w naszym sklepie w Cirò Marina, który jest też partn
 
 1. Po otrzymaniu zamówienia kompletujemy paczkę z produktami od producentów.
 2. Przekazujemy ją firmie InPost.
-3. Gdy paczka jest w wybranym punkcie, dostajesz wiadomość z kodem odbioru: w Paczkomacie lub PaczkoPunkcie (we Włoszech w sklepie InPost Point).
+3. Gdy paczka jest w wybranym punkcie, dostajesz wiadomość z kodem odbioru: w Paczkomacie lub PaczkoPunkcie (we Włoszech także w sklepie InPost Point).
 
 ## Przed publikacją
 

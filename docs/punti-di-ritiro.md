@@ -2,7 +2,7 @@
 
 Decisioni del titolare (29/11/2026):
 - si parte con **Italia e Polonia** (catalogo `ship_to`: IT, PL); gli altri paesi tornano quando ci saranno le convenzioni InPost;
-- **Italia: solo negozi InPost Point**; **Polonia: negozi (PaczkoPunkt) e locker (Paczkomat)**, perché in Polonia il locker è il canale preferito. I paesi con locker sono in `PUDO_LOCKER_COUNTRIES` (`backend/pudo/pudo-core.php`).
+- **Italia: negozi InPost Point e locker** (dal 30/11/2026, decisione Logistica approvata dal titolare) con **blocco estivo** dei locker; **Polonia: negozi (PaczkoPunkt) e locker (Paczkomat)**. I paesi con locker sono in `PUDO_LOCKER_COUNTRIES` (`backend/pudo/pudo-core.php`).
 
 ## Componenti
 
@@ -55,3 +55,12 @@ Secondo la guida InPost per il checkout internazionale (18/05/2026):
 - pulsante con il testo ufficiale InPost nella lingua del sito ("Selezionare un punto di ritiro", "Wybierz punkt odbioru", …) che apre `PickupMap` in una finestra: 100% dello schermo su mobile, 90% su desktop;
 - senza punto scelto il modulo non parte (messaggio e riapertura della mappa); senza JavaScript resta il ripiego paese + codice;
 - backend (`commerceValidateCheckout`): il paese è quello del punto (`pudo_cc`), il punto deve esistere tra quelli sincronizzati del paese (`commercePickupKnown`), nell'ordine si salva `CODICE | nome | indirizzo` cifrato; `commercePickupId()` restituisce il codice per il robot delle etichette.
+
+## Blocco estivo dei locker (30/11/2026)
+
+`backend/pudo/locker-season.php`, per paese (oggi solo `IT`, default in `PUDO_SEASON_DEFAULTS`):
+- **Segui le date** (default): locker nascosti dal **01/05** (incluso) al **01/10** (escluso), ogni anno, a mezzanotte ora di Roma. Funziona anche con un periodo a cavallo d'anno.
+- Forzature: **blocco sempre attivo** (solo negozi) / **blocco sempre spento**; restano finché non si torna su "segui le date".
+- Effetto: l'API dei punti toglie i locker da mappa, elenco e "più vicino"; il checkout rifiuta un locker scelto quando il blocco è attivo. Gli ordini già confermati non cambiano. Cache dei punti per i paesi stagionali: 10 minuti.
+- Dashboard operativa, sezioni **E-commerce** e **Logistica** (permessi `commerce.manage` o `logistics.manage`): stato attuale ("visibili / nascosti fino al …"), prossimo cambio, modalità e date. Ogni salvataggio va nel registro di sicurezza (`pudo_season_save`). File: `<privata>/pudo/locker-season.json` (0600).
+- Backlog (Logistica §3): prodotti `teme_caldo` → solo negozi tutto l'anno, con l'anagrafica prodotti.

@@ -11,8 +11,10 @@ $items = [
  ['name' => 'X1', 'type' => ['unknown'], 'status' => 'Operating', 'location' => ['latitude' => 50, 'longitude' => 19]],
  ['name' => 'bad id!', 'type' => ['pop'], 'location' => ['latitude' => 50, 'longitude' => 19]],
 ];
-$f = array_values(pudoFilterItems($items, 'IT'));
-$ok(count($f) === 2, 'Italia: solo negozi attivi, niente locker');
+$f = array_values(pudoFilterItems($items, 'ES'));
+$ok(count($f) === 2, 'paese senza locker: solo negozi attivi');
+$it = pudoFilterItems($items, 'IT');
+$ok(count($it) === 3 && $it['WAW02M'][9] === 'L' && $it['KRA01APP'][9] === 'P', 'Italia: negozi e locker (30/11/2026)');
 $ok($f[0][1] === 'Kiosk bRuch/b' && !str_contains(json_encode($f), '<'), 'pulizia testo');
 $ok($f[0][8][0] === '09:00-13:00,15:00-19:00' && $f[0][8][1] === '' && $f[0][8][2] === '09:00-19:00', 'orari');
 $ok($f[1][4] === 'Rynek 1', 'indirizzo di ripiego');

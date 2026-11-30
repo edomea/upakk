@@ -12,7 +12,7 @@ Prepariamo ogni pacco nel nostro negozio di Cirò Marina, che è anche punto di 
 
 1. Ricevuto l'ordine, componiamo il pacco con i prodotti dei produttori.
 2. Lo affidiamo a InPost.
-3. Ricevi un messaggio con il codice di ritiro quando il pacco è nel punto che hai scelto: un negozio InPost Point o, in Polonia, anche un Paczkomat.
+3. Ricevi un messaggio con il codice di ritiro quando il pacco è nel punto che hai scelto: un negozio InPost Point o un locker InPost.
 
 ## Prima della pubblicazione
 

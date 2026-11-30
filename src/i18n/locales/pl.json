@@ -60,12 +60,14 @@
       "pack.delivery.dialog": "fca3edfc7a09",
       "pack.delivery.close": "2b2cd4587c1d",
       "pack.delivery.pop": "a3ce170da6d3",
-      "pack.delivery.parcel_locker": "1b11906ab4c5",
       "pack.delivery.pointsLine": "d1d11f3df6ab",
       "pack.delivery.eta": "c39096a9a583",
       "pack.delivery.etaUnknown": "07a57fc31788",
       "pack.delivery.noscript": "1f2ce75027a4",
       "pack.delivery.confirm": "63e6da053a02",
+      "pack.delivery.locker": "5e4488f97f55",
+      "pack.delivery.paczkomat": "1b11906ab4c5",
+      "pack.delivery.seasonal": "cba7526350da",
       "home.title": "f10ad86fa7ca",
       "home.description": "57840ae5927f",
       "home.payoff": "78df35134e47",
@@ -86,7 +88,7 @@
       "home.steps.0.h": "d48c1cd341cd",
       "home.steps.0.p": "8a123cf89c4f",
       "home.steps.1.h": "fc851bf7347f",
-      "home.steps.1.p": "6823bae2b4d9",
+      "home.steps.1.p": "1a702388051a",
       "home.steps.2.h": "7a31800ca382",
       "home.steps.2.p": "2f59558cae46",
       "home.howLink": "9e2b06823268",
@@ -116,7 +118,7 @@
       "how.title": "ab632b78bc38",
       "how.description": "ff9a567c2cdf",
       "how.h1": "fbfec67ba402",
-      "how.lead": "ae73143c9ee0",
+      "how.lead": "35c7ae083431",
       "how.sections.0.h": "2f6656eaf629",
       "how.sections.0.p": "67669b3b30ad",
       "how.sections.1.h": "5615484a1df9",
@@ -150,7 +152,7 @@
       "terms.sections.1.h": "09c135fcae4d",
       "terms.sections.1.p": "d9cdc71407f5",
       "terms.sections.2.h": "a841b1c83cfc",
-      "terms.sections.2.p": "30bf8456243a",
+      "terms.sections.2.p": "4b3f82ce6bff",
       "terms.sections.3.h": "1f876191128c",
       "terms.sections.3.p": "74a89e3858d4",
       "terms.sections.4.h": "30e821413c32",
@@ -203,7 +205,7 @@
       "pickup.title": "23b8a0a64267",
       "pickup.description": "ba0946e90f6e",
       "pickup.h1": "79a923c588c8",
-      "pickup.lead": "ff291b97d952",
+      "pickup.lead": "ad94956c5b30",
       "pickup.note": "56843905a60e",
       "pickup.howTitle": "13e950c2a64f",
       "pickup.steps.0.h": "f391b5f1af67",
@@ -211,7 +213,7 @@
       "pickup.steps.1.h": "9bbaddc9ea14",
       "pickup.steps.1.p": "24a3b98c0245",
       "pickup.steps.2.h": "a87df3d55f79",
-      "pickup.steps.2.p": "2d51b0cba982",
+      "pickup.steps.2.p": "3a7a9cdaaee3",
       "pickup.map.title": "9f50a1fe5b66",
       "pickup.map.search": "c68134e68ea4",
       "pickup.map.nearMe": "b837731be315",
@@ -239,7 +241,7 @@
       "pickup.map.filterAll": "fb84dec50814",
       "pickup.map.filterLockers": "8458179f71f0",
       "pickup.map.filterShops": "e82028038589",
-      "pickup.map.locker": "f79ce179d2e0",
+      "pickup.map.locker": "bccf13d52876",
       "pickup.map.shop": "30965056eb16",
       "pickup.map.open247": "4aea96548e9d",
       "catalog.settimana-calabrese.name": "142de55217d9",
@@ -331,12 +333,14 @@
       "dialog": "Gdzie chcesz odebrać paczkę?",
       "close": "Zamknij",
       "pop": "PaczkoPunkt / sklep InPost Point",
-      "parcel_locker": "Paczkomat (24/7)",
       "pointsLine": "odbiór: {points}",
       "eta": "około {days} dni roboczych od nadania, plus czas pakowania",
       "etaUnknown": "czas dostawy w trakcie weryfikacji, podamy go przed rozpoczęciem sprzedaży",
       "noscript": "Do wyboru punktu na mapie potrzebny jest JavaScript. Możesz też wpisać tutaj kraj i kod punktu InPost.",
-      "confirm": "Odbieram tutaj"
+      "confirm": "Odbieram tutaj",
+      "locker": "Paczkomat (24/7)",
+      "paczkomat": "Paczkomat (24/7)",
+      "seasonal": "Latem, z powodu upału, Paczkomaty we Włoszech mogą być niedostępne: w tym okresie odbierzesz paczkę w sklepie."
     }
   },
   "home": {
@@ -372,7 +376,7 @@
       },
       {
         "h": "Odbierz ją blisko domu",
-        "p": "Pakujemy ją w Cirò Marina, a InPost dowozi ją do wybranego przez Ciebie punktu: Paczkomatu lub PaczkoPunktu (we Włoszech do sklepu InPost Point)."
+        "p": "Pakujemy ją w Cirò Marina, a InPost dowozi ją do wybranego przez Ciebie punktu: Paczkomatu lub PaczkoPunktu (we Włoszech także do sklepu InPost Point)."
       },
       {
         "h": "Gotuj w domu",
@@ -410,7 +414,7 @@
     "title": "Jak działa wysyłka uPakk | Paczkomaty i punkty InPost",
     "description": "Wysyłamy paczki uPakk z Cirò Marina do Paczkomatów i punktów odbioru InPost. Kraje dostawy: {countries}. Zamówienie, pakowanie, odbiór i pomoc.",
     "h1": "Jak to działa",
-    "lead": "Wysyłamy z Cirò Marina w Kalabrii przez InPost: paczkę odbierasz w Paczkomacie lub PaczkoPunkcie, a we Włoszech w sklepie InPost Point.",
+    "lead": "Wysyłamy z Cirò Marina w Kalabrii przez InPost: paczkę odbierasz w Paczkomacie lub PaczkoPunkcie, a we Włoszech w sklepie InPost Point lub w Paczkomacie.",
     "sections": [
       {
         "h": "Kraje dostawy",
@@ -504,7 +508,7 @@
       {
         "h": "Dostawa",
         "p": [
-          "Dostawa do punktu odbioru InPost wskazanego w zamówieniu (Paczkomat lub PaczkoPunkt, we Włoszech sklep InPost Point). Paczkę należy odebrać w terminie podanym w wiadomości od InPost."
+          "Dostawa do punktu odbioru InPost wskazanego w zamówieniu (Paczkomat lub PaczkoPunkt, we Włoszech sklep InPost Point lub Paczkomat). Paczkę należy odebrać w terminie podanym w wiadomości od InPost."
         ]
       },
       {
@@ -629,7 +633,7 @@
     "title": "Punkty odbioru InPost | uPakk",
     "description": "Znajdź najbliższy PaczkoPunkt InPost, w którym odbierzesz paczkę uPakk — {countries}.",
     "h1": "Odbierz paczkę tam, gdzie Ci wygodnie",
-    "lead": "Paczki uPakk wysyłamy do PaczkoPunktów InPost (kiosków, sklepów i punktów usługowych w Twojej okolicy) oraz do Paczkomatów InPost czynnych 24 godziny na dobę. Wpisz adres i sprawdź najbliższy punkt.",
+    "lead": "Paczki uPakk wysyłamy do PaczkoPunktów InPost (kiosków, sklepów i punktów usługowych w Twojej okolicy) oraz do Paczkomatów InPost czynnych 24 godziny na dobę, także we Włoszech. Latem, z powodu upału, Paczkomaty we Włoszech mogą być niedostępne. Wpisz adres i sprawdź najbliższy punkt.",
     "note": "Zapisz tutaj swój ulubiony punkt: przy następnym zamówieniu będzie już wybrany.",
     "howTitle": "Jak działa odbiór",
     "steps": [

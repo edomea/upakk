@@ -1,7 +1,24 @@
 {
-  "_note": "Consegna mostrata al checkout secondo la guida InPost (servizio, tipo di punto, tempi accanto al prezzo). eta_days = giorni lavorativi di trasporto; null = in verifica, non mostrare numeri. Fonte dei tempi: docs/punti-di-ritiro.md e handover logistica.",
+  "_note": "Consegna mostrata al checkout secondo la guida InPost (servizio, tipo di punto, tempi accanto al prezzo). eta_days = giorni lavorativi di trasporto; null = in verifica, non mostrare numeri. Fonte dei tempi: docs/punti-di-ritiro.md e handover logistica. points: pop = negozio, locker = locker InPost, paczkomat = locker in Polonia. seasonal = locker soggetti al blocco estivo (backend/pudo/locker-season.php).",
   "countries": {
-    "IT": { "service": "InPost", "points": ["pop"], "eta_days": null, "eta_source": null },
-    "PL": { "service": "InPost International", "points": ["pop", "parcel_locker"], "eta_days": 5, "eta_source": "InPost Easy, circa 5 giorni lavorativi (handover logistica 29/11/2026)" }
+    "IT": {
+      "service": "InPost",
+      "points": [
+        "pop",
+        "locker"
+      ],
+      "eta_days": null,
+      "eta_source": null,
+      "seasonal": true
+    },
+    "PL": {
+      "service": "InPost International",
+      "points": [
+        "pop",
+        "paczkomat"
+      ],
+      "eta_days": 5,
+      "eta_source": "InPost Easy, circa 5 giorni lavorativi (handover logistica 29/11/2026)"
+    }
   }
 }

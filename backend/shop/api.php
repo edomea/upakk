@@ -38,7 +38,10 @@ try {
   if ($checkout['pudo_id'] !== null) {
    require_once __DIR__.'/../pudo/pudo-core.php';
    $points = pudoLoad($env, $checkout['country']);
-   if ($points !== null && !commercePickupKnown($points['p'], $checkout['pudo_id'])) shopFail(400, 'Il punto di ritiro scelto non è più disponibile: scegline un altro.');
+   if ($points !== null) {
+    $rows = pudoSeasonFilter($points['p'], pudoLockersBlocked(pudoSeasonLoad($env), $checkout['country']));
+    if (!commercePickupKnown($rows, $checkout['pudo_id'])) shopFail(400, 'Il punto di ritiro scelto non è disponibile in questo periodo: scegline un altro.');
+   }
   }
   $loc = commerceLocale($_POST['lang'] ?? null);
   $orderId = commerceCreateOrder($pdo, $quote, $checkout, $env, $rt['key']);
