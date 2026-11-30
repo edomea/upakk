@@ -4,10 +4,11 @@ declare(strict_types=1);
 require_once __DIR__.'/../site-config.php';
 require_once __DIR__.'/commerce-core.php';
 require_once __DIR__.'/paypal-client.php';
+require_once __DIR__.'/shop-core.php';
 
 function shopValidPrivate(string $path, int $mode): bool { return !is_link($path) && realpath($path) === $path && (fileperms($path) & 0777) === $mode; }
 
-/** @return array{env:string,dir:string,pdo:PDO,key:string,paypal:array,catalog:array} */
+/** @return array{env:string,dir:string,pdo:PDO,key:string,paypal:array,catalog:array,shop:array} */
 function shopRuntime(string $env): array {
  umask(0077);
  $dir = webCorePrivateDir($env);
@@ -23,12 +24,14 @@ function shopRuntime(string $env): array {
  $key = webCoreDecodeKey($key);
  $pdo = webCorePdo($db);
  commerceSchema($pdo);
- return ['env' => $env, 'dir' => $dir, 'pdo' => $pdo, 'key' => $key, 'paypal' => $cfg['paypal'], 'catalog' => commerceCatalog()];
+ shopCartSchema($pdo);
+ return ['env' => $env, 'dir' => $dir, 'pdo' => $pdo, 'key' => $key, 'paypal' => $cfg['paypal'], 'catalog' => commerceCatalog(), 'shop' => shopCatalog()];
 }
 
-/** Limite tentativi: per IP (hash, mai in chiaro) e globale, finestra 10 minuti. */
-function shopRateLimit(string $dir, string $ip, int $perIp = 20, int $global = 300): void {
- $path = $dir.'/shop-rate.lock';
+/** Limite tentativi: per IP (hash, mai in chiaro) e globale, finestra 10 minuti. $bucket separa i contatori (es. preventivi). */
+function shopRateLimit(string $dir, string $ip, int $perIp = 20, int $global = 300, string $bucket = 'shop'): void {
+ if (!preg_match('/^[a-z]{2,16}$/D', $bucket)) throw new RuntimeException('rate bucket');
+ $path = $dir.'/'.$bucket.'-rate.lock';
  $f = fopen($path, 'c+');
  if (!$f || !flock($f, LOCK_EX)) throw new RuntimeException('rate');
  try {
