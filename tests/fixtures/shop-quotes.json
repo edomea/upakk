@@ -1,0 +1,637 @@
+[
+ {
+  "name": "vuoto",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [],
+  "expect": {
+   "ok": false,
+   "country": "IT",
+   "lines": [],
+   "skus": [],
+   "volume_ml": 0,
+   "usable_ml": 74592,
+   "residual_ml": 74592,
+   "fill_pct": 0,
+   "gross_g": 0,
+   "box": "regular",
+   "subtotal_cents": 0,
+   "shipping_cents": 590,
+   "total_cents": 590,
+   "confirmed": false,
+   "reasons": [
+    {
+     "code": "empty"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ricetta del titolare",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "recipe",
+    "id": "frese-pomodorini-origano",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": true,
+   "country": "IT",
+   "lines": [
+    {
+     "type": "recipe",
+     "id": "frese-pomodorini-origano",
+     "qty": 1,
+     "unit_cents": 1990,
+     "total_cents": 1990,
+     "bom_version": 1
+    }
+   ],
+   "skus": [
+    {
+     "sku": "frese-integrali",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "origano-sila",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "olio-evo-bio-500",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "sale-dolce-peperoncino",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "volume_ml": 7285,
+   "usable_ml": 74592,
+   "residual_ml": 67307,
+   "fill_pct": 10,
+   "gross_g": 1460,
+   "box": "medium",
+   "subtotal_cents": 1990,
+   "shipping_cents": 690,
+   "total_cents": 2680,
+   "confirmed": false,
+   "reasons": []
+  }
+ },
+ {
+  "name": "mix due ricette + singolo",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "recipe",
+    "id": "fileja-nduja",
+    "qty": 1
+   },
+   {
+    "type": "recipe",
+    "id": "aperitivo-nduja-taralli",
+    "qty": 1
+   },
+   {
+    "type": "product",
+    "id": "olio-evo-bio-500",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": true,
+   "country": "IT",
+   "lines": [
+    {
+     "type": "recipe",
+     "id": "fileja-nduja",
+     "qty": 1,
+     "unit_cents": 1690,
+     "total_cents": 1690,
+     "bom_version": 1
+    },
+    {
+     "type": "recipe",
+     "id": "aperitivo-nduja-taralli",
+     "qty": 1,
+     "unit_cents": 1790,
+     "total_cents": 1790,
+     "bom_version": 1
+    },
+    {
+     "type": "product",
+     "id": "olio-evo-bio-500",
+     "qty": 1,
+     "unit_cents": 990,
+     "total_cents": 990
+    }
+   ],
+   "skus": [
+    {
+     "sku": "fileja-500",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "nduja-200",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      },
+      {
+       "type": "recipe",
+       "id": "aperitivo-nduja-taralli",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "pomodorini-latta-400",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "peperoncino-macinato",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "taralli-finocchietto",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "aperitivo-nduja-taralli",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "frese-integrali",
+     "qty": 1,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "aperitivo-nduja-taralli",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "olio-evo-bio-500",
+     "qty": 1,
+     "from": [
+      {
+       "type": "product",
+       "id": "olio-evo-bio-500",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "volume_ml": 18789,
+   "usable_ml": 74592,
+   "residual_ml": 55803,
+   "fill_pct": 25,
+   "gross_g": 3710,
+   "box": "medium",
+   "subtotal_cents": 4470,
+   "shipping_cents": 690,
+   "total_cents": 5160,
+   "confirmed": false,
+   "reasons": []
+  }
+ },
+ {
+  "name": "solo singoli piccoli",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "product",
+    "id": "liquirizia-pura",
+    "qty": 2
+   },
+   {
+    "type": "product",
+    "id": "sapone-bergamotto",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": true,
+   "country": "IT",
+   "lines": [
+    {
+     "type": "product",
+     "id": "liquirizia-pura",
+     "qty": 2,
+     "unit_cents": 390,
+     "total_cents": 780
+    },
+    {
+     "type": "product",
+     "id": "sapone-bergamotto",
+     "qty": 1,
+     "unit_cents": 650,
+     "total_cents": 650
+    }
+   ],
+   "skus": [
+    {
+     "sku": "liquirizia-pura",
+     "qty": 2,
+     "from": [
+      {
+       "type": "product",
+       "id": "liquirizia-pura",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "sapone-bergamotto",
+     "qty": 1,
+     "from": [
+      {
+       "type": "product",
+       "id": "sapone-bergamotto",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "volume_ml": 385,
+   "usable_ml": 74592,
+   "residual_ml": 74207,
+   "fill_pct": 1,
+   "gross_g": 240,
+   "box": "regular",
+   "subtotal_cents": 1430,
+   "shipping_cents": 590,
+   "total_cents": 2020,
+   "confirmed": false,
+   "reasons": []
+  }
+ },
+ {
+  "name": "oltre la capienza",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "product",
+    "id": "taralli-finocchietto",
+    "qty": 12
+   },
+   {
+    "type": "product",
+    "id": "frese-integrali",
+    "qty": 12
+   }
+  ],
+  "expect": {
+   "ok": false,
+   "country": "IT",
+   "lines": [
+    {
+     "type": "product",
+     "id": "taralli-finocchietto",
+     "qty": 12,
+     "unit_cents": 350,
+     "total_cents": 4200
+    },
+    {
+     "type": "product",
+     "id": "frese-integrali",
+     "qty": 12,
+     "unit_cents": 450,
+     "total_cents": 5400
+    }
+   ],
+   "skus": [
+    {
+     "sku": "taralli-finocchietto",
+     "qty": 12,
+     "from": [
+      {
+       "type": "product",
+       "id": "taralli-finocchietto",
+       "qty": 12
+      }
+     ]
+    },
+    {
+     "sku": "frese-integrali",
+     "qty": 12,
+     "from": [
+      {
+       "type": "product",
+       "id": "frese-integrali",
+       "qty": 12
+      }
+     ]
+    }
+   ],
+   "volume_ml": 109116,
+   "usable_ml": 74592,
+   "residual_ml": -34524,
+   "fill_pct": 146,
+   "gross_g": 9960,
+   "box": null,
+   "subtotal_cents": 9600,
+   "shipping_cents": 790,
+   "total_cents": 10390,
+   "confirmed": false,
+   "reasons": [
+    {
+     "code": "volume",
+     "over_ml": 34524
+    }
+   ]
+  }
+ },
+ {
+  "name": "Polonia, XL più basso",
+  "cc": "PL",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "recipe",
+    "id": "frese-pomodorini-origano",
+    "qty": 2
+   },
+   {
+    "type": "product",
+    "id": "tagliere-ulivo",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": true,
+   "country": "PL",
+   "lines": [
+    {
+     "type": "recipe",
+     "id": "frese-pomodorini-origano",
+     "qty": 2,
+     "unit_cents": 1990,
+     "total_cents": 3980,
+     "bom_version": 1
+    },
+    {
+     "type": "product",
+     "id": "tagliere-ulivo",
+     "qty": 1,
+     "unit_cents": 2900,
+     "total_cents": 2900
+    }
+   ],
+   "skus": [
+    {
+     "sku": "frese-integrali",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "origano-sila",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "olio-evo-bio-500",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "sale-dolce-peperoncino",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "frese-pomodorini-origano",
+       "qty": 2
+      }
+     ]
+    },
+    {
+     "sku": "tagliere-ulivo",
+     "qty": 1,
+     "from": [
+      {
+       "type": "product",
+       "id": "tagliere-ulivo",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "volume_ml": 15470,
+   "usable_ml": 70862,
+   "residual_ml": 55392,
+   "fill_pct": 22,
+   "gross_g": 3370,
+   "box": "medium",
+   "subtotal_cents": 6880,
+   "shipping_cents": 1390,
+   "total_cents": 8270,
+   "confirmed": false,
+   "reasons": []
+  }
+ },
+ {
+  "name": "articolo sconosciuto",
+  "cc": "IT",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "product",
+    "id": "inesistente",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": false,
+   "country": "IT",
+   "lines": [],
+   "skus": [],
+   "volume_ml": 0,
+   "usable_ml": 74592,
+   "residual_ml": 74592,
+   "fill_pct": 0,
+   "gross_g": 0,
+   "box": "regular",
+   "subtotal_cents": 0,
+   "shipping_cents": 590,
+   "total_cents": 590,
+   "confirmed": false,
+   "reasons": [
+    {
+     "code": "unavailable",
+     "type": "product",
+     "id": "inesistente"
+    }
+   ]
+  }
+ },
+ {
+  "name": "produzione con prezzi provvisori",
+  "cc": "IT",
+  "env": "production",
+  "lines": [
+   {
+    "type": "recipe",
+    "id": "fileja-nduja",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": false,
+   "country": "IT",
+   "lines": [],
+   "skus": [],
+   "volume_ml": 0,
+   "usable_ml": 74592,
+   "residual_ml": 74592,
+   "fill_pct": 0,
+   "gross_g": 0,
+   "box": "regular",
+   "subtotal_cents": 0,
+   "shipping_cents": 590,
+   "total_cents": 590,
+   "confirmed": false,
+   "reasons": [
+    {
+     "code": "unconfirmed",
+     "type": "recipe",
+     "id": "fileja-nduja"
+    }
+   ]
+  }
+ },
+ {
+  "name": "paese non servito",
+  "cc": "FR",
+  "env": "staging",
+  "lines": [
+   {
+    "type": "product",
+    "id": "olio-evo-bio-500",
+    "qty": 1
+   }
+  ],
+  "expect": {
+   "ok": false,
+   "country": "FR",
+   "lines": [
+    {
+     "type": "product",
+     "id": "olio-evo-bio-500",
+     "qty": 1,
+     "unit_cents": 990,
+     "total_cents": 990
+    }
+   ],
+   "skus": [
+    {
+     "sku": "olio-evo-bio-500",
+     "qty": 1,
+     "from": [
+      {
+       "type": "product",
+       "id": "olio-evo-bio-500",
+       "qty": 1
+      }
+     ]
+    }
+   ],
+   "volume_ml": 836,
+   "usable_ml": 74592,
+   "residual_ml": 73756,
+   "fill_pct": 1,
+   "gross_g": 620,
+   "box": "regular",
+   "subtotal_cents": 990,
+   "shipping_cents": 0,
+   "total_cents": 990,
+   "confirmed": false,
+   "reasons": [
+    {
+     "code": "country",
+     "cc": "FR"
+    }
+   ]
+  }
+ }
+]

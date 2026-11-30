@@ -278,7 +278,8 @@
       "pickup": "Points de retrait",
       "how": "Comment ça marche",
       "blog": "Recettes et récits",
-      "campaigns": "Campagnes"
+      "campaigns": "Campagnes",
+      "shop": "Boutique"
     },
     "whatsappOrder": "Commander sur WhatsApp",
     "language": "Langue",
@@ -288,7 +289,8 @@
       "shipping": "Livraison et retrait",
       "terms": "Conditions de vente",
       "privacy": "Confidentialité et cookies",
-      "cookieReopen": "Rouvrir l'avis sur les cookies"
+      "cookieReopen": "Rouvrir l'avis sur les cookies",
+      "shop": "Compose ton uPakk"
     },
     "machineNote": "Traduit automatiquement de l'italien, en cours de relecture.",
     "cookie": {
@@ -409,7 +411,8 @@
     "description": "Quatre colis à prix fixe, livraison incluse en {countries} : recettes de la semaine, apéritifs, déjeuner du dimanche et garde-manger.",
     "eyebrow": "Colis prêts",
     "h1": "Nos colis",
-    "lead": "Chaque colis a un prix fixe, livraison incluse. Bientôt, tu pourras aussi composer le tien en choisissant les produits un par un."
+    "lead": "Chaque colis a un prix fixe, livraison incluse.",
+    "shopCta": "Tu veux choisir ? Compose ton uPakk dans la boutique"
   },
   "how": {
     "title": "Comment fonctionne la livraison uPakk | Points de retrait InPost",
@@ -682,6 +685,185 @@
       "locker": "Locker InPost (24 h/24)",
       "shop": "Commerce InPost Point",
       "open247": "Ouvert 24 h/24"
+    }
+  },
+  "shop": {
+    "title": "Boutique uPakk | Compose ton colis de Calabre",
+    "description": "Choisis des recettes INT'UPAKK et des produits calabrais un par un : on les met dans le même uPakk et on l'expédie en {countries} avec retrait InPost.",
+    "eyebrow": "Boutique",
+    "h1": "Compose ton uPakk",
+    "lead": "uPakk, c'est le colis qu'on t'envoie. Tu y mets ce que tu veux : des recettes INT'UPAKK avec les ingrédients déjà choisis, des produits à l'unité, ou les deux.",
+    "steps": [
+      "Choisis recettes et produits",
+      "Surveille la place dans le colis",
+      "Retire-le chez InPost"
+    ],
+    "filterLabel": "Filtrer le catalogue",
+    "filterAll": "Tout",
+    "recipesTitle": "Recettes INT'UPAKK",
+    "recipesLead": "Chaque recette met dans le colis les produits nécessaires, dans les bonnes quantités. Les ingrédients frais sont indiqués à part.",
+    "productsTitle": "Produits à l'unité",
+    "productsLead": "Ajoute-les à une recette ou achète-les seuls : le colis les réunit.",
+    "readyTitle": "Colis prêts",
+    "readyLead": "Des compositions pensées par nous, à prix fixe, livraison incluse.",
+    "recipeBadge": "Recette",
+    "serves": "pour {n} personnes",
+    "minutes": "{n} min",
+    "included": "Dans le colis",
+    "procure": "À prévoir",
+    "add": "Ajouter au colis",
+    "less": "Retirer un : {name}",
+    "more": "Ajouter un : {name}",
+    "qty": "Quantité dans le colis : {name}",
+    "remove": "Retirer",
+    "provisional": "Prix, dimensions et livraison provisoires : nous sélectionnons encore les producteurs.",
+    "imgNote": "Les photos arriveront avec les producteurs : pour l'instant, une illustration.",
+    "cats": {
+      "forno": "Boulangerie",
+      "spezie": "Épices et sel",
+      "condimenti": "Huile et condiments",
+      "conserve": "Conserves",
+      "pasta": "Pâtes",
+      "dolci": "Douceurs",
+      "casa": "Maison et artisanat"
+    },
+    "cart": {
+      "title": "Ton uPakk",
+      "empty": "Le colis est vide. Ajoute une recette ou un produit : le colis s'adapte à ton choix.",
+      "open": "Ton uPakk",
+      "close": "Fermer",
+      "single": "Produit à l'unité",
+      "shipTo": "Livrer en",
+      "box": "Colis conseillé : {box}",
+      "boxNone": "Ne tient pas dans un seul colis",
+      "residual": "Place libre estimée : {l} L",
+      "weight": "Poids estimé : {kg} kg",
+      "subtotal": "Articles",
+      "shipping": "Livraison InPost",
+      "total": "Total",
+      "estimate": "La place est une estimation : avant le paiement, nous vérifions contenu, prix et dimensions.",
+      "checkout": "Retrait et paiement",
+      "contents": "Ce qui va dans le colis, article par article",
+      "fromRecipes": "de : {list}",
+      "waOrder": "Commander ce colis sur WhatsApp",
+      "waText": "Bonjour {brand} ! Je voudrais cet uPakk : {items}",
+      "meter": {
+        "label": "Place dans le colis XL",
+        "ok": "Il reste de la place : ajoute encore.",
+        "warn": "Presque plein : il reste peu de place.",
+        "over": "Trop plein : retire quelque chose pour valider.",
+        "value": "{f} % de la place"
+      },
+      "reasons": {
+        "empty": "Ajoute au moins une recette ou un produit.",
+        "volume": "Plus de place : retire environ {l} L de produits.",
+        "weight": "Trop lourd : retire environ {kg} kg.",
+        "dimension": "« {name} » ne tient dans aucun colis.",
+        "unavailable": "« {name} » n'est plus disponible : retire-le.",
+        "unconfirmed": "« {name} » n'est pas encore en vente.",
+        "unconfirmed_rules": "La boutique sur mesure ouvre bientôt.",
+        "country": "Nous ne livrons pas encore ce pays."
+      }
+    },
+    "checkout": {
+      "title": "Retrait et paiement",
+      "summary": "Ton uPakk {box} : {n} articles",
+      "countryNote": "Le prix de la livraison dépend du pays du point de retrait choisi.",
+      "verifying": "Vérification du colis…",
+      "verified": "Colis vérifié : contenu et prix confirmés par notre système.",
+      "offline": "Vérification impossible pour l'instant : nous la ferons au paiement.",
+      "changed": "Le prix vérifié diffère de l'estimation : vérifie le total avant de payer.",
+      "back": "← Retour au colis"
+    },
+    "recipeLine": "Recette INT'UPAKK"
+  },
+  "shopItems": {
+    "frese-integrali": {
+      "name": "Frese complètes",
+      "desc": "Pain biscuité complet, à humecter et assaisonner.",
+      "format": "sachet de 500 g"
+    },
+    "origano-sila": {
+      "name": "Origan de la Sila",
+      "desc": "Cueilli en montagne et séché en bouquets.",
+      "format": "sachet de 30 g"
+    },
+    "olio-evo-bio-500": {
+      "name": "Huile d'olive vierge extra bio",
+      "desc": "Huile de Calabre en bidon : elle voyage sans risque de casse.",
+      "format": "bidon de 500 ml"
+    },
+    "sale-dolce-peperoncino": {
+      "name": "Sel doux de Cervia aux piments de Calabre",
+      "desc": "Sel marin doux au piment calabrais.",
+      "format": "sachet de 200 g"
+    },
+    "nduja-200": {
+      "name": "'Nduja",
+      "desc": "Charcuterie pimentée à tartiner, sous vide.",
+      "format": "sous vide de 200 g"
+    },
+    "pomodorini-latta-400": {
+      "name": "Tomates cerises en boîte",
+      "desc": "Tomates cerises entières pour sauces rapides.",
+      "format": "boîte de 400 g"
+    },
+    "fileja-500": {
+      "name": "Fileja calabrais",
+      "desc": "Pâtes roulées à la main autour d'une tige.",
+      "format": "sachet de 500 g"
+    },
+    "peperoncino-macinato": {
+      "name": "Piment calabrais moulu",
+      "desc": "Donne du caractère aux sauces, légumineuses et au pain.",
+      "format": "sachet de 50 g"
+    },
+    "taralli-finocchietto": {
+      "name": "Taralli au fenouil",
+      "desc": "Croquants, pour l'apéritif et le voyage.",
+      "format": "sachet de 250 g"
+    },
+    "liquirizia-pura": {
+      "name": "Réglisse pure de Calabre",
+      "desc": "Pastilles de réglisse en boîte.",
+      "format": "boîte de 40 g"
+    },
+    "sapone-bergamotto": {
+      "name": "Savon à la bergamote",
+      "desc": "Savon solide au parfum de la côte de Reggio.",
+      "format": "pain de 100 g"
+    },
+    "tagliere-ulivo": {
+      "name": "Planche en bois d'olivier",
+      "desc": "Faite main : pour servir charcuterie, fromages et frese.",
+      "format": "environ 30 cm"
+    },
+    "tote-upakk": {
+      "name": "Tote bag uPakk",
+      "desc": "Sac en toile avec une phrase en calabrais.",
+      "format": "toile de coton"
+    },
+    "frese-pomodorini-origano": {
+      "name": "Frese complètes à l'huile, tomates cerises et origan",
+      "desc": "Le déjeuner d'été calabrais : frese humectées, assaisonnées d'huile bio, de sel au piment et d'origan de la Sila.",
+      "procure": [
+        "tomates cerises fraîches"
+      ]
+    },
+    "fileja-nduja": {
+      "name": "Fileja à la 'nduja",
+      "desc": "Pâtes faites main, sauce tomates cerises et 'nduja : relevé, prêt en une demi-heure.",
+      "procure": [
+        "1 oignon",
+        "pecorino à râper"
+      ]
+    },
+    "aperitivo-nduja-taralli": {
+      "name": "Apéritif calabrais à la 'nduja et aux taralli",
+      "desc": "Frese brisées tartinées de 'nduja et taralli au fenouil : une table pour six amis.",
+      "procure": [
+        "de quoi boire"
+      ]
     }
   }
 }

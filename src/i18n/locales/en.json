@@ -15,6 +15,7 @@
       "chrome.nav.how": "fbfec67ba402",
       "chrome.nav.blog": "2c987d3df717",
       "chrome.nav.campaigns": "2c1af629fa21",
+      "chrome.nav.shop": "2bc9477cdc1f",
       "chrome.whatsappOrder": "0e89c515754c",
       "chrome.language": "7706fab82789",
       "chrome.footerAbout": "5f8830367073",
@@ -23,6 +24,7 @@
       "chrome.footer.terms": "1c10288a59fd",
       "chrome.footer.privacy": "69a2042157c6",
       "chrome.footer.cookieReopen": "8be66953c99c",
+      "chrome.footer.shop": "c294836ecff6",
       "chrome.cookie.title": "37b2b29418ef",
       "chrome.cookie.close": "3395adc0d378",
       "chrome.cookie.text": "5155405d302e",
@@ -115,7 +117,8 @@
       "packs.description": "d20cf9fba027",
       "packs.eyebrow": "9e2f237c2b63",
       "packs.h1": "77eed2fe1816",
-      "packs.lead": "1284eb1156dd",
+      "packs.lead": "995a2ae7a715",
+      "packs.shopCta": "bbca7a01e6a5",
       "how.title": "ab632b78bc38",
       "how.description": "ff9a567c2cdf",
       "how.h1": "fbfec67ba402",
@@ -245,6 +248,128 @@
       "pickup.map.locker": "bccf13d52876",
       "pickup.map.shop": "30965056eb16",
       "pickup.map.open247": "4aea96548e9d",
+      "shop.title": "5a297361de88",
+      "shop.description": "9b896d41fd7f",
+      "shop.eyebrow": "2bc9477cdc1f",
+      "shop.h1": "c294836ecff6",
+      "shop.lead": "05704b050a70",
+      "shop.steps": "de450b940914",
+      "shop.filterLabel": "ce3988ff6b6d",
+      "shop.filterAll": "aede39634ab4",
+      "shop.recipesTitle": "8a3648f985ff",
+      "shop.recipesLead": "f768aac9734c",
+      "shop.productsTitle": "3d88678bf2cf",
+      "shop.productsLead": "bde1f5cc5fb6",
+      "shop.readyTitle": "9e2f237c2b63",
+      "shop.readyLead": "f36fc389b051",
+      "shop.recipeBadge": "39d3efbc0cbc",
+      "shop.serves": "7482588d71ab",
+      "shop.minutes": "064b1c2aa672",
+      "shop.included": "d88a1d4808d7",
+      "shop.procure": "c48eb0e78967",
+      "shop.add": "c31b8f828970",
+      "shop.less": "2f60b417fdb7",
+      "shop.more": "93fec1553dcd",
+      "shop.qty": "77fd706c19ca",
+      "shop.remove": "164a1669b49e",
+      "shop.provisional": "56b75767cb81",
+      "shop.imgNote": "ca733d4d9ac2",
+      "shop.cats.forno": "f4ab48290f9b",
+      "shop.cats.spezie": "5f9f9814c897",
+      "shop.cats.condimenti": "c24b9e6fddd1",
+      "shop.cats.conserve": "ff9a2810241b",
+      "shop.cats.pasta": "2eea0982b672",
+      "shop.cats.dolci": "de60ed253144",
+      "shop.cats.casa": "2e1208919759",
+      "shop.cart.title": "2532bc747f21",
+      "shop.cart.empty": "ad23457d77a9",
+      "shop.cart.open": "2532bc747f21",
+      "shop.cart.close": "2b2cd4587c1d",
+      "shop.cart.single": "ac96ff0b1808",
+      "shop.cart.shipTo": "1a865782c15b",
+      "shop.cart.box": "d61abe2aa7b4",
+      "shop.cart.boxNone": "3482f1bceaea",
+      "shop.cart.residual": "33528fea6d51",
+      "shop.cart.weight": "9b57418ac2a6",
+      "shop.cart.subtotal": "cb44dd6624c3",
+      "shop.cart.shipping": "5fe47bb9e81d",
+      "shop.cart.total": "d6d3b21c51a8",
+      "shop.cart.estimate": "4e293f2ab0aa",
+      "shop.cart.checkout": "92aa3fe1e336",
+      "shop.cart.contents": "2c480aa3512a",
+      "shop.cart.fromRecipes": "c8bc5b08876f",
+      "shop.cart.waOrder": "5e39b025a022",
+      "shop.cart.waText": "1c0df846af6b",
+      "shop.cart.meter.label": "44d786f7988b",
+      "shop.cart.meter.ok": "37d0e6cb69de",
+      "shop.cart.meter.warn": "21190763a775",
+      "shop.cart.meter.over": "58db8307d92f",
+      "shop.cart.meter.value": "adfc69fde098",
+      "shop.cart.reasons.empty": "cbcf6acedab7",
+      "shop.cart.reasons.volume": "cc16d1960b93",
+      "shop.cart.reasons.weight": "0d17b7bfe83e",
+      "shop.cart.reasons.dimension": "8389d0ba41f1",
+      "shop.cart.reasons.unavailable": "014d78e206ea",
+      "shop.cart.reasons.unconfirmed": "3cb1516f1d6f",
+      "shop.cart.reasons.unconfirmed_rules": "f4cf3af12203",
+      "shop.cart.reasons.country": "af8ac1e1c937",
+      "shop.checkout.title": "92aa3fe1e336",
+      "shop.checkout.summary": "82d84dc4f538",
+      "shop.checkout.countryNote": "5b6f67c1178b",
+      "shop.checkout.verifying": "93e25f6d9b8f",
+      "shop.checkout.verified": "6d704b70d36d",
+      "shop.checkout.offline": "e43043ad5895",
+      "shop.checkout.changed": "b4ad0b85cb6e",
+      "shop.checkout.back": "db7075fce035",
+      "shop.recipeLine": "b9743a4fbc01",
+      "shopItems.frese-integrali.name": "8d6398985143",
+      "shopItems.frese-integrali.desc": "59b60b66ef6d",
+      "shopItems.frese-integrali.format": "b721aaeec40d",
+      "shopItems.origano-sila.name": "2c465fa7d7ea",
+      "shopItems.origano-sila.desc": "d2ed70d5991e",
+      "shopItems.origano-sila.format": "474f34347c16",
+      "shopItems.olio-evo-bio-500.name": "5930f3114129",
+      "shopItems.olio-evo-bio-500.desc": "f89a69462580",
+      "shopItems.olio-evo-bio-500.format": "2d77804ac923",
+      "shopItems.sale-dolce-peperoncino.name": "500dfa157d98",
+      "shopItems.sale-dolce-peperoncino.desc": "816b605ae82e",
+      "shopItems.sale-dolce-peperoncino.format": "8b6d56c7d25d",
+      "shopItems.nduja-200.name": "6b1a1d0c3a96",
+      "shopItems.nduja-200.desc": "43f2e991c9f6",
+      "shopItems.nduja-200.format": "42fb51f94b58",
+      "shopItems.pomodorini-latta-400.name": "1339b8483799",
+      "shopItems.pomodorini-latta-400.desc": "b11cae13a4f8",
+      "shopItems.pomodorini-latta-400.format": "cb9607366470",
+      "shopItems.fileja-500.name": "07c02b5a3952",
+      "shopItems.fileja-500.desc": "330a8ba5bfa4",
+      "shopItems.fileja-500.format": "b721aaeec40d",
+      "shopItems.peperoncino-macinato.name": "7e6d49c190a0",
+      "shopItems.peperoncino-macinato.desc": "c8e580d0e9ff",
+      "shopItems.peperoncino-macinato.format": "30e0f855030c",
+      "shopItems.taralli-finocchietto.name": "7a6debe4a232",
+      "shopItems.taralli-finocchietto.desc": "0d6ba471608d",
+      "shopItems.taralli-finocchietto.format": "3f502697c244",
+      "shopItems.liquirizia-pura.name": "2b8e9e9681f7",
+      "shopItems.liquirizia-pura.desc": "77a1ae773cf4",
+      "shopItems.liquirizia-pura.format": "cb7c0eee33f9",
+      "shopItems.sapone-bergamotto.name": "b895df251826",
+      "shopItems.sapone-bergamotto.desc": "2be5304d7f2e",
+      "shopItems.sapone-bergamotto.format": "cbc4b1cae322",
+      "shopItems.tagliere-ulivo.name": "0a4b380d7ff6",
+      "shopItems.tagliere-ulivo.desc": "a9a4f4247b0d",
+      "shopItems.tagliere-ulivo.format": "5a685678d298",
+      "shopItems.tote-upakk.name": "e9c2050b6ae6",
+      "shopItems.tote-upakk.desc": "bc27a69b9bff",
+      "shopItems.tote-upakk.format": "860a988a1fa5",
+      "shopItems.frese-pomodorini-origano.name": "ed4f653b43ef",
+      "shopItems.frese-pomodorini-origano.desc": "fdbdd1f100f7",
+      "shopItems.frese-pomodorini-origano.procure": "a3fd97d1312e",
+      "shopItems.fileja-nduja.name": "0cc50361a5ed",
+      "shopItems.fileja-nduja.desc": "ebf6a3decefd",
+      "shopItems.fileja-nduja.procure": "07cfbae56af7",
+      "shopItems.aperitivo-nduja-taralli.name": "d301cb5149e4",
+      "shopItems.aperitivo-nduja-taralli.desc": "b68c908fb376",
+      "shopItems.aperitivo-nduja-taralli.procure": "ee1a4917ca62",
       "catalog.settimana-calabrese.name": "142de55217d9",
       "catalog.settimana-calabrese.short": "fd65a024ea9f",
       "catalog.settimana-calabrese.items_label": "3c59034ac224",
@@ -279,7 +404,8 @@
       "pickup": "Pick-up points",
       "how": "How it works",
       "blog": "Recipes and stories",
-      "campaigns": "Campaigns"
+      "campaigns": "Campaigns",
+      "shop": "Shop"
     },
     "whatsappOrder": "Order on WhatsApp",
     "language": "Language",
@@ -289,7 +415,8 @@
       "shipping": "Shipping and pickup",
       "terms": "Terms of sale",
       "privacy": "Privacy and cookies",
-      "cookieReopen": "Reopen cookie notice"
+      "cookieReopen": "Reopen cookie notice",
+      "shop": "Build your uPakk"
     },
     "machineNote": "Automatically translated from Italian, under review.",
     "cookie": {
@@ -410,7 +537,8 @@
     "description": "Four fixed-price boxes with shipping included to {countries}: a week of recipes, aperitivos, Sunday lunch and pantry staples.",
     "eyebrow": "Ready-made boxes",
     "h1": "Our boxes",
-    "lead": "Every box has a fixed price, shipping included. Soon you'll also be able to build your own, choosing products one by one."
+    "lead": "Every box has a fixed price, shipping included.",
+    "shopCta": "Want to choose yourself? Build your uPakk in the shop"
   },
   "how": {
     "title": "How uPakk shipping works | InPost pick-up points",
@@ -683,6 +811,185 @@
       "locker": "InPost locker (24/7)",
       "shop": "InPost Point shop",
       "open247": "Open 24 hours a day"
+    }
+  },
+  "shop": {
+    "title": "uPakk shop | Build your own box from Calabria",
+    "description": "Pick INT'UPAKK recipes and Calabrian products one by one: we put them in the same uPakk box and ship it to {countries} for InPost pickup.",
+    "eyebrow": "Shop",
+    "h1": "Build your uPakk",
+    "lead": "uPakk is the box we ship to you. Fill it with whatever you like: INT'UPAKK recipes with the ingredients already chosen, single products, or both together.",
+    "steps": [
+      "Pick recipes and products",
+      "Watch the space in the box",
+      "Collect it at InPost"
+    ],
+    "filterLabel": "Filter the catalogue",
+    "filterAll": "All",
+    "recipesTitle": "INT'UPAKK recipes",
+    "recipesLead": "Each recipe puts the products you need into the box, in the right amounts. Fresh ingredients are listed separately.",
+    "productsTitle": "Single products",
+    "productsLead": "Add them to a recipe or buy only these: the box keeps them together.",
+    "readyTitle": "Ready-made boxes",
+    "readyLead": "Combinations we put together, at a fixed price with shipping included.",
+    "recipeBadge": "Recipe",
+    "serves": "serves {n}",
+    "minutes": "{n} min",
+    "included": "In the box",
+    "procure": "You'll need",
+    "add": "Add to box",
+    "less": "Remove one: {name}",
+    "more": "Add one: {name}",
+    "qty": "Quantity in the box: {name}",
+    "remove": "Remove",
+    "provisional": "Prices, sizes and shipping are provisional: we are still selecting producers.",
+    "imgNote": "Product photos will come with the producers: for now you see an illustration.",
+    "cats": {
+      "forno": "Bakery",
+      "spezie": "Spices and salt",
+      "condimenti": "Oil and dressings",
+      "conserve": "Preserves",
+      "pasta": "Pasta",
+      "dolci": "Sweets",
+      "casa": "Home and crafts"
+    },
+    "cart": {
+      "title": "Your uPakk",
+      "empty": "Your box is empty. Add a recipe or a product: the box adapts to what you choose.",
+      "open": "Your uPakk",
+      "close": "Close",
+      "single": "Single product",
+      "shipTo": "Ship to",
+      "box": "Suggested box: {box}",
+      "boxNone": "Doesn't fit in one box",
+      "residual": "Estimated free space: {l} L",
+      "weight": "Estimated weight: {kg} kg",
+      "subtotal": "Items",
+      "shipping": "InPost shipping",
+      "total": "Total",
+      "estimate": "Space is an estimate: before payment we check contents, prices and sizes.",
+      "checkout": "Pickup and payment",
+      "contents": "What goes in the box, item by item",
+      "fromRecipes": "from: {list}",
+      "waOrder": "Order this box on WhatsApp",
+      "waText": "Hi {brand}! I'd like this uPakk: {items}",
+      "meter": {
+        "label": "Space in the XL box",
+        "ok": "There's still room: keep adding.",
+        "warn": "Almost full: little room left.",
+        "over": "Too full: remove something to confirm.",
+        "value": "{f}% of the space"
+      },
+      "reasons": {
+        "empty": "Add at least one recipe or product.",
+        "volume": "Out of space: remove about {l} L of products.",
+        "weight": "Too heavy: remove about {kg} kg.",
+        "dimension": "“{name}” doesn't fit any box.",
+        "unavailable": "“{name}” is no longer available: remove it.",
+        "unconfirmed": "“{name}” isn't on sale yet.",
+        "unconfirmed_rules": "The build-your-own shop opens soon.",
+        "country": "We don't ship to this country yet."
+      }
+    },
+    "checkout": {
+      "title": "Pickup and payment",
+      "summary": "Your {box} uPakk: {n} items",
+      "countryNote": "The shipping price depends on the country of the pickup point you choose.",
+      "verifying": "Checking your box…",
+      "verified": "Box checked: contents and price confirmed by our system.",
+      "offline": "We can't check right now: we'll do it when you pay.",
+      "changed": "The checked price differs from the estimate: review the total before paying.",
+      "back": "← Back to the box"
+    },
+    "recipeLine": "INT'UPAKK recipe"
+  },
+  "shopItems": {
+    "frese-integrali": {
+      "name": "Wholemeal frese",
+      "desc": "Twice-baked wholemeal bread, to soak and dress.",
+      "format": "500 g bag"
+    },
+    "origano-sila": {
+      "name": "Sila oregano",
+      "desc": "Picked in the mountains and dried in bunches.",
+      "format": "30 g bag"
+    },
+    "olio-evo-bio-500": {
+      "name": "Organic extra virgin olive oil",
+      "desc": "Calabrian oil in a tin: it travels with no risk of breaking.",
+      "format": "500 ml tin"
+    },
+    "sale-dolce-peperoncino": {
+      "name": "Cervia sweet salt with Calabrian chillies",
+      "desc": "Mild sea salt with Calabrian chilli.",
+      "format": "200 g bag"
+    },
+    "nduja-200": {
+      "name": "'Nduja",
+      "desc": "Spicy spreadable salami, vacuum-packed.",
+      "format": "200 g vacuum pack"
+    },
+    "pomodorini-latta-400": {
+      "name": "Tinned cherry tomatoes",
+      "desc": "Whole cherry tomatoes for quick sauces.",
+      "format": "400 g tin"
+    },
+    "fileja-500": {
+      "name": "Calabrian fileja pasta",
+      "desc": "Pasta hand-rolled around a thin rod.",
+      "format": "500 g bag"
+    },
+    "peperoncino-macinato": {
+      "name": "Ground Calabrian chilli",
+      "desc": "Adds character to sauces, beans and bread.",
+      "format": "50 g bag"
+    },
+    "taralli-finocchietto": {
+      "name": "Fennel taralli",
+      "desc": "Crunchy, for aperitivo and for the road.",
+      "format": "250 g bag"
+    },
+    "liquirizia-pura": {
+      "name": "Pure Calabrian liquorice",
+      "desc": "Liquorice pastilles in a tin.",
+      "format": "40 g tin"
+    },
+    "sapone-bergamotto": {
+      "name": "Bergamot soap",
+      "desc": "Solid soap with the scent of the Reggio coast.",
+      "format": "100 g bar"
+    },
+    "tagliere-ulivo": {
+      "name": "Olive wood board",
+      "desc": "Handmade: for serving cured meats, cheese and frese.",
+      "format": "about 30 cm"
+    },
+    "tote-upakk": {
+      "name": "uPakk tote bag",
+      "desc": "Canvas bag with a phrase in Calabrian dialect.",
+      "format": "cotton canvas"
+    },
+    "frese-pomodorini-origano": {
+      "name": "Wholemeal frese with oil, cherry tomatoes and oregano",
+      "desc": "The Calabrian summer lunch: soaked frese dressed with organic oil, chilli salt and Sila oregano.",
+      "procure": [
+        "fresh cherry tomatoes"
+      ]
+    },
+    "fileja-nduja": {
+      "name": "Fileja with 'nduja",
+      "desc": "Handmade pasta with a cherry tomato and 'nduja sauce: spicy, ready in half an hour.",
+      "procure": [
+        "1 onion",
+        "pecorino for grating"
+      ]
+    },
+    "aperitivo-nduja-taralli": {
+      "name": "Calabrian aperitivo with 'nduja and taralli",
+      "desc": "Broken frese spread with 'nduja and fennel taralli: a table for six friends.",
+      "procure": [
+        "something to drink"
+      ]
     }
   }
 }

@@ -11,6 +11,7 @@
     "test:php": "sh scripts/test-php.sh",
     "check:brand": "node scripts/check-brand.mjs",
     "test:fillmeter": "node scripts/test-fillmeter.mjs",
+    "test:shop": "node scripts/test-shop.mjs",
     "i18n:check": "node scripts/i18n.mjs check",
     "i18n:translate": "node scripts/i18n.mjs translate",
     "i18n:stamp": "node scripts/i18n.mjs stamp"

@@ -27,6 +27,7 @@ jobs:
       - run: node scripts/check-brand.mjs
       - run: node scripts/i18n.mjs check
       - run: node scripts/test-fillmeter.mjs
+      - run: node scripts/test-shop.mjs
       - name: Cookie notice browser test
         if: matrix.deploy_env == 'staging'
         run: |

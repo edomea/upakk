@@ -23,7 +23,7 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: s
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 const hasCampaigns = (await visibleCampaigns()).length > 0;
-const nav = [[href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'pickup'), t.chrome.nav.pickup], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
+const nav = [[href(lang, 'shop'), t.chrome.nav.shop], [href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'pickup'), t.chrome.nav.pickup], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
   ...(hasCampaigns ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
 const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
 const alt = LANGS.filter((l) => alternates[l]);
@@ -100,6 +100,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
     </div>
     <nav aria-label={t.chrome.navInfo}>
       <ul>
+        <li><a href={href(lang, 'shop')}>{t.chrome.footer.shop}</a></li>
         <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
         <li><a href={href(lang, 'pickup')}>{t.chrome.nav.pickup}</a></li>
         <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>

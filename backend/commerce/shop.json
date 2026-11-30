@@ -1,0 +1,91 @@
+{
+  "_note": "Shop su misura (docs/upakk-modello-funzionale.md). Unica fonte di prezzi, misure, distinte e parametri di capienza per /shop: il browser invia solo ID e quantità, il backend (shop-core.php) ricalcola tutto. TUTTI i valori sono provvisori (confirmed=false) finché sourcing e prove fisiche non li confermano: in produzione si vende solo ciò che è confermato. Testi visibili in src/i18n/locales/*.json (shopItems.<id>).",
+  "currency": "EUR",
+  "version": 1,
+  "limits": { "max_lines": 40, "max_qty": 12 },
+  "capacity": {
+    "confirmed": false,
+    "_note": "Capienza utile = volume interno − riserva per protezioni. Il volume degli articoli è una stima preliminare, non garanzia di inserimento: validare con prove fisiche.",
+    "wall_mm": 5,
+    "reserve_pct": 20,
+    "fragile_factor": 1.3,
+    "multi_box": false,
+    "boxes": [
+      { "id": "regular", "inpost": "S", "outer_mm": [640, 380, 80], "packaging_g": 350, "max_g": 25000 },
+      { "id": "medium", "inpost": "M", "outer_mm": [640, 380, 190], "packaging_g": 600, "max_g": 25000 },
+      { "id": "XL", "inpost": "L", "outer_mm": [640, 380, 410], "packaging_g": 900, "max_g": 25000 }
+    ],
+    "country_overrides": {
+      "PL": { "XL": { "outer_mm": [640, 380, 390] } }
+    }
+  },
+  "shipping": {
+    "confirmed": false,
+    "_note": "Prezzo di spedizione al cliente per paese e misura del pacco, in centesimi. Provvisorio: da approvare con il listino definitivo.",
+    "cents": {
+      "IT": { "regular": 590, "medium": 690, "XL": 790 },
+      "PL": { "regular": 1290, "medium": 1390, "XL": 1590 }
+    }
+  },
+  "products": [
+    { "id": "frese-integrali", "cat": "forno", "food": true, "pack": "busta", "size_mm": [250, 180, 90], "gross_g": 560, "fragile": true, "price_cents": 450, "price_confirmed": false, "purchasable": true },
+    { "id": "origano-sila", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [160, 110, 40], "gross_g": 50, "fragile": false, "price_cents": 350, "price_confirmed": false, "purchasable": true },
+    { "id": "olio-evo-bio-500", "cat": "condimenti", "food": true, "pack": "lattina", "size_mm": [190, 80, 55], "gross_g": 620, "fragile": false, "price_cents": 990, "price_confirmed": false, "purchasable": true },
+    { "id": "sale-dolce-peperoncino", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [120, 80, 50], "gross_g": 230, "fragile": false, "price_cents": 490, "price_confirmed": false, "purchasable": true },
+    { "id": "nduja-200", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [140, 90, 50], "gross_g": 230, "fragile": false, "price_cents": 690, "price_confirmed": false, "purchasable": true },
+    { "id": "pomodorini-latta-400", "cat": "conserve", "food": true, "pack": "latta", "size_mm": [110, 75, 75], "gross_g": 470, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true },
+    { "id": "fileja-500", "cat": "pasta", "food": true, "pack": "busta", "size_mm": [220, 140, 70], "gross_g": 530, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true },
+    { "id": "peperoncino-macinato", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [140, 90, 30], "gross_g": 60, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true },
+    { "id": "taralli-finocchietto", "cat": "forno", "food": true, "pack": "busta", "size_mm": [230, 160, 80], "gross_g": 270, "fragile": true, "price_cents": 350, "price_confirmed": false, "purchasable": true },
+    { "id": "liquirizia-pura", "cat": "dolci", "food": true, "pack": "lattina", "size_mm": [70, 70, 20], "gross_g": 60, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true },
+    { "id": "sapone-bergamotto", "cat": "casa", "food": false, "pack": "carta", "size_mm": [90, 60, 35], "gross_g": 120, "fragile": false, "price_cents": 650, "price_confirmed": false, "purchasable": true },
+    { "id": "tagliere-ulivo", "cat": "casa", "food": false, "pack": "carta", "size_mm": [300, 150, 20], "gross_g": 450, "fragile": false, "price_cents": 2900, "price_confirmed": false, "purchasable": true },
+    { "id": "tote-upakk", "cat": "casa", "food": false, "pack": "piegata", "size_mm": [200, 150, 15], "gross_g": 150, "fragile": false, "price_cents": 1200, "price_confirmed": false, "purchasable": true }
+  ],
+  "recipes": [
+    {
+      "id": "frese-pomodorini-origano",
+      "bom_version": 1,
+      "serves": 4,
+      "minutes": 15,
+      "bom": [
+        { "sku": "frese-integrali", "qty": 1 },
+        { "sku": "origano-sila", "qty": 1 },
+        { "sku": "olio-evo-bio-500", "qty": 1 },
+        { "sku": "sale-dolce-peperoncino", "qty": 1 }
+      ],
+      "price_cents": 1990,
+      "price_confirmed": false,
+      "purchasable": true
+    },
+    {
+      "id": "fileja-nduja",
+      "bom_version": 1,
+      "serves": 4,
+      "minutes": 30,
+      "bom": [
+        { "sku": "fileja-500", "qty": 1 },
+        { "sku": "nduja-200", "qty": 1 },
+        { "sku": "pomodorini-latta-400", "qty": 2 },
+        { "sku": "peperoncino-macinato", "qty": 1 }
+      ],
+      "price_cents": 1690,
+      "price_confirmed": false,
+      "purchasable": true
+    },
+    {
+      "id": "aperitivo-nduja-taralli",
+      "bom_version": 1,
+      "serves": 6,
+      "minutes": 10,
+      "bom": [
+        { "sku": "taralli-finocchietto", "qty": 2 },
+        { "sku": "nduja-200", "qty": 1 },
+        { "sku": "frese-integrali", "qty": 1 }
+      ],
+      "price_cents": 1790,
+      "price_confirmed": false,
+      "purchasable": true
+    }
+  ]
+}
