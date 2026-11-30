@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Chiamato da operational-auth.php dopo autenticazione, CSRF e controllo della sessione.
 require_once __DIR__.'/catalog-core.php';
 
-const CATALOG_ACTIONS = ['catalog_product_save' => 'catalog.manage', 'catalog_category_save' => 'catalog.manage', 'catalog_recipe_save' => 'catalog.manage',
+const CATALOG_ACTIONS = ['catalog_ai_lookup' => 'catalog.manage', 'catalog_ai_translate' => 'catalog.manage', 'catalog_product_save' => 'catalog.manage', 'catalog_category_save' => 'catalog.manage', 'catalog_recipe_save' => 'catalog.manage',
  'catalog_publish' => 'catalog.publish', 'catalog_unpublish' => 'catalog.publish', 'catalog_lot_add' => 'stock.manage', 'catalog_lot_update' => 'stock.manage'];
 
 /** Esegue un'azione dell'anagrafica e reindirizza (PRG). Gli errori del modulo tornano al modulo con i dati inseriti. */
@@ -21,6 +21,41 @@ function catalogDispatch(PDO $pdo, string $dir, array $a, string $act): never {
  };
  try {
   switch ($act) {
+   case 'catalog_ai_lookup':
+   case 'catalog_ai_translate':
+    require_once __DIR__.'/catalog-ai.php';
+    $key = catalogAiKey($dir);
+    $isRecipe = ($_POST['kind'] ?? '') === 'recipe';
+    $back = $act === 'catalog_ai_lookup' ? './?section=products' : './?section=products'.($isRecipe ? '&tab=recipes' : '').'&edit='.rawurlencode((string)($_POST['id'] ?? ''));
+    if ($key === null) throw new CatalogInvalid(['ai' => "L'assistente AI non è ancora configurato sul server (manca la chiave API)."]);
+    catalogAiRateLimit($dir, $user);
+    @set_time_limit(240);
+    try {
+     if ($act === 'catalog_ai_lookup') {
+      $res = catalogAiLookup($key, (string)($_POST['ai_query'] ?? ''), (string)($_POST['ai_extra'] ?? ''), catalogCategories($pdo), catalogProducts($pdo));
+      $_SESSION['catalog_form'] = ['form' => 'catalog_product_save', 'input' => $res['input'], 'errors' => []];
+      $_SESSION['catalog_ai'] = $res['meta'];
+      auditEvent($pdo, 'catalog_ai_lookup', 'success');
+      header('Location: ./?section=products&new=1', true, 303); exit;
+     }
+     $id = (string)($_POST['id'] ?? '');
+     $item = $isRecipe ? (catalogRecipes($pdo)[$id] ?? null) : catalogProduct($pdo, $id);
+     if (!$item) throw new CatalogInvalid(['id' => 'Scheda non trovata.']);
+     $over = !empty($_POST['overwrite']);
+     $langs = array_values(array_filter(['en', 'pl', 'es', 'fr'], fn($l) => $over || empty($item['texts'][$l]['name'])));
+     if (!$langs) throw new CatalogInvalid(['ai' => 'Tutte le lingue hanno già un testo: spunta "Rifai anche le traduzioni esistenti" per sostituirle.']);
+     $tr = catalogAiTranslate($key, $item['texts']['it'] ?? [], $langs, $isRecipe);
+     $in = $isRecipe ? catalogRecipeToInput($item) : catalogProductToInput($item);
+     foreach ($tr as $l => $fields) $in['t'][$l] = $over ? $fields : array_merge($fields, array_filter($in['t'][$l] ?? [], fn($v) => $v !== ''));
+     $_SESSION['catalog_form'] = ['form' => $isRecipe ? 'catalog_recipe_save' : 'catalog_product_save', 'input' => $in, 'errors' => []];
+     auditEvent($pdo, 'catalog_ai_translate', 'success');
+     $_SESSION['op_notice'] = 'Traduzioni proposte in '.strtoupper(implode(', ', array_keys($tr))).': controllale nelle sezioni delle lingue e premi Salva. Ingredienti e allergeni vanno riletti da un madrelingua.';
+     header('Location: '.$back, true, 303); exit;
+    } catch (CatalogAiUnavailable $e) {
+     auditEvent($pdo, $act, 'failure');
+     error_log('uPakk catalog AI: '.substr($e->getMessage(), 0, 80));
+     throw new CatalogInvalid(['ai' => "L'assistente AI non ha risposto (servizio non raggiungibile o troppo lento). Riprova tra poco."]);
+    }
    case 'catalog_product_save':
     $isNew = ($_POST['mode'] ?? '') === 'new';
     $back = './?section=products'.($isNew ? '&new=1' : '&edit='.rawurlencode((string)($_POST['id'] ?? '')));
@@ -111,7 +146,8 @@ function catalogDispatch(PDO $pdo, string $dir, array $a, string $act): never {
 function catalogViewData(PDO $pdo, string $dir, string $section, array $get, array $a): array {
  catalogSchema($pdo);
  $form = $_SESSION['catalog_form'] ?? null; unset($_SESSION['catalog_form']);
- $d = ['form' => is_array($form) ? $form : null, 'categories' => catalogCategories($pdo, true), 'products' => catalogProducts($pdo), 'today' => gmdate('Y-m-d'),
+ require_once __DIR__.'/catalog-ai.php';
+ $d = ['form' => is_array($form) ? $form : null, 'ai_ready' => catalogAiKey($dir) !== null, 'categories' => catalogCategories($pdo, true), 'products' => catalogProducts($pdo), 'today' => gmdate('Y-m-d'),
   'can' => ['catalog' => roleAllows($a['role_id'], 'catalog.manage'), 'publish' => roleAllows($a['role_id'], 'catalog.publish'), 'stock' => roleAllows($a['role_id'], 'stock.manage')]];
  $d['stock'] = catalogStockMap($pdo, $d['today']);
  $lots = catalogLots($pdo); $d['lots_by'] = [];
@@ -125,6 +161,8 @@ function catalogViewData(PDO $pdo, string $dir, string $section, array $get, arr
   $d['publish_log'] = array_reverse(array_map(fn($l) => json_decode($l, true) ?: [], array_slice($log, -10)));
   $d['edit'] = is_string($get['edit'] ?? null) ? $get['edit'] : null;
   $d['new'] = ($get['new'] ?? '') === '1';
+  $d['ai'] = $d['new'] && is_array($_SESSION['catalog_ai'] ?? null) ? $_SESSION['catalog_ai'] : null;
+  unset($_SESSION['catalog_ai']);
   $d['filter'] = ['cat' => is_string($get['cat'] ?? null) ? $get['cat'] : '', 'status' => in_array($get['status'] ?? '', ['draft', 'active', 'archived'], true) ? $get['status'] : '', 'q' => is_string($get['q'] ?? null) ? mb_substr(trim($get['q']), 0, 60) : ''];
  } else {
   $d['product'] = is_string($get['product'] ?? null) && isset($d['products'][$get['product']]) ? $get['product'] : null;

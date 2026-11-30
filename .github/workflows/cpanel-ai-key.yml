@@ -1,0 +1,75 @@
+name: cPanel - chiave AI (assistente anagrafica)
+# Scrive ~/upakk-private/staging/anthropic.key (0600) dal secret ANTHROPIC_API_KEY, poi prova davvero
+# l'assistente (ricerca + traduzione). La chiave non compare mai nei log (il repository è pubblico).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/cpanel-ai-key.yml
+      - backend/catalog/catalog-ai.php
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  key:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    env:
+      ENVIRONMENT: staging
+      PRIVATE_DIR: upakk-private
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, sodium
+      - name: Verifica chiave e modello
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::Secret ANTHROPIC_API_KEY mancante: aggiungilo ai secrets del repository"; exit 1; fi
+          model=$(php -r 'require "backend/catalog/catalog-ai.php"; echo CATALOG_AI_MODEL;')
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H "x-api-key: $ANTHROPIC_API_KEY" -H 'anthropic-version: 2023-06-01' "https://api.anthropic.com/v1/models/$model")
+          echo "Modello $model: HTTP $code"
+          [ "$code" = "200" ] || { echo "::error::Chiave non valida o modello $model non disponibile (HTTP $code)"; exit 1; }
+      - name: Prova reale dell'assistente
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: php scripts/ai-smoke.php
+      - name: Scrivi la chiave sul server
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          BASE="https://$CPANEL_HOST:2083"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          uapi() {
+            local fn="$1"; shift
+            local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
+            printf '%s' "$out"
+          }
+          api2() {
+            local mod="$1" fn="$2"; shift 2
+            local args=(--data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=$mod" --data-urlencode "cpanel_jsonapi_func=$fn")
+            for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/json-api/cpanel" "${args[@]}") || { echo "::error::$mod::$fn: errore di rete" >&2; return 1; }
+            local err; err=$(jq -r '.cpanelresult.error // empty' <<<"$out")
+            if [ -n "$err" ]; then echo "::error::$mod::$fn: $err" >&2; return 1; fi
+          }
+          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          envdir="$home/$PRIVATE_DIR/$ENVIRONMENT"
+          uapi Fileman/save_file_content "dir=$envdir" "file=anthropic.key" "content=$ANTHROPIC_API_KEY" >/dev/null
+          api2 Fileman fileop "op=chmod" "sourcefiles=$envdir/anthropic.key" "metadata=0600"
+          echo "✓ anthropic.key scritto (0600) nella directory privata di staging"
