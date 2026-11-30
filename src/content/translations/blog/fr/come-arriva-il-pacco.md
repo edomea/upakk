@@ -2,7 +2,7 @@
 kind: "blog"
 lang: "fr"
 source: "come-arriva-il-pacco"
-source_hash: "baf52edb4b2dc3c9284f660229bcdccb6958e5075cdc145f66dbb1b45f1d00c3"
+source_hash: "302d9ad2b5f71800fa6fd3d7674e5579bc0e7a36cb11054629dcb2cbd0e1c55f"
 machine: true
 reviewed: false
 title: "Comment ton colis arrive de Cirò Marina"
@@ -15,7 +15,7 @@ Nous préparons chaque colis dans notre magasin de Cirò Marina, qui est aussi u
 
 1. Dès réception de la commande, nous composons le colis avec les produits de nos producteurs.
 2. Nous le confions à InPost.
-3. Tu reçois un message avec le code de retrait quand le colis est au point que tu as choisi : un commerce InPost Point ou, en Pologne, aussi un Paczkomat.
+3. Tu reçois un message avec le code de retrait quand le colis est au point que tu as choisi : un commerce InPost Point ou un locker InPost.
 
 ## Avant publication
 

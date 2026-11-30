@@ -27,10 +27,10 @@ const size = sizeLabels[pack.size] ?? pack.size;
 const dl = t.delivery;
 const orList = (items: string[]) => new Intl.ListFormat(intl(lang), { type: 'disjunction' }).format(items);
 const deliveryRows = catalog.ship_to.map((cc) => {
-  const c = (shipping.countries as Record<string, { service: string; points: string[]; eta_days: number | null }>)[cc];
+  const c = (shipping.countries as Record<string, { service: string; points: string[]; eta_days: number | null; seasonal?: boolean }>)[cc];
   const pts = (c?.points ?? ['pop']).map((k) => (dl as Record<string, string>)[k] ?? k).reverse();
   return { cc, name: countryName(lang, cc), service: c?.service ?? 'InPost', points: fmt(dl.pointsLine, { points: orList(pts) }),
-    eta: c?.eta_days ? fmt(dl.eta, { days: c.eta_days }) : dl.etaUnknown };
+    eta: c?.eta_days ? fmt(dl.eta, { days: c.eta_days }) : dl.etaUnknown, seasonal: !!c?.seasonal };
 });
 ---
 <Base lang={lang} title={`${txt.name} | uPakk`} description={fmt(t.metaDescription, { short: txt.short, price, countries })} jsonLd={product} alternates={alternates('pack', pack.id)}>
@@ -61,7 +61,7 @@ const deliveryRows = catalog.ship_to.map((cc) => {
           <fieldset class="delivery" aria-describedby="delivery-msg">
             <legend>{dl.title}</legend>
             <ul class="delivery-list">
-              {deliveryRows.map((r) => <li><strong>{r.name}</strong> · {r.service}<br /><span>{r.points}</span><br /><span class="eta">{r.eta}</span></li>)}
+              {deliveryRows.map((r) => <li><strong>{r.name}</strong> · {r.service}<br /><span>{r.points}</span><br /><span class="eta">{r.eta}</span>{r.seasonal && <><br /><span class="eta">{dl.seasonal}</span></>}</li>)}
             </ul>
             <div class="delivery-chosen" data-chosen-out hidden aria-live="polite"></div>
             <button type="button" class="up-btn up-btn-block" data-open-pickup data-change={dl.change}>{dl.choose}</button>

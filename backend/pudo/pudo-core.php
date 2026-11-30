@@ -27,8 +27,8 @@ function pudoSources(): array {
  ];
 }
 
-const PUDO_DATA_VERSION = 2;
-const PUDO_LOCKER_COUNTRIES = ['PL'];
+const PUDO_DATA_VERSION = 3; // 3: locker anche in Italia (il cron riscarica i file più vecchi)
+const PUDO_LOCKER_COUNTRIES = ['PL', 'IT']; // Italia: locker aperti il 30/11/2026, con blocco estivo (locker-season.php)
 
 const PUDO_GLOBAL_BASE = ['production' => 'https://api.inpost-group.com', 'stage' => 'https://stage-api.inpost-group.com'];
 
@@ -186,3 +186,5 @@ function pudoNearest(array $points, float $lat, float $lng, int $n = 5, ?string 
   'zip' => $x[0][5], 'city' => $x[0][6], 'desc' => $x[0][7], 'hours' => $x[0][8], 'kind' => $x[0][9] ?? 'P', 'h24' => $x[0][10] ?? 0,
   'km' => round($x[1], 2)], array_slice($c, 0, $n));
 }
+
+require_once __DIR__.'/locker-season.php';

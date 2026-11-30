@@ -51,13 +51,17 @@ try {
  if (!in_array($cc, pudoCountries(), true)) pudoOut(400, ['error' => 'country']);
  $doc = pudoLoad($env, $cc);
  if ($doc === null) pudoOut(404, ['error' => 'no_data', 'cc' => $cc]);
+ // Blocco stagionale: con il blocco attivo i locker del paese non si vedono né si possono scegliere.
+ $blocked = pudoLockersBlocked(pudoSeasonLoad($env), $cc);
+ $doc['p'] = pudoSeasonFilter($doc['p'], $blocked);
+ $seasonal = isset(PUDO_SEASON_DEFAULTS[$cc]);
 
  if ($action === 'points') {
-  $etag = '"'.substr(hash('sha256', (string)($doc['updated'] ?? '')), 0, 16).'"';
+  $etag = '"'.substr(hash('sha256', (string)($doc['updated'] ?? '').($blocked ? '|L-off' : '')), 0, 16).'"';
   header('ETag: '.$etag);
   if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) { http_response_code(304); exit; }
   if (str_contains((string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') && function_exists('ob_gzhandler')) ob_start('ob_gzhandler');
-  pudoOut(200, ['cc' => $cc, 'updated' => $doc['updated'] ?? null, 'count' => count($doc['p']), 'p' => $doc['p']], 'public, max-age=3600');
+  pudoOut(200, ['cc' => $cc, 'updated' => $doc['updated'] ?? null, 'count' => count($doc['p']), 'lockers_blocked' => $blocked, 'p' => $doc['p']], $seasonal ? 'public, max-age=600' : 'public, max-age=3600');
  }
 
  if ($action === 'nearest') {

@@ -71,12 +71,14 @@
       "dialog": "Dove vuoi ritirare il pacco?",
       "close": "Chiudi",
       "pop": "negozio InPost Point",
-      "parcel_locker": "Paczkomat (locker 24/7)",
       "pointsLine": "ritiro in {points}",
       "eta": "circa {days} giorni lavorativi dalla spedizione, più la preparazione del pacco",
       "etaUnknown": "tempi in verifica, li indicheremo prima dell'apertura delle vendite",
       "noscript": "Per scegliere il punto sulla mappa serve JavaScript. In alternativa indica qui paese e codice del punto InPost.",
-      "confirm": "Ritira qui"
+      "confirm": "Ritira qui",
+      "locker": "locker InPost (24/7)",
+      "paczkomat": "Paczkomat (locker 24/7)",
+      "seasonal": "D'estate, per il caldo, in Italia i locker possono non essere disponibili: in quel periodo ritiri in negozio."
     }
   },
   "home": {
@@ -112,7 +114,7 @@
       },
       {
         "h": "Lo ritiri vicino a casa",
-        "p": "Lo prepariamo a Cirò Marina e viaggia con InPost fino al punto di ritiro che hai scelto: un negozio InPost Point o, in Polonia, anche un Paczkomat."
+        "p": "Lo prepariamo a Cirò Marina e viaggia con InPost fino al punto di ritiro che hai scelto: un negozio InPost Point o un locker InPost."
       },
       {
         "h": "Cucini a casa tua",
@@ -150,7 +152,7 @@
     "title": "Come funziona la spedizione uPakk | Punti di ritiro InPost",
     "description": "Spediamo i pacchi uPakk da Cirò Marina ai punti di ritiro InPost in {countries}. Come ordinare, preparazione, ritiro e assistenza.",
     "h1": "Come funziona",
-    "lead": "Spediamo da Cirò Marina, in Calabria, con InPost: ritiri il pacco in un negozio InPost Point o, in Polonia, anche in un Paczkomat.",
+    "lead": "Spediamo da Cirò Marina, in Calabria, con InPost: ritiri il pacco in un negozio InPost Point o in un locker InPost (in Polonia: Paczkomat).",
     "sections": [
       {
         "h": "Paesi serviti",
@@ -244,7 +246,7 @@
       {
         "h": "Consegna",
         "p": [
-          "Consegna al punto di ritiro InPost indicato nell'ordine (negozio InPost Point o, in Polonia, Paczkomat). Il pacco va ritirato entro i tempi indicati nel messaggio di InPost."
+          "Consegna al punto di ritiro InPost indicato nell'ordine (negozio InPost Point o locker InPost). Il pacco va ritirato entro i tempi indicati nel messaggio di InPost."
         ]
       },
       {
@@ -323,7 +325,7 @@
     "title": "Punti di ritiro InPost | uPakk",
     "description": "Trova il negozio InPost più vicino a te dove ritirare il tuo pacco uPakk in {countries}.",
     "h1": "Ritira il pacco dove ti è più comodo",
-    "lead": "Spediamo i pacchi uPakk nei negozi InPost Point (edicole, tabaccherie e negozi di quartiere) e, in Polonia, anche nei Paczkomat: i locker InPost aperti 24 ore su 24. Cerca il tuo indirizzo e scopri il punto più vicino.",
+    "lead": "Spediamo i pacchi uPakk nei negozi InPost Point (edicole, tabaccherie e negozi di quartiere) e nei locker InPost, aperti 24 ore su 24 (in Polonia si chiamano Paczkomat). D'estate, per il caldo, in Italia i locker possono non essere disponibili. Cerca il tuo indirizzo e scopri il punto più vicino.",
     "note": "Puoi salvare qui il tuo punto preferito: al prossimo ordine lo troverai già selezionato.",
     "howTitle": "Come funziona il ritiro",
     "steps": [
@@ -337,7 +339,7 @@
       },
       {
         "h": "Ritira il pacco",
-        "p": "Nel negozio mostri il codice negli orari di apertura; al Paczkomat lo inserisci sullo schermo o apri lo scomparto con l’app InPost, a qualsiasi ora."
+        "p": "Nel negozio mostri il codice negli orari di apertura; al locker lo inserisci sullo schermo o apri lo scomparto con l’app InPost, a qualsiasi ora."
       }
     ],
     "map": {
@@ -368,7 +370,7 @@
       "filterAll": "Tutti",
       "filterLockers": "Locker 24/7",
       "filterShops": "Negozi",
-      "locker": "Paczkomat (locker InPost)",
+      "locker": "Locker InPost (24/7)",
       "shop": "Negozio InPost Point",
       "open247": "Aperto 24 ore su 24"
     }
