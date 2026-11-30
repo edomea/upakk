@@ -55,7 +55,7 @@ function commerceLocales(?string $path = null): array {
 
 function commerceLocale(mixed $lang, ?string $path = null): array {
  $d = commerceLocales($path);
- $code = is_string($lang) && isset($d['locales'][$lang]) ? $lang : $d['default'];
+ $code = is_string($lang) && isset($d['locales'][$lang]) && ($d['locales'][$lang]['enabled'] ?? true) !== false ? $lang : $d['default'];
  return ['code' => $code] + $d['locales'][$code];
 }
 
