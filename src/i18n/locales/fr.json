@@ -299,7 +299,8 @@
       "text": "Nous n'utilisons que des outils techniques nécessaires, y compris la mémorisation de la fermeture de cet avis. Aucun cookie publicitaire ou de mesure d'audience n'est actif.",
       "link": "Lire la politique de confidentialité et de cookies",
       "ack": "Continuer avec les seuls nécessaires"
-    }
+    },
+    "deliveredBy": "Livré par"
   },
   "pack": {
     "size": "Colis {size}",

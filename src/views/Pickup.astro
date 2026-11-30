@@ -1,8 +1,9 @@
 ---
-// Pagina pubblica "Punti di ritiro": mappa dei negozi InPost (niente locker) con la stessa ricerca del checkout.
+// Pagina pubblica "Punti di ritiro": mappa dei punti InPost (negozi e, dove attivi, locker) con la stessa ricerca del checkout.
 import Base from '../layouts/Base.astro';
 import PickupMap from '../components/PickupMap.astro';
 import Icon from '../components/Icon.astro';
+import InPostBadge from '../components/InPostBadge.astro';
 import { shipTo } from '../site';
 import { type Lang, dict, fmt, alternates, countryName, listIn } from '../i18n/config';
 interface Props { lang: Lang }
@@ -14,6 +15,7 @@ const icons = ['locker', 'chat', 'box'] as const;
 <Base lang={lang} title={t.title} description={fmt(t.description, { countries })} alternates={alternates('pickup')}>
   <section class="section wrap">
     <h1>{t.h1}</h1>
+    <InPostBadge lang={lang} />
     <p class="lead">{t.lead}</p>
     <PickupMap lang={lang} mode="browse" heading="h2" />
     <p class="note">{t.note}</p>

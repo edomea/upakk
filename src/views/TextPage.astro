@@ -1,6 +1,7 @@
 ---
 // Pagine testuali (come funziona, privacy, condizioni) da sezioni del dizionario con segnaposto.
 import Base from '../layouts/Base.astro';
+import InPostBadge from '../components/InPostBadge.astro';
 import { site, shipTo } from '../site';
 import { type Lang, type RouteKey, DEFAULT_LANG, dict, fmt, alternates, countryName, listIn, isMachine } from '../i18n/config';
 interface Props { lang: Lang; page: 'how' | 'privacy' | 'terms' }
@@ -13,6 +14,7 @@ const key: RouteKey = page;
 <Base lang={lang} title={t.title} description={fmt(t.description, vars)} alternates={alternates(key)} noindex={page === 'terms'}>
   <article class="section wrap prose">
     <h1>{t.h1}</h1>
+    {page === 'how' && <InPostBadge lang={lang} />}
     {t.lead && <p class="lead">{t.lead}</p>}
     {t.draft && <p class="up-badge up-badge-warn">{t.draft}</p>}
     {page !== 'how' && lang !== DEFAULT_LANG && isMachine(lang) && t.legalNote && <p class="legal-note">{t.legalNote}</p>}

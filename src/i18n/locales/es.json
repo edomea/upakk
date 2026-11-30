@@ -299,7 +299,8 @@
       "text": "Solo usamos herramientas técnicas necesarias, incluida la que recuerda que has cerrado este aviso. No hay cookies publicitarias ni de análisis activas.",
       "link": "Lee la política de privacidad y cookies",
       "ack": "Continuar solo con las necesarias"
-    }
+    },
+    "deliveredBy": "Entrega con"
   },
   "pack": {
     "size": "Paquete {size}",

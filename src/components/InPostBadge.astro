@@ -1,0 +1,17 @@
+---
+// Marchio InPost (file fornito dal titolare del progetto, public/partners/inpost.png): "Consegna con InPost".
+// Asset di terzi: non modificarlo né ricolorarlo; resta separato dagli asset del marchio uPakk.
+import { type Lang, dict } from '../i18n/config';
+interface Props { lang: Lang; size?: 'sm' | 'md'; label?: boolean }
+const { lang, size = 'md', label = true } = Astro.props;
+const h = size === 'sm' ? 26 : 40;
+---
+<p class:list={['inpost-badge', size]}>
+  {label && <span>{dict(lang).chrome.deliveredBy}</span>}
+  <img src="/partners/inpost.png" alt="InPost" width={Math.round(h * 865 / 386)} height={h} loading="lazy" decoding="async" />
+</p>
+<style>
+  .inpost-badge { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+  .inpost-badge.sm { font-size: 13px; margin: 0; }
+  .inpost-badge img { display: block; height: auto; }
+</style>
