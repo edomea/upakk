@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { allPhotos } from '../lib/photos';
+import { type Lang, dict, alternates } from '../i18n/config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict(lang).credits;
+const list = allPhotos().filter((p) => !p.own);
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('credits')} noindex>
+  <section class="section wrap">
+    <h1>{t.h1}</h1>
+    <p class="lead">{t.lead}</p>
+    {list.length === 0 ? <p>{t.empty}</p> : (
+      <ul class="list">
+        {list.map((p) => (
+          <li>
+            <img src={p.src} alt="" width="120" height="80" loading="lazy" />
+            <div>
+              <p class="alt" lang="it">{p.alt}</p>
+              <p>{t.author}: {p.author}</p>
+              <p>{t.license}: {p.licenseUrl ? <a href={p.licenseUrl} rel="noopener nofollow license">{p.license}</a> : p.license} · <a href={p.source} rel="noopener nofollow">{t.source}</a></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+<style>
+  .list { list-style: none; padding: 0; margin: var(--space-8) 0 0; display: grid; gap: var(--space-4); max-width: 820px; }
+  .list li { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-4); align-items: center; border-bottom: 1px solid var(--line); padding-bottom: var(--space-4); }
+  .list img { width: 120px; height: 80px; object-fit: cover; border-radius: var(--radius-sm); }
+  .list p { margin: 0; font-size: 14px; }
+  .alt { font-weight: 600; }
+</style>

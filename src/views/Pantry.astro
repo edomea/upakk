@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { pantry, recipesUsing } from '../lib/kitchen';
+import { type Lang, dict, href, alternates } from '../i18n/config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict(lang).pantry;
+const all = await pantry();
+const cats = [...new Set(all.map((p) => p.data.categoria))];
+const counts = Object.fromEntries(await Promise.all(all.map(async (p) => [p.id, (await recipesUsing(p.id)).length])));
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('pantry')}>
+  <section class="section wrap">
+    <p class="up-eyebrow">{t.eyebrow}</p>
+    <h1>{t.h1}</h1>
+    <p class="lead intro">{t.lead}</p>
+    <nav class="chips" aria-label={t.h1}>{cats.map((c) => <a href={`#${slug(c)}`} lang="it">{c}</a>)}</nav>
+    {cats.map((c) => (
+      <section class="group" id={slug(c)} aria-labelledby={`h-${slug(c)}`}>
+        <h2 id={`h-${slug(c)}`} lang="it">{c}</h2>
+        <ul class="grid">
+          {all.filter((p) => p.data.categoria === c).map((p) => (
+            <li>
+              <a class="card" href={href(lang, 'ingredient', p.id)} lang="it">
+                <Photo id={p.data.foto} ratio="16 / 10" credit={false} />
+                <span class="body">
+                  <span class="name">{p.data.nome}</span>
+                  <span class="desc">{p.data.description}</span>
+                  {counts[p.id] > 0 && <span class="n">{counts[p.id]} {counts[p.id] === 1 ? 'ricetta' : 'ricette'}</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+</Base>
+<style>
+  .intro { max-width: 62ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-6) 0 var(--space-4); }
+  .chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .group { margin-top: var(--space-12); scroll-margin-top: 90px; }
+  .group h2 { font-size: var(--h3); margin-bottom: var(--space-6); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .card { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; color: var(--ink); text-decoration: none; transition: box-shadow .15s, transform .15s; }
+  .card:hover { box-shadow: var(--shadow-pop); transform: translateY(-2px); text-decoration: none; }
+  .card :global(.up-photo) { border-radius: 0; }
+  .body { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-6); }
+  .name { font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; }
+  .desc { font-size: 14px; color: var(--ink-muted); }
+  .n { font-size: 12px; font-weight: 700; color: var(--peperoncino-ink); text-transform: uppercase; letter-spacing: .04em; }
+</style>

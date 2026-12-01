@@ -1,0 +1,28 @@
+{
+  "_note": "Foto da Wikimedia Commons con licenza libera. scripts/fetch-photos.mjs le scarica in build (public/foto/<id>.jpg) e legge autore e licenza dall'API di Commons: le foto senza licenza ammessa vengono scartate e la pagina mostra il segnaposto. Per sostituirle con foto proprie basta mettere public/foto/<id>.jpg nel repository e togliere la voce da qui (o aggiungere \"own\": true).",
+  "photos": {
+    "tropea-spiaggia": { "file": "Beach in Tropea - Calabria - Italy - July 17th 2013 - 02.jpg", "alt": "Il mare cristallino sotto la rupe di Tropea" },
+    "tropea-borgo": { "file": "Palaces of the old town of Tropea perched on a Cliff overlooking the beach below - Province of Vibo Valentia, Calabria, Italy.jpg", "alt": "I palazzi del centro storico di Tropea affacciati sulla scogliera" },
+    "ciro-marina": { "file": "Cirò Marina (veduta da punta Alice).jpg", "alt": "Panorama di Cirò Marina visto da Punta Alice" },
+    "punta-alice": { "file": "Faro Punta Alice.jpg", "alt": "Il faro di Punta Alice a Cirò Marina" },
+    "ciro-castello": { "file": "Cirò - Castello di Carafa - 202209112143.jpg", "alt": "Il castello Carafa nel borgo di Cirò" },
+    "peperoncino": { "file": "Capsicum peperoncino.jpg", "alt": "Peperoncini rossi appena raccolti" },
+    "peperoncino-secco": { "file": "2014 Dried chilli flakes.jpg", "alt": "Peperoncino secco frantumato" },
+    "legumi": { "file": "Mixture of beans (small red, cannellini, pinto, roman, red kidney, black), peas (blackeye, yellow split), and pardina lentils 19.jpg", "alt": "Legumi secchi misti: fagioli, piselli e lenticchie" },
+    "fagioli-cortale": { "file": "Fagioli di Cortale.jpg", "alt": "Fagioli bianchi di Cortale" },
+    "lenticchie": { "file": "Lentil.jpg", "alt": "Lenticchie secche" },
+    "ceci": { "file": "PR270101 - Chickpeas 1800px.jpg", "alt": "Ceci secchi" },
+    "pasta-ceci": { "file": "Pasta e ceci (Anelli) 1.jpg", "alt": "Un piatto di pasta e ceci" },
+    "fave": { "file": "Fava Beans Dried.JPG", "alt": "Fave secche" },
+    "macco": { "file": "Pasta col macco di fave.jpg", "alt": "Pasta con il macco di fave" },
+    "pasta-fagioli": { "file": "Pasta fagioli.jpg", "alt": "Una scodella di pasta e fagioli" },
+    "aglio-olio": { "file": "Spaghetti Aglio Olio Peperoncino.jpg", "alt": "Spaghetti aglio, olio e peperoncino" },
+    "cipolla-tropea": { "file": "Cipolle-di-tropea.jpg", "alt": "Cipolle rosse di Tropea" },
+    "fichi-secchi": { "file": "Schiocca di fichi secchi in Calabria.jpg", "alt": "Una schiocca di fichi secchi calabresi" },
+    "origano": { "file": "Oregano dried.JPG", "alt": "Origano secco" },
+    "liquirizia": { "file": "Liquiritiae radix suessholzwurzel.jpg", "alt": "Radice di liquirizia essiccata" },
+    "nduja": { "file": "'Nduja.JPG", "alt": "'Nduja calabrese" },
+    "fileja-nduja": { "file": "Fileja-nduja-recipe.jpg", "alt": "Fileja con 'nduja" },
+    "pomodori-secchi": { "file": "Pomodori secchi sottolio Sottà.jpg", "alt": "Pomodori secchi sott'olio" }
+  }
+}

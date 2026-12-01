@@ -27,6 +27,8 @@ jobs:
       - name: Test PHP
         run: sh scripts/test-php.sh
       - run: npm install --no-audit --no-fund
+      - name: Foto da Wikimedia Commons
+        run: node scripts/fetch-photos.mjs
       - name: Build Astro (staging)
         run: npm run build
         env:

@@ -42,6 +42,7 @@ jobs:
         if: steps.check.outputs.todo == 'true'
         run: |
           npm install --no-audit --no-fund
+          node scripts/fetch-photos.mjs
           npm run build
           node scripts/check-seo.mjs
           node scripts/i18n.mjs check --strict

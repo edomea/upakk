@@ -23,7 +23,8 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: s
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 const hasCampaigns = (await visibleCampaigns()).length > 0;
-const nav = [[href(lang, 'shop'), t.chrome.nav.shop], [href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'pickup'), t.chrome.nav.pickup], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
+// Fase di divulgazione (01/12/2026): menu su ricette, dispensa, progetto e racconti; pacchi, shop e ritiro restano nel footer.
+const nav = [[href(lang, 'recipes'), t.chrome.nav.recipes], [href(lang, 'pantry'), t.chrome.nav.pantry], [href(lang, 'project'), t.chrome.nav.project], [href(lang, 'blog'), t.chrome.nav.blog],
   ...(hasCampaigns ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
 const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
 const alt = LANGS.filter((l) => alternates[l]);
@@ -100,12 +101,16 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
     </div>
     <nav aria-label={t.chrome.navInfo}>
       <ul>
-        <li><a href={href(lang, 'shop')}>{t.chrome.footer.shop}</a></li>
+        <li><a href={href(lang, 'recipes')}>{t.chrome.footer.recipes}</a></li>
+        <li><a href={href(lang, 'pantry')}>{t.chrome.footer.pantry}</a></li>
+        <li><a href={href(lang, 'project')}>{t.chrome.footer.project}</a></li>
+        <li><a href={href(lang, 'shop')}>{t.chrome.footer.shop} <small>({t.chrome.footer.soon})</small></a></li>
         <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
         <li><a href={href(lang, 'pickup')}>{t.chrome.nav.pickup}</a></li>
         <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>
         <li><a href={href(lang, 'terms')}>{t.chrome.footer.terms}</a></li>
         <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
+        <li><a href={href(lang, 'credits')}>{t.chrome.footer.credits}</a></li>
         <li><button type="button" data-cookie-reopen class="cookie-footer">{t.chrome.footer.cookieReopen}</button></li>
       </ul>
     </nav>

@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - run: node scripts/fetch-photos.mjs
       - run: npm run build
         env:
           PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}

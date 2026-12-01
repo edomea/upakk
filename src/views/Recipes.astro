@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { recipes } from '../lib/kitchen';
+import { type Lang, dict, href, alternates } from '../i18n/config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict(lang).recipes;
+const types: Record<string, string> = t.types;
+const levels: Record<string, string> = t.levels;
+const all = await recipes();
+const order = ['primo', 'zuppa', 'piatto unico', 'senza cottura', 'dolce'] as const;
+const groups = order.map((k) => ({ k, items: all.filter((r) => r.data.tipo === k) })).filter((g) => g.items.length);
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: t.h1,
+  itemListElement: all.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(href('it', 'recipe', r.id), Astro.site).href, name: r.data.title })) };
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('recipes')} jsonLd={ld}>
+  <section class="section wrap">
+    <p class="up-eyebrow">{t.eyebrow}</p>
+    <h1>{t.h1}</h1>
+    <p class="lead intro">{t.lead}</p>
+    <nav class="chips" aria-label={t.h1}>
+      {groups.map((g) => <a href={`#${g.k.replace(' ', '-')}`}>{types[g.k]} <span>{g.items.length}</span></a>)}
+    </nav>
+    {groups.map((g) => (
+      <section class="group" id={g.k.replace(' ', '-')} aria-labelledby={`h-${g.k.replace(' ', '-')}`}>
+        <h2 id={`h-${g.k.replace(' ', '-')}`}>{types[g.k]}</h2>
+        <ul class="grid">{g.items.map((r) => <li><RecipeCard recipe={r} lang={lang} /></li>)}</ul>
+      </section>
+    ))}
+  </section>
+</Base>
+<style>
+  .intro { max-width: 62ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-6) 0 var(--space-4); }
+  .chips a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .chips a:hover { border-color: var(--peperoncino); }
+  .chips span { font-size: 12px; color: var(--ink-muted); }
+  .group { margin-top: var(--space-12); scroll-margin-top: 90px; }
+  .group h2 { font-size: var(--h3); margin-bottom: var(--space-6); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+</style>

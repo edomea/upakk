@@ -17,18 +17,26 @@
       "how": "Come funziona",
       "blog": "Ricette e racconti",
       "campaigns": "Campagne",
-      "shop": "Shop"
+      "shop": "Shop",
+      "recipes": "Ricette",
+      "pantry": "La dispensa",
+      "project": "Il progetto"
     },
     "whatsappOrder": "Ordina su WhatsApp",
     "language": "Lingua",
-    "footerAbout": "Pacchi gastronomici di piccoli produttori calabresi. Preparati a {origin}.",
+    "footerAbout": "La cucina calabrese raccontata ricetta per ricetta, con gli ingredienti che durano. Da {origin}.",
     "footer": {
       "packs": "I pacchi",
       "shipping": "Spedizione e ritiro",
       "terms": "Condizioni di vendita",
       "privacy": "Privacy e cookie",
       "cookieReopen": "Riapri informativa cookie",
-      "shop": "Componi il tuo uPakk"
+      "shop": "Componi il tuo uPakk",
+      "recipes": "Le ricette calabresi",
+      "pantry": "La dispensa calabrese",
+      "project": "Il progetto uPakk",
+      "credits": "Crediti foto",
+      "soon": "In arrivo"
     },
     "machineNote": "",
     "cookie": {
@@ -603,5 +611,189 @@
         "qualcosa da bere"
       ]
     }
+  },
+  "hub": {
+    "title": "uPakk | Ricette calabresi con ingredienti da dispensa",
+    "description": "Ricette tradizionali calabresi con legumi secchi, spezie, pasta e conserve: storie, produttori e chef. Il progetto uPakk nasce a Cirò Marina.",
+    "payoff": "Un'e' nu pacc. Da Cirò Marina",
+    "h1": "La Calabria non sta in un vasetto. Sta in una ricetta.",
+    "lead": "Raccogliamo le ricette della cucina calabrese che si possono fare ovunque, con ingredienti che durano mesi: legumi secchi, spezie, pasta artigianale, conserve. Le raccontiamo una per una, insieme agli chef e ai produttori che le tengono vive.",
+    "ctaRecipes": "Scopri le ricette",
+    "ctaProject": "Il progetto",
+    "heroAlt": "",
+    "facts": [
+      "Ricette tradizionali spiegate passo per passo",
+      "Solo ingredienti a lunga conservazione",
+      "Chef e piccoli produttori calabresi"
+    ],
+    "manifestoEyebrow": "Perché esistiamo",
+    "manifestoTitle": "Non vendiamo i soliti vasetti.",
+    "manifesto": [
+      "Chi ama la Calabria e vive lontano conosce la scena: torni a casa con la valigia piena di barattoli, e dopo una settimana sono finiti. Della cucina calabrese ti restano i sapori, ma non le ricette, né gli ingredienti giusti per rifarle.",
+      "uPakk parte dal contrario: prima la ricetta, poi gli ingredienti. Cerchiamo i piatti della tradizione che si possono cucinare con prodotti a lunga conservazione, i produttori che li fanno ancora come una volta e gli chef che sanno spiegarli. È un lavoro lungo, e lo raccontiamo mentre lo facciamo."
+    ],
+    "recipesEyebrow": "Dalla dispensa alla tavola",
+    "recipesTitle": "Le ricette",
+    "recipesAll": "Tutte le ricette",
+    "pantryEyebrow": "Gli ingredienti che durano",
+    "pantryTitle": "La dispensa calabrese",
+    "pantryText": "Ogni ricetta parte da qui: legumi secchi, spezie ed erbe, pasta e pane secco, conserve. Per ogni prodotto raccontiamo da dove viene, come si sceglie e come si conserva.",
+    "pantryAll": "Apri la dispensa",
+    "journeyEyebrow": "Il viaggio",
+    "journeyTitle": "Come stiamo costruendo uPakk",
+    "journey": [
+      {
+        "h": "Le ricette",
+        "p": "Selezioniamo i piatti della tradizione calabrese che si possono fare con ingredienti secchi, sottovuoto o in latta. Li proviamo, li misuriamo, li scriviamo."
+      },
+      {
+        "h": "Gli chef",
+        "p": "Coinvolgiamo cuochi calabresi che firmano le loro ricette e insegnano i gesti giusti: il punto di cottura dei legumi, la quantità di peperoncino, la pasta finita nel brodo."
+      },
+      {
+        "h": "I produttori",
+        "p": "Andiamo a cercare chi coltiva i fagioli di montagna, chi secca i fichi al sole, chi lavora il tonno a mano. Piccole realtà, una per una."
+      },
+      {
+        "h": "Il pacco",
+        "p": "Quando tutto sarà pronto, ogni ricetta diventerà un pacco con tutti gli ingredienti per farla a casa tua, in Italia e in Europa."
+      }
+    ],
+    "journeyLink": "Leggi il progetto",
+    "territoryEyebrow": "Da dove partiamo",
+    "territoryTitle": "Cirò Marina, sulla costa ionica",
+    "territoryText": "Siamo a Cirò Marina, in provincia di Crotone: la terra del vino Cirò, dell'olio dell'Alto Crotonese, della sardella e della liquirizia che cresce spontanea lungo la costa. È da qui che partono le nostre ricerche e, un giorno, i nostri pacchi.",
+    "storiesEyebrow": "Racconti",
+    "storiesTitle": "Storie dalla Calabria",
+    "storiesAll": "Tutti i racconti",
+    "joinEyebrow": "Partecipa",
+    "joinTitle": "Sei uno chef, un produttore, o semplicemente ami la Calabria?",
+    "joinText": "Stiamo cercando chef calabresi che vogliano firmare una ricetta, produttori di legumi, spezie, pasta e conserve, e lettori che ci raccontino i piatti di casa loro. Scrivici: ogni ricetta in più è un pezzo di Calabria salvato.",
+    "joinWa": "Scrivici su WhatsApp",
+    "joinWaText": "Ciao uPakk, vorrei partecipare al progetto.",
+    "joinMore": "Come partecipare",
+    "draft": "Bozza"
+  },
+  "recipes": {
+    "title": "Ricette calabresi tradizionali con ingredienti da dispensa | uPakk",
+    "description": "Lagane e ceci, millecosedde, macco di fave, fileja alla 'nduja e altre ricette calabresi con legumi secchi, pasta e conserve. Passo per passo.",
+    "eyebrow": "Cucina calabrese",
+    "h1": "Le ricette",
+    "lead": "Piatti della tradizione calabrese che puoi cucinare ovunque: tutti gli ingredienti si conservano a lungo, a casa aggiungi solo acqua e sale. Ogni ricetta ha la sua storia, i trucchi e le varianti.",
+    "types": {
+      "primo": "Primi",
+      "zuppa": "Zuppe e minestre",
+      "piatto unico": "Piatti unici",
+      "senza cottura": "Senza cottura",
+      "dolce": "Dolci"
+    },
+    "all": "← Tutte le ricette",
+    "serves": "Per {n} persone",
+    "prep": "Preparazione",
+    "cook": "Cottura",
+    "soak": "Ammollo",
+    "hours": "{n} ore",
+    "minutes": "{n} min",
+    "noCook": "Senza cottura",
+    "difficulty": "Difficoltà",
+    "levels": {
+      "facile": "Facile",
+      "media": "Media",
+      "impegnativa": "Impegnativa"
+    },
+    "zone": "Zona",
+    "season": "Stagione",
+    "ingredients": "Ingredienti",
+    "fromHome": "Da aggiungere a casa",
+    "nothingFromHome": "Niente: è tutto qui.",
+    "method": "Preparazione passo per passo",
+    "story": "La storia e i consigli",
+    "related": "Altre ricette da provare",
+    "pantryLink": "scheda",
+    "chefSoon": "Presto la versione firmata da uno chef calabrese.",
+    "chef": "Ricetta di {chef}",
+    "packTeaser": "Stiamo preparando un pacco con tutti gli ingredienti di questa ricetta.",
+    "packTeaserLink": "Scopri il progetto",
+    "print": "Stampa la ricetta",
+    "share": "Condividi"
+  },
+  "pantry": {
+    "title": "La dispensa calabrese: legumi, spezie, pasta e conserve | uPakk",
+    "description": "Peperoncino, origano selvatico, cipolla di Tropea, fagioli, cicerchie, fave, fileja, 'nduja, tonno di Pizzo, fichi di Cosenza: schede e consigli.",
+    "eyebrow": "Gli ingredienti",
+    "h1": "La dispensa calabrese",
+    "lead": "I prodotti a lunga conservazione che fanno la cucina calabrese: da dove vengono, come si scelgono, come si conservano e in quali ricette usarli.",
+    "all": "← Tutta la dispensa",
+    "zone": "Dove nasce",
+    "keep": "Come si conserva",
+    "usedIn": "Lo trovi in queste ricette",
+    "noRecipes": "Le ricette con questo ingrediente arriveranno presto.",
+    "others": "Altri ingredienti della dispensa"
+  },
+  "project": {
+    "title": "Il progetto uPakk: la cucina calabrese in un pacco | uPakk",
+    "description": "uPakk nasce a Cirò Marina per far conoscere la cucina calabrese: ricette, chef e piccoli produttori, con ingredienti a lunga conservazione.",
+    "eyebrow": "Il progetto",
+    "h1": "Un pacco, una ricetta, una storia.",
+    "lead": "uPakk nasce a Cirò Marina, sulla costa ionica calabrese, da un'idea semplice: la cucina calabrese merita di essere cucinata, non solo assaggiata.",
+    "sections": [
+      {
+        "h": "Il nome",
+        "p": [
+          "In calabrese \"u pacc\" è il pacco: quello che le famiglie preparano per i figli che vivono lontano, riempito delle cose che altrove non si trovano. Il nostro motto è \"un'e' nu pacc\": non è un pacco qualsiasi. Dentro c'è una ricetta, e tutto quello che serve per farla."
+        ]
+      },
+      {
+        "h": "Perché non vendiamo i soliti vasetti",
+        "p": [
+          "I prodotti calabresi si trovano ormai ovunque: creme, sughi pronti, vasetti di ogni genere. Si assaggiano e finiscono. Noi vogliamo fare un'altra cosa: insegnare a cucinare i piatti della tradizione, e mettere nelle mani di chi li cucina gli ingredienti giusti.",
+          "Per questo scegliamo solo ricette che si possono fare con prodotti a lunga conservazione: legumi secchi, spezie, pasta artigianale, pane secco, conserve sott'olio e sotto sale. Ingredienti che viaggiano bene, durano mesi e non perdono niente del loro sapore."
+        ]
+      },
+      {
+        "h": "Prima la ricerca",
+        "p": [
+          "Prima di vendere qualcosa vogliamo conoscerlo. Stiamo girando la Calabria per trovare i piatti giusti, le varietà locali di legumi, i pastifici artigianali, chi secca ancora i fichi al sole e chi lavora il tonno a mano. È un lavoro lungo, e abbiamo deciso di raccontarlo mentre lo facciamo: questo sito è il nostro quaderno di viaggio."
+        ]
+      },
+      {
+        "h": "Gli chef",
+        "p": [
+          "Coinvolgeremo chef calabresi che firmeranno le loro ricette: la loro versione dei piatti di casa, i loro trucchi, le loro varianti. Ogni ricetta sarà provata e adattata perché funzioni con ingredienti da dispensa, ovunque tu sia."
+        ]
+      },
+      {
+        "h": "I produttori",
+        "p": [
+          "Lavoriamo con piccoli produttori calabresi e, dove serve, del resto del Sud. Preferiamo le confezioni in latta al vetro, perché proteggono meglio il prodotto e viaggiano meglio. Ogni produttore avrà la sua pagina, con la sua storia."
+        ]
+      },
+      {
+        "h": "Il pacco, quando sarà pronto",
+        "p": [
+          "Quando ricette, chef e produttori saranno al loro posto, ogni ricetta diventerà un pacco: tutti gli ingredienti per farla a casa tua, con la ricetta stampata e le istruzioni. Lo spediremo in Italia e in Europa, a partire dalla Polonia, con ritiro in un punto InPost vicino a casa."
+        ]
+      },
+      {
+        "h": "Partecipa",
+        "p": [
+          "Se sei uno chef, un produttore, o semplicemente hai una ricetta di famiglia da raccontare, vogliamo conoscerti. Scrivici sui nostri canali: ogni ricetta in più è un pezzo di Calabria che non si perde."
+        ]
+      }
+    ],
+    "whoTitle": "Chi c'è dietro",
+    "whoText": "uPakk è un progetto di {owner}, con base operativa a {origin}.",
+    "ctaRecipes": "Inizia dalle ricette",
+    "ctaPantry": "Esplora la dispensa"
+  },
+  "credits": {
+    "title": "Crediti fotografici | uPakk",
+    "description": "Autori e licenze delle fotografie usate sul sito uPakk, provenienti da Wikimedia Commons.",
+    "h1": "Crediti fotografici",
+    "lead": "Finché non avremo le nostre foto, usiamo immagini di Wikimedia Commons con licenza libera. Grazie agli autori: qui trovi nome, licenza e pagina originale di ognuna.",
+    "author": "Autore",
+    "license": "Licenza",
+    "source": "Originale",
+    "empty": "Nessuna foto esterna in uso."
   }
 }
