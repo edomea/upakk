@@ -1,7 +1,7 @@
 ---
 import Photo from './Photo.astro';
 import type { Recipe } from '../lib/kitchen';
-import { totalMinutes } from '../lib/kitchen';
+import { totalMinutes, recipeText } from '../lib/kitchen';
 import { type Lang, dict, fmt, href } from '../i18n/config';
 interface Props { recipe: Recipe; lang: Lang; headingLevel?: 'h2' | 'h3' }
 const { recipe: r, lang, headingLevel = 'h3' } = Astro.props;
@@ -9,16 +9,17 @@ const t = dict(lang).recipes;
 const types: Record<string, string> = t.types;
 const levels: Record<string, string> = t.levels;
 const H = headingLevel;
+const x = await recipeText(r, lang);
 const mins = totalMinutes(r);
 const time = mins >= 60 ? `${Math.floor(mins / 60)} h${mins % 60 ? ' ' + (mins % 60) : ''}` : `${mins} min`;
 ---
 <article class="rc">
-  <a class="rc-link" href={href(lang, 'recipe', r.id)} lang="it">
+  <a class="rc-link" href={href(lang, 'recipe', r.id)} lang={x.lang}>
     <Photo id={r.data.foto} ratio="4 / 3" credit={false} />
     <div class="rc-body">
-      <p class="rc-meta"><span>{types[r.data.tipo]}</span><span>{time}{r.data.ammollo_ore ? ` + ${t.soak.toLowerCase()} ${r.data.ammollo_ore} h` : ''}</span></p>
-      <H class="rc-title">{r.data.title}</H>
-      <p class="rc-desc">{r.data.zona}</p>
+      <p class="rc-meta" lang={lang}><span>{types[r.data.tipo]}</span><span>{time}{r.data.ammollo_ore ? ` + ${t.soak.toLowerCase()} ${r.data.ammollo_ore} h` : ''}</span></p>
+      <H class="rc-title">{x.title}</H>
+      <p class="rc-desc">{x.zona}</p>
     </div>
   </a>
 </article>

@@ -9,6 +9,8 @@ on:
       - backend/commerce/catalog.json
       - src/content/blog/**
       - src/content/campagne/**
+      - src/content/ricette/**
+      - src/content/dispensa/**
   workflow_dispatch:
 permissions:
   contents: write

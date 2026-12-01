@@ -24,7 +24,7 @@
     },
     "whatsappOrder": "Ordina su WhatsApp",
     "language": "Lingua",
-    "footerAbout": "La cucina calabrese raccontata ricetta per ricetta, con gli ingredienti che durano. Da {origin}.",
+    "footerAbout": "Spedizioni di ingredienti dalla Calabria per comporre le tue ricette. Intanto le raccontiamo qui, una per una. Da {origin}.",
     "footer": {
       "packs": "I pacchi",
       "shipping": "Spedizione e ritiro",
@@ -613,9 +613,9 @@
     }
   },
   "hub": {
-    "title": "uPakk | Ricette calabresi con ingredienti da dispensa",
+    "title": "uPakk | Ingredienti dalla Calabria per comporre le tue ricette",
     "description": "Ricette tradizionali calabresi con legumi secchi, spezie, pasta e conserve: storie, produttori e chef. Il progetto uPakk nasce a Cirò Marina.",
-    "payoff": "Un'e' nu pacc. Da Cirò Marina",
+    "payoff": "Spedizioni di ingredienti dalla Calabria per comporre le tue ricette",
     "h1": "La Calabria non sta in un vasetto. Sta in una ricetta.",
     "lead": "Raccogliamo le ricette della cucina calabrese che si possono fare ovunque, con ingredienti che durano mesi: legumi secchi, spezie, pasta artigianale, conserve. Le raccontiamo una per una, insieme agli chef e ai produttori che le tengono vive.",
     "ctaRecipes": "Scopri le ricette",
@@ -676,7 +676,12 @@
     "soonText": "Stiamo preparando i pacchi \"Int' u Pakk\": tutti gli ingredienti di una ricetta, scelti da piccoli produttori, con la ricetta stampata. Per ora cuciniamo insieme qui.",
     "soonLink": "Scopri il progetto",
     "waVoice": "Ciao uPakk, vorrei partecipare al progetto: {who}.",
-    "joinFollow": "Seguici"
+    "joinFollow": "Seguici",
+    "territoryLinks": [
+      "Sardella e conserve di mare",
+      "Olio dell'Alto Crotonese",
+      "Liquirizia di Calabria"
+    ]
   },
   "recipes": {
     "title": "Ricette calabresi tradizionali con ingredienti da dispensa | uPakk",
@@ -732,7 +737,16 @@
     "keep": "Come si conserva",
     "usedIn": "Lo trovi in queste ricette",
     "noRecipes": "Le ricette con questo ingrediente arriveranno presto.",
-    "others": "Altri ingredienti della dispensa"
+    "others": "Altri ingredienti della dispensa",
+    "categories": {
+      "Legumi secchi": "Legumi secchi",
+      "Spezie ed erbe": "Spezie ed erbe",
+      "Forno e pasta secca": "Forno e pasta secca",
+      "Conserve": "Conserve",
+      "Frutta secca e dolci": "Frutta secca e dolci"
+    },
+    "recipeOne": "ricetta",
+    "recipeMany": "ricette"
   },
   "project": {
     "title": "Il progetto uPakk: la cucina calabrese in un pacco | uPakk",

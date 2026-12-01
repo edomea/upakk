@@ -13,18 +13,26 @@
       "chrome.nav.packs": "77eed2fe1816",
       "chrome.nav.pickup": "282495f94529",
       "chrome.nav.how": "fbfec67ba402",
-      "chrome.nav.blog": "2c987d3df717",
+      "chrome.nav.blog": "fc14e7926c56",
       "chrome.nav.campaigns": "2c1af629fa21",
       "chrome.nav.shop": "2bc9477cdc1f",
+      "chrome.nav.recipes": "a238acc48de6",
+      "chrome.nav.pantry": "f8466228c6f0",
+      "chrome.nav.project": "a221e1b1286c",
       "chrome.whatsappOrder": "0e89c515754c",
       "chrome.language": "7706fab82789",
-      "chrome.footerAbout": "5f8830367073",
+      "chrome.footerAbout": "9dba6750b09f",
       "chrome.footer.packs": "77eed2fe1816",
       "chrome.footer.shipping": "ae3489870f4f",
       "chrome.footer.terms": "1c10288a59fd",
       "chrome.footer.privacy": "69a2042157c6",
       "chrome.footer.cookieReopen": "8be66953c99c",
       "chrome.footer.shop": "c294836ecff6",
+      "chrome.footer.recipes": "37a00a53a9d8",
+      "chrome.footer.pantry": "f63cb663975c",
+      "chrome.footer.project": "ab2191a51eff",
+      "chrome.footer.credits": "94461737c425",
+      "chrome.footer.soon": "e59856369000",
       "chrome.cookie.title": "37b2b29418ef",
       "chrome.cookie.close": "3395adc0d378",
       "chrome.cookie.text": "5155405d302e",
@@ -412,6 +420,156 @@
       "shopItems.aperitivo-nduja-taralli.name": "d301cb5149e4",
       "shopItems.aperitivo-nduja-taralli.desc": "b68c908fb376",
       "shopItems.aperitivo-nduja-taralli.procure": "ee1a4917ca62",
+      "hub.title": "2dc0882da6d0",
+      "hub.description": "4fbfe64e7b58",
+      "hub.payoff": "5a5022ceb087",
+      "hub.h1": "64960d10dd09",
+      "hub.lead": "e9d5afd2f72c",
+      "hub.ctaRecipes": "10062beb6cdb",
+      "hub.ctaProject": "a221e1b1286c",
+      "hub.facts": "a90439cbb538",
+      "hub.manifestoEyebrow": "c665a5293345",
+      "hub.manifestoTitle": "f130cf601731",
+      "hub.manifesto": "28f35415ba6a",
+      "hub.recipesEyebrow": "41c4cfce6e2f",
+      "hub.recipesTitle": "6a92cf154d68",
+      "hub.recipesAll": "804504d8e22c",
+      "hub.pantryEyebrow": "b347fb4aca74",
+      "hub.pantryTitle": "f63cb663975c",
+      "hub.pantryText": "b771f3f16bd6",
+      "hub.pantryAll": "f9a5e58d0895",
+      "hub.territoryEyebrow": "b4ac06bc1593",
+      "hub.territoryTitle": "fc4c4ef6cc96",
+      "hub.territoryText": "e39c9436db0e",
+      "hub.storiesEyebrow": "fc14e7926c56",
+      "hub.storiesTitle": "a7fcc9fad11a",
+      "hub.storiesAll": "84a0465b9872",
+      "hub.joinEyebrow": "1ca3d2889b56",
+      "hub.joinTitle": "860e2f98f7b2",
+      "hub.joinText": "1e43da1e6279",
+      "hub.joinWa": "5eb837ac15c6",
+      "hub.joinWaText": "6a366445c021",
+      "hub.joinMore": "b93fdf41962c",
+      "hub.draft": "85751e4b554a",
+      "hub.voicesEyebrow": "ceb653971f29",
+      "hub.voicesTitle": "242264bf79a6",
+      "hub.voices.0.h": "818c75fd9371",
+      "hub.voices.0.p": "dfd996aebb4c",
+      "hub.voices.0.cta": "7885a990facf",
+      "hub.voices.1.h": "6dbcdb0d66c6",
+      "hub.voices.1.p": "363d04829586",
+      "hub.voices.1.cta": "2f222858c2ba",
+      "hub.voices.2.h": "ea45d7657374",
+      "hub.voices.2.p": "674215eae899",
+      "hub.voices.2.cta": "6cee05de8a3a",
+      "hub.soonEyebrow": "75ed84f946ca",
+      "hub.soonTitle": "c5e994ac8829",
+      "hub.soonText": "1cf0fef70fce",
+      "hub.soonLink": "a1731112ca30",
+      "hub.waVoice": "b472d62dd53f",
+      "hub.joinFollow": "889f6d4b3c25",
+      "hub.territoryLinks": "1027305771ae",
+      "recipes.title": "ef54e7e14d39",
+      "recipes.description": "62815827e20e",
+      "recipes.eyebrow": "21359d002faf",
+      "recipes.h1": "6a92cf154d68",
+      "recipes.lead": "f3a9a62de2e3",
+      "recipes.types.primo": "20c0dc84c870",
+      "recipes.types.zuppa": "6e1f6fc2f46f",
+      "recipes.types.piatto unico": "20dc19863635",
+      "recipes.types.senza cottura": "ff837be68df8",
+      "recipes.types.dolce": "de60ed253144",
+      "recipes.all": "aac7f5628045",
+      "recipes.serves": "1bcc6425abfb",
+      "recipes.prep": "c6e82aaddf42",
+      "recipes.cook": "559bcb2603ef",
+      "recipes.soak": "c533f3722d06",
+      "recipes.hours": "d8aec2da8410",
+      "recipes.minutes": "064b1c2aa672",
+      "recipes.noCook": "ff837be68df8",
+      "recipes.difficulty": "cb85cbc38ef6",
+      "recipes.levels.facile": "2fd1075f11da",
+      "recipes.levels.media": "cf7fa47c1b7d",
+      "recipes.levels.impegnativa": "a001f17e01c3",
+      "recipes.zone": "c14cce45f017",
+      "recipes.season": "236663512076",
+      "recipes.ingredients": "90680b399ba9",
+      "recipes.fromHome": "94a0b6789cdf",
+      "recipes.nothingFromHome": "d68ed2a5836f",
+      "recipes.method": "8a64e1e0ec88",
+      "recipes.story": "0921d6f6406e",
+      "recipes.related": "1e9c56ae5295",
+      "recipes.pantryLink": "f6bfc92b14b4",
+      "recipes.chefSoon": "7b25baccb2f2",
+      "recipes.chef": "97eff3cae4f0",
+      "recipes.packTeaser": "a9c979ee0184",
+      "recipes.packTeaserLink": "a1731112ca30",
+      "recipes.print": "da1571506266",
+      "recipes.share": "d810d1788aaa",
+      "pantry.title": "64a6a483f908",
+      "pantry.description": "acb16cb5c156",
+      "pantry.eyebrow": "271ec84e37e5",
+      "pantry.h1": "f63cb663975c",
+      "pantry.lead": "4ad129966934",
+      "pantry.all": "d8768e022841",
+      "pantry.zone": "e8db32e99e85",
+      "pantry.keep": "caeff1df50c3",
+      "pantry.usedIn": "9e39a3c711b6",
+      "pantry.noRecipes": "10b8392ace38",
+      "pantry.others": "0b86d7f5bba9",
+      "pantry.categories.Legumi secchi": "ed356b561f9a",
+      "pantry.categories.Spezie ed erbe": "ecd4329f93ae",
+      "pantry.categories.Forno e pasta secca": "669462b70748",
+      "pantry.categories.Conserve": "ff9a2810241b",
+      "pantry.categories.Frutta secca e dolci": "0a1cd388c69d",
+      "pantry.recipeOne": "3ac0db373741",
+      "pantry.recipeMany": "3c59034ac224",
+      "project.title": "47f299c26144",
+      "project.description": "fe68bd6cc4b1",
+      "project.eyebrow": "a221e1b1286c",
+      "project.h1": "d5dcddecf5bb",
+      "project.lead": "d0d99ddab6e2",
+      "project.sections.0.h": "69ba164c37b5",
+      "project.sections.0.p": "8055c181771b",
+      "project.sections.1.h": "14527a893622",
+      "project.sections.1.p": "70d179642999",
+      "project.sections.2.h": "9f5a576b205e",
+      "project.sections.2.p": "69873ac56539",
+      "project.sections.3.h": "de538311a2c9",
+      "project.sections.3.p": "d515e4ce0e24",
+      "project.sections.4.h": "6e1d426e6a15",
+      "project.sections.4.p": "6d03a50ece64",
+      "project.sections.5.h": "5bf6743a8525",
+      "project.sections.5.p": "0cc392c95f18",
+      "project.sections.6.h": "1ca3d2889b56",
+      "project.sections.6.p": "d8378d0b5d15",
+      "project.whoTitle": "376086f06aa7",
+      "project.whoText": "9ece3259bb71",
+      "project.ctaRecipes": "4cdea2b96dd9",
+      "project.ctaPantry": "34a827342775",
+      "credits.title": "24edc53afe32",
+      "credits.description": "fc0424e95335",
+      "credits.h1": "ef6cb2591e88",
+      "credits.lead": "3c7e973964c4",
+      "credits.author": "cfb3abe45046",
+      "credits.license": "fb09306c2579",
+      "credits.source": "cb961e9fd35e",
+      "credits.empty": "21b852cad171",
+      "privacyVetrina.title": "489df6798e15",
+      "privacyVetrina.description": "4c4e61039efa",
+      "privacyVetrina.h1": "14370746c52a",
+      "privacyVetrina.sections.0.h": "e82b7bc709da",
+      "privacyVetrina.sections.0.p": "fe58b2b4c7ec",
+      "privacyVetrina.sections.1.h": "3c86d8918947",
+      "privacyVetrina.sections.1.p": "83b082a96d68",
+      "privacyVetrina.sections.2.h": "548d0a204395",
+      "privacyVetrina.sections.2.p": "2915515f5525",
+      "privacyVetrina.sections.3.h": "08aea7f5ed63",
+      "privacyVetrina.sections.3.p": "530efab2d4fe",
+      "privacyVetrina.sections.4.h": "1e78060fba54",
+      "privacyVetrina.sections.4.p": "fb0666d80956",
+      "privacyVetrina.sections.5.h": "9676ca14f574",
+      "privacyVetrina.sections.5.p": "acc615436164",
       "catalog.settimana-calabrese.name": "142de55217d9",
       "catalog.settimana-calabrese.short": "fd65a024ea9f",
       "catalog.settimana-calabrese.items_label": "3c59034ac224",
@@ -445,20 +603,28 @@
       "packs": "Our boxes",
       "pickup": "Pick-up points",
       "how": "How it works",
-      "blog": "Recipes and stories",
+      "blog": "Stories",
       "campaigns": "Campaigns",
-      "shop": "Shop"
+      "shop": "Shop",
+      "recipes": "Recipes",
+      "pantry": "The pantry",
+      "project": "The project"
     },
     "whatsappOrder": "Order on WhatsApp",
     "language": "Language",
-    "footerAbout": "Food boxes from small Calabrian producers. Packed in {origin}.",
+    "footerAbout": "Ingredients shipped from Calabria so you can make your own recipes. Meanwhile, we tell their stories here, one by one. From {origin}.",
     "footer": {
       "packs": "Our boxes",
       "shipping": "Shipping and pickup",
       "terms": "Terms of sale",
       "privacy": "Privacy and cookies",
       "cookieReopen": "Reopen cookie notice",
-      "shop": "Build your uPakk"
+      "shop": "Build your uPakk",
+      "recipes": "Calabrian recipes",
+      "pantry": "The Calabrian pantry",
+      "project": "The uPakk project",
+      "credits": "Photo credits",
+      "soon": "Coming soon"
     },
     "machineNote": "Automatically translated from Italian, under review.",
     "cookie": {
@@ -1079,5 +1245,249 @@
         "something to drink"
       ]
     }
+  },
+  "hub": {
+    "title": "uPakk | Ingredients from Calabria to make your own recipes",
+    "description": "Traditional Calabrian recipes with dried pulses, spices, pasta and preserves: stories, producers and chefs. The uPakk project starts in Cirò Marina.",
+    "payoff": "Ingredients shipped from Calabria to make your own recipes",
+    "h1": "Calabria doesn't fit in a jar. It fits in a recipe.",
+    "lead": "We collect Calabrian recipes you can cook anywhere, with ingredients that keep for months: dried pulses, spices, artisan pasta, preserves. We tell their stories one by one, together with the chefs and producers who keep them alive.",
+    "ctaRecipes": "Discover the recipes",
+    "ctaProject": "The project",
+    "facts": [
+      "Traditional recipes explained step by step",
+      "Only long-life ingredients",
+      "Calabrian chefs and small producers"
+    ],
+    "manifestoEyebrow": "Why we exist",
+    "manifestoTitle": "We don't sell the usual jars.",
+    "manifesto": [
+      "Anyone who loves Calabria and lives far away knows the scene: you come home with a suitcase full of jars, and a week later they're gone. You keep the flavours of Calabrian cooking, but not the recipes, nor the right ingredients to make them again.",
+      "uPakk starts the other way round: first the recipe, then the ingredients. We look for traditional dishes that can be cooked with long-life products, for the producers who still make them the old way and for the chefs who know how to explain them. It's a long job, and we're telling the story as we go."
+    ],
+    "recipesEyebrow": "From the pantry to the table",
+    "recipesTitle": "The recipes",
+    "recipesAll": "All recipes",
+    "pantryEyebrow": "Ingredients that last",
+    "pantryTitle": "The Calabrian pantry",
+    "pantryText": "Every recipe starts here: dried pulses, spices and herbs, pasta and dry bread, preserves. For each product we explain where it comes from, how to choose it and how to store it.",
+    "pantryAll": "Open the pantry",
+    "territoryEyebrow": "Where we start",
+    "territoryTitle": "Cirò Marina, on the Ionian coast",
+    "territoryText": "We're in Cirò Marina, in the province of Crotone: the land of Cirò wine, Alto Crotonese olive oil, sardella and the liquorice that grows wild along the coast. This is where our research starts and, one day, our boxes.",
+    "storiesEyebrow": "Stories",
+    "storiesTitle": "Stories from Calabria",
+    "storiesAll": "All stories",
+    "joinEyebrow": "Get involved",
+    "joinTitle": "Follow us as we build uPakk",
+    "joinText": "New recipes every week, the producers we meet, the chefs who join us. Follow us on our channels or write to us: every new recipe is a piece of Calabria that isn't lost.",
+    "joinWa": "Message us on WhatsApp",
+    "joinWaText": "Hi uPakk, I'd like to take part in the project.",
+    "joinMore": "How to take part",
+    "draft": "Draft",
+    "voicesEyebrow": "Calabria told by Calabrians",
+    "voicesTitle": "We're looking for people who truly live this cooking",
+    "voices": [
+      {
+        "h": "Calabrian chefs",
+        "p": "Sign a recipe from your land: your version, your tricks, your variations. We'll publish it with your name and your restaurant.",
+        "cta": "Suggest a recipe"
+      },
+      {
+        "h": "Small producers",
+        "p": "Do you grow mountain beans, sun-dry figs, make artisan pasta or preserves? We want to tell your story and your product.",
+        "cta": "Tell us about your product"
+      },
+      {
+        "h": "Anyone who loves Calabria",
+        "p": "Do you have a family recipe, a dish your grandmother makes, a memory tied to a flavour? Send it to us: we'll try it and, if it fits, we'll publish it.",
+        "cta": "Send us your recipe"
+      }
+    ],
+    "soonEyebrow": "Coming soon",
+    "soonTitle": "One day, every recipe will reach your home in a box.",
+    "soonText": "We're preparing the \"Int' u Pakk\" boxes: all the ingredients for a recipe, chosen from small producers, with the printed recipe. For now, let's cook together here.",
+    "soonLink": "Discover the project",
+    "waVoice": "Hi uPakk, I'd like to take part in the project: {who}.",
+    "joinFollow": "Follow us",
+    "territoryLinks": [
+      "Sardella and seafood preserves",
+      "Alto Crotonese olive oil",
+      "Calabrian liquorice"
+    ]
+  },
+  "recipes": {
+    "title": "Traditional Calabrian recipes with pantry ingredients | uPakk",
+    "description": "Lagane and chickpeas, millecosedde, macco di fave, fileja with 'nduja and more Calabrian recipes with dried pulses, pasta and preserves. Step by step.",
+    "eyebrow": "Calabrian cooking",
+    "h1": "The recipes",
+    "lead": "Traditional Calabrian dishes you can cook anywhere: all the ingredients keep for a long time, at home you only add water and salt. Each recipe comes with its story, tricks and variations.",
+    "types": {
+      "primo": "Pasta dishes",
+      "zuppa": "Soups",
+      "piatto unico": "One-dish meals",
+      "senza cottura": "No cooking",
+      "dolce": "Sweets"
+    },
+    "all": "← All recipes",
+    "serves": "Serves {n}",
+    "prep": "Prep",
+    "cook": "Cooking",
+    "soak": "Soaking",
+    "hours": "{n} hours",
+    "minutes": "{n} min",
+    "noCook": "No cooking",
+    "difficulty": "Difficulty",
+    "levels": {
+      "facile": "Easy",
+      "media": "Medium",
+      "impegnativa": "Challenging"
+    },
+    "zone": "Area",
+    "season": "Season",
+    "ingredients": "Ingredients",
+    "fromHome": "To add at home",
+    "nothingFromHome": "Nothing: it's all here.",
+    "method": "Step-by-step method",
+    "story": "Story and tips",
+    "related": "More recipes to try",
+    "pantryLink": "guide",
+    "chefSoon": "A version signed by a Calabrian chef is coming soon.",
+    "chef": "Recipe by {chef}",
+    "packTeaser": "We're preparing a box with all the ingredients for this recipe.",
+    "packTeaserLink": "Discover the project",
+    "print": "Print the recipe",
+    "share": "Share"
+  },
+  "pantry": {
+    "title": "The Calabrian pantry: pulses, spices, pasta and preserves | uPakk",
+    "description": "Chilli, wild oregano, Tropea onion, beans, grass peas, broad beans, fileja, 'nduja, Pizzo tuna, Cosenza figs: guides and tips.",
+    "eyebrow": "The ingredients",
+    "h1": "The Calabrian pantry",
+    "lead": "The long-life products that make Calabrian cooking: where they come from, how to choose and store them, and which recipes to use them in.",
+    "all": "← The whole pantry",
+    "zone": "Where it comes from",
+    "keep": "How to store it",
+    "usedIn": "You'll find it in these recipes",
+    "noRecipes": "Recipes with this ingredient are coming soon.",
+    "others": "More pantry ingredients",
+    "categories": {
+      "Legumi secchi": "Dried pulses",
+      "Spezie ed erbe": "Spices and herbs",
+      "Forno e pasta secca": "Bakery and dried pasta",
+      "Conserve": "Preserves",
+      "Frutta secca e dolci": "Dried fruit and sweets"
+    },
+    "recipeOne": "recipe",
+    "recipeMany": "recipes"
+  },
+  "project": {
+    "title": "The uPakk project: Calabrian cooking in a box | uPakk",
+    "description": "uPakk was born in Cirò Marina to share Calabrian cooking: recipes, chefs and small producers, with long-life ingredients.",
+    "eyebrow": "The project",
+    "h1": "One box, one recipe, one story.",
+    "lead": "uPakk was born in Cirò Marina, on Calabria's Ionian coast, from a simple idea: Calabrian cooking deserves to be cooked, not just tasted.",
+    "sections": [
+      {
+        "h": "The name",
+        "p": [
+          "In Calabrian dialect \"u pacc\" is the parcel: the one families prepare for children who live far away, filled with things you can't find anywhere else. Our motto is \"un'e' nu pacc\": it's not just any box. Inside there's a recipe, and everything you need to make it."
+        ]
+      },
+      {
+        "h": "Why we don't sell the usual jars",
+        "p": [
+          "Calabrian products can be found almost everywhere now: spreads, ready-made sauces, all kinds of jars. You taste them and they're gone. We want to do something else: teach people to cook traditional dishes, and put the right ingredients in the hands of those who cook them.",
+          "That's why we only choose recipes that can be made with long-life products: dried pulses, spices, artisan pasta, dry bread, preserves in oil and in salt. Ingredients that travel well, keep for months and lose none of their flavour."
+        ]
+      },
+      {
+        "h": "Research first",
+        "p": [
+          "Before selling something, we want to know it. We're travelling around Calabria to find the right dishes, local varieties of pulses, artisan pasta makers, the people who still dry figs in the sun and those who work tuna by hand. It's a long job, and we decided to tell the story as we go: this site is our travel notebook."
+        ]
+      },
+      {
+        "h": "The chefs",
+        "p": [
+          "We'll involve Calabrian chefs who will sign their recipes: their version of home dishes, their tricks, their variations. Every recipe will be tested and adapted so it works with pantry ingredients, wherever you are."
+        ]
+      },
+      {
+        "h": "The producers",
+        "p": [
+          "We work with small Calabrian producers and, where needed, from the rest of southern Italy. We prefer tins to glass, because they protect the product better and travel better. Every producer will have their own page, with their story."
+        ]
+      },
+      {
+        "h": "The box, when it's ready",
+        "p": [
+          "When recipes, chefs and producers are in place, every recipe will become a box: all the ingredients to make it at home, with the printed recipe and instructions. We'll ship it in Italy and Europe, starting with Poland, for pickup at an InPost point near you."
+        ]
+      },
+      {
+        "h": "Get involved",
+        "p": [
+          "If you're a chef, a producer, or simply have a family recipe to share, we'd love to meet you. Write to us on our channels: every new recipe is a piece of Calabria that isn't lost."
+        ]
+      }
+    ],
+    "whoTitle": "Who's behind it",
+    "whoText": "uPakk is a project by {owner}, based in {origin}.",
+    "ctaRecipes": "Start with the recipes",
+    "ctaPantry": "Explore the pantry"
+  },
+  "credits": {
+    "title": "Photo credits | uPakk",
+    "description": "Authors and licences of the photos used on the uPakk website, from Wikimedia Commons.",
+    "h1": "Photo credits",
+    "lead": "Until we have our own photos, we use freely licensed images from Wikimedia Commons. Thanks to their authors: here you'll find the name, licence and original page of each one.",
+    "author": "Author",
+    "license": "Licence",
+    "source": "Original",
+    "empty": "No external photos in use."
+  },
+  "privacyVetrina": {
+    "title": "Privacy and cookie policy | uPakk",
+    "description": "How the uPakk website handles browsing data: no forms, no analytics or advertising cookies.",
+    "h1": "Privacy and cookie policy",
+    "sections": [
+      {
+        "h": "Data controller",
+        "p": [
+          "{owner}, {address}. Email: {email}."
+        ]
+      },
+      {
+        "h": "What this site is",
+        "p": [
+          "This is uPakk's information website: recipes, product guides and stories about Calabrian cooking. We don't sell anything on this site, there are no forms to fill in and no accounts to create."
+        ]
+      },
+      {
+        "h": "Browsing data",
+        "p": [
+          "Like any website, the server hosting it automatically records technical data about visits (IP address, date and time, page requested, browser). This data is only used to run the site and protect it from abuse, and it is deleted periodically according to the hosting provider's rules. Legal basis: legitimate interest in the security of the site (Art. 6(1)(f) GDPR)."
+        ]
+      },
+      {
+        "h": "Contact via WhatsApp and social media",
+        "p": [
+          "If you write to us on WhatsApp or social media, we will process your name, number or profile and the content of your message only to reply to you and, if you send us a recipe, to assess it and agree with you how to publish it. Messages also pass through the platforms (Meta, TikTok) under their own terms. We keep conversations for as long as needed to handle your request."
+        ]
+      },
+      {
+        "h": "Cookies",
+        "p": [
+          "The site only uses strictly necessary technical tools, including remembering that you closed the cookie notice. Fonts and photos are hosted on our own server: browsing does not contact third-party sites. There are no analytics or advertising cookies; if we introduce them, we will ask for your consent first."
+        ]
+      },
+      {
+        "h": "Your rights",
+        "p": [
+          "You can request access, rectification, erasure, restriction, portability and object to processing by writing to {email}. You can lodge a complaint with the Italian Data Protection Authority (Garante per la protezione dei dati personali)."
+        ]
+      }
+    ]
   }
 }

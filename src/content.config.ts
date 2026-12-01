@@ -65,7 +65,7 @@ const campagne = defineCollection({
 const translations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
   schema: z.object({
-    kind: z.enum(['blog', 'campagne']),
+    kind: z.enum(['blog', 'campagne', 'ricette', 'dispensa']),
     lang: z.enum(['en', 'es', 'fr', 'pl']),
     source: z.string(),
     source_hash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -76,7 +76,15 @@ const translations = defineCollection({
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
-    social: z.string().max(300).optional()
+    social: z.string().max(300).optional(),
+    // Ricette e dispensa: campi testuali tradotti (quantità comprese); numeri, foto e collegamenti restano quelli italiani.
+    nome: z.string().optional(),
+    zona: z.string().optional(),
+    stagione: z.string().optional(),
+    conservazione: z.string().optional(),
+    ingredienti: z.array(z.object({ nome: z.string(), qta: z.string() })).optional(),
+    da_casa: z.array(z.string()).optional(),
+    passi: z.array(z.string()).optional()
   })
 });
 

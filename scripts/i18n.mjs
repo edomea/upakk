@@ -25,7 +25,11 @@ const GLOSSARY = {
   pl: 'Używaj "paczka" dla "pacco" i "Paczkomat InPost" dla "locker InPost". Zwracaj się do czytelnika na "ty".'
 };
 const CATALOG_FIELDS = ['name', 'short', 'items_label', 'serves', 'contents'];
-const MD_FIELDS = { blog: ['title', 'description', 'social'], campagne: ['title', 'summary', 'payoff', 'cover_alt'] };
+const MD_FIELDS = { blog: ['title', 'description', 'social'], campagne: ['title', 'summary', 'payoff', 'cover_alt'],
+  ricette: ['title', 'description', 'zona', 'stagione', 'ingredienti', 'da_casa', 'passi'],
+  dispensa: ['title', 'nome', 'description', 'zona', 'conservazione'] };
+// Frontmatter con liste e oggetti (ricette): letto con js-yaml.
+const parseFm = async (raw) => (await import('js-yaml')).load(raw.match(/^---\n([\s\S]*?)\n---/)[1]);
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const short = (v) => sha(JSON.stringify(v)).slice(0, 12);
 const readJson = async (p) => JSON.parse(await readFile(join(ROOT, p), 'utf8'));
@@ -90,7 +94,7 @@ function splitMd(raw) {
 
 async function contentStatus() {
   const items = [];
-  for (const kind of ['blog', 'campagne']) {
+  for (const kind of ['blog', 'campagne', 'ricette', 'dispensa']) {
     const dir = join(ROOT, 'src/content', kind);
     if (!existsSync(dir)) continue;
     for (const f of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
@@ -190,11 +194,14 @@ if (cmd === 'translate') {
     }
   }
   for (const it of (await contentStatus()).filter((x) => x.why)) {
-    const { fm, body } = splitMd(it.raw);
-    const fields = Object.fromEntries(MD_FIELDS[it.kind].filter((f) => fm[f]).map((f) => [f, fm[f]]));
-    const out = await callModel(it.lang, { ...fields, body }, 'The "body" value is Markdown.');
+    const { body } = splitMd(it.raw);
+    const fm = await parseFm(it.raw);
+    const fields = Object.fromEntries(MD_FIELDS[it.kind].filter((f) => fm[f] != null && fm[f] !== '').map((f) => [f,
+      f === 'ingredienti' ? fm[f].map(({ nome, qta }) => ({ nome, qta })) : fm[f]]));
+    const out = await callModel(it.lang, { ...fields, body }, 'The "body" value is Markdown. Arrays and objects keep the same length and keys; translate quantities and units naturally (e.g. "cucchiaio" = tablespoon) without changing amounts. Internal links like /ricette/... or /dispensa/... stay unchanged.');
+    const keep = (f, v) => (typeof fields[f] === 'string' ? String(v).trim() : v);
     const meta = { kind: it.kind, lang: it.lang, source: it.id, source_hash: it.hash, machine: true, reviewed: false,
-      ...Object.fromEntries(Object.keys(fields).map((f) => [f, String(out[f]).trim()])) };
+      ...Object.fromEntries(Object.keys(fields).map((f) => [f, keep(f, out[f])])) };
     await mkdir(dirname(it.out), { recursive: true });
     await writeFile(it.out, `---\n${Object.entries(meta).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n')}\n---\n\n${String(out.body).trim()}\n`);
     console.log(`[${it.lang}] tradotto ${it.kind}/${it.id}`);

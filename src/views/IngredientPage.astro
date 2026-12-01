@@ -5,37 +5,43 @@ import RecipeCard from '../components/RecipeCard.astro';
 import { render } from 'astro:content';
 import { site } from '../site';
 import { photo } from '../lib/photos';
-import { type Ingredient, pantry, recipesUsing } from '../lib/kitchen';
+import { type Ingredient, pantry, recipesUsing, ingredientText, langsOf } from '../lib/kitchen';
 import { type Lang, dict, href, alternates } from '../i18n/config';
 interface Props { lang: Lang; item: Ingredient }
 const { lang, item: p } = Astro.props;
 const t = dict(lang).pantry;
 const d = p.data;
-const { Content } = await render(p);
+const x = await ingredientText(p, lang);
+const { Content } = await render(x.entry);
+const langs = await langsOf('dispensa', p.id);
+const cat: Record<string, string> = t.categories;
 const used = await recipesUsing(p.id);
 const others = (await pantry()).filter((x) => x.id !== p.id && x.data.categoria === d.categoria).slice(0, 6);
 const more = (await pantry()).filter((x) => x.id !== p.id && x.data.categoria !== d.categoria).slice(0, 6 - others.length);
 const img = photo(d.foto);
-const canonical = href('it', 'ingredient', p.id);
-const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.description, inLanguage: 'it-IT',
+const canonical = href(x.lang, 'ingredient', p.id);
+const alts = Object.fromEntries(langs.map((l) => [l, href(l, 'ingredient', p.id)]));
+const names = Object.fromEntries(await Promise.all([...others, ...more].map(async (o) => [o.id, await ingredientText(o, lang)])));
+const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: x.description, inLanguage: x.lang,
   image: img ? new URL(img.src, Astro.site).href : undefined, author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
   mainEntityOfPage: new URL(canonical, Astro.site).href },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: site.name, item: new URL('/', Astro.site).href },
-    { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href('it', 'pantry'), Astro.site).href },
-    { '@type': 'ListItem', position: 3, name: d.nome, item: new URL(canonical, Astro.site).href }] }];
+    { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href(lang, 'pantry'), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: x.nome, item: new URL(canonical, Astro.site).href }] }];
 ---
-<Base lang={lang} title={`${d.title} | uPakk`} description={d.description} path={canonical} alternates={{ it: canonical }} jsonLd={ld} ogType="article" ogImage={img?.src}>
-  <article class="wrap item" lang="it">
+<Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={ld} ogType="article" ogImage={img?.src}>
+  <article class="wrap item" lang={x.lang}>
     <p class="back" lang={lang}><a href={href(lang, 'pantry')}>{t.all}</a></p>
     <div class="head">
       <div>
-        <p class="up-eyebrow">{d.categoria}</p>
-        <h1>{d.title}</h1>
-        <p class="lead">{d.description}</p>
+        <p class="up-eyebrow" lang={lang}>{cat[d.categoria] ?? d.categoria}</p>
+        <h1>{x.title}</h1>
+        <p class="lead">{x.description}</p>
+        {x.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
         <dl class="facts">
-          <div><dt lang={lang}>{t.zone}</dt><dd>{d.zona}</dd></div>
-          <div><dt lang={lang}>{t.keep}</dt><dd>{d.conservazione}</dd></div>
+          <div><dt lang={lang}>{t.zone}</dt><dd>{x.zona}</dd></div>
+          <div><dt lang={lang}>{t.keep}</dt><dd>{x.conservazione}</dd></div>
         </dl>
       </div>
       <Photo id={d.foto} ratio="4 / 3" eager />
@@ -52,7 +58,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: d.
 
   <section class="section-tight wrap" aria-labelledby="oth-h">
     <h2 id="oth-h">{t.others}</h2>
-    <ul class="chips">{[...others, ...more].map((x) => <li><a href={href(lang, 'ingredient', x.id)} lang="it">{x.data.nome}</a></li>)}</ul>
+    <ul class="chips">{[...others, ...more].map((o) => <li><a href={href(lang, 'ingredient', o.id)} lang={names[o.id].lang}>{names[o.id].nome}</a></li>)}</ul>
   </section>
 </Base>
 <style>

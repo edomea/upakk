@@ -5,7 +5,7 @@ import Photo from '../components/Photo.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Icon from '../components/Icon.astro';
 import { site, whatsappLink } from '../site';
-import { recipes, pantry } from '../lib/kitchen';
+import { recipes, pantry, ingredientText } from '../lib/kitchen';
 import { photo } from '../lib/photos';
 import { type Lang, dict, fmt, href, alternates, dateIn } from '../i18n/config';
 import { postsFor } from '../i18n/content';
@@ -15,7 +15,7 @@ const h = dict(lang).hub;
 const all = await recipes();
 const featuredIds = ['lagane-e-ceci', 'fileja-alla-nduja', 'millecosedde', 'frisa-calabrese', 'macco-di-fave', 'crocette-di-fichi-secchi'];
 const featured = featuredIds.map((id) => all.find((r) => r.id === id)).filter((r) => !!r);
-const items = (await pantry()).slice(0, 8);
+const items = await Promise.all((await pantry()).slice(0, 8).map(async (p) => ({ p, x: await ingredientText(p, lang) })));
 const posts = (await postsFor(lang)).filter((p) => !p.draft).slice(0, 3);
 const wa = whatsappLink(h.joinWaText);
 const social = Object.entries(site.social).filter(([, u]) => u);
@@ -61,8 +61,8 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         <a class="up-btn up-btn-primary" href={href(lang, 'pantry')}><Icon name="box" />{h.pantryAll}</a>
       </div>
       <ul class="tiles">
-        {items.map((p) => (
-          <li><a href={href(lang, 'ingredient', p.id)} lang="it"><Photo id={p.data.foto} ratio="1 / 1" credit={false} /><span>{p.data.nome}</span></a></li>
+        {items.map(({ p, x }) => (
+          <li><a href={href(lang, 'ingredient', p.id)} lang={x.lang}><Photo id={p.data.foto} ratio="1 / 1" credit={false} /><span>{x.nome}</span></a></li>
         ))}
       </ul>
     </div>
@@ -93,10 +93,8 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         <p class="up-eyebrow">{h.territoryEyebrow}</p>
         <h2 id="ter-h">{h.territoryTitle}</h2>
         <p>{h.territoryText}</p>
-        <p class="ter-links" lang="it">
-          <a href={href(lang, 'ingredient', 'conserve-di-mare')}>Sardella e conserve di mare</a>
-          <a href={href(lang, 'ingredient', 'olio-evo')}>Olio dell'Alto Crotonese</a>
-          <a href={href(lang, 'ingredient', 'liquirizia')}>Liquirizia di Calabria</a>
+        <p class="ter-links">
+          {['conserve-di-mare', 'olio-evo', 'liquirizia'].map((id, i) => <a href={href(lang, 'ingredient', id)}>{h.territoryLinks[i]}</a>)}
         </p>
       </div>
     </div>
