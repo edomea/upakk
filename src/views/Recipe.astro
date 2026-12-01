@@ -34,7 +34,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   { '@type': 'ListItem', position: 3, name: d.title, item: new URL(canonical, Astro.site).href }] };
 const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : fmt(t.minutes, { n: m }));
 ---
-<Base lang={lang} title={`${d.title} | uPakk`} description={d.description} path={canonical} alternates={alternates('recipe', r.id)} jsonLd={[ld, crumbs]} ogType="article" ogImage={img?.src}>
+<Base lang={lang} title={`${d.title} | uPakk`} description={d.description} path={canonical} alternates={{ it: canonical }} jsonLd={[ld, crumbs]} ogType="article" ogImage={img?.src}>
   <article class="recipe" lang="it">
     <header class="wrap head">
       <p class="back" lang={lang}><a href={href(lang, 'recipes')}>{t.all}</a></p>

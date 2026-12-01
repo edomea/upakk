@@ -25,7 +25,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: d.
     { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href('it', 'pantry'), Astro.site).href },
     { '@type': 'ListItem', position: 3, name: d.nome, item: new URL(canonical, Astro.site).href }] }];
 ---
-<Base lang={lang} title={`${d.title} | uPakk`} description={d.description} path={canonical} alternates={alternates('ingredient', p.id)} jsonLd={ld} ogType="article" ogImage={img?.src}>
+<Base lang={lang} title={`${d.title} | uPakk`} description={d.description} path={canonical} alternates={{ it: canonical }} jsonLd={ld} ogType="article" ogImage={img?.src}>
   <article class="wrap item" lang="it">
     <p class="back" lang={lang}><a href={href(lang, 'pantry')}>{t.all}</a></p>
     <div class="head">

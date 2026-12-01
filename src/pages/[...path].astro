@@ -19,7 +19,7 @@ import IngredientPage from '../views/IngredientPage.astro';
 import Project from '../views/Project.astro';
 import Credits from '../views/Credits.astro';
 import { recipes, pantry } from '../lib/kitchen';
-import { packs } from '../site';
+import { packs, vetrina } from '../site';
 import { LANGS, routePath, type Lang, type RouteKey } from '../i18n/config';
 import { postsFor, campaignsFor } from '../i18n/content';
 
@@ -28,12 +28,15 @@ export async function getStaticPaths() {
   const add = (lang: Lang, view: RouteKey, param?: string, extra: Record<string, unknown> = {}) =>
     out.push({ params: { path: routePath(lang, view, param) }, props: { lang, view, ...extra } });
   for (const lang of LANGS) {
-    for (const v of ['home', 'recipes', 'pantry', 'project', 'credits', 'shop', 'packs', 'how', 'pickup', 'privacy', 'terms', 'blog', 'campaigns', 'thanks', 'cancelled'] as RouteKey[]) add(lang, v);
-    for (const pack of packs) add(lang, 'pack', pack.id, { pack });
+    const views: RouteKey[] = vetrina
+      ? ['home', 'recipes', 'pantry', 'project', 'credits', 'privacy', ...((await postsFor(lang)).some((p) => !p.draft) ? ['blog' as RouteKey] : [])]
+      : ['home', 'recipes', 'pantry', 'project', 'credits', 'shop', 'packs', 'how', 'pickup', 'privacy', 'terms', 'blog', 'campaigns', 'thanks', 'cancelled'];
+    for (const v of views) add(lang, v);
+    if (!vetrina) for (const pack of packs) add(lang, 'pack', pack.id, { pack });
     for (const recipe of await recipes()) add(lang, 'recipe', recipe.id, { recipe });
     for (const item of await pantry()) add(lang, 'ingredient', item.id, { item });
     for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
-    for (const c of await campaignsFor(lang)) add(lang, 'campaign', c.id, { c });
+    if (!vetrina) for (const c of await campaignsFor(lang)) add(lang, 'campaign', c.id, { c });
   }
   return out;
 }

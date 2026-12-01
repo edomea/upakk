@@ -15,7 +15,7 @@
       "packs": "I pacchi",
       "pickup": "Punti di ritiro",
       "how": "Come funziona",
-      "blog": "Ricette e racconti",
+      "blog": "Racconti",
       "campaigns": "Campagne",
       "shop": "Shop",
       "recipes": "Ricette",
@@ -639,27 +639,6 @@
     "pantryTitle": "La dispensa calabrese",
     "pantryText": "Ogni ricetta parte da qui: legumi secchi, spezie ed erbe, pasta e pane secco, conserve. Per ogni prodotto raccontiamo da dove viene, come si sceglie e come si conserva.",
     "pantryAll": "Apri la dispensa",
-    "journeyEyebrow": "Il viaggio",
-    "journeyTitle": "Come stiamo costruendo uPakk",
-    "journey": [
-      {
-        "h": "Le ricette",
-        "p": "Selezioniamo i piatti della tradizione calabrese che si possono fare con ingredienti secchi, sottovuoto o in latta. Li proviamo, li misuriamo, li scriviamo."
-      },
-      {
-        "h": "Gli chef",
-        "p": "Coinvolgiamo cuochi calabresi che firmano le loro ricette e insegnano i gesti giusti: il punto di cottura dei legumi, la quantità di peperoncino, la pasta finita nel brodo."
-      },
-      {
-        "h": "I produttori",
-        "p": "Andiamo a cercare chi coltiva i fagioli di montagna, chi secca i fichi al sole, chi lavora il tonno a mano. Piccole realtà, una per una."
-      },
-      {
-        "h": "Il pacco",
-        "p": "Quando tutto sarà pronto, ogni ricetta diventerà un pacco con tutti gli ingredienti per farla a casa tua, in Italia e in Europa."
-      }
-    ],
-    "journeyLink": "Leggi il progetto",
     "territoryEyebrow": "Da dove partiamo",
     "territoryTitle": "Cirò Marina, sulla costa ionica",
     "territoryText": "Siamo a Cirò Marina, in provincia di Crotone: la terra del vino Cirò, dell'olio dell'Alto Crotonese, della sardella e della liquirizia che cresce spontanea lungo la costa. È da qui che partono le nostre ricerche e, un giorno, i nostri pacchi.",
@@ -667,12 +646,37 @@
     "storiesTitle": "Storie dalla Calabria",
     "storiesAll": "Tutti i racconti",
     "joinEyebrow": "Partecipa",
-    "joinTitle": "Sei uno chef, un produttore, o semplicemente ami la Calabria?",
-    "joinText": "Stiamo cercando chef calabresi che vogliano firmare una ricetta, produttori di legumi, spezie, pasta e conserve, e lettori che ci raccontino i piatti di casa loro. Scrivici: ogni ricetta in più è un pezzo di Calabria salvato.",
+    "joinTitle": "Seguici mentre costruiamo uPakk",
+    "joinText": "Nuove ricette ogni settimana, i produttori che incontriamo, gli chef che si uniscono. Seguici sui nostri canali o scrivici: ogni ricetta in più è un pezzo di Calabria che non si perde.",
     "joinWa": "Scrivici su WhatsApp",
     "joinWaText": "Ciao uPakk, vorrei partecipare al progetto.",
     "joinMore": "Come partecipare",
-    "draft": "Bozza"
+    "draft": "Bozza",
+    "voicesEyebrow": "La Calabria la raccontano i calabresi",
+    "voicesTitle": "Cerchiamo chi la cucina la vive davvero",
+    "voices": [
+      {
+        "h": "Chef calabresi",
+        "p": "Firma una ricetta della tua terra: la tua versione, i tuoi trucchi, le tue varianti. La pubblichiamo con il tuo nome e il tuo locale.",
+        "cta": "Proponi una ricetta"
+      },
+      {
+        "h": "Piccoli produttori",
+        "p": "Coltivi legumi di montagna, secchi i fichi al sole, fai pasta artigianale o conserve? Vogliamo raccontare la tua storia e il tuo prodotto.",
+        "cta": "Raccontaci il tuo prodotto"
+      },
+      {
+        "h": "Chi ama la Calabria",
+        "p": "Hai una ricetta di famiglia, un piatto che fa tua nonna, un ricordo legato a un sapore? Mandacelo: lo proviamo e, se ci sta, lo pubblichiamo.",
+        "cta": "Mandaci la tua ricetta"
+      }
+    ],
+    "soonEyebrow": "Prossimamente",
+    "soonTitle": "Un giorno, ogni ricetta arriverà a casa tua in un pacco.",
+    "soonText": "Stiamo preparando i pacchi \"Int' u Pakk\": tutti gli ingredienti di una ricetta, scelti da piccoli produttori, con la ricetta stampata. Per ora cuciniamo insieme qui.",
+    "soonLink": "Scopri il progetto",
+    "waVoice": "Ciao uPakk, vorrei partecipare al progetto: {who}.",
+    "joinFollow": "Seguici"
   },
   "recipes": {
     "title": "Ricette calabresi tradizionali con ingredienti da dispensa | uPakk",
@@ -795,5 +799,48 @@
     "license": "Licenza",
     "source": "Originale",
     "empty": "Nessuna foto esterna in uso."
+  },
+  "privacyVetrina": {
+    "title": "Informativa privacy e cookie | uPakk",
+    "description": "Come il sito di divulgazione uPakk tratta i dati di navigazione: nessun modulo, nessun cookie di analisi o pubblicitario.",
+    "h1": "Informativa privacy e cookie",
+    "sections": [
+      {
+        "h": "Titolare del trattamento",
+        "p": [
+          "{owner}, {address}. Email: {email}."
+        ]
+      },
+      {
+        "h": "Che sito è questo",
+        "p": [
+          "Questo è il sito di divulgazione di uPakk: ricette, schede dei prodotti e racconti sulla cucina calabrese. Non vendiamo nulla da questo sito, non ci sono moduli da compilare né account da creare."
+        ]
+      },
+      {
+        "h": "Dati di navigazione",
+        "p": [
+          "Come ogni sito, il server che lo ospita registra automaticamente dati tecnici delle visite (indirizzo IP, data e ora, pagina richiesta, browser). Servono solo a far funzionare il sito e a proteggerlo da abusi e vengono cancellati periodicamente secondo le regole del fornitore di hosting. Base giuridica: legittimo interesse alla sicurezza del sito (art. 6.1.f GDPR)."
+        ]
+      },
+      {
+        "h": "Contatti tramite WhatsApp e social",
+        "p": [
+          "Se ci scrivi su WhatsApp o sui social, tratteremo il tuo nome, il numero o il profilo e il contenuto del messaggio solo per risponderti e, se ci mandi una ricetta, per valutarla e concordare con te come pubblicarla. I messaggi passano anche dalle piattaforme (Meta, TikTok) secondo le loro condizioni. Conserviamo le conversazioni per il tempo necessario a gestire la richiesta."
+        ]
+      },
+      {
+        "h": "Cookie",
+        "p": [
+          "Il sito usa solo strumenti tecnici necessari, compresa la memorizzazione della chiusura dell'avviso cookie. Caratteri e foto sono ospitati sul nostro server: la navigazione non contatta siti di terzi. Non ci sono cookie di analisi o pubblicitari; se li introdurremo, chiederemo prima il tuo consenso."
+        ]
+      },
+      {
+        "h": "I tuoi diritti",
+        "p": [
+          "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento scrivendo a {email}. Puoi proporre reclamo al Garante per la protezione dei dati personali."
+        ]
+      }
+    ]
   }
 }

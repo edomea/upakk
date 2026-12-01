@@ -25,3 +25,27 @@ Manifesto `src/data/foto.json`: foto di Wikimedia Commons con licenza libera (CC
 ## Lingue
 
 Ricette e schede esistono solo in italiano: nelle pagine EN/PL il testo resta italiano (`lang="it"`) con canonical sulla versione italiana, finché non si estende la pipeline di traduzione.
+
+## Sito vetrina su www.upakk.com (solo divulgazione)
+
+Lo stesso codice produce due siti:
+
+| | staging.upakk.com | www.upakk.com (vetrina) |
+|---|---|---|
+| Build | `PUBLIC_DEPLOY_ENV=staging` | `PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_MODE=vetrina` |
+| Pagine | tutto | home, ricette, dispensa, il progetto, racconti (se pubblicati), privacy, crediti foto |
+| Shop, pacchi, ritiro, campagne, Studio | sì | no (non generati) |
+| Backend PHP e database | sì | no: solo file statici |
+| Indicizzazione | no (noindex) | sì, con sitemap |
+| Pubblicazione | automatica a ogni merge su `main` | manuale: workflow **Pubblica sito vetrina**, scrivendo `PUBBLICA` |
+
+Privacy della vetrina: chiave `privacyVetrina` in `it.json` (nessun modulo, nessun cookie di analisi). Va fatta validare.
+
+Prima pubblicazione:
+1. Merge su `main`.
+2. Workflow **cPanel - domini e redirect UPAKK**: crea `www.upakk.com` (cartella `~/www.upakk.com`) e i redirect 301 da `upakk.com` e `upakk.it`. Serve uno slot di dominio libero sul cPanel.
+3. Workflow **cPanel - SSL** per il certificato di `www.upakk.com`.
+4. Workflow **Pubblica sito vetrina** con conferma `PUBBLICA`: collega su cPanel un secondo repository (`~/repositories/upakk-www`, branch `deploy-www`) e pubblica.
+5. Google Search Console: proprietà `upakk.com`, invio di `https://www.upakk.com/sitemap.xml`.
+
+Quando lo shop sarà pronto si passerà alla build completa di produzione; staging continua a ricevere tutto.

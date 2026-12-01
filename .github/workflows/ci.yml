@@ -29,6 +29,16 @@ jobs:
       - run: node scripts/i18n.mjs check
       - run: node scripts/test-fillmeter.mjs
       - run: node scripts/test-shop.mjs
+      - name: Build e controlli del sito vetrina (www.upakk.com)
+        if: matrix.deploy_env == 'production'
+        run: |
+          rm -rf dist
+          npm run build
+          node scripts/check-seo.mjs
+        env:
+          PUBLIC_DEPLOY_ENV: production
+          PUBLIC_SITE_MODE: vetrina
+          PUBLIC_SITE_URL: https://www.upakk.com
       - name: Cookie notice browser test
         if: matrix.deploy_env == 'staging'
         run: |

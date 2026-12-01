@@ -2,8 +2,9 @@
 import '../styles/global.css';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { site, env, whatsappLink } from '../site';
+import { site, env, whatsappLink, vetrina } from '../site';
 import { visibleCampaigns } from '../social/visibility';
+import { getCollection } from 'astro:content';
 import { type Lang, LANGS, DEFAULT_LANG, localeInfo, dict, fmt, href, isMachine, ogLocale, langFromPath } from '../i18n/config';
 interface Props {
   title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean;
@@ -23,9 +24,11 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: s
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 const hasCampaigns = (await visibleCampaigns()).length > 0;
+// I racconti compaiono nel menu solo se ce n'è almeno uno pubblicato (in produzione le bozze non esistono).
+const hasStories = (await getCollection('blog', ({ data }) => env !== 'production' || !data.draft)).length > 0;
 // Fase di divulgazione (01/12/2026): menu su ricette, dispensa, progetto e racconti; pacchi, shop e ritiro restano nel footer.
-const nav = [[href(lang, 'recipes'), t.chrome.nav.recipes], [href(lang, 'pantry'), t.chrome.nav.pantry], [href(lang, 'project'), t.chrome.nav.project], [href(lang, 'blog'), t.chrome.nav.blog],
-  ...(hasCampaigns ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
+const nav = [[href(lang, 'recipes'), t.chrome.nav.recipes], [href(lang, 'pantry'), t.chrome.nav.pantry], [href(lang, 'project'), t.chrome.nav.project], ...(hasStories ? [[href(lang, 'blog'), t.chrome.nav.blog]] : []),
+  ...(hasCampaigns && !vetrina ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
 const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
 const alt = LANGS.filter((l) => alternates[l]);
 const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), current: l === lang }));
@@ -75,7 +78,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
       <ul>
         {nav.map(([href, label]) => <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}
       </ul>
-      {wa && (
+      {wa && !vetrina && (
         <a class="up-btn up-btn-sm up-nav-wa" href={wa} rel="noopener" aria-label={t.chrome.whatsappOrder} title={t.chrome.whatsappOrder}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10.5H10L5.5 19.5v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
           WhatsApp
@@ -104,11 +107,13 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
         <li><a href={href(lang, 'recipes')}>{t.chrome.footer.recipes}</a></li>
         <li><a href={href(lang, 'pantry')}>{t.chrome.footer.pantry}</a></li>
         <li><a href={href(lang, 'project')}>{t.chrome.footer.project}</a></li>
+        {!vetrina && <>
         <li><a href={href(lang, 'shop')}>{t.chrome.footer.shop} <small>({t.chrome.footer.soon})</small></a></li>
         <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
         <li><a href={href(lang, 'pickup')}>{t.chrome.nav.pickup}</a></li>
         <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>
         <li><a href={href(lang, 'terms')}>{t.chrome.footer.terms}</a></li>
+        </>}
         <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
         <li><a href={href(lang, 'credits')}>{t.chrome.footer.credits}</a></li>
         <li><button type="button" data-cookie-reopen class="cookie-footer">{t.chrome.footer.cookieReopen}</button></li>
