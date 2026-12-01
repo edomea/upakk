@@ -106,9 +106,9 @@ jobs:
             printf '%s' "$out"
           }
           home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
-          # Il sottodominio www.upakk.com deve esistere con la sua cartella: lo crea il workflow "cPanel - domini e redirect UPAKK".
-          docroot=$(uapi DomainInfo/domains_data | jq -r '.data.sub_domains[] | select(.domain=="www.upakk.com") | .documentroot')
-          if [ -z "$docroot" ]; then echo "::error::www.upakk.com non esiste su cPanel: esegui prima il workflow 'cPanel - domini e redirect UPAKK'."; exit 1; fi
+          # upakk.com è un dominio aggiuntivo (www.upakk.com servito dalla stessa cartella): lo imposta il workflow "cPanel - domini e redirect UPAKK".
+          docroot=$(uapi DomainInfo/domains_data | jq -r '[.data.addon_domains[]?, .data.sub_domains[]?] | map(select(type=="object" and (.domain=="upakk.com" or .domain=="www.upakk.com"))) | .[0].documentroot // empty')
+          if [ -z "$docroot" ]; then echo "::error::upakk.com non è un dominio aggiuntivo su cPanel: esegui prima il workflow 'cPanel - domini e redirect UPAKK'."; exit 1; fi
           if [ "$docroot" != "$home/$DOCROOT_DIR" ]; then echo "::error::La cartella di www.upakk.com non è ~/$DOCROOT_DIR: mi fermo per non sovrascrivere altro."; exit 1; fi
           root="$home/$REPO_DIR"
           if uapi VersionControl/retrieve | jq -e --arg r "$root" '.data[] | select(.repository_root==$r)' >/dev/null; then
