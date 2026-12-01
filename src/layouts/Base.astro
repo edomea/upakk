@@ -20,7 +20,9 @@ const canonical = new URL(path, Astro.site).href;
 const robots = env === 'production' && !noindex ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href,
   logo: new URL('/brand/upakk-logo.svg', Astro.site).href,
-  email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
+  email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner },
+  address: { '@type': 'PostalAddress', addressLocality: 'Cirò Marina', addressRegion: 'KR', addressCountry: 'IT' },
+  sameAs: Object.values(site.social).filter(Boolean) };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
 const hasCampaigns = (await visibleCampaigns()).length > 0;
 const nav = [[href(lang, 'shop'), t.chrome.nav.shop], [href(lang, 'packs'), t.chrome.nav.packs], [href(lang, 'pickup'), t.chrome.nav.pickup], [href(lang, 'how'), t.chrome.nav.how], [href(lang, 'blog'), t.chrome.nav.blog],
@@ -104,6 +106,8 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
         <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
         <li><a href={href(lang, 'pickup')}>{t.chrome.nav.pickup}</a></li>
         <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>
+        {lang === DEFAULT_LANG && <li><a href={href(lang, 'guide', 'pacco-da-giu')}>{t.chrome.footer.guidePacco}</a></li>}
+        {lang === DEFAULT_LANG && <li><a href={href(lang, 'guide', 'prodotti-tipici-calabresi')}>{t.chrome.footer.guideProdotti}</a></li>}
         <li><a href={href(lang, 'terms')}>{t.chrome.footer.terms}</a></li>
         <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
         <li><button type="button" data-cookie-reopen class="cookie-footer">{t.chrome.footer.cookieReopen}</button></li>

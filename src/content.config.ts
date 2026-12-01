@@ -17,6 +17,28 @@ const blog = defineCollection({
   })
 });
 
+/**
+ * Guide SEO (pagine pilastro): "Il pacco da giù", prodotti tipici, pagine paese.
+ * URL italiano alla radice (/<id>/), altre lingue con prefisso e cartella localizzata (/pl/poradniki/<id>/).
+ * Una guida esce in un'altra lingua solo se è in `langs` e la traduzione esiste.
+ */
+const guide = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/guide' }),
+  schema: z.object({
+    title: z.string().max(70),
+    description: z.string().min(70).max(160),
+    h1: z.string().max(90),
+    lead: z.string().max(260),
+    published: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
+    parent: z.string().optional(),
+    langs: z.array(z.enum(['it', 'en', 'es', 'fr', 'pl'])).default(['it']),
+    packs: z.array(z.string()).max(4).default([]),
+    keywords: z.array(z.string()).default([])
+  })
+});
+
 const ch = rules.channels;
 const packIds = catalog.packs.map((p) => p.id) as [string, ...string[]];
 const hashtag = z.string().regex(/^#?[\p{L}\p{N}_]{1,100}$/u, 'Hashtag senza spazi né punteggiatura');
@@ -65,7 +87,7 @@ const campagne = defineCollection({
 const translations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
   schema: z.object({
-    kind: z.enum(['blog', 'campagne']),
+    kind: z.enum(['blog', 'campagne', 'guide']),
     lang: z.enum(['en', 'es', 'fr', 'pl']),
     source: z.string(),
     source_hash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -76,8 +98,10 @@ const translations = defineCollection({
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
-    social: z.string().max(300).optional()
+    social: z.string().max(300).optional(),
+    h1: z.string().max(120).optional(),
+    lead: z.string().max(340).optional()
   })
 });
 
-export const collections = { blog, campagne, translations };
+export const collections = { blog, campagne, guide, translations };

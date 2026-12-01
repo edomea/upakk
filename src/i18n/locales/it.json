@@ -28,7 +28,9 @@
       "terms": "Condizioni di vendita",
       "privacy": "Privacy e cookie",
       "cookieReopen": "Riapri informativa cookie",
-      "shop": "Componi il tuo uPakk"
+      "shop": "Componi il tuo uPakk",
+      "guidePacco": "Il pacco da giù",
+      "guideProdotti": "Prodotti tipici calabresi"
     },
     "machineNote": "",
     "cookie": {
@@ -603,5 +605,18 @@
         "qualcosa da bere"
       ]
     }
+  },
+  "guide": {
+    "home": "Home",
+    "breadcrumb": "Percorso",
+    "updated": "Aggiornato il {date}",
+    "packsTitle": "I pacchi uPakk",
+    "packsLead": "Pacchi già composti, spediti dalla Calabria con ritiro InPost vicino a te.",
+    "ctaTitle": "Componi il tuo uPakk",
+    "ctaText": "Scegli ricette INT'UPAKK e prodotti calabresi uno per uno: li mettiamo nello stesso pacco e lo spediamo al punto di ritiro InPost che preferisci.",
+    "shopCta": "Vai allo shop",
+    "pickupCta": "Trova il punto di ritiro",
+    "related": "Leggi anche",
+    "waText": "Ciao {brand}, ho letto \"{topic}\" e vorrei qualche informazione."
   }
 }

@@ -17,12 +17,15 @@ const price = euroIn(lang, pack.price_cents);
 const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
 const product = {
   '@context': 'https://schema.org', '@type': 'Product', name: txt.name, description: txt.short, url, inLanguage: intl(lang),
-  brand: { '@type': 'Brand', name: site.name },
+  brand: { '@type': 'Brand', name: site.name }, image: new URL(packImage(pack.id), Astro.site).href,
   offers: { '@type': 'Offer', price: (pack.price_cents / 100).toFixed(2), priceCurrency: catalog.currency, url,
     availability: buyable ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
     shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'EUR' },
       shippingDestination: catalog.ship_to.map((c) => ({ '@type': 'DefinedRegion', addressCountry: c })) } }
 };
+const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  [dict(lang).guide.home, href(lang, 'home')], [dict(lang).chrome.nav.packs, href(lang, 'packs')], [txt.name, href(lang, 'pack', pack.id)]
+].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(u, Astro.site).href })) };
 const size = sizeLabels[pack.size] ?? pack.size;
 // Consegna come raccomanda InPost: nome del servizio, tipo di punto e tempi accanto al prezzo, per ogni paese.
 const dl = t.delivery;
@@ -34,7 +37,7 @@ const deliveryRows = catalog.ship_to.map((cc) => {
     eta: c?.eta_days ? fmt(dl.eta, { days: c.eta_days }) : dl.etaUnknown, seasonal: !!c?.seasonal };
 });
 ---
-<Base lang={lang} title={`${txt.name} | uPakk`} description={fmt(t.metaDescription, { short: txt.short, price, countries })} jsonLd={product} alternates={alternates('pack', pack.id)}>
+<Base lang={lang} title={`${txt.name} | uPakk`} description={fmt(t.metaDescription, { short: txt.short, price, countries })} jsonLd={[product, crumbs]} alternates={alternates('pack', pack.id)}>
   <article class="section wrap pack">
     <div>
       <p class="back"><a href={href(lang, 'packs')}>{t.back}</a></p>

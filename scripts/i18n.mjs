@@ -25,7 +25,7 @@ const GLOSSARY = {
   pl: 'Używaj "paczka" dla "pacco" i "Paczkomat InPost" dla "locker InPost". Zwracaj się do czytelnika na "ty".'
 };
 const CATALOG_FIELDS = ['name', 'short', 'items_label', 'serves', 'contents'];
-const MD_FIELDS = { blog: ['title', 'description', 'social'], campagne: ['title', 'summary', 'payoff', 'cover_alt'] };
+const MD_FIELDS = { blog: ['title', 'description', 'social'], campagne: ['title', 'summary', 'payoff', 'cover_alt'], guide: ['title', 'description', 'h1', 'lead'] };
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const short = (v) => sha(JSON.stringify(v)).slice(0, 12);
 const readJson = async (p) => JSON.parse(await readFile(join(ROOT, p), 'utf8'));
@@ -90,14 +90,17 @@ function splitMd(raw) {
 
 async function contentStatus() {
   const items = [];
-  for (const kind of ['blog', 'campagne']) {
+  for (const kind of ['blog', 'campagne', 'guide']) {
     const dir = join(ROOT, 'src/content', kind);
     if (!existsSync(dir)) continue;
     for (const f of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {
       const raw = await readFile(join(dir, f), 'utf8');
       const id = basename(f, '.md');
       const hash = sha(raw);
+      // Le guide si traducono solo nelle lingue previste nel loro campo `langs`.
+      const only = kind === 'guide' ? (splitMd(raw).fm.langs ?? '[it]') : null;
       for (const lang of TARGETS) {
+        if (only && !new RegExp(`\\b${lang}\\b`).test(only)) continue;
         const out = join(ROOT, 'src/content/translations', kind, lang, f);
         let why = null;
         if (!existsSync(out)) why = 'mancante';

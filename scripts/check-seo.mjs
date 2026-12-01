@@ -44,3 +44,17 @@ const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 if (prod) assert.match(sitemap, /<loc>https:\/\/upakk\.com\/pacchi\/settimana-calabrese\/<\/loc>/);
 else assert.ok(!sitemap.includes('<loc>'), 'sitemap vuota fuori produzione');
 console.log('SEO preflight OK (' + (prod ? 'production' : 'staging') + ')');
+// Guide SEO: una per argomento, solo in italiano finché non sono tradotte, con Article + BreadcrumbList e link ai pacchi.
+for (const g of ['pacco-da-giu', 'pacco-da-giu-in-italia', 'pacco-da-giu-in-polonia', 'prodotti-tipici-calabresi', 'nduja-di-spilinga']) {
+  const html = await readFile(`dist/${g}/index.html`, 'utf8');
+  assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, g + ' h1');
+  assert.ok(html.includes('"@type":"Article"') && html.includes('"@type":"BreadcrumbList"'), g + ' JSON-LD');
+  assert.ok(html.includes('rel="alternate" hreflang="it"') && !html.includes('rel="alternate" hreflang="pl"'), g + ' hreflang solo it');
+  assert.ok(html.includes(prod ? 'index,follow' : 'noindex,nofollow'), g + ' robots');
+  assert.ok(html.includes('href="/shop/"'), g + ' link allo shop');
+  assert.ok(!existsSync(`dist/pl/poradniki/${g}`), g + ' non tradotta: nessuna pagina polacca');
+  if (prod) assert.match(sitemap, new RegExp(`<loc>https://upakk\\.com/${g}/</loc>`), g + ' in sitemap');
+}
+assert.ok((await readFile('dist/index.html', 'utf8')).includes('"@type":"WebSite"'), 'WebSite JSON-LD in home');
+assert.ok(pack.includes('"@type":"BreadcrumbList"') && pack.includes('"image"'), 'Pack: breadcrumb e immagine');
+console.log('Guide SEO OK');

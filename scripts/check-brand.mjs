@@ -28,6 +28,6 @@ const walk = async (d) => (await Promise.all((await readdir(d, { withFileTypes: 
 for (const f of (await walk('src')).filter((f) => /\.(astro|ts|css|md)$/.test(f))) {
   const s = await readFile(f, 'utf8');
   assert.ok(!/UPAK<span>|--tirreno|--bergamotto|Archivo/.test(s), `${f}: residuo del vecchio marchio`);
-  assert.ok(!/\bUPAKK\b/.test(s), `${f}: usare il nome grafico "uPakk"`);
+  assert.ok(!/(?<!INT['’])\bUPAKK\b/.test(s), `${f}: usare il nome grafico "uPakk" (ammesso solo INT'UPAKK, nome delle ricette)`);
 }
 console.log('Brand OK: master SVG, palette e token verificati');

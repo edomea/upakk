@@ -13,13 +13,13 @@ export const DEFAULT_LANG = locales.default as Lang;
 export const localeInfo = locales.locales as Record<Lang, { label: string; paypal: string; intl: string; thanks: string; cancelled: string }>;
 
 /** Chiavi di pagina → segmenti URL per lingua. ":param" resta uguale in tutte le lingue (id pacco, slug). */
-export type RouteKey = 'home' | 'shop' | 'packs' | 'pack' | 'how' | 'pickup' | 'blog' | 'post' | 'campaigns' | 'campaign' | 'privacy' | 'terms' | 'thanks' | 'cancelled';
+export type RouteKey = 'home' | 'shop' | 'packs' | 'pack' | 'how' | 'pickup' | 'blog' | 'post' | 'campaigns' | 'campaign' | 'privacy' | 'terms' | 'guide' | 'thanks' | 'cancelled';
 const segments: Record<Lang, Record<Exclude<RouteKey, 'thanks' | 'cancelled'>, string>> = {
-  it: { home: '', shop: 'shop', packs: 'pacchi', pack: 'pacchi/:p', how: 'come-funziona', pickup: 'punti-di-ritiro', blog: 'blog', post: 'blog/:p', campaigns: 'campagne', campaign: 'campagne/:p', privacy: 'privacy', terms: 'condizioni' },
-  en: { home: '', shop: 'shop', packs: 'packs', pack: 'packs/:p', how: 'how-it-works', pickup: 'pickup-points', blog: 'stories', post: 'stories/:p', campaigns: 'campaigns', campaign: 'campaigns/:p', privacy: 'privacy', terms: 'terms' },
-  es: { home: '', shop: 'tienda', packs: 'paquetes', pack: 'paquetes/:p', how: 'como-funciona', pickup: 'puntos-de-recogida', blog: 'historias', post: 'historias/:p', campaigns: 'campanas', campaign: 'campanas/:p', privacy: 'privacidad', terms: 'condiciones' },
-  fr: { home: '', shop: 'boutique', packs: 'colis', pack: 'colis/:p', how: 'comment-ca-marche', pickup: 'points-de-retrait', blog: 'recits', post: 'recits/:p', campaigns: 'campagnes', campaign: 'campagnes/:p', privacy: 'confidentialite', terms: 'conditions' },
-  pl: { home: '', shop: 'sklep', packs: 'paczki', pack: 'paczki/:p', how: 'jak-to-dziala', pickup: 'punkty-odbioru', blog: 'historie', post: 'historie/:p', campaigns: 'kampanie', campaign: 'kampanie/:p', privacy: 'prywatnosc', terms: 'regulamin' }
+  it: { home: '', shop: 'shop', packs: 'pacchi', pack: 'pacchi/:p', how: 'come-funziona', pickup: 'punti-di-ritiro', blog: 'blog', post: 'blog/:p', campaigns: 'campagne', campaign: 'campagne/:p', privacy: 'privacy', terms: 'condizioni', guide: ':p' },
+  en: { home: '', shop: 'shop', packs: 'packs', pack: 'packs/:p', how: 'how-it-works', pickup: 'pickup-points', blog: 'stories', post: 'stories/:p', campaigns: 'campaigns', campaign: 'campaigns/:p', privacy: 'privacy', terms: 'terms', guide: 'guides/:p' },
+  es: { home: '', shop: 'tienda', packs: 'paquetes', pack: 'paquetes/:p', how: 'como-funciona', pickup: 'puntos-de-recogida', blog: 'historias', post: 'historias/:p', campaigns: 'campanas', campaign: 'campanas/:p', privacy: 'privacidad', terms: 'condiciones', guide: 'guias/:p' },
+  fr: { home: '', shop: 'boutique', packs: 'colis', pack: 'colis/:p', how: 'comment-ca-marche', pickup: 'points-de-retrait', blog: 'recits', post: 'recits/:p', campaigns: 'campagnes', campaign: 'campagnes/:p', privacy: 'confidentialite', terms: 'conditions', guide: 'guides/:p' },
+  pl: { home: '', shop: 'sklep', packs: 'paczki', pack: 'paczki/:p', how: 'jak-to-dziala', pickup: 'punkty-odbioru', blog: 'historie', post: 'historie/:p', campaigns: 'kampanie', campaign: 'kampanie/:p', privacy: 'prywatnosc', terms: 'regulamin', guide: 'poradniki/:p' }
 };
 
 /** URL assoluto di percorso (con slash finale) per una pagina in una lingua. */

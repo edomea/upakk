@@ -1,0 +1,39 @@
+keyword,lingua,mercato,volume_mese,difficolta,intento,pagina_target,priorita,stato,note
+nduja,it,IT,49500,0,info,/nduja-di-spilinga/,1,pubblicata,
+pasta con la nduja,it,IT,5400,0,info,/nduja-di-spilinga/,1,pubblicata,futura pagina ricetta dedicata
+soppressata calabrese,it,IT,3600,0,transazionale,/prodotti-tipici-calabresi/,2,pubblicata,
+nduja cos'è,it,IT,2900,0,info,/nduja-di-spilinga/,1,pubblicata,
+peperoncino calabrese,it,IT,2900,0,transazionale,/prodotti-tipici-calabresi/,2,pubblicata,
+prodotti tipici calabresi,it,IT,2400,0,transazionale,/prodotti-tipici-calabresi/,1,pubblicata,
+piatti tipici calabresi,it,IT,2400,0,info,(guida piatti tipici),1,idea,quando ci sono le ricette
+nduja di spilinga,it,IT,2400,0,info,/nduja-di-spilinga/,1,pubblicata,
+nduja ricette,it,IT,1900,0,info,/nduja-di-spilinga/,2,pubblicata,
+caciocavallo silano,it,IT,1300,0,transazionale,/prodotti-tipici-calabresi/,3,pubblicata,
+cipolla rossa di tropea,it,IT,1000,0,info,/prodotti-tipici-calabresi/,3,pubblicata,
+liquirizia di calabria,it,IT,1000,0,transazionale,/prodotti-tipici-calabresi/,3,pubblicata,
+prodotti calabresi,it,IT,880,4,transazionale,/prodotti-tipici-calabresi/,1,pubblicata,
+cucina calabrese,it,IT,590,0,info,(guida piatti tipici),2,idea,
+ricette calabresi,it,IT,480,0,info,(hub ricette),1,idea,quando ci sono le ricette
+salumi calabresi,it,IT,480,0,info,/prodotti-tipici-calabresi/,2,pubblicata,
+specialità calabresi,it,IT,480,0,info,/prodotti-tipici-calabresi/,2,pubblicata,
+pacco da giù,it,IT,260,0,transazionale,/pacco-da-giu/,1,pubblicata,parola degli emigrati
+prodotti calabresi online,it,IT,260,0,transazionale,/pacco-da-giu/,1,pubblicata,
+pecorino crotonese,it,IT,260,0,info,/prodotti-tipici-calabresi/,3,pubblicata,
+cooking box,it,IT,170,8,transazionale,,3,idea,domanda bassa
+cosa mangiare in calabria,it,IT,140,0,info,(guida piatti tipici),3,idea,
+prodotti calabresi torino,it,IT,110,0,commerciale,/pacco-da-giu-in-italia/,2,pubblicata,
+prodotti calabresi milano,it,IT,50,0,transazionale,/pacco-da-giu-in-italia/,2,pubblicata,
+box ricette,it,IT,50,6,info,,3,idea,domanda quasi assente: da creare con i social
+kuchnia włoska,pl,PL,9900,1,info,,2,idea,
+pecorino,pl,PL,9900,0,transazionale,,3,idea,
+peperoncino,pl,PL,9900,0,transazionale,,2,idea,
+makaron włoski,pl,PL,3600,0,info,,3,idea,
+włoskie delikatesy,pl,PL,1300,41,transazionale,,2,idea,concorrenza
+włoskie jedzenie,pl,PL,1300,0,info,,2,idea,
+caciocavallo,pl,PL,1000,0,info,,3,idea,
+sklep z włoskimi produktami,pl,PL,590,41,commerciale,/pl/sklep/,2,idea,
+kuchnia włoska przepisy,pl,PL,480,0,info,,2,idea,
+włoskie produkty,pl,PL,480,0,commerciale,/pl/sklep/,2,idea,
+salami włoskie,pl,PL,320,0,transazionale,,3,idea,
+włoskie prezenty,pl,PL,170,0,transazionale,,2,idea,
+nduja,pl,PL,49500,0,info,,2,idea,DATO SOSPETTO: identico all'Italia; verificare con Google Keyword Planner

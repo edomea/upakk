@@ -42,3 +42,22 @@ export async function campaignsFor(lang: Lang): Promise<CampaignView[]> {
     };
   });
 }
+
+export interface GuideView {
+  id: string; lang: Lang; title: string; description: string; h1: string; lead: string; data: CollectionEntry<'guide'>['data'];
+  entry: CollectionEntry<'guide'> | T; machine: boolean; langs: Lang[];
+}
+/** Guide pubblicate in una lingua: l'italiano sempre, le altre solo se previste in `langs` e già tradotte (niente doppioni in italiano). */
+export async function guidesFor(lang: Lang): Promise<GuideView[]> {
+  const tr = await byKey();
+  const all = await getCollection('guide', ({ data }) => env !== 'production' || !data.draft);
+  const avail = (g: CollectionEntry<'guide'>) => (g.data.langs as Lang[]).filter((l) => l === DEFAULT_LANG || tr.has(`guide/${l}/${g.id}`));
+  return all.filter((g) => avail(g).includes(lang)).map((g) => {
+    const t = lang === DEFAULT_LANG ? undefined : tr.get(`guide/${lang}/${g.id}`);
+    return {
+      id: g.id, lang, data: g.data, entry: t ?? g, machine: !!t && !t.data.reviewed, langs: avail(g),
+      title: t?.data.title ?? g.data.title, description: t?.data.description ?? g.data.description,
+      h1: t?.data.h1 ?? g.data.h1, lead: t?.data.lead ?? g.data.lead
+    };
+  });
+}

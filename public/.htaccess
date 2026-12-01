@@ -11,6 +11,10 @@ DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# Dominio unico: www.upakk.com, upakk.it e www.upakk.it -> https://upakk.com (301). Lo staging (sottodominio) non è toccato.
+RewriteCond %{HTTP_HOST} ^(www\.upakk\.com|(www\.)?upakk\.it)$ [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://upakk.com%{REQUEST_URI} [R=301,L]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

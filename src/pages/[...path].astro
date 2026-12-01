@@ -12,9 +12,10 @@ import Campaign from '../views/Campaign.astro';
 import OrderResult from '../views/OrderResult.astro';
 import Pickup from '../views/Pickup.astro';
 import Shop from '../views/Shop.astro';
+import Guide from '../views/Guide.astro';
 import { packs } from '../site';
 import { LANGS, routePath, type Lang, type RouteKey } from '../i18n/config';
-import { postsFor, campaignsFor } from '../i18n/content';
+import { postsFor, campaignsFor, guidesFor } from '../i18n/content';
 
 export async function getStaticPaths() {
   const out: { params: { path: string | undefined }; props: Record<string, unknown> }[] = [];
@@ -25,10 +26,11 @@ export async function getStaticPaths() {
     for (const pack of packs) add(lang, 'pack', pack.id, { pack });
     for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
     for (const c of await campaignsFor(lang)) add(lang, 'campaign', c.id, { c });
+    for (const g of await guidesFor(lang)) add(lang, 'guide', g.id, { g });
   }
   return out;
 }
-const { lang, view, pack, post, c } = Astro.props as any;
+const { lang, view, pack, post, c, g } = Astro.props as any;
 ---
 {view === 'home' && <Home lang={lang} />}
 {view === 'shop' && <Shop lang={lang} />}
@@ -40,4 +42,5 @@ const { lang, view, pack, post, c } = Astro.props as any;
 {view === 'post' && <Post lang={lang} post={post} />}
 {view === 'campaigns' && <Campaigns lang={lang} />}
 {view === 'campaign' && <Campaign lang={lang} c={c} />}
+{view === 'guide' && <Guide lang={lang} g={g} />}
 {(view === 'thanks' || view === 'cancelled') && <OrderResult lang={lang} kind={view} />}

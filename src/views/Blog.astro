@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const t = dict(lang).blog;
 const posts = await postsFor(lang);
 ---
-<Base lang={lang} title={t.title} description={t.description} alternates={alternates('blog')}>
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('blog')} noindex={!posts.some((p) => !p.draft)}>
   <section class="section wrap">
     <h1>{t.h1}</h1>
     <p class="lead">{t.lead}</p>

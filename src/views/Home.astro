@@ -6,7 +6,7 @@ import FillMeter from '../components/FillMeter.astro';
 import SizeSelector from '../components/SizeSelector.astro';
 import { getCollection } from 'astro:content';
 import { packs, whatsappLink, site, shipTo, env } from '../site';
-import { type Lang, dict, fmt, href, alternates, countryName, listIn, dateIn, packText } from '../i18n/config';
+import { type Lang, dict, fmt, href, alternates, countryName, listIn, dateIn, packText, intl } from '../i18n/config';
 import { postsFor } from '../i18n/content';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,7 +19,7 @@ const heroTxt = packText(lang, hero);
 const posts = (await postsFor(lang)).slice(0, 3);
 const icons = ['box', 'locker', 'recipe'] as const;
 ---
-<Base lang={lang} title={fmt(h.title, { countries })} description={h.description} alternates={alternates('home')}>
+<Base lang={lang} title={fmt(h.title, { countries })} description={h.description} alternates={alternates('home')} jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: new URL(href(lang, 'home'), Astro.site).href, inLanguage: intl(lang), publisher: { '@type': 'Organization', name: site.name } }}>
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">

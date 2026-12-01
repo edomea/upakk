@@ -1,0 +1,82 @@
+---
+// Guida SEO (pagina pilastro): briciole di pane, testo Markdown, pacchi consigliati dal catalogo, guide collegate.
+// Prezzi e disponibilità vengono solo dal catalogo (PackCard): mai scritti nel testo della guida.
+import Base from '../layouts/Base.astro';
+import PackCard from '../components/PackCard.astro';
+import { render } from 'astro:content';
+import { site, packs, whatsappLink } from '../site';
+import { type Lang, dict, fmt, href, dateIn, intl } from '../i18n/config';
+import { guidesFor, type GuideView } from '../i18n/content';
+interface Props { lang: Lang; g: GuideView }
+const { lang, g } = Astro.props;
+const t = dict(lang).guide;
+const { Content } = await render(g.entry);
+const all = await guidesFor(lang);
+const parent = g.data.parent ? all.find((x) => x.id === g.data.parent) : undefined;
+const related = all.filter((x) => x.id !== g.id && (x.data.parent === g.id || x.id === g.data.parent || (g.data.parent && x.data.parent === g.data.parent)));
+const suggested = g.data.packs.map((id) => packs.find((p) => p.id === id)).filter((p) => p !== undefined);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const url = abs(href(lang, 'guide', g.id));
+const crumbs = [{ name: t.home, url: href(lang, 'home') }, ...(parent ? [{ name: parent.h1, url: href(lang, 'guide', parent.id) }] : []), { name: g.h1, url: href(lang, 'guide', g.id) }];
+const updated = g.data.updated ?? g.data.published;
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, inLanguage: intl(lang),
+    datePublished: g.data.published.toISOString(), dateModified: updated.toISOString(), mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name, logo: { '@type': 'ImageObject', url: abs('/brand/upakk-logo.svg') } } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.url) })) }
+];
+const alts = Object.fromEntries(g.langs.map((l) => [l, href(l, 'guide', g.id)]));
+const wa = whatsappLink(fmt(t.waText, { brand: site.name, topic: g.h1 }));
+---
+<Base lang={lang} title={g.title} description={g.description} jsonLd={ld} noindex={g.data.draft} alternates={alts} ogType="article">
+  <article class="section wrap guide">
+    <nav aria-label={t.breadcrumb}>
+      <ol class="crumbs">
+        {crumbs.map((c, i) => <li>{i < crumbs.length - 1 ? <a href={c.url}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}
+      </ol>
+    </nav>
+    <h1>{g.h1}</h1>
+    <p class="lead">{g.lead}</p>
+    <p class="meta">{fmt(t.updated, { date: dateIn(lang, updated) })}</p>
+    {g.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info">{dict(lang).chrome.machineNote}</p>}
+    <div class="prose"><Content /></div>
+  </article>
+  {suggested.length > 0 && (
+    <section class="section wrap" aria-labelledby="pacchi-consigliati">
+      <h2 id="pacchi-consigliati">{t.packsTitle}</h2>
+      <p>{t.packsLead}</p>
+      <ul class="grid-packs">{suggested.map((p) => <li><PackCard pack={p!} lang={lang} /></li>)}</ul>
+    </section>
+  )}
+  <section class="section wrap cta">
+    <h2>{t.ctaTitle}</h2>
+    <p>{t.ctaText}</p>
+    <p class="cta-row">
+      <a class="up-btn up-btn-primary" href={href(lang, 'shop')}>{t.shopCta}</a>
+      <a class="up-btn" href={href(lang, 'pickup')}>{t.pickupCta}</a>
+      {wa && <a class="up-btn" href={wa} rel="noopener">WhatsApp</a>}
+    </p>
+  </section>
+  {related.length > 0 && (
+    <section class="section wrap" aria-labelledby="guide-collegate">
+      <h2 id="guide-collegate">{t.related}</h2>
+      <ul class="related">{related.map((r) => <li><a href={href(lang, 'guide', r.id)}>{r.h1}</a><p>{r.description}</p></li>)}</ul>
+    </section>
+  )}
+</Base>
+<style>
+  .guide, .cta { max-width: calc(760px + 2 * var(--gutter)); }
+  .crumbs { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-sm); color: var(--ink-muted); }
+  .crumbs li + li::before { content: '›'; margin-right: var(--space-2); }
+  .meta { color: var(--ink-muted); font-size: var(--text-sm); }
+  .prose :global(h2) { font-size: var(--h3); margin-top: 2rem; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+  .prose :global(th), .prose :global(td) { border-bottom: 1px solid var(--line); padding: var(--space-2); text-align: left; vertical-align: top; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .grid-packs { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+  @media (min-width: 600px) { .grid-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .related { list-style: none; padding: 0; max-width: 760px; }
+  .related li { border-top: 1px solid var(--line); padding: var(--space-4) 0; }
+  .related p { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+</style>
