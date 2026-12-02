@@ -95,17 +95,27 @@ file_put_contents($priv . '/plugin-runtime.json', json_encode($state));
 $r = $rt(); $r->boot();
 ok(!isset($r->actions['login']) && $r->plugins['tps-thief']['status'] === 'quarantined', 'e al caricamento non ridefinisce nulla');
 
-// 11. pacchetto installato dal pannello (Plugin Manager): impronte registrate all'attivazione
-mkdir($priv . '/plugins/disabled', 0700, true);
-copytree(__DIR__ . '/fixtures/plugins/tps-hello', $priv . '/plugins/disabled/tps-hello2');
-$mm = json_decode(file_get_contents($priv . '/plugins/disabled/tps-hello2/twc-plugin.json'), true); $mm['id'] = 'tps-hello2';
-file_put_contents($priv . '/plugins/disabled/tps-hello2/twc-plugin.json', json_encode($mm));
-file_put_contents($priv . '/plugins/disabled/tps-hello2/src/plugin.php', str_replace(["'hello_save'", "'hello.greeter'"], ["'hello2_save'", "'hello2.greeter'"], file_get_contents($priv . '/plugins/disabled/tps-hello2/src/plugin.php')));
-$d = $rt()->discover(); ok($d['tps-hello2']['source'] === 'installed', 'pacchetto installato scoperto');
+// 11. pacchetto installato dal pannello: anche lui nella cartella del sito (con .twc-state.json del Plugin Manager)
+copytree(__DIR__ . '/fixtures/plugins/tps-hello', $core . '/tps-hello2');
+$mm = json_decode(file_get_contents($core . '/tps-hello2/twc-plugin.json'), true); $mm['id'] = 'tps-hello2';
+file_put_contents($core . '/tps-hello2/twc-plugin.json', json_encode($mm));
+file_put_contents($core . '/tps-hello2/.twc-state.json', json_encode(['manifest' => $mm, 'enabled' => false]));
+file_put_contents($core . '/tps-hello2/src/plugin.php', str_replace(["'hello_save'", "'hello.greeter'"], ["'hello2_save'", "'hello2.greeter'"], file_get_contents($core . '/tps-hello2/src/plugin.php')));
+$d = $rt()->discover(); ok($d['tps-hello2']['source'] === 'installed', 'pacchetto installato nella cartella del sito');
 $rt()->activate('tps-hello2');
 $r = $rt(); $r->boot(); ok(isset($r->actions['hello2_save']), 'pacchetto attivato');
-file_put_contents($priv . '/plugins/disabled/tps-hello2/src/extra.php', '<?php');
+file_put_contents($core . '/tps-hello2/src/extra.php', '<?php');
 $r = $rt(); $r->boot(); ok($r->plugins['tps-hello2']['status'] === 'tampered', 'file aggiunto al pacchetto: bloccato');
+
+// 11b. rimozione da FTP / cPanel: cartella cancellata → ignorato senza errori; cartella rinominata → non caricato
+rmtree($core . '/tps-hello2');
+$r = $rt(); ok($r->boot() === [] || !isset($r->boot()['tps-hello2']), 'boot senza errori');
+ok(!isset($r->plugins['tps-hello2']) && !isset($r->actions['hello2_save']) && isset($r->actions['hello_save']), 'plugin cancellato: ignorato, gli altri funzionano');
+rename($core . '/tps-hello', $core . '/tps-hello.off');
+$r = $rt(); $r->boot();
+ok(($r->plugins['tps-hello.off']['status'] ?? '') === 'invalid' && !isset($r->actions['hello_save']), 'plugin rinominato: non caricato');
+rename($core . '/tps-hello.off', $core . '/tps-hello');
+$r = $rt(); $r->boot(); ok(isset($r->actions['hello_save']), 'ripristinato rinominando di nuovo');
 
 // 12. disattivazione
 $rt()->deactivate('tps-hello');

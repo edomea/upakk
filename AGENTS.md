@@ -17,6 +17,7 @@ Riferimento versionato: [`docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md`](docs/t
 - **Ciò che è riutilizzabile diventa plugin** secondo il contratto del Plugin Manager (`twc-plugin.json`, API `twc-plugin-api-1`); niente loader paralleli.
 - Classificare ogni richiesta: Core / plugin esistente / nuovo plugin / personalizzazione locale. Le modifiche puramente locali (contenuti, frontend, configurazione UPAKK) non richiedono il gate Master.
 - **Dati, utenti, credenziali, contenuti e backup di UPAKK restano di UPAKK.**
+- **Plugin (regola del titolare, 02/12/2026)**: tutti i plugin TPS risiedono nella cartella del sito `backend/plugins/<id>/`. Un plugin che crea problemi o blocca il sito si rimuove cancellando o rinominando la sua cartella via FTP o dal File Manager di cPanel; Core e altri plugin devono continuare a funzionare. Dettagli: `docs/tps/PLUGIN-RUNTIME.md`.
 - **Autorizzazione permanente del titolare (02/12/2026, 16:29)**: tutte le operazioni su GitHub sono autorizzate per tutte le chat UPAKK presenti e future (push, PR, merge, workflow, pubblicazione su www.upakk.com e staging). Restano obbligatori: test verdi prima del merge, backup prima degli aggiornamenti del portale, rendicontazione §15, nessuna spesa extra.
 - **Nessun merge, rilascio o deploy di codice non autorizzato** (vedi autorizzazione permanente sopra); budget aggiuntivo zero; nessuna modifica a protezioni dei branch o permessi senza autorizzazione.
 - **Test non eseguito = non verificato.** Non inventare risultati, commit, approvazioni o deploy.

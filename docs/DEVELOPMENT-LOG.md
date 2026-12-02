@@ -119,3 +119,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - TPS Security 1.0.1: `managed_by_core: true` (resta collegato al Core; nessuna modifica al codice).
 - Workflow: impronte `.twc-files.json` generate in deploy staging e vetrina; `cpanel-portale` setup installa il cron orario dei plugin.
 - Test: `plugin-runtime` (12 scenari), `plugin-dashboard` esteso, suite PHP completa verde.
+
+## 2026-12-02 — Claude (chat UPAKK) — Plugin nella cartella del sito, rimozione via FTP/cPanel
+
+- Regola del titolare (22:38): tutti i plugin risiedono in una cartella plugin del sito; un plugin che manda in crash il sito deve poter essere rimosso da FTP o cPanel.
+- Runtime: scoperta solo in `backend/plugins/<id>/` (repository master + pacchetti installati, distinti da `.twc-files.json` / `.twc-state.json`); cartella cancellata = ignorato, rinominata = non valido.
+- Plugin Manager: dopo la verifica nella cartella privata il pacchetto viene spostato in `backend/plugins/<id>/`; la rimozione dal pannello cancella quella cartella (solo se non attivo).
+- TPS Security: il collegamento al Core tollera l'assenza della cartella (pannello funzionante senza protezione).
+- Pubblicazioni staging e vetrina: la copia principale esclude `backend/plugins/`; una riga di copia per ogni plugin del repository; `.htaccess` di cartella; i plugin installati dal pannello non vengono toccati.
+- Regola aggiunta in `AGENTS.md`; documentazione in `docs/tps/PLUGIN-RUNTIME.md` e README di TPS Security.
+- Test: `plugin-runtime` (cartella cancellata/rinominata, pacchetto installato nella cartella del sito), nuovo `tps-security-missing`, simulazione dei file di pubblicazione generati.
