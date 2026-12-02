@@ -227,6 +227,13 @@ function bkpPruneLocal(string $dir, string $keep): void {
  */
 function bkpRun(PDO $pdo, string $dir, string $kind, string $reason, string $actor, string $label, ?string $newsletterDb, callable $http, ?callable $alert = null): array {
  if (!isset(BKP_KINDS[$kind])) throw new InvalidArgumentException('kind');
+ // Un solo backup alla volta: un secondo avvio contemporaneo si ferma senza toccare il primo.
+ $lock = fopen(bkpWorkDir($dir).'/.run.lock', 'c'); if (!$lock) throw new RuntimeException('lock');
+ if (!flock($lock, LOCK_EX | LOCK_NB)) { fclose($lock); throw new RuntimeException('un altro backup è già in corso'); }
+ try { return bkpRunLocked($pdo, $dir, $kind, $reason, $actor, $label, $newsletterDb, $http, $alert); }
+ finally { flock($lock, LOCK_UN); fclose($lock); }
+}
+function bkpRunLocked(PDO $pdo, string $dir, string $kind, string $reason, string $actor, string $label, ?string $newsletterDb, callable $http, ?callable $alert): array {
  bkpSchema($pdo);
  $reason = mb_substr(trim(preg_replace('/[\x00-\x1f\x7f]/u', ' ', $reason)), 0, 200);
  $q = $pdo->prepare("INSERT INTO twc_backup_runs (kind,reason,actor,started_at,status) VALUES (?,?,?,UTC_TIMESTAMP(),'running')");
