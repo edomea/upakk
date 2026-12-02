@@ -88,4 +88,4 @@ jobs:
           test -z "$(HTTP_HOST=staging.upakk.com php backend/shop/api.php)"
       - name: No secrets or legacy references in the public repository
         run: |
-          ! grep -rnIiE "tksitaly|fotovoltaicopro|ns800\.|BEGIN (RSA|OPENSSH|PRIVATE)|client_secret|EAAB[0-9A-Za-z]{20}" --exclude-dir=.git --exclude-dir=node_modules --exclude=ci.yml . 
+          ! grep -rnIiE "tksitaly|fotovoltaicopro|ns800\.|BEGIN (RSA|OPENSSH|PRIVATE)|client_secret[\"']?[[:space:]]*(=>|=|:)[[:space:]]*[\"'][A-Za-z0-9_-]{16,}|GOCSPX-[A-Za-z0-9_-]{10,}|EAAB[0-9A-Za-z]{20}" --exclude-dir=.git --exclude-dir=node_modules --exclude=ci.yml . 

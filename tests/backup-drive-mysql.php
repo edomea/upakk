@@ -11,7 +11,7 @@ file_put_contents($dir.'/app.key',base64_encode(random_bytes(32)));chmod($dir.'/
 file_put_contents($dir.'/config.php','<?php return [];');chmod($dir.'/config.php',0600);
 $www=$dir.'-www';mkdir($www,0700);$nl=new PDO('sqlite:'.$www.'/newsletter.sqlite');$nl->exec("CREATE TABLE s (email TEXT)");$nl->exec("INSERT INTO s VALUES ('iscritto@example.test')");$nl=null;
 $keys=twcBackupKeypair();
-bkpSettingsSave($dir,['public_key'=>$keys['public'],'client_id'=>'cid','client_secret'=>'csec','refresh_token'=>'rt']);
+bkpSettingsSave($dir,['public_key'=>$keys['public'],'client_id'=>'cid','oauth_secret'=>'csec','refresh_token'=>'rt']);
 check(bkpSettings($dir)['client_id']==='cid'&&!str_contains(file_get_contents($dir.'/backup.enc'),'csec'),'settings sealed');
 // Drive simulato
 $drive=['files'=>[],'n'=>0,'corrupt'=>false];

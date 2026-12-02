@@ -39,14 +39,14 @@ function bkpWriteAtomic(string $path, string $content): void {
  try { chmod($tmp, 0600); if (fwrite($fp, $content) !== strlen($content) || !fflush($fp)) throw new RuntimeException('write'); } finally { fclose($fp); }
  if (!rename($tmp, $path)) { @unlink($tmp); throw new RuntimeException('write'); }
 }
-/** @return array{public_key?:string,client_id?:string,client_secret?:string,refresh_token?:string,folder_id?:string,account?:string,alert_email?:string} */
+/** @return array{public_key?:string,client_id?:string,oauth_secret?:string,refresh_token?:string,folder_id?:string,account?:string,alert_email?:string} */
 function bkpSettings(string $dir): array {
  $p = $dir.'/backup.enc'; if (!file_exists($p)) return [];
  $s = json_decode(bkpUnseal(bkpPrivate($p), bkpKey($dir)), true, 8, JSON_THROW_ON_ERROR);
  return is_array($s) ? $s : [];
 }
 function bkpSettingsSave(string $dir, array $s): void {
- $allowed = ['public_key', 'client_id', 'client_secret', 'refresh_token', 'folder_id', 'account', 'alert_email'];
+ $allowed = ['public_key', 'client_id', 'oauth_secret', 'refresh_token', 'folder_id', 'account', 'alert_email'];
  $s = array_intersect_key($s, array_flip($allowed));
  foreach ($s as $k => $v) if (!is_string($v) || strlen($v) > 4096) throw new InvalidArgumentException('setting '.$k);
  bkpWriteAtomic($dir.'/backup.enc', bkpSeal(json_encode($s, JSON_THROW_ON_ERROR), bkpKey($dir)));
@@ -104,18 +104,18 @@ function bkpOauthFinish(string $dir, string $state, string $code, string $host, 
  $saved = json_decode(bkpPrivate($p), true, 4, JSON_THROW_ON_ERROR); @unlink($p);
  if (!is_array($saved) || !is_string($saved['state'] ?? null) || (int)($saved['expires'] ?? 0) < time() || !hash_equals($saved['state'], hash('sha256', $state))) throw new RuntimeException('stato OAuth non valido o scaduto');
  $s = bkpSettings($dir);
- if (($s['client_id'] ?? '') === '' || ($s['client_secret'] ?? '') === '') throw new RuntimeException('credenziali Google mancanti');
+ if (($s['client_id'] ?? '') === '' || ($s['oauth_secret'] ?? '') === '') throw new RuntimeException('credenziali Google mancanti');
  $j = bkpJson($http('POST', 'https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query([
-  'code' => $code, 'client_id' => $s['client_id'], 'client_secret' => $s['client_secret'], 'redirect_uri' => bkpRedirectUri($host), 'grant_type' => 'authorization_code'])), 'token');
+  'code' => $code, 'client_id' => $s['client_id'], 'client_secret' => $s['oauth_secret'], 'redirect_uri' => bkpRedirectUri($host), 'grant_type' => 'authorization_code'])), 'token');
  if (!is_string($j['refresh_token'] ?? null)) throw new RuntimeException('Google non ha rilasciato un refresh token');
  if (!str_contains(' '.($j['scope'] ?? '').' ', ' '.BKP_SCOPE.' ')) throw new RuntimeException('permesso Drive non concesso');
  $s['refresh_token'] = $j['refresh_token']; unset($s['folder_id']);
  bkpSettingsSave($dir, $s);
 }
 function bkpAccessToken(array $s, callable $http): string {
- foreach (['client_id', 'client_secret', 'refresh_token'] as $k) if (($s[$k] ?? '') === '') throw new RuntimeException('Google Drive non collegato');
+ foreach (['client_id', 'oauth_secret', 'refresh_token'] as $k) if (($s[$k] ?? '') === '') throw new RuntimeException('Google Drive non collegato');
  $j = bkpJson($http('POST', 'https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query([
-  'client_id' => $s['client_id'], 'client_secret' => $s['client_secret'], 'refresh_token' => $s['refresh_token'], 'grant_type' => 'refresh_token'])), 'token');
+  'client_id' => $s['client_id'], 'client_secret' => $s['oauth_secret'], 'refresh_token' => $s['refresh_token'], 'grant_type' => 'refresh_token'])), 'token');
  if (!is_string($j['access_token'] ?? null)) throw new RuntimeException('token Drive non valido');
  return $j['access_token'];
 }

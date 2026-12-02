@@ -24,7 +24,7 @@ $bs = $backupState; $kinds = BKP_KINDS;
 <p><?=te('Serve un\'app Google Cloud (tipo "Applicazione web") con l\'API Google Drive attiva e questo URI di reindirizzamento autorizzato:')?></p>
 <p><code><?=e($bs['redirect_uri'])?></code></p>
 <p><?=te('Il permesso richiesto è il più ristretto (drive.file): il pannello vede solo i file che crea. Pubblica l\'app "In produzione", altrimenti Google revoca l\'accesso dopo 7 giorni.')?></p>
-<?php formStart(); ?><label>Client ID<input name="client_id" required maxlength="200" autocomplete="off" value="<?=e($bs['client_id'])?>"></label><label>Client secret<input name="client_secret" type="password" required maxlength="200" autocomplete="off" placeholder="<?=$bs['has_client']?e(te('salvato: reinseriscilo solo per cambiarlo')):''?>"></label>
+<?php formStart(); ?><label>Client ID<input name="client_id" required maxlength="200" autocomplete="off" value="<?=e($bs['client_id'])?>"></label><label>Client secret<input name="oauth_secret" type="password" required maxlength="200" autocomplete="off" placeholder="<?=$bs['has_client']?e(te('salvato: reinseriscilo solo per cambiarlo')):''?>"></label>
 <?php field('current_password','Password attuale','password','current-password'); field('otp','Codice Authenticator attuale','text','one-time-code'); action('backup_drive_save','Salva credenziali Google'); ?>
 <?php if ($bs['has_client']): ?>
 <?php if (!empty($bs['auth_url'])): ?><p><a class="staff-link" href="<?=e($bs['auth_url'])?>" rel="noreferrer"><?=te('Apri Google e autorizza (valido 10 minuti)')?></a></p><?php endif; ?>

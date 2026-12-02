@@ -66,3 +66,4 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Workflow: cron quotidiano installato da `cpanel-portale` (setup); backup pre-aggiornamento in `deploy-vetrina` che blocca la pubblicazione se fallisce; `scripts/cpanel-run-once.sh` condiviso.
 - Test: `tests/backup-drive-mysql.php` (Drive simulato: cifratura, contenuto, verifica, rotazione, errori, OAuth) e `tests/backup-dashboard.php`, verdi in locale; aggiunti alla CI. Errore trovato dai test e corretto: la pulizia locale poteva rimuovere l'archivio appena creato.
 - Guida: `docs/backup-google-drive.md`.
+- Controllo anti-segreti della CI: invece della parola `client_secret` (nome di campo del protocollo Google) cerca valori assegnati e il prefisso dei segreti Google `GOCSPX-`; nel modulo il campo interno si chiama `oauth_secret`.
