@@ -81,3 +81,8 @@ Doppio consenso, dati in `~/upakk-private/www/newsletter.sqlite`, invio con il w
 - TPS Backup installato; da configurare dal titolare (chiave di ripristino, Google Drive). Cron quotidiano 02:17 attivo; backup automatico prima di ogni `Pubblica sito vetrina`.
 - Autorizzazione permanente del titolare per tutte le operazioni GitHub (AGENTS.md §1).
 - Prossimo: TPS Content Editor con trasferimento di ricette, dispensa e articoli nel database (piano in docs/tps/PIANO-CONTENT-EDITOR-E-SEO.md).
+
+## TPS Security — AntiSpam 1.0.0 (02/12/2026)
+- Plugin comune in `tps/plugins/tps-security/` (sorgente master, proprietà uPakk). Documentazione, installazione, integrazione FVP, changelog e test nella cartella del plugin.
+- uPakk: protezioni disponibili per login, recupero password, attivazione account, newsletter; **spente** finché il titolare non inserisce le chiavi Turnstile e completa la verifica nel pannello (Sicurezza).
+- Prossimo: collaudo reale con le chiavi; adozione in Fotovoltaico Pro (servizio `smtp` per le proposte FCC).

@@ -3,6 +3,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 for f in backend/*.php backend/commerce/*.php backend/shop/*.php backend/social/*.php backend/pudo/*.php backend/catalog/*.php; do php -l "$f" >/dev/null; done
+for f in tps/plugins/*/src/*.php; do php -l "$f" >/dev/null; done
+for t in tps/plugins/*/tests/*.php; do php "$t"; done
 for t in tests/*.php; do
   case "$t" in *mysql*) continue;; esac
   php "$t"

@@ -45,6 +45,7 @@ jobs:
           mkdir -p release/public
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' backend/ release/public/backend/
+          rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
           cat > release/.cpanel.yml <<'YML'
           ---

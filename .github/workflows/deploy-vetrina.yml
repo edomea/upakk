@@ -71,6 +71,9 @@ jobs:
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' --exclude='/commerce/' --exclude='/shop/' --exclude='/pudo/' --exclude='/catalog/' --exclude='/social/' backend/ release/public/backend/
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
+          # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.
+          rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
+          for p in release/public/backend/plugins/*/; do test -f "$p.htaccess"; done
           for d in commerce shop pudo catalog social; do test ! -e "release/public/backend/$d"; done
           test -f release/public/backend/tools/.htaccess
           echo "${GITHUB_SHA}" > release/public/version.txt
@@ -190,6 +193,7 @@ jobs:
           for p in / /ricette/ /dispensa/ /il-progetto/ /robots.txt /sitemap.xml; do echo "$p: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$p" || echo errore)"; done
           echo "/backend/ (deve essere 200 e noindex): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/" || echo errore) · $(curl -sSI --max-time 20 "$SITE_URL/backend/" | grep -i '^x-robots-tag' | tr -d '\r' || echo 'X-Robots-Tag mancante')"
           echo "/backend/tools/identity-copy.php (deve essere 403): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/tools/identity-copy.php" || echo errore)"
+          echo "/backend/plugins/tps-security/src/TpsSecurity.php (deve essere 403): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/plugins/tps-security/src/TpsSecurity.php" || echo errore)"
           echo "/backend/commerce/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/commerce/" || echo errore)"
           echo "/shop/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/shop/" || echo errore)"
           for d in https://upakk.com/ https://upakk.it/; do echo "$d -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$d" || echo errore)"; done

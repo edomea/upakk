@@ -98,3 +98,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Protetti: login del pannello (amministratore e utenti operativi, verifica prima di ogni tentativo; Cloudflare irraggiungibile = accesso non bloccato ma registrato) e iscrizione newsletter (`api/newsletter.php` legge `turnstile.json` 0600 scritto dal pannello; widget caricato solo all'interazione con il modulo).
 - Privacy IT/EN/PL: sezione "Protezione anti-spam"; nuovo stato newsletter `antispam`.
 - Test: `tests/antispam.php` (nuovo), `tests/login-render.php` esteso; build vetrina e check-seo verdi.
+
+## 2026-12-02 — Claude (chat UPAKK) — TPS Security 1.0.0: plugin comune (sostituisce il modulo della PR #28)
+
+- Base: `main` @ `f7269dd` (PR #28 unita e pubblicata, modulo mai configurato). Branch `feat/tps-security-plugin`.
+- Specifica del titolare (19:07): plugin comune TPS Security nel repository master, Turnstile Managed, pannello, secret cifrata, multi-dominio, staging/produzione indipendenti, validazione server, anti-riutilizzo, API comune, servizi SMTP/contatto/registrazione/login/recupero password attivabili singolarmente, nessuna credenziale nel repository, nessun costo; primo adottante Fotovoltaico Pro (SMTP proposte FCC senza login).
+- Nuovo `tps/plugins/tps-security/` (manifest, `TpsSecurity`, pannello, ingresso runtime, README con installazione e integrazione FVP, CHANGELOG, TESTS, test).
+- uPakk: `backend/security/tps-security.php` collega il Core al plugin (CSP, guardia dei POST pubblici: login, recupero password, attivazione; widget nei moduli); rimossi `backend/security/antispam*.php` e `tests/antispam.php`; newsletter usa l'API (niente più `turnstile.json` in chiaro); deploy staging e vetrina copiano il plugin in `backend/plugins/` (accesso web negato).
+- Motivazioni: un solo componente riutilizzabile per tutti i Template (regole TPS), secret mai in chiaro su disco, protezione dal riutilizzo richiesta esplicitamente.
+- Test: plugin + pannello + login, suite PHP; collaudo reale con Cloudflare da fare dopo l'inserimento delle chiavi.
