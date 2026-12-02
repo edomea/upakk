@@ -1,5 +1,8 @@
 # Changelog — TPS Security
 
+## 1.0.1 — 2026-12-02
+- Manifest: `managed_by_core: true`. Con il TPS Plugin Runtime v1 il plugin resta collegato direttamente al Core (guardie su login, recupero password, attivazione; pannello in Sicurezza) e compare nella pagina Plugin come "Integrato nel Core". Nessuna modifica al codice.
+
 ## 1.0.0 — 2026-12-02
 Prima versione del plugin comune, sviluppata da uPakk (Developer Master) su richiesta del titolare per Fotovoltaico Pro e uPakk.
 - Cloudflare Turnstile in modalità Managed; API interna `TpsSecurity` / `TpsSecurityResult`.

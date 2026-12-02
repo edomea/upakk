@@ -86,3 +86,7 @@ Doppio consenso, dati in `~/upakk-private/www/newsletter.sqlite`, invio con il w
 - Plugin comune in `tps/plugins/tps-security/` (sorgente master, proprietà uPakk). Documentazione, installazione, integrazione FVP, changelog e test nella cartella del plugin.
 - uPakk: protezioni disponibili per login, recupero password, attivazione account, newsletter; **spente** finché il titolare non inserisce le chiavi Turnstile e completa la verifica nel pannello (Sicurezza).
 - Prossimo: collaudo reale con le chiavi; adozione in Fotovoltaico Pro (servizio `smtp` per le proposte FCC).
+
+## TPS Plugin Runtime v1 (02/12/2026)
+- Attivo nel pannello tecnico: pagina Plugin → "Plugin eseguiti dal Core". Nessun plugin attivabile oggi in produzione oltre a quelli futuri (TPS Security è integrato nel Core).
+- Prossimo: v1.1 (sezioni nel pannello operativo, impostazioni cifrate, http/mail/audit) insieme al TPS Content Editor.

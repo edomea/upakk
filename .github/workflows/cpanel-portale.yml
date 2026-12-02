@@ -133,6 +133,14 @@ jobs:
                 "minute=17" "hour=2" "day=*" "month=*" "weekday=*" >/dev/null
               echo "✓ backup quotidiano programmato (ogni notte alle 02:17, ora del server)"
             fi
+            # Cron unico dei plugin (TPS Plugin Runtime): ogni ora, aggiunto solo se manca.
+            if api2 Cron listcron | jq -e '.cpanelresult.data[]? | select((.command // "") | contains("backend/tools/cron.php"))' >/dev/null; then
+              echo "✓ cron dei plugin già programmato"
+            else
+              api2 Cron add_line "command=/opt/cpanel/ea-php84/root/usr/bin/php $home/$SITE_DIR/backend/tools/cron.php >> $envdir/plugin-cron.log 2>&1" \
+                "minute=7" "hour=*" "day=*" "month=*" "weekday=*" >/dev/null
+              echo "✓ cron dei plugin programmato (ogni ora al minuto 7)"
+            fi
             exit 0
           fi
 

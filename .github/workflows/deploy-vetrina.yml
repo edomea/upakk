@@ -73,6 +73,7 @@ jobs:
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
           # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
+          python3 scripts/plugin-files-manifest.py release/public/backend/plugins
           for p in release/public/backend/plugins/*/; do test -f "$p.htaccess"; done
           for d in commerce shop pudo catalog social; do test ! -e "release/public/backend/$d"; done
           test -f release/public/backend/tools/.htaccess
