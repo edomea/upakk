@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/www.upakk.com/
+    - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.htaccess --exclude=error_log public/ $DEPLOYPATH
