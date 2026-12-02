@@ -74,6 +74,7 @@ jobs:
           # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
           python3 scripts/plugin-files-manifest.py release/public/backend/plugins
+          printf '# Cartella dei plugin TPS: codice incluso dal Core, mai raggiungibile dal web.\n# Per escludere un plugin che blocca il pannello: cancella o rinomina la sua cartella (FTP o File Manager di cPanel).\nRequire all denied\n' > release/public/backend/plugins/.htaccess
           for p in release/public/backend/plugins/*/; do test -f "$p.htaccess"; done
           for d in commerce shop pudo catalog social; do test ! -e "release/public/backend/$d"; done
           test -f release/public/backend/tools/.htaccess
@@ -83,9 +84,13 @@ jobs:
           deployment:
             tasks:
               - export DEPLOYPATH=\$HOME/${DOCROOT_DIR}/
-              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log public/ \$DEPLOYPATH
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log --exclude=/backend/plugins/ public/ \$DEPLOYPATH
+              - /bin/mkdir -p \$DEPLOYPATH/backend/plugins
+              - /usr/bin/rsync -a public/backend/plugins/.htaccess \$DEPLOYPATH/backend/plugins/.htaccess
           YML
           sed -i 's/^          //' release/.cpanel.yml
+          # Una riga per ogni plugin del repository: si aggiornano solo questi; i plugin installati dal pannello restano.
+          for d in release/public/backend/plugins/*/; do id=$(basename "$d"); printf '    - /usr/bin/rsync -a --delete public/backend/plugins/%s/ $DEPLOYPATH/backend/plugins/%s/\n' "$id" "$id" >> release/.cpanel.yml; done
           echo "Branch generato dal workflow 'Pubblica sito vetrina' a partire da main. Non modificare a mano." > release/README.md
       - name: Pubblica sul branch deploy-www
         run: |

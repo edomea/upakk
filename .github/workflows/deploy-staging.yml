@@ -47,14 +47,19 @@ jobs:
           rsync -a --exclude='*.md' backend/ release/public/backend/
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
           python3 scripts/plugin-files-manifest.py release/public/backend/plugins
+          printf '# Cartella dei plugin TPS: codice incluso dal Core, mai raggiungibile dal web.\n# Per escludere un plugin che blocca il pannello: cancella o rinomina la sua cartella (FTP o File Manager di cPanel).\nRequire all denied\n' > release/public/backend/plugins/.htaccess
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
           cat > release/.cpanel.yml <<'YML'
           ---
           deployment:
             tasks:
               - export DEPLOYPATH=$HOME/staging.upakk.com/
-              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.user.ini --exclude=php.ini --exclude=error_log public/ $DEPLOYPATH
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.user.ini --exclude=php.ini --exclude=error_log --exclude=/backend/plugins/ public/ $DEPLOYPATH
+              - /bin/mkdir -p $DEPLOYPATH/backend/plugins
+              - /usr/bin/rsync -a public/backend/plugins/.htaccess $DEPLOYPATH/backend/plugins/.htaccess
           YML
+          # Una riga per ogni plugin del repository: si aggiornano solo questi; i plugin installati dal pannello restano.
+          for d in release/public/backend/plugins/*/; do id=$(basename "$d"); printf '    - /usr/bin/rsync -a --delete public/backend/plugins/%s/ $DEPLOYPATH/backend/plugins/%s/\n' "$id" "$id" >> release/.cpanel.yml; done
           cat > release/README.md <<'MD'
           Branch generato automaticamente dal workflow "Deploy staging" a partire da main. Non modificare a mano.
           MD

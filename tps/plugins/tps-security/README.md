@@ -52,6 +52,9 @@ TpsSecurity::cspSources();               // origini da aggiungere alla CSP dove 
 3. Aggiungere le azioni `tps_security_keys`, `tps_security_activate`, `tps_security_disable` all'elenco delle azioni del pannello con permesso `security.manage` e ri-autenticazione (password + TOTP), e includere `src/admin-view.php` nella sezione Sicurezza.
 4. Quando il TPS Plugin Runtime sarà disponibile, `src/plugin.php` registrerà sezione, azioni e servizio in automatico.
 
+## Rimozione d'emergenza
+Se il plugin crea problemi: cancellare o rinominare `backend/plugins/tps-security/` via FTP o dal File Manager di cPanel. Il pannello riparte senza protezione anti-spam; ripubblicando il sito il plugin viene ripristinato.
+
 ## Configurazione
 
 1. Cloudflare → **Turnstile** → *Add widget*: nome, **Widget mode: Managed**, hostname: tutti i domini che useranno le stesse chiavi (es. `www.upakk.com`, `staging.upakk.com` e il dominio di Fotovoltaico Pro).

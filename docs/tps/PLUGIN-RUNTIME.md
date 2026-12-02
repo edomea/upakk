@@ -93,9 +93,15 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 
 **File**: `backend/plugin-runtime.php` (classi `TwcRuntime`, `TwcPluginApi`), `backend/tools/cron.php` (cron unico), `scripts/plugin-files-manifest.py` (impronte), integrazione in `backend/index.php` e `backend/dashboard-view.php`, test `tests/plugin-runtime.php`, plugin di prova in `tests/fixtures/plugins/` (mai pubblicati).
 
+**Cartella dei plugin e rimozione d'emergenza** (regola del titolare, 02/12/2026)
+- **Tutti i plugin risiedono nella cartella del sito `backend/plugins/<id>/`**: sia quelli del repository master sia i pacchetti firmati caricati dal pannello (verificati nella cartella privata e poi spostati lì). La cartella è protetta da `.htaccess` (nessun accesso dal web).
+- **Se un plugin all'installazione o in seguito crea problemi e blocca il pannello, si rimuove via FTP o dal File Manager di cPanel**: cancellare la cartella `backend/plugins/<id>/` (oppure rinominarla, es. `<id>.off`). Alla richiesta successiva il runtime non lo trova o lo considera non valido e non lo carica; gli altri plugin e il Core continuano a funzionare. Il sito pubblico (pagine statiche) non dipende dai plugin.
+- TPS Security, collegato direttamente al Core: se la sua cartella viene rimossa il pannello funziona senza protezione anti-spam.
+- Le pubblicazioni aggiornano solo i plugin del repository (una riga di copia per plugin) e non toccano i plugin installati dal pannello; un plugin del repository cancellato a mano viene ripristinato alla pubblicazione successiva.
+
 **Provenienze**
 - *Repository master*: `tps/plugins/<id>/` → pubblicati dai workflow in `backend/plugins/<id>/` (senza test e documentazione) con `.twc-files.json`. Il runtime confronta i file con l'elenco a ogni caricamento: qualsiasi modifica sul server → stato "File alterati", plugin non caricato.
-- *Pacchetto firmato*: caricato dal pannello (Plugin Manager, firma verificata) → impronte registrate all'attivazione.
+- *Pacchetto firmato*: caricato dal pannello (Plugin Manager, firma verificata nella cartella privata) → spostato in `backend/plugins/<id>/` → impronte registrate all'attivazione.
 
 **Ciclo di vita**: disattivo → *Attiva* (approvazione delle capacità, password + TOTP, backup del Core se configurato, migrazioni) → attivo. *Disattiva*, *Aggiorna database* (nuove migrazioni dopo un aggiornamento: finché non si esegue il plugin non viene caricato), *Togli dalla quarantena* (torna disattivo). Stato in `<privato>/plugin-runtime.json` (0600).
 
