@@ -136,3 +136,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Pagina Plugin: colonna "Interruttore"; sblocco a tempo (password + TOTP, 15 minuti, `plugin_unlock`), poi `plugin_toggle` con un clic (CSRF). Runtime: `reenable()` (nessuna nuova approvazione, file e migrazioni ricontrollati), `setSuspended()` per i plugin gestiti dal Core; TPS Security sospeso = nessuna protezione. Stile `plugin-switch-v1.css`.
 - Test: runtime (riaccensione, file alterati, mai attivato, sospensione), pannello (interruttori bloccati/sbloccati), nuovo `tps-security-suspended`.
 - Decisione del titolare: TPS Content Editor scritto da zero in uPakk; Fotovoltaico Pro lo adotterà al posto del proprio prototipo.
+
+## 2026-12-02 — Claude (chat UPAKK) — Tema base TPS, passo 1: prova "HTML identico" e contratto dei contenuti
+
+- Decisioni del titolare (23:16–23:23): l'editor deve produrre le pagine esattamente come oggi e funzionare con tutti i temi Astro futuri; tema base TPS da personalizzare per progetto, sorgente in `edomea/upakk` e distribuzione come pacchetto (GitHub Packages); si parte dal tema base.
+- Base: `main` @ `d552c5f`, branch `feat/tps-theme-base`.
+- `scripts/html-identity.mjs`: confronta due build normalizzando solo gli identificatori di stile scoped di Astro (dipendono dal percorso dei file) e i nomi con hash degli asset. Nuovo workflow `Prova HTML identico` su ogni PR che tocca sito o tema (vetrina + completa); etichetta `cambia-html` per le modifiche volute.
+- Trovato e corretto: `NewsletterForm` generava id casuali a ogni build (pagine mai identiche); ora id stabile da lingua + posizione. Unica differenza di HTML di questa PR (etichetta `cambia-html`).
+- Nuovo pacchetto `tps/themes/tps-base` (`@trasys/tps-theme` 0.1.0, workspace npm): contratto dei contenuti 1.0.0 (mattoni comuni, blog, traduzioni, `tpsType()` per i tipi del progetto). `src/content.config.ts` lo usa: pagine identiche (verificato, 170 file vetrina; build ripetute deterministiche anche per la versione completa, 215 file).
+- Architettura: i tipi ricetta/dispensa/Calabria restano di uPakk (dichiarati con `tpsType`); il tema base contiene i tipi comuni e i mattoni. Le descrizioni JSON dei tipi per l'editor le genera Astro in `.astro/collections/`.
+- Prossimo passo: layout, componenti generici e motore lingue nel tema con alias `@project/...`, sempre con prova "HTML identico".

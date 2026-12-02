@@ -1,20 +1,13 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { blogSchema, translationSchema, tpsType } from '@trasys/tps-theme/contract';
 import rules from '../backend/social/channels.json';
 import catalog from '../backend/commerce/catalog.json';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-  schema: z.object({
-    title: z.string().max(70),
-    description: z.string().max(160),
-    published: z.coerce.date(),
-    updated: z.coerce.date().optional(),
-    author: z.string().default('Redazione uPakk'),
-    draft: z.boolean().default(true),
-    // Testo breve pensato per la condivisione sui social.
-    social: z.string().max(280).optional()
-  })
+  // Tipo comune del contratto TPS; per uPakk l'autore predefinito è la redazione.
+  schema: blogSchema.extend({ author: z.string().default('Redazione uPakk') })
 });
 
 const ch = rules.channels;
@@ -64,15 +57,7 @@ const campagne = defineCollection({
  */
 const translations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
-  schema: z.object({
-    kind: z.enum(['blog', 'campagne', 'ricette', 'dispensa', 'calabria']),
-    lang: z.enum(['en', 'es', 'fr', 'pl']),
-    source: z.string(),
-    source_hash: z.string().regex(/^[a-f0-9]{64}$/),
-    machine: z.boolean().default(true),
-    reviewed: z.boolean().default(false),
-    title: z.string().max(90),
-    description: z.string().max(200).optional(),
+  schema: translationSchema(['blog', 'campagne', 'ricette', 'dispensa', 'calabria'], ['en', 'es', 'fr', 'pl'], {
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
@@ -94,7 +79,7 @@ const translations = defineCollection({
  */
 const ricette = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/ricette' }),
-  schema: z.object({
+  schema: tpsType('ricette', z.object({
     title: z.string().max(70),
     description: z.string().max(160),
     published: z.coerce.date(),
@@ -114,13 +99,13 @@ const ricette = defineCollection({
     correlate: z.array(z.string()).default([]),
     // Sarà la ricetta di uno chef: nome e città, dopo l'accordo scritto.
     chef: z.string().optional()
-  })
+  }), { label: 'Ricetta', titleField: 'title', translatable: ['title', 'description', 'zona', 'stagione', 'ingredienti', 'da_casa', 'passi'] })
 });
 
 /** La dispensa: schede dei prodotti a lunga conservazione che entrano nelle ricette. */
 const dispensa = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/dispensa' }),
-  schema: z.object({
+  schema: tpsType('dispensa', z.object({
     title: z.string().max(70),
     nome: z.string(),
     description: z.string().max(160),
@@ -129,7 +114,7 @@ const dispensa = defineCollection({
     zona: z.string(),
     conservazione: z.string(),
     ordine: z.number().default(50)
-  })
+  }), { label: 'Ingrediente della dispensa', titleField: 'nome', translatable: ['title', 'nome', 'description', 'zona', 'conservazione'] })
 });
 
 /**
@@ -138,7 +123,7 @@ const dispensa = defineCollection({
  */
 const calabria = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/calabria' }),
-  schema: z.object({
+  schema: tpsType('calabria', z.object({
     title: z.string().max(80),
     description: z.string().max(160),
     sezione: z.enum(['tradizioni', 'luoghi', 'storia', 'nel-mondo', 'vivere']),
@@ -149,7 +134,7 @@ const calabria = defineCollection({
     // Articoli con informazioni che cambiano nel tempo (norme, procedure): data di verifica mostrata in pagina.
     verificato: z.coerce.date().optional(),
     correlate: z.array(z.string()).default([])
-  })
+  }), { label: 'Articolo Calabria', titleField: 'title', translatable: ['title', 'description'] })
 });
 
 export const collections = { blog, campagne, translations, ricette, dispensa, calabria };

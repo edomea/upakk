@@ -1,0 +1,63 @@
+name: Prova HTML identico
+# Ogni PR che tocca il sito o il tema TPS: build del sito prima (base della PR) e dopo (PR), nelle due versioni
+# (vetrina www.upakk.com e completa dello staging), confronto pagina per pagina con scripts/html-identity.mjs.
+# Serve a estrarre il tema base TPS e a passare i contenuti al TPS Content Editor senza cambiare le pagine.
+# Una PR che cambia le pagine di proposito porta l'etichetta "cambia-html": il confronto viene mostrato ma non blocca.
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tps/themes/**'
+      - 'public/**'
+      - 'astro.config.mjs'
+      - 'package.json'
+      - 'scripts/html-identity.mjs'
+      - '.github/workflows/html-identity.yml'
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build della PR
+        run: |
+          set -eu
+          npm install --no-audit --no-fund
+          node scripts/fetch-photos.mjs
+          PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_MODE=vetrina PUBLIC_SITE_URL=https://www.upakk.com npm run build >/dev/null
+          mv dist /tmp/new-vetrina
+          PUBLIC_DEPLOY_ENV=staging PUBLIC_SITE_URL=https://staging.upakk.com npm run build >/dev/null
+          mv dist /tmp/new-staging
+      - name: Build della base (${{ github.event.pull_request.base.sha }})
+        run: |
+          set -eu
+          git worktree add /tmp/base "${{ github.event.pull_request.base.sha }}"
+          # Stesse foto per entrambe le build (scaricate una volta sola).
+          mkdir -p /tmp/base/public/foto /tmp/base/src/data
+          cp -a public/foto/. /tmp/base/public/foto/ 2>/dev/null || true
+          cp -a src/data/foto-credits.json /tmp/base/src/data/ 2>/dev/null || true
+          cd /tmp/base
+          npm install --no-audit --no-fund
+          PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_MODE=vetrina PUBLIC_SITE_URL=https://www.upakk.com npm run build >/dev/null
+          mv dist /tmp/ref-vetrina
+          PUBLIC_DEPLOY_ENV=staging PUBLIC_SITE_URL=https://staging.upakk.com npm run build >/dev/null
+          mv dist /tmp/ref-staging
+      - name: Confronto
+        env:
+          CAMBIA_HTML: ${{ contains(github.event.pull_request.labels.*.name, 'cambia-html') }}
+        run: |
+          set -u
+          rc=0
+          echo "== vetrina (www.upakk.com)"; node scripts/html-identity.mjs /tmp/ref-vetrina /tmp/new-vetrina || rc=1
+          echo "== completa (staging)";     node scripts/html-identity.mjs /tmp/ref-staging /tmp/new-staging || rc=1
+          if [ "$rc" -ne 0 ]; then
+            if [ "$CAMBIA_HTML" = "true" ]; then echo "::warning::Pagine diverse, ma la PR è etichettata 'cambia-html' (modifica voluta)."; exit 0; fi
+            echo "::error::Le pagine sono cambiate. Se è voluto, aggiungi l'etichetta 'cambia-html' alla PR."; exit 1
+          fi
