@@ -86,3 +86,7 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Richiesta del titolare: conservare le credenziali dell'app Google in un segreto GitHub. App "TPS Backup" creata su Google Cloud (progetto tps-backup-516516, account del titolare, ambito drive.file, In produzione; URI di ritorno portale e staging).
 - `cpanel-portale` setup scrive `tps-gdrive-client.json` (0600) dai segreti `TPS_GDRIVE_CLIENT_ID`/`TPS_GDRIVE_CLIENT_SECRET`; `bkpSettings` li usa come riserva, senza salvarli. Test aggiornato e verde.
 - Pubblica vetrina: opzione `backup: salta-questa-volta` (default obbligatorio) per poter pubblicare una correzione dello strumento di backup; usata il 02/12/2026 per installare la correzione SQLite.
+
+## 2026-12-02 — Claude (chat UPAKK) — Cron una tantum non rimossi: correzione
+- Prima pubblicazione con backup obbligatorio riuscita (archivio 53 KB verificato su Drive), ma il registro ha mostrato più esecuzioni: le righe cron temporanee non venivano rimosse (`remove_line` con parametro errato). Conseguenze: copia-utenti e backup pre-aggiornamento rieseguiti ogni minuto (copia-utenti si rifiuta senza modifiche; backup ruotati a 7 copie); una verifica fallita per esecuzioni concorrenti.
+- Correzioni: `scripts/cpanel-cron-remove.sh` (rimozione con verifica), rimozione appena il comando parte, azione `pulizia-cron` nel workflow del portale, blocco di esecuzione unica in `bkpRun`. Test aggiornato.
