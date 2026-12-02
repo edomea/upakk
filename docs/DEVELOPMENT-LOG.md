@@ -129,3 +129,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Pubblicazioni staging e vetrina: la copia principale esclude `backend/plugins/`; una riga di copia per ogni plugin del repository; `.htaccess` di cartella; i plugin installati dal pannello non vengono toccati.
 - Regola aggiunta in `AGENTS.md`; documentazione in `docs/tps/PLUGIN-RUNTIME.md` e README di TPS Security.
 - Test: `plugin-runtime` (cartella cancellata/rinominata, pacchetto installato nella cartella del sito), nuovo `tps-security-missing`, simulazione dei file di pubblicazione generati.
+
+## 2026-12-02 — Claude (chat UPAKK) — Interruttore dei plugin
+
+- Richiesta del titolare (23:00): interruttore nella sezione Plugin per disattivare/riattivare un plugin durante il debug.
+- Pagina Plugin: colonna "Interruttore"; sblocco a tempo (password + TOTP, 15 minuti, `plugin_unlock`), poi `plugin_toggle` con un clic (CSRF). Runtime: `reenable()` (nessuna nuova approvazione, file e migrazioni ricontrollati), `setSuspended()` per i plugin gestiti dal Core; TPS Security sospeso = nessuna protezione. Stile `plugin-switch-v1.css`.
+- Test: runtime (riaccensione, file alterati, mai attivato, sospensione), pannello (interruttori bloccati/sbloccati), nuovo `tps-security-suspended`.
+- Decisione del titolare: TPS Content Editor scritto da zero in uPakk; Fotovoltaico Pro lo adotterà al posto del proprio prototipo.
