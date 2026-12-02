@@ -5,7 +5,7 @@
 return [
  'project' => 'UPAKK',
  'slug' => 'upakk',
- 'owner' => 'Trasys S.r.l.',
+ 'owner' => 'uPakk – Aloisio sas',
  'domain' => 'upakk.com',
  'version' => '0.1.0',
  'session_prefix' => 'UPK',
@@ -20,10 +20,12 @@ return [
    'db_name_pattern' => '/^[a-z0-9]+_upk_stage$/D',
   ],
   'production' => [
-   'host' => 'upakk.com',
-   // Produzione bloccata finché collaudo staging e checklist privacy non sono completati.
-   'enabled' => false,
+   // Portale www.upakk.com (decisione del titolare 02/12/2026: Core e plugin del portale direttamente in produzione).
+   'host' => 'www.upakk.com',
+   'enabled' => true,
    'db_name_pattern' => '/^[a-z0-9]+_upk_prod$/D',
+   // Sezioni non attive sul portale: l'e-commerce resta in sviluppo sullo staging e i suoi file non vengono pubblicati.
+   'sections_off' => ['commerce', 'logistics', 'products', 'stock'],
   ],
  ],
 ];

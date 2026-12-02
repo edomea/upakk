@@ -13,6 +13,7 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 5 | TPS Editor Plugin: validazione su uPakk del prototipo FVP (`feature/fvp-phase3-pages-editor`, PR #56) | 3, 4 | da fare |
 | 5a | **SEO del portale, fase 0** (Search Console, 22 traduzioni, parole chiave, IndexNow) — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | accesso Search Console del titolare | da fare |
 | 5b | **TPS Content Editor** con database dei post e trasferimento di ricette, dispensa e articoli Calabria; prova di non regressione HTML prima del cambio sorgente — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | 1, 3, 5, Core in produzione | proposto |
+| 5e | **TPS Core su www.upakk.com** (archivio utenti unico, e-commerce spento) | autorizzazione del titolare 02/12/2026 | in corso |
 | 5d | **TPS Backup** su Google Drive (quotidiano con 7 copie, automatico prima di ogni aggiornamento, manuale): primo plugin da installare — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | Core in produzione, app Google | in sviluppo |
 | 5c | **TPS SEO Manager** (controllo sito, Search Console, OpenSEO, autopilot AI) — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | Core in produzione, account di servizio Google | proposto |
 | 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare |

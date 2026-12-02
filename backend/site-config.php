@@ -23,7 +23,17 @@ function webCoreValidateSite(mixed $s): array {
    || !preg_match('/^[a-z0-9.-]{3,253}$/D', $env['host']) || !is_bool($env['enabled'] ?? null)
    || !is_string($env['db_name_pattern'] ?? null) || @preg_match($env['db_name_pattern'], '') === false) throw new RuntimeException('site env '.$name);
  }
+ foreach ($s['environments'] as $name => $env) {
+  if (isset($env['sections_off']) && (!is_array($env['sections_off']) || array_filter($env['sections_off'], fn($x) => !is_string($x) || !preg_match('/^[a-z]{2,20}$/D', $x)))) throw new RuntimeException('site env '.$name.' sections');
+ }
  return $s;
+}
+
+/** false se la sezione è spenta nell'ambiente (es. e-commerce sul portale di produzione). */
+function webCoreSectionEnabled(string $section, ?string $env = null): bool {
+ $env ??= defined('WEB_CORE_ENVIRONMENT') ? WEB_CORE_ENVIRONMENT : null;
+ if ($env === null) return true;
+ return !in_array($section, webCoreSiteDefinition()['environments'][$env]['sections_off'] ?? [], true);
 }
 
 /** Ambiente dedotto dall'host richiesto; null se host sconosciuto, ambiente disattivato o connessione non HTTPS. */

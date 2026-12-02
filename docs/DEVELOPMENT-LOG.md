@@ -46,3 +46,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Il titolare autorizza l'autopilot SEO ad agire senza la sua approvazione. Annotate le salvaguardie tecniche (revisioni annullabili, limiti di frequenza, ritorno automatico in caso di calo, nessuna produzione in serie, rapporto settimanale).
 - Confermato nel piano: il tema grafico resta in Astro nel repository; il database del Content Editor contiene solo contenuti strutturati.
 - Aggiornamento 15:51: niente chiave API AI; l'autopilot gira come attività programmata di Claude.
+
+## 2026-12-02 — Claude (chat UPAKK) — Attivazione TPS Core su www.upakk.com
+
+- Base: `main` @ `58dc3ac`, branch `feat/core-portale-www`. Autorizzazione del titolare (02/12/2026, 15:53 e 16:01): attivare il Core su www.upakk.com, stessi utenti/password/TOTP/recovery dello staging, nessun profilo duplicato.
+- Core: ambiente `production` = `www.upakk.com` attivo; sezioni e-commerce (`commerce`, `logistics`, `products`, `stock`) spente in produzione (`sections_off`, controllo in navigazione, sezioni e azioni); etichette ambiente non più fisse su "Staging"; titolare `uPakk – Aloisio sas`.
+- Nuovo: `backend/tools/identity-copy(-lib).php` (solo CLI, bloccato dal web): copia utenti, ruoli, profili, hash password e recovery, TOTP e SMTP ricifrando i segreti con la chiave dell'istanza di destinazione; `staging-to-production` solo se il portale non ha utenti, `production-to-staging` per l'allineamento. Il portale diventa l'archivio utenti di riferimento.
+- Nuovo workflow `cpanel-portale.yml` (setup / copia-utenti / allinea-staging); `deploy-vetrina.yml` pubblica anche `backend/` senza i moduli e-commerce, con test PHP e verifiche (`/backend/` noindex, `tools/` 403, `commerce/` 404).
+- `backend/.htaccess`: PHP 8.4 come sullo staging.
+- Test: `scripts/test-php.sh` verde; nuovo `tests/identity-copy-mysql.php` eseguito su MySQL 8.0 locale (verde) e aggiunto alla CI.
+- Gate Master: TPS Master Validator non implementato; modifica del Core registrata qui per il consolidamento futuro in `tps/core/`.

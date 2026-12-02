@@ -9,7 +9,12 @@ check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.com','HTTPS'=>'on'])===
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'STAGING.UPAKK.COM','HTTPS'=>'on'])==='staging','host case');
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.com'])===null,'https required');
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.upakk.com','HTTPS'=>'off'])===null,'https off');
-check(webCoreEnvironmentFor(['HTTP_HOST'=>'upakk.com','HTTPS'=>'on'])===null,'production disabled');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'www.upakk.com','HTTPS'=>'on'])==='production','production host');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'upakk.com','HTTPS'=>'on'])===null,'bare domain redirects, no backend');
+check(webCoreEnvironmentFor(['HTTP_HOST'=>'www.upakk.com'])===null,'production https');
+check(!webCoreSectionEnabled('commerce','production')&&!webCoreSectionEnabled('stock','production'),'commerce off in production');
+check(webCoreSectionEnabled('commerce','staging')&&webCoreSectionEnabled('users','production'),'sections on');
+check(webCoreSessionName('production')==='__Secure-UPKprod','production session');
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'evil.example','HTTPS'=>'on'])===null,'unknown host');
 check(webCoreEnvironmentFor(['HTTP_HOST'=>'staging.altro-progetto.it','HTTPS'=>'on'])===null,'no FVP host');
 check(webCorePrivateDir('staging','/home/acct',null)==='/home/acct/upakk-private/staging','private dir');
