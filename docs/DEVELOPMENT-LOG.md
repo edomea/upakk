@@ -33,3 +33,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - File: `docs/tps/PIANO-CONTENT-EDITOR-E-SEO.md` (nuovo), `docs/ROADMAP.md` (righe 5a, 5b, 5c).
 - Verificato: nessun editor di contenuti nel Core attuale; Core su MySQL; Search Console non collegato; 22 traduzioni EN/PL mancanti.
 - Nessun codice, workflow, permesso o deploy modificato. Prossimo passo: fase 0 (traduzioni e Search Console).
+
+## 2026-12-02 — Claude (chat UPAKK) — Decisioni: niente staging per il portale, plugin Backup su Google Drive
+
+- Base: branch `docs/piano-content-editor-seo` (PR #21). Solo documentazione.
+- Decisioni del titolare: sviluppo subito; Core e plugin del portale installati direttamente su www.upakk.com; SEO Manager con OpenSEO e autopilot AI; nuovo plugin `tps-backup` su Google Drive (quotidiano con 7 copie, prima di ogni aggiornamento, manuale).
+- Ordine aggiornato: Backup → Content Editor (con trasferimento verificato) → SEO Manager → OpenSEO → autopilot.
+- Autopilot impostato su "proposto dall'AI, approvato dal titolare" finché il titolare non decide diversamente.

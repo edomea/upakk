@@ -23,9 +23,29 @@ Vincolo che guida tutto il piano: **l'indicizzazione di www.upakk.com non si toc
 | 0.4 | IndexNow (Bing, Yandex) a ogni pubblicazione; `ItemList` sugli indici ricette/dispensa/Calabria; `sameAs` social nell'Organization | Claude, PR | zero |
 | 0.5 | Fuori dal sito: profilo Google Business di uPakk a Cirò Marina; contatti con associazioni di calabresi all'estero, chef e produttori per link e citazioni; ogni contenuto nuovo rilanciato via newsletter e social | titolare + Claude (testi) | zero |
 
-## Fase 1 — Core in produzione
+## Decisioni del titolare (02/12/2026, 15:38–15:43)
 
-Come da proposta precedente: inventario `backend/` vs `Trasys-it/fotovoltaico-pro`, `tps/core/`, collaudo su staging, installazione su www.upakk.com in `/backend/` (noindex, MFA, backup, database dedicato). Le pagine pubbliche non cambiano.
+- Sviluppo subito; **per il portale niente staging**: Core e plugin si installano direttamente su www.upakk.com. Lo staging resta per l'e-commerce.
+- Plugin da sviluppare: **TPS Content Editor**, **TPS SEO Manager** (controllo sito, dashboard risultati, integrazione OpenSEO, autopilot SEO con AI), **TPS Backup** su Google Drive.
+- Compensazioni proposte per l'assenza di staging: test automatici in CI con database di prova; controllo "HTML identico" prima del cambio sorgente; backup verificato prima di ogni installazione o aggiornamento, con ritorno alla versione precedente.
+
+## Fase 1 — Core in produzione e plugin `tps-backup`
+
+Installazione del Core su www.upakk.com in `/backend/` (noindex, MFA, database dedicato). Le pagine pubbliche non cambiano. **Il plugin di backup è il primo a essere installato**, perché protegge tutto il resto.
+
+**`tps-backup` (destinazione Google Drive)**
+- Usa il motore già presente nel Core (`backup-engine.php`, `backup-mysql.php`, `backup-snapshot.php`, `backup-bundle.php`, `backup-restore-preview.php`): archivio cifrato con chiave pubblica prima dell'invio. Su Drive non arriva mai nulla in chiaro (ci sono dati personali, es. iscritti newsletter). La chiave di ripristino resta solo al titolare, fuori dal server.
+- Contenuto: database del portale, database newsletter, cartelle dei media e configurazione del Core.
+- Quando:
+  - **quotidiano** via cron di cPanel (notte), conserva gli **ultimi 7**;
+  - **automatico prima di ogni aggiornamento** di Core o plugin: se il backup o la sua verifica falliscono, l'aggiornamento viene bloccato;
+  - **manuale** dal pannello ("Backup ora", con motivo) prima di ogni intervento tecnico.
+  - I backup automatici pre-aggiornamento e quelli manuali hanno una rotazione separata (ultimi 7 di quel tipo), così una serie di interventi non cancella i quotidiani. Da confermare.
+- Verifica dopo l'invio: confronto dell'impronta del file su Drive con quella locale; prova di ripristino isolata (anteprima, senza toccare i dati vivi) una volta al mese.
+- Accesso a Drive: OAuth dell'account Google del titolare con permesso `drive.file` (il plugin vede solo i file che crea lui), token conservato nella cartella privata del Core. L'app Google va messa "In produzione": in modalità test i token scadono dopo 7 giorni.
+- Avvisi email in caso di errore; stato e storico nel pannello.
+
+Inventario `backend/` vs `Trasys-it/fotovoltaico-pro` e cartella `tps/core/`: restano necessari per consolidare il Core, ma non bloccano l'avvio.
 
 ## Fase 2 — Plugin `tps-content-editor`
 
@@ -56,16 +76,21 @@ Nasce dal prototipo FVP (`feature/fvp-phase3-pages-editor`, PR #56) come previst
 4. Passaggio: le attività programmate (ricetta il venerdì, tradizioni il mercoledì, luoghi la domenica) smettono di scrivere Markdown e creano i contenuti tramite API dell'editor. Durante il passaggio restano in pausa al massimo un ciclo.
 5. I Markdown di `src/content/{ricette,dispensa,calabria}` vengono rimossi dal sorgente con una PR dedicata, dopo una settimana di funzionamento verificato.
 
-## Fase 4 — Plugin `tps-seo-dashboard`
+## Fase 4 — Plugin `tps-seo-manager`
 
-Pannello nel Core, sezione SEO:
+Controllo del sito e dashboard dei risultati nel Core, sezione SEO:
 - **Search Console** (API gratuita, account di servizio Google aggiunto come utente con permessi limitati): clic, impressioni, CTR, posizione media nel tempo; query e pagine principali; pagine non indicizzate.
 - **Opportunità**: query in posizione 8–20 → suggerimento di aggiornare la pagina corrispondente, con link diretto all'editor.
 - **Salute del sito** dai controlli già presenti in CI (`check-seo`, link rotti, pagine orfane) e copertura traduzioni per lingua.
 - **Pubblico**: iscritti alla newsletter; visite da Matomo senza cookie (PR #6) se approvata.
 - **Bing** tramite IndexNow e Bing Webmaster API (gratuiti).
 
-Il plugin legge e mostra; non modifica i contenuti (lo fa l'editor).
+- **OpenSEO** tramite il suo endpoint MCP (token): parole chiave, concorrenti, visibilità nelle risposte delle AI. A consumo di crediti, con tetto mensile impostato nel pannello.
+- **Autopilot con AI**, su tre livelli:
+  - automatico: IndexNow, sitemap, avvisi (link rotti, traduzioni scadute), rapporto settimanale;
+  - proposto dall'AI e approvato con un clic: titoli e descrizioni delle pagine in posizione 8–20, link interni, testi alternativi, idee per nuovi articoli dalle ricerche reali. Ogni modifica passa dall'editor con lo storico ed è annullabile;
+  - mai automatico: pubblicare o riscrivere articoli interi.
+  Richiede una chiave API AI con tetto di spesa deciso dal titolare.
 
 ## Autorizzazioni necessarie
 
@@ -73,9 +98,11 @@ Il plugin legge e mostra; non modifica i contenuti (lo fa l'editor).
 |---|---|---|
 | Accesso Search Console / verifica DNS | 0 | zero |
 | Database del portale su cPanel (produzione e staging) | 1 | zero |
+| App Google (OAuth, permesso `drive.file`, pubblicata "In produzione") e collegamento dell'account Drive | 1 | zero |
 | Accesso in lettura a `Trasys-it/fotovoltaico-pro` (Core e prototipo editor) | 1–2 | zero |
 | Token GitHub con permesso Actions solo su `edomea/upakk`, conservato nella cartella privata del Core | 2 | zero |
 | Account di servizio Google per l'API Search Console | 4 | zero |
+| Token OpenSEO e tetto crediti; chiave API AI e tetto di spesa | 4 | **a pagamento oltre i 325 crediti residui e per l'AI** |
 | Installazioni in produzione e cambio sorgente dei contenuti | 1, 3 | zero; ciascuna con via esplicito |
 
-Budget extra: zero. Tutto passa da PR, gate Master e collaudo su staging.
+Budget extra: zero. Tutto passa da PR e test automatici; per il portale niente staging (decisione del titolare), con backup verificato prima di ogni installazione.
