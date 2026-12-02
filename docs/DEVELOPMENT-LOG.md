@@ -110,3 +110,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 
 ## 2026-12-02 — Claude (chat UPAKK) — Pagina Plugin: elencati i plugin comuni pubblicati con il Core
 - Segnalazione del titolare: TPS Security non compariva nella pagina Plugin (elenca solo i pacchetti caricati dal pannello). Ora la pagina mostra anche i plugin in `backend/plugins/*/twc-plugin.json` (versione, stato, link alla configurazione in Sicurezza). Test `plugin-dashboard` esteso.
+
+## 2026-12-02 — Claude (chat UPAKK) — TPS Plugin Runtime v1
+
+- Base: `main` @ `bcb7df5`, branch `feat/tps-plugin-runtime`. Richiesta del titolare: procedere con il runtime (ROADMAP 5f).
+- Nuovi: `backend/plugin-runtime.php` (scoperta plugin del repository master e pacchetti firmati, compatibilità API/Core/capacità, attivazione con migrazioni, integrità dei file, isolamento errori, quarantena anche per errori fatali, sezioni/azioni/servizi/cron), `backend/tools/cron.php`, `scripts/plugin-files-manifest.py`, plugin di prova in `tests/fixtures/plugins/`, `tests/plugin-runtime.php`.
+- Core: `TWC_CORE_ACTIONS` (azioni riservate), boot del runtime nel pannello tecnico autenticato, azioni dei plugin con controllo permessi e ri-autenticazione, gestione `plugin_activate|deactivate|update|release` (password + TOTP, backup prima di attivare/aggiornare), menu "Plugin attivi", tabella nella pagina Plugin (sostituisce l'elenco aggiunto con la PR #30).
+- TPS Security 1.0.1: `managed_by_core: true` (resta collegato al Core; nessuna modifica al codice).
+- Workflow: impronte `.twc-files.json` generate in deploy staging e vetrina; `cpanel-portale` setup installa il cron orario dei plugin.
+- Test: `plugin-runtime` (12 scenari), `plugin-dashboard` esteso, suite PHP completa verde.

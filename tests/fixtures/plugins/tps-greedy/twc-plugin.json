@@ -1,0 +1,1 @@
+{"id":"tps-greedy","name":"TPS Greedy (prova)","version":"1.0.0","api":"twc-plugin-api-1","entrypoint":"src/plugin.php","capabilities":["panel.section"]}

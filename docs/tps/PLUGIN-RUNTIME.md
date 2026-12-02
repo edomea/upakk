@@ -1,6 +1,6 @@
 # TPS Plugin Runtime — progetto (twc-plugin-api-1)
 
-Stato: **progetto** del 02/12/2026 (chat UPAKK, Developer Master). Da implementare nel Core.
+Stato: **v1 implementata** il 02/12/2026 (`backend/plugin-runtime.php`, PR "TPS Plugin Runtime v1"). Differenze rispetto al progetto e limiti in fondo, sezione *Implementazione v1*.
 Oggi il Plugin Manager (`backend/plugin-manager.php`) verifica la firma, installa i pacchetti in stato inattivo e li rimuove, ma **non esegue mai codice dei plugin**. Questo documento definisce come eseguirli.
 
 ## Decisioni
@@ -87,3 +87,37 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 6. Workflow di rilascio firmato + chiave di firma (segreto GitHub da creare; chiave pubblica nella cartella privata).
 7. Plugin di prova `tps-hello` (sezione, azione, tabella, cron) per i test di integrazione; poi TPS Content Editor.
 8. Test: caricamento, firma alterata, file alterato dopo l'installazione, crash → quarantena, eccezione isolata, permessi RBAC, CSRF/reauth, migrazioni idempotenti, cron.
+
+
+## Implementazione v1 (02/12/2026)
+
+**File**: `backend/plugin-runtime.php` (classi `TwcRuntime`, `TwcPluginApi`), `backend/tools/cron.php` (cron unico), `scripts/plugin-files-manifest.py` (impronte), integrazione in `backend/index.php` e `backend/dashboard-view.php`, test `tests/plugin-runtime.php`, plugin di prova in `tests/fixtures/plugins/` (mai pubblicati).
+
+**Provenienze**
+- *Repository master*: `tps/plugins/<id>/` → pubblicati dai workflow in `backend/plugins/<id>/` (senza test e documentazione) con `.twc-files.json`. Il runtime confronta i file con l'elenco a ogni caricamento: qualsiasi modifica sul server → stato "File alterati", plugin non caricato.
+- *Pacchetto firmato*: caricato dal pannello (Plugin Manager, firma verificata) → impronte registrate all'attivazione.
+
+**Ciclo di vita**: disattivo → *Attiva* (approvazione delle capacità, password + TOTP, backup del Core se configurato, migrazioni) → attivo. *Disattiva*, *Aggiorna database* (nuove migrazioni dopo un aggiornamento: finché non si esegue il plugin non viene caricato), *Togli dalla quarantena* (torna disattivo). Stato in `<privato>/plugin-runtime.json` (0600).
+
+**Isolamento**: eccezioni durante caricamento, sezioni e azioni isolate per plugin; errore all'avvio → quarantena; errore fatale non intercettabile (memoria, ecc.) → quarantena a fine richiesta (`register_shutdown_function`). Un plugin non può ridefinire le azioni del Core (`TWC_CORE_ACTIONS`): rifiutato all'attivazione, in quarantena se succede al caricamento.
+
+**API v1** (`TwcPluginApi`): `section`, `action` (con `reauth`), `cron` (`hourly`/`daily`), `service`, `migrate`, `hook` (registrazione), `table`, `db`, `dataDir`. Ogni metodo richiede la capacità dichiarata nel manifest. Capacità riconosciute: `panel.section`, `panel.action`, `cron`, `db.own-tables`, `http.outbound`, `mail`, `service`, `export.public`, `security.antispam`.
+
+**Permessi**: un plugin usa i permessi del catalogo RBAC del Core (es. `plugins.manage`); un permesso sconosciuto al catalogo vale solo per l'Amministratore Tecnico.
+
+**Pannello**: pagina *Plugin* → tabella "Plugin eseguiti dal Core" con stato e azioni; le sezioni dei plugin attivi compaiono nel menu sotto *Plugin attivi*.
+
+**Cron**: una riga di cron di cPanel ogni ora (`tools/cron.php`), installata dal workflow *cPanel - portale* → `setup`.
+
+**Plugin gestiti dal Core**: manifest con `managed_by_core: true` (es. TPS Security 1.0.1): mostrati come "Integrato nel Core", non attivabili dal runtime.
+
+**Non ancora in v1** (prossimi passi): sezioni dei plugin nel pannello operativo (serve al Content Editor per la redazione), `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
+
+### Scrivere un plugin (sintesi)
+```
+tps/plugins/<id>/twc-plugin.json   {"id","name","version","api":"twc-plugin-api-1","requires_core":">=0.1.0","entrypoint":"src/plugin.php","capabilities":[...]}
+tps/plugins/<id>/src/plugin.php    return static function (TwcPluginApi $tps): void { ... };
+tps/plugins/<id>/.htaccess         Require all denied
+tps/plugins/<id>/tests/*.php       eseguiti dalla CI (scripts/test-php.sh)
+```
+Esempio completo: `tests/fixtures/plugins/tps-hello`.
