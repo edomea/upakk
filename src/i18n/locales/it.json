@@ -856,6 +856,12 @@
         ]
       },
       {
+        "h": "Protezione anti-spam",
+        "p": [
+          "Per proteggere il modulo di iscrizione dai robot usiamo Cloudflare Turnstile: al momento della compilazione Cloudflare riceve dati tecnici del browser (come indirizzo IP e caratteristiche del dispositivo) solo per distinguere una persona da un programma automatico, senza cookie di profilazione. Base giuridica: legittimo interesse alla sicurezza del servizio (art. 6.1.f GDPR). Informativa di Cloudflare: https://www.cloudflare.com/privacypolicy/"
+        ]
+      },
+      {
         "h": "Cookie",
         "p": [
           "Il sito usa solo strumenti tecnici necessari, compresa la memorizzazione della chiusura dell'avviso cookie. Caratteri e foto sono ospitati sul nostro server: la navigazione non contatta siti di terzi. Non ci sono cookie di analisi o pubblicitari; se li introdurremo, chiederemo prima il tuo consenso."
@@ -934,7 +940,8 @@
       "errore": "Qualcosa non ha funzionato. Riprova tra qualche minuto.",
       "email": "Controlla l'indirizzo email.",
       "consenso": "Per iscriverti serve il consenso.",
-      "troppe": "Troppi tentativi: riprova più tardi."
+      "troppe": "Troppi tentativi: riprova più tardi.",
+      "antispam": "Completa la verifica anti-spam e riprova."
     }
   }
 }

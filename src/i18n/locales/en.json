@@ -1546,6 +1546,12 @@
         ]
       },
       {
+        "h": "Anti-spam protection",
+        "p": [
+          "To protect the sign-up form from bots we use Cloudflare Turnstile: when you fill it in, Cloudflare receives technical browser data (such as IP address and device characteristics) only to tell a person from an automated program, without profiling cookies. Legal basis: legitimate interest in the security of the service (Art. 6(1)(f) GDPR). Cloudflare's privacy policy: https://www.cloudflare.com/privacypolicy/"
+        ]
+      },
+      {
         "h": "Cookies",
         "p": [
           "The site only uses strictly necessary technical tools, including remembering that you closed the cookie notice. Fonts and photos are hosted on our own server: browsing does not contact third-party sites. There are no analytics or advertising cookies; if we introduce them, we will ask for your consent first."
@@ -1624,7 +1630,8 @@
       "errore": "Something went wrong. Please try again in a few minutes.",
       "email": "Please check the email address.",
       "consenso": "Your consent is required to subscribe.",
-      "troppe": "Too many attempts: please try again later."
+      "troppe": "Too many attempts: please try again later.",
+      "antispam": "Please complete the anti-spam check and try again."
     }
   }
 }
