@@ -81,3 +81,7 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 
 - Decisione del titolare (17:12): il backup è un elemento del Core. Chiave di ripristino, impostazioni e formato invariati.
 - Nuovo `docs/tps/PLUGIN-RUNTIME.md`: ciclo di vita, contratto, API `TwcPluginApi`, distribuzione firmata, piano di implementazione e test. Solo documentazione.
+
+## 2026-12-02 — Claude (chat UPAKK) — Credenziali Google TPS Backup da segreti GitHub
+- Richiesta del titolare: conservare le credenziali dell'app Google in un segreto GitHub. App "TPS Backup" creata su Google Cloud (progetto tps-backup-516516, account del titolare, ambito drive.file, In produzione; URI di ritorno portale e staging).
+- `cpanel-portale` setup scrive `tps-gdrive-client.json` (0600) dai segreti `TPS_GDRIVE_CLIENT_ID`/`TPS_GDRIVE_CLIENT_SECRET`; `bkpSettings` li usa come riserva, senza salvarli. Test aggiornato e verde.

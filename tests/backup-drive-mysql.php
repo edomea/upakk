@@ -54,6 +54,12 @@ check($ok&&count($alerts)===1&&$pdo->query("SELECT status FROM twc_backup_runs O
 $drive['corrupt']=false;
 // chiave di ripristino assente: errore chiaro
 $s=bkpSettings($dir);unset($s['public_key']);bkpSettingsSave($dir,$s);$ok=false;try{bkpRun($pdo,$dir,'manual','','x','uPakk backup',null,$http);}catch(RuntimeException $e){$ok=str_contains($e->getMessage(),'ripristino');}check($ok,'missing public key');
+// credenziali dal workflow (segreti GitHub) quando il pannello non ne ha: usate ma mai salvate in backup.enc
+$s=bkpSettings($dir);unset($s['client_id'],$s['oauth_secret']);bkpSettingsSave($dir,$s);
+file_put_contents($dir.'/tps-gdrive-client.json',json_encode(['client_id'=>'gh-cid','client_secret'=>'gh-sec']));chmod($dir.'/tps-gdrive-client.json',0600);
+$s=bkpSettings($dir);check($s['client_id']==='gh-cid'&&$s['oauth_secret']==='gh-sec'&&$s['client_from']==='github','github credentials');
+bkpSettingsSave($dir,$s);check(!str_contains(bkpUnseal(file_get_contents($dir.'/backup.enc'),bkpKey($dir)),'gh-sec'),'github secret not persisted');
+$s['client_id']='cid';$s['oauth_secret']='csec';unset($s['client_from']);bkpSettingsSave($dir,$s);check(bkpSettings($dir)['client_id']==='cid','panel credentials win');
 // OAuth: stato monouso, scadenza, codice
 $url=bkpOauthStart($dir,'cid','www.upakk.com');parse_str(parse_url($url,PHP_URL_QUERY),$qs);
 check($qs['scope']===BKP_SCOPE&&$qs['redirect_uri']==='https://www.upakk.com/backend/backup/oauth-callback.php'&&$qs['access_type']==='offline','auth url');
