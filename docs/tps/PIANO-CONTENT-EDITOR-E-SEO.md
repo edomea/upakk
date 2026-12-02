@@ -29,7 +29,9 @@ Vincolo che guida tutto il piano: **l'indicizzazione di www.upakk.com non si toc
 - Plugin da sviluppare: **TPS Content Editor**, **TPS SEO Manager** (controllo sito, dashboard risultati, integrazione OpenSEO, autopilot SEO con AI), **TPS Backup** su Google Drive.
 - Compensazioni proposte per l'assenza di staging: test automatici in CI con database di prova; controllo "HTML identico" prima del cambio sorgente; backup verificato prima di ogni installazione o aggiornamento, con ritorno alla versione precedente.
 
-## Fase 1 — Core in produzione e plugin `tps-backup`
+## Fase 1 — Core in produzione e backup (nel Core)
+
+> Decisione del titolare (02/12/2026, 17:12): il **backup resta un elemento del Core**, non un plugin. Il meccanismo di esecuzione dei plugin è progettato in [PLUGIN-RUNTIME.md](PLUGIN-RUNTIME.md).
 
 Installazione del Core su www.upakk.com in `/backend/` (noindex, MFA, database dedicato). Le pagine pubbliche non cambiano. **Il plugin di backup è il primo a essere installato**, perché protegge tutto il resto.
 
