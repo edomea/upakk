@@ -1,0 +1,15 @@
+{
+  "name": "@trasys/tps-theme",
+  "version": "0.1.0",
+  "description": "Tema base TPS per Astro: contratto dei contenuti, layout, componenti, lingue e interfacce dei plugin. Sorgente master: edomea/upakk.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "https://github.com/edomea/upakk.git", "directory": "tps/themes/tps-base" },
+  "exports": {
+    "./contract": "./contract/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": ["contract", "README.md", "CHANGELOG.md"],
+  "peerDependencies": { "astro": "^5.16.0" },
+  "publishConfig": { "registry": "https://npm.pkg.github.com" }
+}

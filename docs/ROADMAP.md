@@ -12,6 +12,7 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 4 | **TPS Master Validator** (gate automatico, §14.2) | 3, permessi tra `edomea` e `Trasys-it` | progettato, non implementato |
 | 5 | TPS Editor Plugin: validazione su uPakk del prototipo FVP (`feature/fvp-phase3-pages-editor`, PR #56) | 3, 4 | da fare |
 | 5a | **SEO del portale, fase 0** (Search Console, 22 traduzioni, parole chiave, IndexNow) — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | accesso Search Console del titolare | da fare |
+| 5i | **Tema base TPS** (`@trasys/tps-theme`, `tps/themes/tps-base`): contratto dei contenuti, layout, componenti, lingue, interfacce dei plugin; estratto da uPakk con prova "HTML identico"; pacchetto su GitHub Packages | — | **in corso** (passo 1 fatto: contratto + prova) |
 | 5b | **TPS Content Editor** con database dei post e trasferimento di ricette, dispensa e articoli Calabria; prova di non regressione HTML prima del cambio sorgente — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | 1, 3, 5, Core in produzione | proposto |
 | 5e | **TPS Core su www.upakk.com** (archivio utenti unico, e-commerce spento) | autorizzazione del titolare 02/12/2026 | **fatto** (online 756b71b) |
 | 5f | **TPS Plugin Runtime** (esecuzione dei plugin firmati) — [progetto](tps/PLUGIN-RUNTIME.md) | — | **v1 fatta** (02/12/2026); v1.1 con sezioni nel pannello operativo insieme al Content Editor |

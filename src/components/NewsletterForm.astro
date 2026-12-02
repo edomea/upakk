@@ -1,10 +1,12 @@
 ---
+import { createHash } from 'node:crypto';
 // Iscrizione alla newsletter con doppio consenso: casella non spuntata, conferma via email (api/newsletter.php).
 import { type Lang, dict, href } from '../i18n/config';
 interface Props { lang: Lang; compact?: boolean; source?: string }
 const { lang, compact = false, source = 'sito' } = Astro.props;
 const t = dict(lang).newsletter;
-const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
+// Identificatore stabile (lingua + posizione del modulo): stesse pagine a ogni build, necessario per la prova "HTML identico".
+const id = `nl-${createHash('sha256').update(`${lang}|${source}`).digest('hex').slice(0, 6)}`;
 ---
 <form class:list={['nl', { compact }]} action="/api/newsletter.php" method="post" data-newsletter novalidate>
   {!compact && <p class="nl-title">{t.boxTitle}</p>}

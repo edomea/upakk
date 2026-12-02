@@ -14,7 +14,8 @@
     "test:shop": "node scripts/test-shop.mjs",
     "i18n:check": "node scripts/i18n.mjs check",
     "i18n:translate": "node scripts/i18n.mjs translate",
-    "i18n:stamp": "node scripts/i18n.mjs stamp"
+    "i18n:stamp": "node scripts/i18n.mjs stamp",
+    "check:html-identity": "node scripts/html-identity.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
@@ -23,6 +24,10 @@
     "astro": "5.16.0",
     "js-yaml": "^4.3.2",
     "leaflet": "1.9.4",
-    "leaflet.markercluster": "1.5.3"
-  }
+    "leaflet.markercluster": "1.5.3",
+    "@trasys/tps-theme": "0.1.0"
+  },
+  "workspaces": [
+    "tps/themes/*"
+  ]
 }
