@@ -47,6 +47,10 @@ Installazione del Core su www.upakk.com in `/backend/` (noindex, MFA, database d
 
 Inventario `backend/` vs `Trasys-it/fotovoltaico-pro` e cartella `tps/core/`: restano necessari per consolidare il Core, ma non bloccano l'avvio.
 
+## Tema grafico
+
+Il tema resta **indipendente, in Astro, nel repository** (layout, componenti, CSS, viste). Il database contiene solo contenuti strutturati (campi dello schema e testo Markdown limitato, niente HTML libero né stili). Cambiare il tema non tocca il database; cambiare un contenuto non tocca il tema. Le modifiche al tema seguono il flusso del codice (PR, test, deploy).
+
 ## Fase 2 — Plugin `tps-content-editor`
 
 Nasce dal prototipo FVP (`feature/fvp-phase3-pages-editor`, PR #56) come previsto da ROADMAP #5, generalizzato per Astro.
@@ -86,10 +90,12 @@ Controllo del sito e dashboard dei risultati nel Core, sezione SEO:
 - **Bing** tramite IndexNow e Bing Webmaster API (gratuiti).
 
 - **OpenSEO** tramite il suo endpoint MCP (token): parole chiave, concorrenti, visibilità nelle risposte delle AI. A consumo di crediti, con tetto mensile impostato nel pannello.
-- **Autopilot con AI**, su tre livelli:
-  - automatico: IndexNow, sitemap, avvisi (link rotti, traduzioni scadute), rapporto settimanale;
-  - proposto dall'AI e approvato con un clic: titoli e descrizioni delle pagine in posizione 8–20, link interni, testi alternativi, idee per nuovi articoli dalle ricerche reali. Ogni modifica passa dall'editor con lo storico ed è annullabile;
-  - mai automatico: pubblicare o riscrivere articoli interi.
+- **Autopilot con AI — pieno, senza approvazione del titolare** (decisione del 02/12/2026, 15:47). Agisce da solo su titoli, descrizioni, link interni, testi alternativi, aggiornamento di pagine esistenti e nuovi contenuti. Salvaguardie tecniche, che non richiedono approvazione ma limitano i danni:
+  - ogni modifica passa dall'editor come revisione firmata "autopilot", annullabile con un clic;
+  - limite di modifiche per giorno e per pagina; nessuna pagina cambiata di nuovo prima di 21 giorni (tempo per misurarne l'effetto);
+  - ritorno automatico alla versione precedente se una pagina modificata perde clic o posizioni in modo netto rispetto alle 4 settimane prima;
+  - niente produzione di pagine in serie: i contenuti nuovi seguono gli stessi criteri editoriali delle pubblicazioni programmate (ricetta con ingredienti a lunga conservazione, fonti verificate per tradizioni e luoghi);
+  - rapporto settimanale al titolare su cosa è cambiato e con quale risultato.
   Richiede una chiave API AI con tetto di spesa deciso dal titolare.
 
 ## Autorizzazioni necessarie

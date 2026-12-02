@@ -40,3 +40,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Decisioni del titolare: sviluppo subito; Core e plugin del portale installati direttamente su www.upakk.com; SEO Manager con OpenSEO e autopilot AI; nuovo plugin `tps-backup` su Google Drive (quotidiano con 7 copie, prima di ogni aggiornamento, manuale).
 - Ordine aggiornato: Backup → Content Editor (con trasferimento verificato) → SEO Manager → OpenSEO → autopilot.
 - Autopilot impostato su "proposto dall'AI, approvato dal titolare" finché il titolare non decide diversamente.
+
+## 2026-12-02 — Claude (chat UPAKK) — Decisione: autopilot SEO pieno; tema indipendente in Astro
+
+- Il titolare autorizza l'autopilot SEO ad agire senza la sua approvazione. Annotate le salvaguardie tecniche (revisioni annullabili, limiti di frequenza, ritorno automatico in caso di calo, nessuna produzione in serie, rapporto settimanale).
+- Confermato nel piano: il tema grafico resta in Astro nel repository; il database del Content Editor contiene solo contenuti strutturati.
+- La chiave API AI e il suo tetto di spesa restano da autorizzare separatamente (budget extra zero).
