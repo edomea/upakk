@@ -60,6 +60,11 @@ file_put_contents($dir.'/tps-gdrive-client.json',json_encode(['client_id'=>'gh-c
 $s=bkpSettings($dir);check($s['client_id']==='gh-cid'&&$s['oauth_secret']==='gh-sec'&&$s['client_from']==='github','github credentials');
 bkpSettingsSave($dir,$s);check(!str_contains(bkpUnseal(file_get_contents($dir.'/backup.enc'),bkpKey($dir)),'gh-sec'),'github secret not persisted');
 $s['client_id']='cid';$s['oauth_secret']='csec';unset($s['client_from']);bkpSettingsSave($dir,$s);check(bkpSettings($dir)['client_id']==='cid','panel credentials win');
+// copia SQLite con il metodo per versioni senza VACUUM INTO (simulato): WAL e integrità
+$src=$www.'/wal.sqlite';$w=new PDO('sqlite:'.$src);$w->exec('PRAGMA journal_mode=WAL');$w->exec('CREATE TABLE t (v TEXT)');$w->exec("INSERT INTO t VALUES ('in-wal')");
+$t=$www.'/copy.sqlite';bkpSqliteCopy($src,$t,true);
+check((new PDO('sqlite:'.$t))->query('SELECT v FROM t')->fetchColumn()==='in-wal','fallback copy includes WAL data');
+bkpSqliteCopy($src,$www.'/copy2.sqlite');check((new PDO('sqlite:'.$www.'/copy2.sqlite'))->query('SELECT v FROM t')->fetchColumn()==='in-wal','sqlite copy');$w=null;
 // OAuth: stato monouso, scadenza, codice
 $url=bkpOauthStart($dir,'cid','www.upakk.com');parse_str(parse_url($url,PHP_URL_QUERY),$qs);
 check($qs['scope']===BKP_SCOPE&&$qs['redirect_uri']==='https://www.upakk.com/backend/backup/oauth-callback.php'&&$qs['access_type']==='offline','auth url');
