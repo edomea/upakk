@@ -3,10 +3,12 @@ declare(strict_types=1);
 /**
  * TPS Plugin Runtime v1 (twc-plugin-api-1) — esecuzione dei plugin nel Core. Progetto: docs/tps/PLUGIN-RUNTIME.md.
  *
+ * Tutti i plugin risiedono nella cartella del sito backend/plugins/<id>/: se un plugin blocca il pannello si rimuove
+ * cancellando (o rinominando) la sua cartella via FTP o dal File Manager di cPanel.
  * Provenienze:
  *  - "core":      plugin comuni pubblicati con il Core in backend/plugins/<id>/ (arrivano dal repository tramite PR e test);
  *                 integrità rispetto a .twc-files.json generato dal workflow di pubblicazione.
- *  - "installed": pacchetti firmati caricati dal pannello (Plugin Manager, cartella privata plugins/packages|disabled/<id>/);
+ *  - "installed": pacchetti firmati caricati dal pannello (Plugin Manager: verificati nella cartella privata, poi spostati in backend/plugins/<id>/);
  *                 integrità rispetto alle impronte registrate all'attivazione.
  * Stato (attivo, disattivo, quarantena, migrazioni, cron) in <privato>/plugin-runtime.json (0600).
  * Un plugin si carica solo se: attivo, compatibile, file integri, migrazioni allineate. Errori isolati per plugin;
@@ -121,16 +123,12 @@ final class TwcRuntime
     public function discover(): array
     {
         $found = [];
+        // Tutti i plugin stanno nella cartella del sito (backend/plugins/<id>/). Cancellare o rinominare la cartella via FTP
+        // o dal File Manager di cPanel basta a escludere un plugin: non viene più caricato e il pannello riparte.
         foreach (glob($this->coreDir . '/*/twc-plugin.json') ?: [] as $m) {
             $path = dirname($m);
-            $found[basename($path)] = ['source' => 'core', 'path' => $path];
-        }
-        foreach (['packages', 'disabled'] as $folder) {
-            foreach (glob($this->privateDir . '/plugins/' . $folder . '/*/twc-plugin.json') ?: [] as $m) {
-                $path = dirname($m);
-                $id = basename($path);
-                if (!isset($found[$id])) $found[$id] = ['source' => 'installed', 'path' => $path];
-            }
+            $installed = is_file($path . '/.twc-state.json') && !is_file($path . '/.twc-files.json');
+            $found[basename($path)] = ['source' => $installed ? 'installed' : 'core', 'path' => $path];
         }
         ksort($found);
         $out = [];

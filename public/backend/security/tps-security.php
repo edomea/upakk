@@ -3,12 +3,13 @@ declare(strict_types=1);
 // Collegamento tra il TPS Core di uPakk e il plugin comune TPS Security (tps/plugins/tps-security).
 // In produzione/staging il plugin è pubblicato in backend/plugins/tps-security/ dai workflow; nel repository sta in tps/plugins/.
 if (PHP_SAPI !== 'cli' && realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) { http_response_code(404); exit; }
-function tpsSecuritySrc(): string {
+function tpsSecuritySrc(): ?string {
  foreach ([dirname(__DIR__).'/plugins/tps-security/src', dirname(__DIR__, 2).'/tps/plugins/tps-security/src'] as $d) if (is_file($d.'/TpsSecurity.php')) return $d;
- throw new RuntimeException('tps-security non installato');
+ return null;
 }
-require_once tpsSecuritySrc().'/TpsSecurity.php';
-require_once tpsSecuritySrc().'/admin.php';
+// Se la cartella del plugin è stata rimossa (FTP / cPanel) il pannello continua a funzionare, senza protezione anti-spam.
+if (tpsSecuritySrc() !== null) { require_once tpsSecuritySrc().'/TpsSecurity.php'; require_once tpsSecuritySrc().'/admin.php'; }
+else { if (!defined('TPS_SECURITY_ACTIONS')) define('TPS_SECURITY_ACTIONS', ['tps_security_keys', 'tps_security_activate', 'tps_security_disable']); error_log('TPS Security non installato: protezione anti-spam assente'); }
 /** Servizio protetto per ciascuna azione dei moduli pubblici del Core. */
 const TPS_SECURITY_CORE_ACTIONS = [
  'login' => 'login',
@@ -17,6 +18,7 @@ const TPS_SECURITY_CORE_ACTIONS = [
 ];
 function tpsSecurity(): ?TpsSecurity {
  static $s = false;
+ if (!class_exists('TpsSecurity', false)) return null;
  if ($s === false) { try { $s = TpsSecurity::fromCore(WEB_CORE_ENVIRONMENT); $s->config(); } catch (Throwable $e) { error_log('TPS Security unavailable '.get_class($e)); $s = null; } }
  return $s;
 }
@@ -24,7 +26,7 @@ function tpsSecurity(): ?TpsSecurity {
 function tpsSecurityWidgetFor(string $service): string { $s = tpsSecurity(); return $s ? $s->widget($service) : ''; }
 /** CSP del pannello: Cloudflare ammesso solo quando le chiavi sono configurate. */
 function tpsSecurityCsp(): string {
- $cf = (tpsSecurity()?->ready() ?? false) ? ' '.TpsSecurity::ORIGIN : '';
+ $cf = (tpsSecurity()?->ready() ?? false) ? ' https://challenges.cloudflare.com' : '';
  return "default-src 'none'; style-src 'self'; script-src 'self'$cf; img-src 'self'; frame-src".($cf !== '' ? $cf : " 'none'")."; connect-src 'self'$cf; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 }
 /** Verifica Turnstile per un POST del Core. @return TpsSecurityResult|null null = azione non protetta */
