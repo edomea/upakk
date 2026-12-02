@@ -18,7 +18,8 @@ require __DIR__.'/rbac-core.php';
 require __DIR__.'/plugin-manager.php';
 require __DIR__.'/security/tps-security.php';
 /** Azioni del pannello del Core: nessun plugin può ridefinirle. */
-const TWC_CORE_ACTIONS=['logout','token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','tps_security_keys','tps_security_activate','tps_security_disable','plugin_activate','plugin_deactivate','plugin_update','plugin_release'];
+const TWC_CORE_ACTIONS=['logout','token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','tps_security_keys','tps_security_activate','tps_security_disable','plugin_activate','plugin_deactivate','plugin_update','plugin_release','plugin_unlock','plugin_toggle'];
+final class TwcUnlockDone extends Exception{}
 function twcPluginAllowed(string $role,string $permission):bool{$known=false;foreach(roleCatalog() as $r)if(in_array($permission,$r[1],true)){$known=true;break;}return $known?roleAllows($role,$permission):$role==='technical_admin';}
 header('Content-Security-Policy: '.tpsSecurityCsp());
 require __DIR__.'/account-provision.php';
@@ -138,7 +139,22 @@ try{
    $permission=$pluginAction?$pluginAction['permission']:(is_string($act)?backendActionPermission($act):null);
    if($permission===null||!($pluginAction?twcPluginAllowed(legacyBackendRole($admin),$permission):roleAllows(legacyBackendRole($admin),$permission))){auditEvent($pdo,'authorization_denied','failure');http_response_code(403);exit('Operazione non autorizzata.');}
   }
-  if(in_array($act,['plugin_activate','plugin_deactivate','plugin_update','plugin_release'],true)||$pluginAction){
+  if($act==='plugin_toggle'){
+   // Interruttore dei plugin (debug): un clic durante la sessione di gestione sbloccata con password + TOTP (15 minuti).
+   $notice='Sessione di gestione plugin scaduta: sbloccala con password e codice Authenticator.';$success=false;
+   if(($_SESSION['plugin_unlock_until']??0)>time()&&$twcRuntime){
+    try{
+     $pid=(string)($_POST['plugin_id']??'');if(!preg_match('/^[a-z][a-z0-9-]{2,62}$/D',$pid))throw new RuntimeException('plugin non valido');
+     $status=$twcRuntime->plugins[$pid]['status']??'';$on=($_POST['to']??'')==='on';
+     if(in_array($status,['core','suspended'],true)){$twcRuntime->setSuspended($pid,!$on);$notice=$on?'Plugin ripreso.':'Plugin sospeso: nessun effetto finché non lo riaccendi.';}
+     elseif($on){if($status==='quarantined')$twcRuntime->release($pid);$twcRuntime->reenable($pid);$notice='Plugin riacceso.';}
+     else{$twcRuntime->deactivate($pid);$notice='Plugin spento.';}
+     $success=true;
+    }catch(Throwable $ex){error_log('TPS plugin toggle failure '.get_class($ex));$notice='Operazione non riuscita: '.mb_substr($ex->getMessage(),0,200);}
+   }
+   auditEvent($pdo,'plugin_toggle'.(isset($pid)?'_'.$pid:''),$success?'success':'failure');$_SESSION['plugin_runtime_notice']=$notice;header('Location: ./?section=plugins#runtime',true,303);exit;
+  }
+  if(in_array($act,['plugin_activate','plugin_deactivate','plugin_update','plugin_release','plugin_unlock'],true)||$pluginAction){
    // TPS Plugin Runtime: gestione (sempre password + TOTP) e azioni dei plugin (password + TOTP se il plugin lo richiede).
    $needReauth=!$pluginAction||$pluginAction['reauth'];$success=false;$notice='Autenticazione errata.';$authOk=!$needReauth;
    if($needReauth){
@@ -156,6 +172,7 @@ try{
       $post=$_POST;unset($post['current_password'],$post['otp'],$post['csrf']);
       $notice=(string)$twcRuntime->run($pluginAction['plugin'],$pluginAction['handler'],$post,(string)($_SERVER['REMOTE_ADDR']??''));$success=true;
      }else{
+      if($act==='plugin_unlock'){$_SESSION['plugin_unlock_until']=time()+900;$notice='Gestione plugin sbloccata per 15 minuti: usa gli interruttori.';$success=true;$back='./?section=plugins#runtime';throw new TwcUnlockDone();}
       $pid=(string)($_POST['plugin_id']??'');if(!preg_match('/^[a-z][a-z0-9-]{2,62}$/D',$pid))throw new RuntimeException('plugin non valido');
       if(in_array($act,['plugin_activate','plugin_update'],true)){
        if($act==='plugin_activate'&&($_POST['approve_capabilities']??'')!=='1')throw new RuntimeException('approva le capacità richieste dal plugin');
@@ -168,7 +185,7 @@ try{
       else{$twcRuntime->release($pid);$notice='Quarantena rimossa: il plugin resta disattivo finché non lo riattivi.';}
       $success=true;
      }
-    }catch(Throwable $ex){error_log('TPS runtime action failure '.get_class($ex));$notice='Operazione non riuscita: '.mb_substr($ex->getMessage(),0,200);}
+    }catch(TwcUnlockDone){}catch(Throwable $ex){error_log('TPS runtime action failure '.get_class($ex));$notice='Operazione non riuscita: '.mb_substr($ex->getMessage(),0,200);}
    }
    auditEvent($pdo,$act.(isset($pid)?'_'.$pid:''),$success?'success':'failure');$_SESSION['plugin_runtime_notice']=$notice;header('Location: '.$back,true,303);exit;
   }

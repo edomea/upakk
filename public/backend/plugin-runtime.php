@@ -139,7 +139,7 @@ final class TwcRuntime
                 if ($manifest['id'] !== $id) throw new RuntimeException('id del manifest diverso dalla cartella');
                 $entry['manifest'] = $manifest;
                 $s = $this->state['plugins'][$id] ?? [];
-                if (!empty($manifest['managed_by_core'])) { $entry['status'] = 'core'; $out[$id] = $entry; continue; }
+                if (!empty($manifest['managed_by_core'])) { $entry['status'] = !empty($s['suspended']) ? 'suspended' : 'core'; $out[$id] = $entry; continue; }
                 if (!empty($s['quarantined'])) { $entry['status'] = 'quarantined'; $entry['reason'] = (string)($s['reason'] ?? ''); }
                 elseif (!empty($s['enabled'])) $entry['status'] = 'active';
                 $compat = $this->compatibility($manifest);
@@ -213,7 +213,7 @@ final class TwcRuntime
     public function activate(string $id): void
     {
         $p = $this->discover()[$id] ?? null;
-        if (!$p || in_array($p['status'], ['invalid', 'core'], true)) throw new RuntimeException('plugin non attivabile dal runtime');
+        if (!$p || in_array($p['status'], ['invalid', 'core', 'suspended'], true)) throw new RuntimeException('plugin non attivabile dal runtime');
         if (($c = $this->compatibility($p['manifest'])) !== '') throw new RuntimeException($c);
         $state = $this->state['plugins'][$id] ?? [];
         if ($p['source'] === 'installed') $state['hashes'] = $this->hashTree($p['path']);
@@ -238,6 +238,45 @@ final class TwcRuntime
         $this->state['plugins'][$id] = $this->migrateTo($id, $this->execute($p), $this->state['plugins'][$id]);
         $this->state['plugins'][$id]['version'] = $p['manifest']['version'];
         $this->writeState();
+    }
+
+    /**
+     * Riattiva (interruttore) un plugin già attivato in passato: file ricontrollati contro le impronte registrate,
+     * nessuna nuova approvazione. Se ci sono migrazioni in sospeso serve "Aggiorna database" (con backup).
+     */
+    public function reenable(string $id): void
+    {
+        $p = $this->discover()[$id] ?? null;
+        $state = $this->state['plugins'][$id] ?? [];
+        if (!$p || in_array($p['status'], ['invalid', 'core', 'suspended'], true)) throw new RuntimeException('plugin non attivabile dal runtime');
+        if (empty($state['activated_at'])) throw new RuntimeException('prima attivazione: approva le capacità con il pulsante Attiva');
+        if (($c = $this->compatibility($p['manifest'])) !== '') throw new RuntimeException($c);
+        $err = $this->verifyFiles($p);
+        if ($err !== '') throw new RuntimeException($err);
+        $api = $this->execute($p);
+        foreach (array_keys($api->actions) as $name) if (in_array($name, $this->reserved, true)) throw new RuntimeException("azione $name riservata al Core");
+        if ($api->lastMigration() > (int)($state['migrated'] ?? 0)) throw new RuntimeException('aggiornamento del database richiesto: usa Aggiorna database');
+        $state['enabled'] = true; $state['quarantined'] = false; $state['reason'] = '';
+        $this->state['plugins'][$id] = $state;
+        $this->writeState();
+    }
+
+    /** Interruttore dei plugin gestiti dal Core (manifest managed_by_core): sospende o riprende il loro effetto. */
+    public function setSuspended(string $id, bool $suspended): void
+    {
+        $p = $this->discover()[$id] ?? null;
+        if (!$p || !in_array($p['status'], ['core', 'suspended'], true)) throw new RuntimeException('non è un plugin gestito dal Core');
+        $this->state['plugins'][$id]['suspended'] = $suspended;
+        $this->writeState();
+    }
+
+    /** Lettura rapida, senza istanziare il runtime (usata dal collegamento dei plugin gestiti dal Core). */
+    public static function isSuspended(string $privateDir, string $id): bool
+    {
+        $p = $privateDir . '/plugin-runtime.json';
+        if (!is_file($p) || is_link($p)) return false;
+        $s = json_decode((string)@file_get_contents($p), true);
+        return is_array($s) && !empty($s['plugins'][$id]['suspended']);
     }
 
     public function deactivate(string $id): void
