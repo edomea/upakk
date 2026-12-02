@@ -18,3 +18,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Test: nessun test di codice necessario (solo Markdown); build e controlli SEO eseguiti per sicurezza.
 - Gate Master: non applicabile (modifica locale). TPS Master Validator: **non implementato**.
 - Prossimo passo: inventario verificabile del Core (ROADMAP #1), previa autorizzazione e accesso in lettura ai repository Trasys-it.
+
+## 2026-12-02 — Claude (chat UPAKK) — Decisione: Core e plugin ufficiali nel repository uPakk
+
+- Base: branch `tps-v1.1-developer-master` @ `844899f` (PR #20, non ancora unita), da `main` @ `40be4f0`. Solo documentazione.
+- Decisione del titolare: il TPS Core originale e i plugin saranno custoditi nel repository `edomea/upakk`. In contrasto con il testo v1.1 (§5 repository dedicato `tps-core`, §14 sorgente "indipendente da uPakk"): prevale la decisione del titolare, segnalata per una v1.2.
+- File: `AGENTS.md`, `docs/ROADMAP.md` (struttura proposta `tps/core`, `tps/plugins/<id>`, `tps/registry.json` e punti da gestire), `docs/HANDOVER.md`.
+- Nessun file di codice spostato. Prossimo passo: approvazione della struttura, poi inventario del Core (ROADMAP #1).
