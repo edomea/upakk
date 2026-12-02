@@ -177,13 +177,25 @@ function bkpStage(string $dir, string $work, ?string $newsletterDb): string {
  if ($newsletterDb !== null && is_file($newsletterDb) && !is_link($newsletterDb)) {
   mkdir($stage.'/newsletter', 0700);
   $target = $stage.'/newsletter/'.basename($newsletterDb);
-  $sq = new PDO('sqlite:'.$newsletterDb, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-  $sq->exec('VACUUM INTO '.$sq->quote($target)); $sq = null; // copia coerente anche durante una scrittura
+  bkpSqliteCopy($newsletterDb, $target);
   chmod($target, 0600);
   $nk = dirname($newsletterDb).'/newsletter.key';
   if (is_file($nk) && !is_link($nk)) { copy($nk, $stage.'/newsletter/newsletter.key'); chmod($stage.'/newsletter/newsletter.key', 0600); }
  }
  return $stage;
+}
+/** Copia coerente di un database SQLite anche durante una scrittura (WAL incluso). VACUUM INTO richiede SQLite 3.27+: altrimenti blocca le scritture, consolida il WAL e copia il file. */
+function bkpSqliteCopy(string $source, string $target, bool $legacy = false): void {
+ $sq = new PDO('sqlite:'.$source, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 10]);
+ if (!$legacy && version_compare((string)$sq->query('SELECT sqlite_version()')->fetchColumn(), '3.27.0', '>=')) { $sq->exec('VACUUM INTO '.$sq->quote($target)); return; }
+ $sq->exec('PRAGMA wal_checkpoint(TRUNCATE)');
+ $sq->exec('BEGIN IMMEDIATE');
+ try {
+  if (!copy($source, $target)) throw new RuntimeException('copia newsletter');
+  foreach (['-wal', '-journal'] as $suffix) if (is_file($source.$suffix) && filesize($source.$suffix) > 0) { if (!copy($source.$suffix, $target.$suffix)) throw new RuntimeException('copia newsletter'); chmod($target.$suffix, 0600); }
+ } finally { $sq->exec('ROLLBACK'); }
+ $check = new PDO('sqlite:'.$target, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+ if ($check->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('copia newsletter non integra');
 }
 function bkpRemoveTree(string $p): void {
  if (is_link($p) || is_file($p)) { unlink($p); return; }
