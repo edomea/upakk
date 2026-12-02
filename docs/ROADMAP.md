@@ -15,7 +15,8 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 5b | **TPS Content Editor** con database dei post e trasferimento di ricette, dispensa e articoli Calabria; prova di non regressione HTML prima del cambio sorgente — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | 1, 3, 5, Core in produzione | proposto |
 | 5e | **TPS Core su www.upakk.com** (archivio utenti unico, e-commerce spento) | autorizzazione del titolare 02/12/2026 | **fatto** (online 756b71b) |
 | 5f | **TPS Plugin Runtime** (esecuzione dei plugin firmati) — [progetto](tps/PLUGIN-RUNTIME.md) | — | progettato, da implementare (prerequisito di 5b e 5c) |
-| 5d | **TPS Backup** (nel Core, decisione 02/12/2026) su Google Drive (quotidiano con 7 copie, automatico prima di ogni aggiornamento, manuale): primo plugin da installare — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | app Google del titolare | **installato**, da configurare |
+| 5g | **TPS Accedi con Google** (plugin, per clienti e iscritti; staff sempre con password + TOTP; app Google per marchio) | 5f, area clienti | proposto, dopo il Content Editor |
+| 5d | **TPS Backup** (nel Core, decisione 02/12/2026) su Google Drive (quotidiano con 7 copie, automatico prima di ogni aggiornamento, manuale): primo plugin da installare — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | — | **attivo** su www.upakk.com (Drive collegato, verificato 02/12/2026) |
 | 5c | **TPS SEO Manager** (controllo sito, Search Console, OpenSEO, autopilot AI) — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | Core in produzione, account di servizio Google | proposto |
 | 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare |
 
