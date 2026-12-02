@@ -1,7 +1,8 @@
 name: Pubblica sito vetrina (www.upakk.com)
-# Solo il sito di divulgazione: home, ricette, dispensa, il progetto, racconti, privacy, crediti foto.
-# Niente shop, pacchi, punti di ritiro, campagne, Social Studio e backend PHP: restano in sviluppo su staging.
-# Unica parte dinamica: api/newsletter.php (iscrizione con doppio consenso, dati in ~/upakk-private/www).
+# Sito di divulgazione (home, ricette, dispensa, Calabria, il progetto, racconti, privacy, crediti foto)
+# + TPS Core in /backend/ (decisione del titolare 02/12/2026), senza i moduli e-commerce.
+# Niente shop, pacchi, punti di ritiro, campagne, Social Studio, catalogo: restano in sviluppo su staging.
+# Parti dinamiche: api/newsletter.php (dati in ~/upakk-private/www) e backend/ (dati in ~/upakk-private/production).
 # main -> build statica (PUBLIC_SITE_MODE=vetrina, produzione) -> branch deploy-www -> cPanel -> ~/www.upakk.com
 # Avvio solo manuale, con conferma.
 on:
@@ -30,6 +31,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium, zip, curl, mbstring
+      - name: Test PHP
+        run: sh scripts/test-php.sh
       - run: npm install --no-audit --no-fund
       - name: Foto da Wikimedia Commons
         run: node scripts/fetch-photos.mjs
@@ -48,22 +55,26 @@ jobs:
         env:
           PUBLIC_DEPLOY_ENV: production
           PUBLIC_SITE_MODE: vetrina
-      - name: Prepara il pacchetto (solo file statici)
+      - name: Prepara il pacchetto (sito statico + TPS Core senza e-commerce)
         run: |
           set -eu
           rm -rf dist/studio
           test ! -e dist/backend
-          # Unico file PHP della vetrina: la newsletter (dati fuori dalla cartella pubblica).
+          # Fuori da backend/ l'unico file PHP è la newsletter (dati fuori dalla cartella pubblica).
           test "$(find dist -name '*.php' | sort)" = "dist/api/newsletter.php"
           mkdir -p release/public
           cp -a dist/. release/public/
+          rsync -a --exclude='*.md' --exclude='/commerce/' --exclude='/shop/' --exclude='/pudo/' --exclude='/catalog/' --exclude='/social/' backend/ release/public/backend/
+          sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
+          for d in commerce shop pudo catalog social; do test ! -e "release/public/backend/$d"; done
+          test -f release/public/backend/tools/.htaccess
           echo "${GITHUB_SHA}" > release/public/version.txt
           cat > release/.cpanel.yml <<YML
           ---
           deployment:
             tasks:
               - export DEPLOYPATH=\$HOME/${DOCROOT_DIR}/
-              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.htaccess --exclude=error_log public/ \$DEPLOYPATH
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log public/ \$DEPLOYPATH
           YML
           sed -i 's/^          //' release/.cpanel.yml
           echo "Branch generato dal workflow 'Pubblica sito vetrina' a partire da main. Non modificare a mano." > release/README.md
@@ -153,6 +164,9 @@ jobs:
           echo "Versione online: ${v:-non disponibile}"
           test "$v" = "$GITHUB_SHA" || echo "::warning::La versione online non corrisponde a questo commit (certificato HTTPS o DNS non ancora pronti?)"
           for p in / /ricette/ /dispensa/ /il-progetto/ /robots.txt /sitemap.xml; do echo "$p: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$p" || echo errore)"; done
+          echo "/backend/ (deve essere 200 e noindex): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/" || echo errore) · $(curl -sSI --max-time 20 "$SITE_URL/backend/" | grep -i '^x-robots-tag' | tr -d '\r' || echo 'X-Robots-Tag mancante')"
+          echo "/backend/tools/identity-copy.php (deve essere 403): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/tools/identity-copy.php" || echo errore)"
+          echo "/backend/commerce/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/commerce/" || echo errore)"
           echo "/shop/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/shop/" || echo errore)"
           for d in https://upakk.com/ https://upakk.it/; do echo "$d -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$d" || echo errore)"; done
           nlkey=$(printf 'upakk-newsletter|%s' "$CPANEL_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$nlkey"

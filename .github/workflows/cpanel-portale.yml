@@ -1,0 +1,137 @@
+name: cPanel - portale www.upakk.com (TPS Core)
+# Decisione del titolare 02/12/2026: TPS Core e plugin del portale direttamente su www.upakk.com, senza staging.
+# Idempotente, non cancella nulla. Password, chiavi e token non compaiono mai nei log (il repository è pubblico).
+#   setup           database e utente MySQL <prefisso>upk_prod con privilegi minimi; ~/upakk-private/production (0700);
+#                   config.php e app.key (0600) solo se mancano
+#   copia-utenti    prima attivazione: copia utenti, password, TOTP, recovery key e SMTP dallo staging (si rifiuta se il portale ha già utenti)
+#   allinea-staging gli utenti del portale sostituiscono quelli dello staging (il portale è l'archivio utenti di riferimento)
+# La copia gira sul server (cron una tantum, poi rimosso): i segreti non passano da GitHub.
+on:
+  workflow_dispatch:
+    inputs:
+      azione:
+        description: Operazione
+        type: choice
+        options: [setup, copia-utenti, allinea-staging]
+        default: setup
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  portale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: cpanel-upakk
+    env:
+      DB_SUFFIX: upk_prod
+      PRIVATE_DIR: upakk-private
+      ENVIRONMENT: production
+      SITE_DIR: www.upakk.com
+      AZIONE: ${{ inputs.azione }}
+    steps:
+      - name: Portale
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          BASE="https://$CPANEL_HOST:2083"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          uapi() {
+            local fn="$1"; shift
+            local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
+            printf '%s' "$out"
+          }
+          api2() {
+            local mod="$1" fn="$2"; shift 2
+            local args=(--data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=$mod" --data-urlencode "cpanel_jsonapi_func=$fn")
+            for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/json-api/cpanel" "${args[@]}") || { echo "::error::$mod::$fn: errore di rete" >&2; return 1; }
+            local err; err=$(jq -r '.cpanelresult.error // empty' <<<"$out")
+            local res; res=$(jq -r '.cpanelresult.data[0].result // .cpanelresult.data[0].status // 1' <<<"$out")
+            if [ -n "$err" ] || [ "$res" = "0" ]; then echo "::error::$mod::$fn: ${err:-$(jq -r '.cpanelresult.data[0].reason // .cpanelresult.data[0].statusmsg' <<<"$out")}" >&2; return 1; fi
+            printf '%s' "$out"
+          }
+          chmod_path() { api2 Fileman fileop "op=chmod" "sourcefiles=$1" "metadata=$2" >/dev/null; }
+          file_exists() { uapi Fileman/list_files "dir=$1" 2>/dev/null | jq -e --arg f "$2" '.data[] | select(.file==$f)' >/dev/null; }
+          php_quote() { printf "'%s'" "$(printf '%s' "$1" | sed "s/\\\\/\\\\\\\\/g; s/'/\\\\'/g")"; }
+
+          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          priv="$home/$PRIVATE_DIR"; envdir="$priv/$ENVIRONMENT"
+
+          if [ "$AZIONE" = setup ]; then
+            prefix=$(uapi Mysql/get_restrictions | jq -r '.data.prefix'); db="${prefix}${DB_SUFFIX}"
+            file_exists "$home" "$PRIVATE_DIR" || api2 Fileman mkdir "path=$home" "name=$PRIVATE_DIR" >/dev/null
+            chmod_path "$priv" 0700
+            file_exists "$priv" "$ENVIRONMENT" || { api2 Fileman mkdir "path=$priv" "name=$ENVIRONMENT" >/dev/null; echo "✓ creata la cartella privata del portale"; }
+            chmod_path "$envdir" 0700
+            db_exists=false; user_exists=false; cfg_exists=false
+            uapi Mysql/list_databases | jq -e --arg d "$db" '.data[] | select(.database==$d)' >/dev/null && db_exists=true
+            uapi Mysql/list_users | jq -e --arg u "$db" '.data[] | select(.user==$u)' >/dev/null && user_exists=true
+            file_exists "$envdir" config.php && cfg_exists=true
+            if $db_exists && $user_exists && $cfg_exists; then
+              echo "✓ database, utente e config.php del portale già presenti: non li tocco"
+            else
+              pass=$(openssl rand -hex 24); echo "::add-mask::$pass"
+              $db_exists || { uapi Mysql/create_database "name=$db" >/dev/null; echo "✓ database del portale creato"; }
+              if $user_exists; then uapi Mysql/set_password "user=$db" "password=$pass" >/dev/null; echo "✓ password utente MySQL rigenerata"
+              else uapi Mysql/create_user "name=$db" "password=$pass" >/dev/null; echo "✓ utente MySQL creato"; fi
+              uapi Mysql/set_privileges_on_database "user=$db" "database=$db" \
+                "privileges=SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,DROP,REFERENCES,CREATE TEMPORARY TABLES,LOCK TABLES" >/dev/null
+              echo "✓ privilegi minimi assegnati"
+              cfg="<?php
+          // Generato dal workflow cpanel-portale il $(date -u +%Y-%m-%dT%H:%MZ). Non versionare.
+          return [
+           'environment' => 'production',
+           'database' => ['name' => $(php_quote "$db"), 'user' => $(php_quote "$db"), 'password' => $(php_quote "$pass"), 'host' => 'localhost', 'port' => 3306],
+          ];
+          "
+              cfg=$(sed 's/^          //' <<<"$cfg")
+              uapi Fileman/save_file_content "dir=$envdir" "file=config.php" "content=$cfg" >/dev/null
+              echo "✓ config.php del portale scritto"
+            fi
+            chmod_path "$envdir/config.php" 0600
+            if file_exists "$envdir" app.key; then echo "✓ chiave d'istanza già presente: non la tocco"
+            else
+              key=$(openssl rand -base64 32); echo "::add-mask::$key"
+              uapi Fileman/save_file_content "dir=$envdir" "file=app.key" "content=$key" >/dev/null
+              echo "✓ chiave d'istanza del portale generata (diversa da quella dello staging)"
+            fi
+            chmod_path "$envdir/app.key" 0600
+            file_exists "$envdir" plugins || api2 Fileman mkdir "path=$envdir" "name=plugins" >/dev/null
+            chmod_path "$envdir/plugins" 0700
+            echo "✓ permessi 0700/0600 verificati"
+            exit 0
+          fi
+
+          # copia-utenti / allinea-staging: comando una tantum sul server
+          mode=staging-to-production; [ "$AZIONE" = allinea-staging ] && mode=production-to-staging
+          tool="$home/$SITE_DIR/backend/tools/identity-copy.php"
+          file_exists "$home/$SITE_DIR/backend/tools" identity-copy.php || { echo "::error::Lo strumento non è ancora pubblicato su www.upakk.com: esegui prima 'Pubblica sito vetrina'."; exit 1; }
+          run=$(openssl rand -hex 8); log="$envdir/identity-copy.log"
+          cmd="echo RUN-$run >> $log; /opt/cpanel/ea-php84/root/usr/bin/php $tool $mode >> $log 2>&1"
+          r=$(api2 Cron add_line "command=$cmd" "minute=*" "hour=*" "day=*" "month=*" "weekday=*")
+          echo "✓ operazione programmata una tantum ($mode), attendo l'esecuzione…"
+          cleanup() {
+            keys=$(api2 Cron listcron | jq -r --arg r "RUN-$run" '.cpanelresult.data[]? | select((.command // "") | contains($r)) | .linekey')
+            for k in $keys; do api2 Cron remove_line "line=$k" >/dev/null && echo "✓ operazione programmata rimossa"; done
+          }
+          trap cleanup EXIT
+          out=""
+          for i in $(seq 1 30); do
+            sleep 10
+            content=$(uapi Fileman/get_file_content "dir=$envdir" "file=identity-copy.log" 2>/dev/null | jq -r '.data.content // empty' || true)
+            out=$(awk -v r="RUN-$run" '$0==r{f=1;buf="";next} f{buf=buf $0 "\n"} END{printf "%s", buf}' <<<"$content")
+            grep -q '^ESITO:' <<<"$out" && break
+          done
+          cleanup; trap - EXIT
+          [ -n "$out" ] && printf '%s\n' "$out" || { echo "::error::Nessun esito entro 5 minuti"; exit 1; }
+          grep -q '^ESITO: OK' <<<"$out" || { echo "::error::Copia non riuscita (nessuna modifica parziale: la scrittura è in un'unica transazione)"; exit 1; }
+          echo "✓ archivio utenti copiato"

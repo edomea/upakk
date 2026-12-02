@@ -36,6 +36,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update'],true)){http_response_code(403);exit('Operazione non autorizzata.');}
    if(is_string($act)&&str_starts_with($act,'catalog_')){require_once __DIR__.'/catalog/catalog-actions.php';catalogDispatch($pdo,$dir,$a,$act);}
    if(in_array($act,['staff_create','staff_resend','staff_state','staff_revoke','staff_edit','staff_delete','staff_cancel_invite'],true))staffManage($pdo,$dir,$a,$admin);
+   if(is_string($act)&&($act==='pudo_season_save'||str_starts_with($act,'catalog_'))&&!webCoreSectionEnabled('commerce')){http_response_code(403);exit('Operazione non disponibile in questo ambiente.');}
    if($act==='pudo_season_save'){
     // Blocco estivo locker (Logistica): solo chi gestisce e-commerce o logistica; ogni modifica va nel registro.
     $back=in_array($_POST['back']??'',['commerce','logistics'],true)?$_POST['back']:'commerce';
@@ -91,7 +92,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
    $reset();$safe();
   }
   $section=$_GET['section']??'home';
-  if(!is_string($section)||!in_array($section,['home','posts','pages','media','seo','analytics','ai','commerce','logistics','products','stock','profile','users'],true)||!roleAllows($a['role_id'],backendSectionPermission($section)??'')){http_response_code(403);exit('Sezione non autorizzata.');}
+  if(!is_string($section)||!in_array($section,['home','posts','pages','media','seo','analytics','ai','commerce','logistics','products','stock','profile','users'],true)||!webCoreSectionEnabled($section)||!roleAllows($a['role_id'],backendSectionPermission($section)??'')){http_response_code(403);exit('Sezione non autorizzata.');}
   if(isset($_SESSION['op_mfa'])&&($_SESSION['op_mfa']['until']??0)<time())unset($_SESSION['op_mfa']);
   $staffRows=[];$staffReady=false;if($section==='users'&&($staffReady=staffAvailable($pdo)))$staffRows=$pdo->query("SELECT p.id,p.username,p.email,p.role_id,a.activated_at,i.delivery,i.expires_at,COALESCE(s.status,'active') status,COALESCE(f.first_name,'') first_name,COALESCE(f.last_name,'') last_name,COALESCE(n.nickname,'') nickname FROM twc_pending_accounts p LEFT JOIN twc_operational_auth a ON a.account_id=p.id LEFT JOIN twc_account_invites i ON i.account_id=p.id LEFT JOIN twc_staff_state s ON s.account_id=p.id LEFT JOIN twc_staff_profiles f ON f.account_id=p.id LEFT JOIN twc_user_nicknames n ON n.identity_type='operational' AND n.identity_id=p.id WHERE p.role_id<>'operational_admin' ORDER BY p.id")->fetchAll(PDO::FETCH_ASSOC);
   $ownSessions=$section==='profile'?staffSessionList($pdo,$a):[];$staffHistory=[];$targetSessions=[];$revokeHistory=[];
