@@ -112,8 +112,7 @@ jobs:
         run: |
           set -uo pipefail
           # Se il backup è configurato e non riesce, la pubblicazione si ferma qui.
-          bash scripts/cpanel-run-once.sh "$DOCROOT_DIR/backend/tools/backup-run.php" "upakk-private/production/backup.log" preupdate "pubblicazione ${GITHUB_SHA::7}"
-          rc=$?
+          rc=0; bash scripts/cpanel-run-once.sh "$DOCROOT_DIR/backend/tools/backup-run.php" "upakk-private/production/backup.log" preupdate "pubblicazione ${GITHUB_SHA::7}" || rc=$?
           case $rc in
             0) echo "✓ backup pre-aggiornamento riuscito e verificato su Google Drive";;
             3) echo "::warning::Backup non ancora configurato (chiave di ripristino o Google Drive): pubblico senza backup.";;
