@@ -80,6 +80,7 @@ jobs:
           php tests/commerce-mysql.php
           php tests/catalog-mysql.php
           php tests/identity-copy-mysql.php
+          php tests/backup-drive-mysql.php
       - name: Fail-closed checks
         run: |
           # Host sconosciuto o senza HTTPS: 403 e nessun output.
