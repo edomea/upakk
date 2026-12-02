@@ -56,3 +56,14 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - `backend/.htaccess`: PHP 8.4 come sullo staging.
 - Test: `scripts/test-php.sh` verde; nuovo `tests/identity-copy-mysql.php` eseguito su MySQL 8.0 locale (verde) e aggiunto alla CI.
 - Gate Master: TPS Master Validator non implementato; modifica del Core registrata qui per il consolidamento futuro in `tps/core/`.
+
+## 2026-12-02 — Claude (chat UPAKK) — TPS Backup su Google Drive
+
+- Base: branch `feat/core-portale-www` (PR #22, non ancora unita) → branch `feat/tps-backup-gdrive`.
+- Modulo del Core (`backend/backup/`), non plugin: il Plugin Manager attuale non esegue codice dei plugin. Da estrarre come plugin quando esisterà il runtime.
+- Usa il motore di backup esistente (cifratura con chiave pubblica, snapshot MySQL coerente, bundle). Nuovo: impostazioni cifrate (`backup.enc`), OAuth Google `drive.file` con stato monouso (cookie del pannello SameSite=Strict), invio multipart, verifica MD5, rotazione 7 per tipo, pulizia locale, registro `twc_backup_runs`, avviso email, CLI `tools/backup-run.php`.
+- Pannello: sezione Backup & Recovery (chiave di ripristino, credenziali Google, collegamento, backup manuale con motivo, storico); ogni azione con password + TOTP.
+- Workflow: cron quotidiano installato da `cpanel-portale` (setup); backup pre-aggiornamento in `deploy-vetrina` che blocca la pubblicazione se fallisce; `scripts/cpanel-run-once.sh` condiviso.
+- Test: `tests/backup-drive-mysql.php` (Drive simulato: cifratura, contenuto, verifica, rotazione, errori, OAuth) e `tests/backup-dashboard.php`, verdi in locale; aggiunti alla CI. Errore trovato dai test e corretto: la pulizia locale poteva rimuovere l'archivio appena creato.
+- Guida: `docs/backup-google-drive.md`.
+- Controllo anti-segreti della CI: invece della parola `client_secret` (nome di campo del protocollo Google) cerca valori assegnati e il prefisso dei segreti Google `GOCSPX-`; nel modulo il campo interno si chiama `oauth_secret`.

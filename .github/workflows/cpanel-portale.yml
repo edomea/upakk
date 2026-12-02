@@ -2,7 +2,7 @@ name: cPanel - portale www.upakk.com (TPS Core)
 # Decisione del titolare 02/12/2026: TPS Core e plugin del portale direttamente su www.upakk.com, senza staging.
 # Idempotente, non cancella nulla. Password, chiavi e token non compaiono mai nei log (il repository è pubblico).
 #   setup           database e utente MySQL <prefisso>upk_prod con privilegi minimi; ~/upakk-private/production (0700);
-#                   config.php e app.key (0600) solo se mancano
+#                   config.php e app.key (0600) solo se mancano; cron del backup quotidiano
 #   copia-utenti    prima attivazione: copia utenti, password, TOTP, recovery key e SMTP dallo staging (si rifiuta se il portale ha già utenti)
 #   allinea-staging gli utenti del portale sostituiscono quelli dello staging (il portale è l'archivio utenti di riferimento)
 # La copia gira sul server (cron una tantum, poi rimosso): i segreti non passano da GitHub.
@@ -31,6 +31,9 @@ jobs:
       SITE_DIR: www.upakk.com
       AZIONE: ${{ inputs.azione }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
       - name: Portale
         env:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
@@ -108,30 +111,22 @@ jobs:
             file_exists "$envdir" plugins || api2 Fileman mkdir "path=$envdir" "name=plugins" >/dev/null
             chmod_path "$envdir/plugins" 0700
             echo "✓ permessi 0700/0600 verificati"
+            # Backup quotidiano (TPS Backup): una riga di cron, aggiunta solo se manca. Finché il backup non è configurato registra "NON CONFIGURATO".
+            if api2 Cron listcron | jq -e '.cpanelresult.data[]? | select((.command // "") | contains("backend/tools/backup-run.php daily"))' >/dev/null; then
+              echo "✓ backup quotidiano già programmato"
+            else
+              api2 Cron add_line "command=/opt/cpanel/ea-php84/root/usr/bin/php $home/$SITE_DIR/backend/tools/backup-run.php daily >> $envdir/backup.log 2>&1" \
+                "minute=17" "hour=2" "day=*" "month=*" "weekday=*" >/dev/null
+              echo "✓ backup quotidiano programmato (ogni notte alle 02:17, ora del server)"
+            fi
             exit 0
           fi
 
-          # copia-utenti / allinea-staging: comando una tantum sul server
+          # copia-utenti / allinea-staging: comando una tantum sul server (cron temporaneo, poi rimosso)
           mode=staging-to-production; [ "$AZIONE" = allinea-staging ] && mode=production-to-staging
-          tool="$home/$SITE_DIR/backend/tools/identity-copy.php"
-          file_exists "$home/$SITE_DIR/backend/tools" identity-copy.php || { echo "::error::Lo strumento non è ancora pubblicato su www.upakk.com: esegui prima 'Pubblica sito vetrina'."; exit 1; }
-          run=$(openssl rand -hex 8); log="$envdir/identity-copy.log"
-          cmd="echo RUN-$run >> $log; /opt/cpanel/ea-php84/root/usr/bin/php $tool $mode >> $log 2>&1"
-          r=$(api2 Cron add_line "command=$cmd" "minute=*" "hour=*" "day=*" "month=*" "weekday=*")
-          echo "✓ operazione programmata una tantum ($mode), attendo l'esecuzione…"
-          cleanup() {
-            keys=$(api2 Cron listcron | jq -r --arg r "RUN-$run" '.cpanelresult.data[]? | select((.command // "") | contains($r)) | .linekey')
-            for k in $keys; do api2 Cron remove_line "line=$k" >/dev/null && echo "✓ operazione programmata rimossa"; done
-          }
-          trap cleanup EXIT
-          out=""
-          for i in $(seq 1 30); do
-            sleep 10
-            content=$(uapi Fileman/get_file_content "dir=$envdir" "file=identity-copy.log" 2>/dev/null | jq -r '.data.content // empty' || true)
-            out=$(awk -v r="RUN-$run" '$0==r{f=1;buf="";next} f{buf=buf $0 "\n"} END{printf "%s", buf}' <<<"$content")
-            grep -q '^ESITO:' <<<"$out" && break
-          done
-          cleanup; trap - EXIT
-          [ -n "$out" ] && printf '%s\n' "$out" || { echo "::error::Nessun esito entro 5 minuti"; exit 1; }
-          grep -q '^ESITO: OK' <<<"$out" || { echo "::error::Copia non riuscita (nessuna modifica parziale: la scrittura è in un'unica transazione)"; exit 1; }
-          echo "✓ archivio utenti copiato"
+          rc=0; bash scripts/cpanel-run-once.sh "$SITE_DIR/backend/tools/identity-copy.php" "$PRIVATE_DIR/$ENVIRONMENT/identity-copy.log" "$mode" || rc=$?
+          case $rc in
+            0) echo "✓ archivio utenti copiato";;
+            4) echo "::error::Lo strumento non è ancora pubblicato su www.upakk.com: esegui prima 'Pubblica sito vetrina'."; exit 1;;
+            *) echo "::error::Copia non riuscita (la scrittura è in un'unica transazione: nessuna modifica parziale)"; exit 1;;
+          esac

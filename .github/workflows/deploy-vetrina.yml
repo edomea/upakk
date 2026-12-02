@@ -101,6 +101,25 @@ jobs:
     timeout-minutes: 10
     environment: cpanel-upakk
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Backup prima dell'aggiornamento (TPS Backup)
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -uo pipefail
+          # Se il backup è configurato e non riesce, la pubblicazione si ferma qui.
+          bash scripts/cpanel-run-once.sh "$DOCROOT_DIR/backend/tools/backup-run.php" "upakk-private/production/backup.log" preupdate "pubblicazione ${GITHUB_SHA::7}"
+          rc=$?
+          case $rc in
+            0) echo "✓ backup pre-aggiornamento riuscito e verificato su Google Drive";;
+            3) echo "::warning::Backup non ancora configurato (chiave di ripristino o Google Drive): pubblico senza backup.";;
+            4) echo "::warning::TPS Backup non ancora installato sul portale (prima pubblicazione): pubblico senza backup.";;
+            *) echo "::error::Backup pre-aggiornamento NON riuscito: pubblicazione annullata. Controlla il pannello, sezione Backup & Recovery."; exit 1;;
+          esac
       - name: Collega e aggiorna www.upakk.com
         env:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
