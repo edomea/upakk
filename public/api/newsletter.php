@@ -7,6 +7,7 @@
  * GET  action=unsubscribe&t= (anche POST one-click RFC 8058) -> /newsletter/?stato=cancellata
  * POST action=send        (header X-Newsletter-Token)      -> invia un messaggio agli iscritti confermati, a blocchi
  * GET  action=health|stats (header X-Newsletter-Token)     -> stato del modulo e conteggi
+ * GET  action=antispam                                    -> site key Turnstile se la protezione è attiva (TPS Security — AntiSpam)
  *
  * Dati: ~/upakk-private/<www|staging>/newsletter.sqlite (fuori dalla cartella pubblica).
  * Chiave per invio/statistiche: ~/upakk-private/<www|staging>/newsletter.key (scritta dal workflow di pubblicazione).
@@ -39,6 +40,30 @@ function back(string $lang, string $state): never {
   global $base;
   header('Location: ' . $base . (NL_PAGE[$lang] ?? NL_PAGE['it']) . '?stato=' . rawurlencode($state), true, 303);
   exit;
+}
+/** Configurazione Turnstile scritta dal pannello TPS (Sicurezza → AntiSpam). */
+function antispam(): array {
+  global $dir;
+  $f = $dir . '/turnstile.json';
+  if (!is_file($f) || is_link($f)) return [];
+  $c = json_decode((string) file_get_contents($f), true);
+  return is_array($c) && ($c['newsletter'] ?? false) === true && is_string($c['site_key'] ?? null) && is_string($c['secret'] ?? null) ? $c : [];
+}
+/** 'ok' | 'invalid' | 'unavailable' (Cloudflare non raggiungibile: l'iscrizione resta protetta da doppio consenso e limite di tentativi). */
+function antispamVerify(array $c, string $token, string $host): string {
+  if ($token === '' || strlen($token) > 2048) return 'invalid';
+  $h = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  curl_setopt_array($h, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+    CURLOPT_POSTFIELDS => http_build_query(['secret' => $c['secret'], 'response' => $token, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? ''])]);
+  $body = curl_exec($h); $code = (int) curl_getinfo($h, CURLINFO_RESPONSE_CODE); curl_close($h);
+  if ($body === false || $code >= 500 || $code === 0) return 'unavailable';
+  $j = json_decode((string) $body, true);
+  if (!is_array($j)) return 'unavailable';
+  if (($j['success'] ?? false) !== true) return 'invalid';
+  $test = str_starts_with($c['site_key'], '1x0000000000');
+  if (!$test && isset($j['hostname']) && strcasecmp((string) $j['hostname'], $host) !== 0) return 'invalid';
+  if (!$test && !empty($j['action']) && $j['action'] !== 'newsletter') return 'invalid';
+  return 'ok';
 }
 function db(): PDO {
   global $dir;
@@ -104,9 +129,20 @@ function txt(string $lang): array { return NL_TEXT[$lang] ?? NL_TEXT['it']; }
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+if ($action === 'antispam') {
+  $c = antispam();
+  header('Cache-Control: public, max-age=300');
+  out(200, ['site_key' => $c['site_key'] ?? null]);
+}
+
 if ($action === 'subscribe' && $method === 'POST') {
   $pdo = db();
   if (!empty($_POST['website'])) out(200, ['state' => 'inviata']); // honeypot: i robot ricevono la stessa risposta
+  $as = antispam();
+  if ($as) {
+    $v = antispamVerify($as, (string) ($_POST['cf-turnstile-response'] ?? ''), parse_url($base, PHP_URL_HOST));
+    if ($v === 'invalid') out(422, ['state' => 'antispam']);
+  }
   $email = strtolower(trim((string) ($_POST['email'] ?? '')));
   $lang = in_array($_POST['lang'] ?? '', NL_LANGS, true) ? $_POST['lang'] : 'it';
   $source = substr(preg_replace('/[^a-z0-9:_-]/i', '', (string) ($_POST['source'] ?? 'sito')), 0, 60);

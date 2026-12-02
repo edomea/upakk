@@ -16,6 +16,10 @@ header('Content-Language: '.webCoreLanguage());
 require __DIR__.'/smtp-core.php';
 require __DIR__.'/rbac-core.php';
 require __DIR__.'/plugin-manager.php';
+require __DIR__.'/security/antispam.php';
+require_once __DIR__.'/backup/backup-core.php';
+$antispam=[];try{$antispam=twcAntispamLoad($dir);}catch(Throwable $ex){error_log('TPS antispam config unreadable '.get_class($ex));}
+header('Content-Security-Policy: '.twcAntispamCsp(twcAntispamReady($antispam)));
 require __DIR__.'/account-provision.php';
 require __DIR__.'/account-invite.php';
 require __DIR__.'/operational-auth.php';
@@ -85,6 +89,12 @@ try{
  pendingAccountSchema($pdo);invitationSchema($pdo);operationalSchema($pdo);staffStateSchema($pdo);staffSessionSchema($pdo);staffSessionAuditSchema($pdo);staffProfileSchema($pdo);$pdo->exec("DELETE FROM twc_staff_sessions WHERE last_seen<UTC_TIMESTAMP()-INTERVAL 15 MINUTE OR created_at<UTC_TIMESTAMP()-INTERVAL 8 HOUR");
  $admin=$pdo->query('SELECT * FROM twc_admin WHERE id=1')->fetch(PDO::FETCH_ASSOC);
  nicknameSchema($pdo);
+ // TPS Security — AntiSpam: verifica Turnstile prima di qualsiasi tentativo di accesso (amministratore e utenti operativi).
+ if(($_SERVER['REQUEST_METHOD']??'')==='POST'&&($_POST['action']??null)==='login'&&twcAntispamEnforced($antispam,'login')){
+  $asr=twcAntispamVerify($antispam,(string)($_POST['cf-turnstile-response']??''),(string)($_SERVER['REMOTE_ADDR']??''),'login',webCoreHost($webCoreEnv),'bkpHttp');
+  if($asr==='invalid'){auditEvent($pdo,'antispam_login','failure');$_SESSION['antispam_notice']=true;header('Location: ./',true,303);exit;}
+  if($asr==='unavailable')auditEvent($pdo,'antispam_unavailable','failure');
+ }
  if($admin){$admin['nickname']=nicknameRead($pdo,'technical',1);operationalDispatch($pdo,$dir,$admin);}
  $view=$admin?'login':(is_file($dir.'/activation.token')?'token':'locked');
  if($admin&&($_SESSION['auth']??false)===true&&(!is_string($_SESSION['auth_fingerprint']??null)||!hash_equals(authFingerprint($admin),$_SESSION['auth_fingerprint'])||!is_string($_SESSION['registry_id']??null))){
@@ -117,10 +127,40 @@ try{
   if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf']))throw new RuntimeException('csrf');
   $act=$_POST['action']??'';
   if($act==='logout'){if(isset($_SESSION['registry_id'])){$q=$pdo->prepare('DELETE FROM twc_security_sessions WHERE id=?');$q->execute([$_SESSION['registry_id']]);auditEvent($pdo,'logout','success');}$_SESSION=[];session_regenerate_id(true);header('Location: ./',true,303);exit;}
-  if(!in_array($act,['token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now'],true))throw new RuntimeException('action');
+  if(!in_array($act,['token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','antispam_keys','antispam_enable','antispam_disable'],true))throw new RuntimeException('action');
   if($view==='dashboard'){
    $permission=is_string($act)?backendActionPermission($act):null;
    if($permission===null||!roleAllows(legacyBackendRole($admin),$permission)){auditEvent($pdo,'authorization_denied','failure');http_response_code(403);exit('Operazione non autorizzata.');}
+  }
+  if(in_array($act,['antispam_keys','antispam_enable','antispam_disable'],true)){
+   // TPS Security — AntiSpam: ogni modifica richiede password e codice Authenticator.
+   limitAttempt($dir);
+   $pw=$_POST['current_password']??null;$otp=$_POST['otp']??null;
+   $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$admin['password_hash'])?otpStep(unseal($admin['totp_cipher'],keyRead($dir)),$otp,(int)$admin['last_step']):null;
+   $success=false;$notice='Autenticazione errata.';
+   if($step!==null){
+    $q=$pdo->prepare('UPDATE twc_admin SET last_step=? WHERE id=1 AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');
+    $q->execute([$step,$step,$admin['password_hash'],$admin['totp_cipher']]);
+    if($q->rowCount()===1){
+     try{
+      $nlDir=WEB_CORE_ENVIRONMENT==='production'?dirname($dir).'/www':$dir;$cfg=$antispam;
+      if($act==='antispam_keys'){
+       $site=trim((string)($_POST['site_key']??''));$secret=trim((string)($_POST['secret_key']??''));
+       if($secret===''&&($cfg['secret']??'')!==''&&$site===($cfg['site_key']??''))$secret=$cfg['secret'];
+       if(!twcAntispamValidKeys($site,$secret))throw new RuntimeException('chiavi Turnstile non valide');
+       $cfg=['site_key'=>$site,'secret'=>$secret,'login'=>false,'newsletter'=>false,'verified_at'=>''];
+       $notice='Chiavi salvate. Le protezioni sono spente: completa la verifica qui sotto per attivarle.';
+      }elseif($act==='antispam_enable'){
+       $r=twcAntispamVerify($cfg,(string)($_POST['cf-turnstile-response']??''),(string)($_SERVER['REMOTE_ADDR']??''),'admin_test',webCoreHost(WEB_CORE_ENVIRONMENT),'bkpHttp');
+       if($r!=='ok')throw new RuntimeException($r==='unavailable'?'Cloudflare non raggiungibile, riprova':'verifica non superata: controlla che il dominio sia autorizzato nel widget Turnstile');
+       $cfg['login']=($_POST['protect_login']??'')==='1';$cfg['newsletter']=($_POST['protect_newsletter']??'')==='1';$cfg['verified_at']=gmdate('Y-m-d H:i');
+       $notice='Verifica riuscita. Protezioni aggiornate.';
+      }else{$cfg['login']=false;$cfg['newsletter']=false;$notice='Protezioni anti-spam disattivate.';}
+      twcAntispamSave($dir,$cfg,$nlDir);$success=true;
+     }catch(Throwable $ex){error_log('TPS antispam action failure '.get_class($ex));$notice='Operazione non riuscita: '.mb_substr($ex->getMessage(),0,200);}
+    }
+   }
+   auditEvent($pdo,$act,$success?'success':'failure');$_SESSION['antispam_admin_notice']=$notice;header('Location: ./?section=security',true,303);exit;
   }
   if(in_array($act,['backup_keys','backup_drive_save','backup_drive_connect','backup_now'],true)){
    // TPS Backup: ogni azione richiede password e codice Authenticator.
@@ -449,7 +489,7 @@ $backupState=['has_key'=>($bkpS['public_key']??'')!=='','has_client'=>($bkpS['oa
 <?php elseif($view==='master_proof'):?><p>Da cPanel crea nella directory privata staging il file <strong>master-recovery.token</strong>, permessi 0600. Inserisci esclusivamente questo codice temporaneo:</p><p class="secret"><?=e($challenge['value'])?></p><p>Il codice scade dopo 10 minuti. Non inserire la Master Recovery Key nel file.</p><p><a href="./recovery-guide.php" target="_blank" rel="noopener noreferrer">Apri guida in una nuova scheda</a></p><?php formStart();field('username','Nome utente','text','username');field('master_key','Master Recovery Key','password');field('new_password','Nuova password (almeno 15 caratteri)','password','new-password');field('confirm_password','Conferma nuova password','password','new-password');action('master_proof','Verifica titolarità');formStart();action('master_cancel','Annulla');?>
 <?php elseif($view==='reset_mfa'): $secretText=base32(hex2bin($reset['secret']));?><p>Scansiona il nuovo QR Code. Il vecchio Authenticator e la vecchia Recovery Key restano validi fino alla conferma finale.</p><canvas id="totp-qr" data-uri="<?=e(enrollmentUri(authenticatorIssuer(WEB_CORE_DOMAIN,'technical_admin',WEB_CORE_ENVIRONMENT,$admin['nickname']??''),($admin['nickname']?:'AT'),$secretText))?>" width="256" height="256" aria-label="QR Code Authenticator"></canvas><p id="qr-status" role="status">Se necessario usa la chiave manuale.</p><p id="totp-secret" class="secret"><?=e($secretText)?></p><button id="copy-secret" type="button"><?=te('Copia chiave')?></button><?php formStart();field('new_otp','Codice nuovo Authenticator','text','one-time-code');action('reset_verify','Verifica Authenticator');formStart();action('reset_cancel','Annulla');?>
 <?php elseif($view==='reset_save'):?><p><?php if(!empty($reset['password_only'])):?>Scarica la nuova Recovery Key. La password precedente e la vecchia Recovery Key saranno sostituite alla conferma. Authenticator e Master Recovery Key restano invariati.<?php elseif(!empty($reset['master_mode'])):?>Scarica entrambe le nuove chiavi. Alla conferma verranno sostituite password, MFA e chiavi precedenti.<?php else:?>Scarica la nuova Recovery Key. Conserva la Master Recovery Key originale. Solo dopo la conferma le vecchie credenziali MFA e di recupero saranno invalidate.<?php endif;?></p><?php formStart();action('reset_download','Scarica nuova Recovery Key');formStart();?><label><input type="checkbox" name="saved" value="yes" required> Confermo di aver salvato la nuova chiave.</label><?php action('reset_commit','Conferma recupero');formStart();action('reset_cancel','Annulla');?>
-<?php elseif($view==='login'):formStart();field('username','Nome utente','text','username');field('password','Password','password','current-password');field('otp','Codice Authenticator');action('login','Accedi');?><details><summary><?=te('Hai dimenticato la password?')?></summary><p>Usa la Recovery Key e un codice del tuo Authenticator. La nuova password deve avere almeno 15 caratteri.</p><?php formStart();field('username','Nome utente','text','username');field('recovery_key','Recovery Key','password');field('otp','Codice Authenticator','text','one-time-code');field('new_password','Nuova password','password','new-password');field('confirm_password','Conferma nuova password','password','new-password');action('password_reset_begin','Recupera password');?></details><details><summary><?=te('Non hai più accesso ad Authenticator?')?></summary><p>Recupera MFA con password e Recovery Key.</p><?php formStart();field('username','Nome utente','text','username');field('password','Password','password','current-password');field('recovery_key','Recovery Key','password');action('reset_begin','Recupera accesso');?></details><details><summary><?=te('Hai perso anche password e Recovery Key?')?></summary><p>Recupero straordinario con Master Recovery Key e accesso a cPanel.</p><?php formStart();action('master_begin','Avvia recupero straordinario');?></details><p><a href="./recovery-guide.php"><?=te('Guida al recupero straordinario')?></a></p>
+<?php elseif($view==='login'):if(!empty($_SESSION['antispam_notice'])):unset($_SESSION['antispam_notice']);?><p role="alert"><?=te('Verifica anti-spam non superata: completa il controllo e riprova.')?></p><?php endif;formStart();field('username','Nome utente','text','username');field('password','Password','password','current-password');field('otp','Codice Authenticator');if(twcAntispamEnforced($antispam,'login'))echo twcAntispamWidget($antispam,'login');action('login','Accedi');?><details><summary><?=te('Hai dimenticato la password?')?></summary><p>Usa la Recovery Key e un codice del tuo Authenticator. La nuova password deve avere almeno 15 caratteri.</p><?php formStart();field('username','Nome utente','text','username');field('recovery_key','Recovery Key','password');field('otp','Codice Authenticator','text','one-time-code');field('new_password','Nuova password','password','new-password');field('confirm_password','Conferma nuova password','password','new-password');action('password_reset_begin','Recupera password');?></details><details><summary><?=te('Non hai più accesso ad Authenticator?')?></summary><p>Recupera MFA con password e Recovery Key.</p><?php formStart();field('username','Nome utente','text','username');field('password','Password','password','current-password');field('recovery_key','Recovery Key','password');action('reset_begin','Recupera accesso');?></details><details><summary><?=te('Hai perso anche password e Recovery Key?')?></summary><p>Recupero straordinario con Master Recovery Key e accesso a cPanel.</p><?php formStart();action('master_begin','Avvia recupero straordinario');?></details><p><a href="./recovery-guide.php"><?=te('Guida al recupero straordinario')?></a></p>
 <?php elseif($view==='dashboard'):?><p class="status">Accesso verificato con MFA · <?=e(webCoreEnvironmentLabel(WEB_CORE_ENVIRONMENT))?></p><p>SEO, analytics, SMTP, editor e backup: moduli non ancora attivi.</p><?php formStart();action('logout','Esci');?>
 <?php elseif($view==='unavailable'):?><p>Non ripetere la configurazione iniziale. Riprova più tardi.</p><?php else:?><p>La registrazione amministrativa è bloccata. Predisporre il token privato monouso tramite cPanel.</p><?php endif;?>
 </article></main><footer><?=e(webCoreSiteDefinition()['owner'])?> · <?=e(webCoreProjectName())?></footer></body></html>
