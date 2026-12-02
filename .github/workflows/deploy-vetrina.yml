@@ -11,6 +11,11 @@ on:
       conferma:
         description: 'Scrivi PUBBLICA per mettere online la versione di main su www.upakk.com'
         required: true
+      backup:
+        description: 'Backup prima dell''aggiornamento (saltalo solo per correggere il backup stesso)'
+        type: choice
+        options: [obbligatorio, salta-questa-volta]
+        default: obbligatorio
 permissions:
   contents: write
 concurrency:
@@ -112,6 +117,7 @@ jobs:
         run: |
           set -uo pipefail
           # Se il backup è configurato e non riesce, la pubblicazione si ferma qui.
+          if [ "${{ inputs.backup }}" = "salta-questa-volta" ]; then echo "::warning::Backup pre-aggiornamento SALTATO su richiesta esplicita (${GITHUB_ACTOR})."; exit 0; fi
           rc=0; bash scripts/cpanel-run-once.sh "$DOCROOT_DIR/backend/tools/backup-run.php" "upakk-private/production/backup.log" preupdate "pubblicazione ${GITHUB_SHA::7}" || rc=$?
           case $rc in
             0) echo "✓ backup pre-aggiornamento riuscito e verificato su Google Drive";;

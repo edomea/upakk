@@ -85,3 +85,4 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 ## 2026-12-02 — Claude (chat UPAKK) — Credenziali Google TPS Backup da segreti GitHub
 - Richiesta del titolare: conservare le credenziali dell'app Google in un segreto GitHub. App "TPS Backup" creata su Google Cloud (progetto tps-backup-516516, account del titolare, ambito drive.file, In produzione; URI di ritorno portale e staging).
 - `cpanel-portale` setup scrive `tps-gdrive-client.json` (0600) dai segreti `TPS_GDRIVE_CLIENT_ID`/`TPS_GDRIVE_CLIENT_SECRET`; `bkpSettings` li usa come riserva, senza salvarli. Test aggiornato e verde.
+- Pubblica vetrina: opzione `backup: salta-questa-volta` (default obbligatorio) per poter pubblicare una correzione dello strumento di backup; usata il 02/12/2026 per installare la correzione SQLite.
