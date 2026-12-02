@@ -1,0 +1,1 @@
+(()=>{const open=()=>{const d=document.getElementById('invite-notice');if(d&&!d.open){if(typeof d.showModal==='function'){try{d.showModal();}catch(e){d.setAttribute('open','');}}else d.setAttribute('open','');}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open();})();

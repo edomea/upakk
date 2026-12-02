@@ -1,0 +1,1 @@
+const authDialog=document.getElementById('auth-error-dialog');if(authDialog&&typeof authDialog.showModal==='function')authDialog.showModal();
