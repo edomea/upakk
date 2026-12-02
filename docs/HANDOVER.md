@@ -72,3 +72,12 @@ Doppio consenso, dati in `~/upakk-private/www/newsletter.sqlite`, invio con il w
 - Numero WhatsApp e link social (variabili `PUBLIC_WHATSAPP`, `PUBLIC_*_URL`).
 - Secret `ANTHROPIC_API_KEY` per le traduzioni automatiche.
 - Search Console per www.upakk.com.
+
+
+## Stato al 02/12/2026 sera — portale www.upakk.com
+
+- Online: sito di divulgazione + TPS Core in `/backend/` (ambiente production, e-commerce spento), versione `756b71b`.
+- Archivio utenti di riferimento: **www.upakk.com**. Lo staging si allinea con il workflow `cPanel - portale` → `allinea-staging`. Non gestire utenti sullo staging.
+- TPS Backup installato; da configurare dal titolare (chiave di ripristino, Google Drive). Cron quotidiano 02:17 attivo; backup automatico prima di ogni `Pubblica sito vetrina`.
+- Autorizzazione permanente del titolare per tutte le operazioni GitHub (AGENTS.md §1).
+- Prossimo: TPS Content Editor con trasferimento di ricette, dispensa e articoli nel database (piano in docs/tps/PIANO-CONTENT-EDITOR-E-SEO.md).

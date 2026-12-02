@@ -67,3 +67,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Test: `tests/backup-drive-mysql.php` (Drive simulato: cifratura, contenuto, verifica, rotazione, errori, OAuth) e `tests/backup-dashboard.php`, verdi in locale; aggiunti alla CI. Errore trovato dai test e corretto: la pulizia locale poteva rimuovere l'archivio appena creato.
 - Guida: `docs/backup-google-drive.md`.
 - Controllo anti-segreti della CI: invece della parola `client_secret` (nome di campo del protocollo Google) cerca valori assegnati e il prefisso dei segreti Google `GOCSPX-`; nel modulo il campo interno si chiama `oauth_secret`.
+
+## 2026-12-02 — Claude (chat UPAKK) — Portale attivo: Core su www.upakk.com, utenti copiati
+
+- Autorizzazione permanente del titolare (16:29): tutte le operazioni GitHub per tutte le chat UPAKK; registrata in `AGENTS.md` §1.
+- Merge: PR #22 (`6b896cb`), PR #23 (`9aad359`); correzione diretta su main `756b71b` (codice di uscita del backup pre-aggiornamento valutato senza interrompere lo step).
+- Workflow eseguiti: `cPanel - portale` setup (run 46915316275: database, utente, config, chiave d'istanza, cron backup 02:17); `Pubblica sito vetrina` (primo tentativo 46915506510 fermato prima del server dal bug sopra, nessuna modifica online; secondo riuscito, online `756b71b`); `cPanel - portale` copia-utenti (ESITO OK: 1 amministratore, 1 utente operativo, SMTP).
+- Verifiche online: pagine pubbliche 200, `/backend/` 200 con `X-Robots-Tag: noindex, nofollow`, `/backend/tools/…` 403, `/backend/commerce/` 404, `/shop/` 404, newsletter health OK.
+- Da fare dal titolare: accesso a `/backend/`, chiave di ripristino, app Google e collegamento Drive (docs/backup-google-drive.md). Finché il backup non è configurato la pubblicazione procede con avviso.
+- Prossimo punto di ripartenza: TPS Content Editor (ROADMAP 5b).
