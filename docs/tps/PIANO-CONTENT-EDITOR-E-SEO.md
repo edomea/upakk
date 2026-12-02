@@ -96,7 +96,7 @@ Controllo del sito e dashboard dei risultati nel Core, sezione SEO:
   - ritorno automatico alla versione precedente se una pagina modificata perde clic o posizioni in modo netto rispetto alle 4 settimane prima;
   - niente produzione di pagine in serie: i contenuti nuovi seguono gli stessi criteri editoriali delle pubblicazioni programmate (ricetta con ingredienti a lunga conservazione, fonti verificate per tradizioni e luoghi);
   - rapporto settimanale al titolare su cosa è cambiato e con quale risultato.
-  Richiede una chiave API AI con tetto di spesa deciso dal titolare.
+  **Nessuna chiave API AI** (decisione del 02/12/2026, 15:51): l'intelligenza dell'autopilot è una sessione Claude programmata (attività pianificata, come le pubblicazioni editoriali), che usa l'abbonamento del titolare. La sessione legge i dati (OpenSEO e Search Console tramite connettore, rapporti esportati dal plugin), decide e applica le modifiche: oggi con commit nel repository, dopo il Content Editor tramite la sua API (token conservato come segreto GitHub, chiamata da un workflow). Il plugin SEO Manager resta il pannello di controllo e di misura, senza AI al suo interno.
 
 ## Autorizzazioni necessarie
 
@@ -108,7 +108,7 @@ Controllo del sito e dashboard dei risultati nel Core, sezione SEO:
 | Accesso in lettura a `Trasys-it/fotovoltaico-pro` (Core e prototipo editor) | 1–2 | zero |
 | Token GitHub con permesso Actions solo su `edomea/upakk`, conservato nella cartella privata del Core | 2 | zero |
 | Account di servizio Google per l'API Search Console | 4 | zero |
-| Token OpenSEO e tetto crediti; chiave API AI e tetto di spesa | 4 | **a pagamento oltre i 325 crediti residui e per l'AI** |
+| Token OpenSEO e tetto crediti | 4 | **a pagamento oltre i 325 crediti residui** |
 | Installazioni in produzione e cambio sorgente dei contenuti | 1, 3 | zero; ciascuna con via esplicito |
 
 Budget extra: zero. Tutto passa da PR e test automatici; per il portale niente staging (decisione del titolare), con backup verificato prima di ogni installazione.

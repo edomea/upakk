@@ -45,4 +45,4 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 
 - Il titolare autorizza l'autopilot SEO ad agire senza la sua approvazione. Annotate le salvaguardie tecniche (revisioni annullabili, limiti di frequenza, ritorno automatico in caso di calo, nessuna produzione in serie, rapporto settimanale).
 - Confermato nel piano: il tema grafico resta in Astro nel repository; il database del Content Editor contiene solo contenuti strutturati.
-- La chiave API AI e il suo tetto di spesa restano da autorizzare separatamente (budget extra zero).
+- Aggiornamento 15:51: niente chiave API AI; l'autopilot gira come attività programmata di Claude.
