@@ -76,3 +76,8 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Verifiche online: pagine pubbliche 200, `/backend/` 200 con `X-Robots-Tag: noindex, nofollow`, `/backend/tools/…` 403, `/backend/commerce/` 404, `/shop/` 404, newsletter health OK.
 - Da fare dal titolare: accesso a `/backend/`, chiave di ripristino, app Google e collegamento Drive (docs/backup-google-drive.md). Finché il backup non è configurato la pubblicazione procede con avviso.
 - Prossimo punto di ripartenza: TPS Content Editor (ROADMAP 5b).
+
+## 2026-12-02 — Claude (chat UPAKK) — Backup nel Core; progetto del Plugin Runtime
+
+- Decisione del titolare (17:12): il backup è un elemento del Core. Chiave di ripristino, impostazioni e formato invariati.
+- Nuovo `docs/tps/PLUGIN-RUNTIME.md`: ciclo di vita, contratto, API `TwcPluginApi`, distribuzione firmata, piano di implementazione e test. Solo documentazione.
