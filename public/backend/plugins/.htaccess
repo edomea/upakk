@@ -1,0 +1,3 @@
+# Cartella dei plugin TPS: codice incluso dal Core, mai raggiungibile dal web.
+# Per escludere un plugin che blocca il pannello: cancella o rinomina la sua cartella (FTP o File Manager di cPanel).
+Require all denied

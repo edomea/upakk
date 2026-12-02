@@ -182,7 +182,7 @@ try{
     $q=$pdo->prepare('UPDATE twc_admin SET last_step=? WHERE id=1 AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');
     $q->execute([$step,$step,$admin['password_hash'],$admin['totp_cipher']]);
     if($q->rowCount()===1){
-     try{$sec=tpsSecurity();if(!$sec)throw new RuntimeException('modulo non disponibile');$notice=tpsSecurityAdminHandle($sec,$act,$_POST,(string)($_SERVER['REMOTE_ADDR']??''));$success=!str_contains($notice,'non ')&&!str_contains($notice,'Completa');}
+     try{$sec=tpsSecurity();if(!$sec||!function_exists('tpsSecurityAdminHandle'))throw new RuntimeException('modulo non disponibile');$notice=tpsSecurityAdminHandle($sec,$act,$_POST,(string)($_SERVER['REMOTE_ADDR']??''));$success=!str_contains($notice,'non ')&&!str_contains($notice,'Completa');}
      catch(Throwable $ex){error_log('TPS Security action failure '.get_class($ex));$notice='Operazione non riuscita: '.mb_substr($ex->getMessage(),0,200);}
     }
    }
@@ -242,14 +242,23 @@ try{
       if($act==='plugin_prepare'){twcPluginPrepareStorage($root);$notice='Cartella privata plugin predisposta.';}
       elseif($act==='plugin_remove'){
        if(($_POST['confirm']??null)!=='yes')throw new RuntimeException('confirmation');
-       twcPluginRemoveDisabled($root,$_POST['plugin_id']??'');$notice='Plugin non attivo rimosso.';
+       $rid=twcPluginId($_POST['plugin_id']??null);$rpath=__DIR__.'/plugins/'.$rid;
+       if(is_file($rpath.'/.twc-state.json')&&!is_file($rpath.'/.twc-files.json')&&!empty($twcRuntime)&&($twcRuntime->plugins[$rid]['status']??'')!=='active'){twcPluginDeleteTree($rpath);}
+       else twcPluginRemoveDisabled($root,$rid);
+       $notice='Plugin non attivo rimosso.';
       }else{
        $pubFile=$dir.'/plugins-signing-public.key';
        if(!is_file($pubFile)||is_link($pubFile)||!is_readable($pubFile))throw new RuntimeException('trusted signing key absent');
        $upload=$_FILES['plugin_zip']??null;
        if(!is_array($upload)||($upload['error']??null)!==UPLOAD_ERR_OK||!is_uploaded_file($upload['tmp_name'])||($upload['size']??0)>TWC_PLUGIN_MAX_ZIP)throw new RuntimeException('upload');
        $public=trim(file_get_contents($pubFile));
-       twcPluginInstallZip($root,$upload['tmp_name'],(string)($_POST['plugin_signature']??''),$public);$notice='Pacchetto verificato e installato in stato inattivo.';
+       $meta=twcPluginInstallZip($root,$upload['tmp_name'],(string)($_POST['plugin_signature']??''),$public);
+       // Tutti i plugin stanno nella cartella del sito backend/plugins/<id>/ (rimovibili via FTP o File Manager di cPanel).
+       $pid=$meta['manifest']['id'];$target=__DIR__.'/plugins/'.$pid;
+       if(!is_dir(__DIR__.'/plugins')&&!mkdir(__DIR__.'/plugins',0755))throw new RuntimeException('plugins dir');
+       if(file_exists($target)){twcPluginDeleteTree($root.'/disabled/'.$pid);throw new RuntimeException('esiste già un plugin con questo id');}
+       if(!rename($root.'/disabled/'.$pid,$target))throw new RuntimeException('plugin move');
+       $notice='Pacchetto verificato e installato in stato inattivo in backend/plugins/'.$pid.'.';
       }
       $success=true;
      }catch(Throwable $ex){error_log('TWC plugin management failure '.get_class($ex));$notice='Operazione plugin non riuscita. Controlla le condizioni di sicurezza e il pacchetto.';}
