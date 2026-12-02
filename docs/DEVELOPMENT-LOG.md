@@ -25,3 +25,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Decisione del titolare: il TPS Core originale e i plugin saranno custoditi nel repository `edomea/upakk`. In contrasto con il testo v1.1 (§5 repository dedicato `tps-core`, §14 sorgente "indipendente da uPakk"): prevale la decisione del titolare, segnalata per una v1.2.
 - File: `AGENTS.md`, `docs/ROADMAP.md` (struttura proposta `tps/core`, `tps/plugins/<id>`, `tps/registry.json` e punti da gestire), `docs/HANDOVER.md`.
 - Nessun file di codice spostato. Prossimo passo: approvazione della struttura, poi inventario del Core (ROADMAP #1).
+
+## 2026-12-02 — Claude (chat UPAKK) — Piano SEO, TPS Content Editor e SEO Dashboard
+
+- Base: branch `tps-v1.1-developer-master` @ `1463530` (PR #20, non unita), nuovo branch `docs/piano-content-editor-seo`. Solo documentazione.
+- Richiesta del titolare: ottimizzazione SEO, dashboard SEO, plugin TPS Content Editor con i post nel suo database, trasferimento nel database di ricette, dispensa e articoli Calabria.
+- File: `docs/tps/PIANO-CONTENT-EDITOR-E-SEO.md` (nuovo), `docs/ROADMAP.md` (righe 5a, 5b, 5c).
+- Verificato: nessun editor di contenuti nel Core attuale; Core su MySQL; Search Console non collegato; 22 traduzioni EN/PL mancanti.
+- Nessun codice, workflow, permesso o deploy modificato. Prossimo passo: fase 0 (traduzioni e Search Console).
