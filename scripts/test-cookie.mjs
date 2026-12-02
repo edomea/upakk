@@ -5,15 +5,15 @@ try{
  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
  const page=await browser.newPage({viewport});
  await page.goto('http://127.0.0.1:4321/',{waitUntil:'load'});
- const banner=page.locator('#cookie-banner');
+ const banner=page.locator('#upk-info');
  await banner.waitFor({state:'visible'});
- await page.locator('#cookie-ack').click();
+ await page.locator('#upk-info-ok').click();
  await banner.waitFor({state:'hidden'});
  await page.reload();
  await banner.waitFor({state:'hidden'});
  await page.locator('[data-cookie-reopen]').click();
  await banner.waitFor({state:'visible'});
- await page.locator('#cookie-close').click();
+ await page.locator('#upk-info-close').click();
  await banner.waitFor({state:'hidden'});
  await page.locator('[data-cookie-reopen]').click();
  await banner.waitFor({state:'visible'});

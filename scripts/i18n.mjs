@@ -27,7 +27,7 @@ const GLOSSARY = {
 const CATALOG_FIELDS = ['name', 'short', 'items_label', 'serves', 'contents'];
 const MD_FIELDS = { blog: ['title', 'description', 'social'], campagne: ['title', 'summary', 'payoff', 'cover_alt'],
   ricette: ['title', 'description', 'zona', 'stagione', 'ingredienti', 'da_casa', 'passi'],
-  dispensa: ['title', 'nome', 'description', 'zona', 'conservazione'] };
+  dispensa: ['title', 'nome', 'description', 'zona', 'conservazione'], calabria: ['title', 'description'] };
 // Frontmatter con liste e oggetti (ricette): letto con js-yaml.
 const parseFm = async (raw) => (await import('js-yaml')).load(raw.match(/^---\n([\s\S]*?)\n---/)[1]);
 const sha = (s) => createHash('sha256').update(s).digest('hex');
@@ -94,7 +94,7 @@ function splitMd(raw) {
 
 async function contentStatus() {
   const items = [];
-  for (const kind of ['blog', 'campagne', 'ricette', 'dispensa']) {
+  for (const kind of ['blog', 'campagne', 'ricette', 'dispensa', 'calabria']) {
     const dir = join(ROOT, 'src/content', kind);
     if (!existsSync(dir)) continue;
     for (const f of (await readdir(dir)).filter((f) => f.endsWith('.md'))) {

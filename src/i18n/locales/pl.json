@@ -19,6 +19,7 @@
       "chrome.nav.recipes": "a238acc48de6",
       "chrome.nav.pantry": "f8466228c6f0",
       "chrome.nav.project": "a221e1b1286c",
+      "chrome.nav.calabria": "d47930a8eabc",
       "chrome.whatsappOrder": "0e89c515754c",
       "chrome.language": "7706fab82789",
       "chrome.footerAbout": "9dba6750b09f",
@@ -33,6 +34,9 @@
       "chrome.footer.project": "ab2191a51eff",
       "chrome.footer.credits": "94461737c425",
       "chrome.footer.soon": "e59856369000",
+      "chrome.footer.developedBy": "ad75639cda6e",
+      "chrome.footer.calabria": "8fe756aecd42",
+      "chrome.footer.newsletter": "35d496853301",
       "chrome.cookie.title": "37b2b29418ef",
       "chrome.cookie.close": "3395adc0d378",
       "chrome.cookie.text": "5155405d302e",
@@ -478,6 +482,7 @@
       "recipes.types.zuppa": "6e1f6fc2f46f",
       "recipes.types.piatto unico": "20dc19863635",
       "recipes.types.senza cottura": "ff837be68df8",
+      "recipes.types.pane e forno": "73eef256bc5c",
       "recipes.types.dolce": "de60ed253144",
       "recipes.all": "aac7f5628045",
       "recipes.serves": "1bcc6425abfb",
@@ -556,20 +561,69 @@
       "credits.source": "cb961e9fd35e",
       "credits.empty": "21b852cad171",
       "privacyVetrina.title": "489df6798e15",
-      "privacyVetrina.description": "4c4e61039efa",
+      "privacyVetrina.description": "737cfd676f95",
       "privacyVetrina.h1": "14370746c52a",
       "privacyVetrina.sections.0.h": "e82b7bc709da",
       "privacyVetrina.sections.0.p": "fe58b2b4c7ec",
       "privacyVetrina.sections.1.h": "3c86d8918947",
-      "privacyVetrina.sections.1.p": "83b082a96d68",
+      "privacyVetrina.sections.1.p": "720cd2e09d82",
       "privacyVetrina.sections.2.h": "548d0a204395",
       "privacyVetrina.sections.2.p": "2915515f5525",
       "privacyVetrina.sections.3.h": "08aea7f5ed63",
       "privacyVetrina.sections.3.p": "530efab2d4fe",
-      "privacyVetrina.sections.4.h": "1e78060fba54",
-      "privacyVetrina.sections.4.p": "fb0666d80956",
-      "privacyVetrina.sections.5.h": "9676ca14f574",
-      "privacyVetrina.sections.5.p": "acc615436164",
+      "privacyVetrina.sections.4.h": "35d496853301",
+      "privacyVetrina.sections.4.p": "53aa929d6d26",
+      "privacyVetrina.sections.5.h": "1e78060fba54",
+      "privacyVetrina.sections.5.p": "fb0666d80956",
+      "privacyVetrina.sections.6.h": "9676ca14f574",
+      "privacyVetrina.sections.6.p": "acc615436164",
+      "portal.title": "20d489fea6c0",
+      "portal.description": "2d620d6abc08",
+      "portal.eyebrow": "825e0f458666",
+      "portal.h1": "e7e76df1edeb",
+      "portal.lead": "b6071d4bc8e8",
+      "portal.sections.tradizioni.title": "424b2f2df510",
+      "portal.sections.tradizioni.text": "ec9b3c32a946",
+      "portal.sections.tradizioni.audience": "00f905209391",
+      "portal.sections.storia.title": "bacf6b73f91d",
+      "portal.sections.storia.text": "9f1b6f000af5",
+      "portal.sections.storia.audience": "826ff4cedf6d",
+      "portal.sections.nel-mondo.title": "7006f64d2eb6",
+      "portal.sections.nel-mondo.text": "2f7491ba3936",
+      "portal.sections.nel-mondo.audience": "c5f9d8178dba",
+      "portal.sections.vivere.title": "a4b5e65d1ea3",
+      "portal.sections.vivere.text": "8e4a58ffdbd4",
+      "portal.sections.vivere.audience": "0360278c786e",
+      "portal.all": "1807d8142886",
+      "portal.read": "91ad928c1efc",
+      "portal.more": "8d00102882be",
+      "portal.updated": "dbd810fca192",
+      "portal.verified": "28300b716d0a",
+      "portal.empty": "718ae1f46743",
+      "portal.sectionAll": "7a8abf56d539",
+      "portal.homeEyebrow": "f65cb5566a42",
+      "portal.homeTitle": "8e293e759742",
+      "portal.homeText": "1e61955d14d4",
+      "portal.homeAll": "6f184f2c59d2",
+      "newsletter.title": "8af69000880a",
+      "newsletter.description": "3fa590fe6ae8",
+      "newsletter.h1": "435d61c1e909",
+      "newsletter.lead": "6387364c0171",
+      "newsletter.boxTitle": "675e0be7c8db",
+      "newsletter.boxText": "399dca5501cb",
+      "newsletter.email": "4e9a1ed0ae0a",
+      "newsletter.submit": "551f7a422091",
+      "newsletter.consent": "0d3ea45b69f9",
+      "newsletter.privacy": "8c25f86226b1",
+      "newsletter.sending": "3f647fd59b33",
+      "newsletter.states.inviata": "90379c91e434",
+      "newsletter.states.confermata": "24813c9910ed",
+      "newsletter.states.cancellata": "a1222a080f9c",
+      "newsletter.states.scaduto": "762c85a9e1bf",
+      "newsletter.states.errore": "6c4c00b03b3a",
+      "newsletter.states.email": "12cc928c6350",
+      "newsletter.states.consenso": "fe48bfe6d8bd",
+      "newsletter.states.troppe": "a7ea248a024b",
       "catalog.settimana-calabrese.name": "142de55217d9",
       "catalog.settimana-calabrese.short": "fd65a024ea9f",
       "catalog.settimana-calabrese.items_label": "3c59034ac224",
@@ -608,7 +662,8 @@
       "shop": "Sklep",
       "recipes": "Przepisy",
       "pantry": "Spiżarnia",
-      "project": "Projekt"
+      "project": "Projekt",
+      "calabria": "Kalabria"
     },
     "whatsappOrder": "Zamów przez WhatsApp",
     "language": "Język",
@@ -624,7 +679,10 @@
       "pantry": "Kalabryjska spiżarnia",
       "project": "Projekt uPakk",
       "credits": "Autorzy zdjęć",
-      "soon": "Wkrótce"
+      "soon": "Wkrótce",
+      "developedBy": "Strona wykonana przez",
+      "calabria": "Portal o Kalabrii",
+      "newsletter": "Newsletter"
     },
     "machineNote": "Przetłumaczono automatycznie z włoskiego, tłumaczenie w trakcie weryfikacji.",
     "cookie": {
@@ -1327,6 +1385,7 @@
       "zuppa": "Zupy",
       "piatto unico": "Dania jednogarnkowe",
       "senza cottura": "Bez gotowania",
+      "pane e forno": "Pieczywo i wypieki",
       "dolce": "Słodkości"
     },
     "all": "← Wszystkie przepisy",
@@ -1449,7 +1508,7 @@
   },
   "privacyVetrina": {
     "title": "Polityka prywatności i cookies | uPakk",
-    "description": "Jak strona informacyjna uPakk przetwarza dane z przeglądania: brak formularzy, brak plików cookie analitycznych i reklamowych.",
+    "description": "Jak portal uPakk przetwarza dane: newsletter z podwójną zgodą, brak plików cookie analitycznych i reklamowych.",
     "h1": "Polityka prywatności i cookies",
     "sections": [
       {
@@ -1461,7 +1520,7 @@
       {
         "h": "Czym jest ta strona",
         "p": [
-          "To strona informacyjna uPakk: przepisy, karty produktów i historie o kuchni kalabryjskiej. Na tej stronie niczego nie sprzedajemy, nie ma formularzy do wypełnienia ani kont do założenia."
+          "To portal informacyjny uPakk: przepisy, karty produktów, tradycje, historia i poradniki o Kalabrii. Na tej stronie niczego nie sprzedajemy i nie ma kont do założenia; jedynym formularzem jest dobrowolny zapis do newslettera."
         ]
       },
       {
@@ -1477,6 +1536,13 @@
         ]
       },
       {
+        "h": "Newsletter",
+        "p": [
+          "Jeśli zapiszesz się do newslettera, przetwarzamy Twój adres e-mail, wybrany język, datę oraz zaszyfrowany odcisk adresu IP, z którego wyraziłeś zgodę, aby wysyłać Ci nowości z portalu (nowe przepisy, artykuły, inicjatywy uPakk). Podstawa prawna: Twoja zgoda (art. 6 ust. 1 lit. a RODO), którą potwierdzasz, klikając link w wysłanym przez nas e-mailu (podwójna zgoda).",
+          "E-maile wysyłamy z własnego serwera, bez zewnętrznych usług wysyłkowych. Możesz wypisać się w każdej chwili za pomocą linku w każdym e-mailu: Twój adres zostaje natychmiast dezaktywowany. Przechowujemy dane, dopóki jesteś zapisany; niepotwierdzone zapisy są ignorowane i nic nie otrzymują."
+        ]
+      },
+      {
         "h": "Pliki cookie",
         "p": [
           "Strona używa wyłącznie niezbędnych narzędzi technicznych, w tym zapamiętania zamknięcia informacji o cookies. Czcionki i zdjęcia są przechowywane na naszym serwerze: przeglądanie nie łączy się ze stronami zewnętrznymi. Nie ma plików cookie analitycznych ani reklamowych; jeśli je wprowadzimy, najpierw poprosimy o Twoją zgodę."
@@ -1489,5 +1555,68 @@
         ]
       }
     ]
+  },
+  "portal": {
+    "title": "Kalabria: tradycje, historia, Kalabryjczycy na świecie i życie w Kalabrii | uPakk",
+    "description": "Portal o Kalabrii dla Kalabryjczyków, emigrantów i ich dzieci oraz dla tych, którzy postanowili tu zamieszkać: tradycje, historia, korzenie i praktyczne poradniki.",
+    "eyebrow": "Portal",
+    "h1": "Kalabria, nie tylko w kuchni",
+    "lead": "Tradycje, historia, korzenie i codzienne życie: dla Kalabryjczyków, dla tych, którzy wyjechali, i ich dzieci, dla tych, którzy wybrali Kalabrię na dom lub o tym myślą.",
+    "sections": {
+      "tradizioni": {
+        "title": "Tradycje",
+        "text": "Święta, obrzędy, muzyka, rzemiosło i języki: Kalabria przekazywana z pokolenia na pokolenie.",
+        "audience": "Dla tych, którzy chcą ją naprawdę poznać"
+      },
+      "storia": {
+        "title": "Historia",
+        "text": "Od Wielkiej Grecji do dziś: miejsca i wydarzenia, które ukształtowały region.",
+        "audience": "Dla ciekawych i pasjonatów"
+      },
+      "nel-mondo": {
+        "title": "Kalabryjczycy na świecie",
+        "text": "Emigracja, społeczności za granicą i jak odnaleźć swoje korzenie.",
+        "audience": "Dla tych, którzy wyjechali, i ich dzieci"
+      },
+      "vivere": {
+        "title": "Życie w Kalabrii",
+        "text": "Praktyczne poradniki dla przyjezdnych: dokumenty, mieszkanie, opieka zdrowotna, podatki.",
+        "audience": "Dla tych, którzy wybrali Kalabrię lub o tym myślą"
+      }
+    },
+    "all": "← Cały portal",
+    "read": "Czytaj",
+    "more": "Inne artykuły",
+    "updated": "Zaktualizowano {date}",
+    "verified": "Informacje sprawdzone {date}: przepisy i procedury się zmieniają, zawsze sprawdzaj podane oficjalne źródła.",
+    "empty": "Nowe artykuły wkrótce.",
+    "sectionAll": "Wszystkie artykuły",
+    "homeEyebrow": "Nie tylko kuchnia",
+    "homeTitle": "Portal poświęcony Kalabrii",
+    "homeText": "Dla Kalabryjczyków, dla tych, którzy wyjechali, i ich dzieci, dla tych, którzy postanowili tu zamieszkać lub o tym myślą.",
+    "homeAll": "Poznaj portal"
+  },
+  "newsletter": {
+    "title": "Newsletter uPakk: przepisy i historie z Kalabrii | uPakk",
+    "description": "Zapisz się do newslettera uPakk: nowe przepisy, tradycje i historie z Kalabrii. Możesz się wypisać w każdej chwili.",
+    "h1": "Newsletter uPakk",
+    "lead": "E-mail, gdy publikujemy coś nowego: przepisy, tradycje, historie z Kalabrii. Bez reklam firm trzecich, wypisanie jednym kliknięciem.",
+    "boxTitle": "Otrzymuj nowości z Kalabrii",
+    "boxText": "Nowe przepisy, tradycje i historie, najwyżej kilka razy w miesiącu.",
+    "email": "Twój e-mail",
+    "submit": "Zapisz się",
+    "consent": "Wyrażam zgodę na otrzymywanie newslettera uPakk – Aloisio sas. Przeczytałem politykę prywatności.",
+    "privacy": "politykę prywatności",
+    "sending": "Wysyłanie…",
+    "states": {
+      "inviata": "Prawie gotowe: wysłaliśmy e-mail z prośbą o potwierdzenie zapisu. Sprawdź skrzynkę (także spam) i otwórz link.",
+      "confermata": "Zapis potwierdzony. Dziękujemy! Będziesz otrzymywać nowości uPakk.",
+      "cancellata": "Wypisałeś się z newslettera. Nie otrzymasz już więcej e-maili.",
+      "scaduto": "Link jest już nieważny. Zapisz się ponownie poniżej.",
+      "errore": "Coś poszło nie tak. Spróbuj ponownie za kilka minut.",
+      "email": "Sprawdź adres e-mail.",
+      "consenso": "Do zapisu potrzebna jest zgoda.",
+      "troppe": "Zbyt wiele prób: spróbuj później."
+    }
   }
 }

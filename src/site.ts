@@ -9,8 +9,12 @@ export const mode: 'vetrina' | 'completo' = import.meta.env.PUBLIC_SITE_MODE ===
 export const vetrina = mode === 'vetrina';
 export const site = {
   name: 'uPakk',
-  owner: 'Trasys S.r.l.',
-  ownerAddress: 'Via San Sisto 34, 24126 Bergamo (BG), Italia',
+  // Titolare del sito e del trattamento (decisione del 02/12/2026). Trasys S.r.l. compare solo come sviluppatore.
+  owner: 'uPakk – Aloisio sas',
+  ownerAddress: 'Via Togliatti 19, 88811 Cirò Marina (KR), Italia',
+  // Partita IVA del titolare: obbligatoria sul sito di un'impresa. Da variabile di build finché non viene confermata.
+  vat: import.meta.env.PUBLIC_OWNER_VAT || '',
+  developer: { name: 'Trasys S.r.l.', url: 'https://trasys.it' },
   origin: 'Cirò Marina (KR), Calabria',
   email: 'info@upakk.com',
   // Numero WhatsApp Business in formato internazionale senza "+", da variabile di build.

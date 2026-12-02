@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { articles, SECTIONS } from '../lib/kitchen';
+import { type Lang, dict, href, alternates } from '../i18n/config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict(lang).portal;
+const sec: Record<string, { title: string; text: string; audience: string }> = t.sections;
+const all = await articles();
+const groups = SECTIONS.map((k) => ({ k, items: all.filter((a) => a.data.sezione === k) }));
+const photos: Record<string, string> = { tradizioni: 'ciro-castello', storia: 'punta-alice', 'nel-mondo': 'ciro-marina', vivere: 'tropea-borgo' };
+const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.h1, description: t.description, inLanguage: lang };
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('calabria')} jsonLd={ld}>
+  <section class="section wrap">
+    <p class="up-eyebrow">{t.eyebrow}</p>
+    <h1>{t.h1}</h1>
+    <p class="lead intro">{t.lead}</p>
+    <ul class="secs">
+      {SECTIONS.map((k) => (
+        <li><a href={`#${k}`}><Photo id={photos[k]} ratio="16 / 9" credit={false} /><span class="b"><span class="a">{sec[k].audience}</span><span class="t">{sec[k].title}</span><span class="d">{sec[k].text}</span></span></a></li>
+      ))}
+    </ul>
+    {groups.map((g) => (
+      <section class="group" id={g.k} aria-labelledby={`h-${g.k}`}>
+        <h2 id={`h-${g.k}`}>{sec[g.k].title}</h2>
+        <p class="gtext">{sec[g.k].text}</p>
+        {g.items.length ? <ul class="grid">{g.items.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul> : <p>{t.empty}</p>}
+      </section>
+    ))}
+    <aside class="nlbox up-panel"><NewsletterForm lang={lang} source="portale" /></aside>
+  </section>
+</Base>
+<style>
+  .intro { max-width: 66ch; }
+  .secs { list-style: none; padding: 0; margin: var(--space-8) 0 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .secs a { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; color: var(--ink); text-decoration: none; }
+  .secs a:hover { box-shadow: var(--shadow-pop); }
+  .secs a :global(.up-photo) { border-radius: 0; }
+  .b { display: grid; gap: var(--space-1); padding: var(--space-4); }
+  .a { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--peperoncino-ink); }
+  .t { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; }
+  .d { font-size: 14px; color: var(--ink-muted); }
+  .group { margin-top: var(--space-16); scroll-margin-top: 90px; }
+  .group h2 { font-size: var(--h3); margin-bottom: var(--space-2); }
+  .gtext { color: var(--ink-muted); margin-bottom: var(--space-6); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .nlbox { margin-top: var(--space-16); }
+</style>

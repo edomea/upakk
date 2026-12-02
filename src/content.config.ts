@@ -65,7 +65,7 @@ const campagne = defineCollection({
 const translations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
   schema: z.object({
-    kind: z.enum(['blog', 'campagne', 'ricette', 'dispensa']),
+    kind: z.enum(['blog', 'campagne', 'ricette', 'dispensa', 'calabria']),
     lang: z.enum(['en', 'es', 'fr', 'pl']),
     source: z.string(),
     source_hash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -100,7 +100,7 @@ const ricette = defineCollection({
     published: z.coerce.date(),
     draft: z.boolean().default(false),
     foto: z.string().optional(),
-    tipo: z.enum(['primo', 'zuppa', 'piatto unico', 'senza cottura', 'dolce']),
+    tipo: z.enum(['primo', 'zuppa', 'piatto unico', 'senza cottura', 'pane e forno', 'dolce']),
     zona: z.string(),
     stagione: z.string(),
     persone: z.number().int().min(1).max(12),
@@ -132,4 +132,24 @@ const dispensa = defineCollection({
   })
 });
 
-export const collections = { blog, campagne, translations, ricette, dispensa };
+/**
+ * Il portale sulla Calabria: tradizioni, storia, calabresi nel mondo, vivere in Calabria.
+ * Fatti verificabili; per norme e procedure (fisco, cittadinanza) solo il quadro generale con rimando alle fonti ufficiali.
+ */
+const calabria = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/calabria' }),
+  schema: z.object({
+    title: z.string().max(80),
+    description: z.string().max(160),
+    sezione: z.enum(['tradizioni', 'storia', 'nel-mondo', 'vivere']),
+    published: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    foto: z.string().optional(),
+    draft: z.boolean().default(false),
+    // Articoli con informazioni che cambiano nel tempo (norme, procedure): data di verifica mostrata in pagina.
+    verificato: z.coerce.date().optional(),
+    correlate: z.array(z.string()).default([])
+  })
+});
+
+export const collections = { blog, campagne, translations, ricette, dispensa, calabria };

@@ -27,7 +27,7 @@ const hasCampaigns = (await visibleCampaigns()).length > 0;
 // I racconti compaiono nel menu solo se ce n'è almeno uno pubblicato (in produzione le bozze non esistono).
 const hasStories = (await getCollection('blog', ({ data }) => env !== 'production' || !data.draft)).length > 0;
 // Fase di divulgazione (01/12/2026): menu su ricette, dispensa, progetto e racconti; pacchi, shop e ritiro restano nel footer.
-const nav = [[href(lang, 'recipes'), t.chrome.nav.recipes], [href(lang, 'pantry'), t.chrome.nav.pantry], [href(lang, 'project'), t.chrome.nav.project], ...(hasStories ? [[href(lang, 'blog'), t.chrome.nav.blog]] : []),
+const nav = [[href(lang, 'recipes'), t.chrome.nav.recipes], [href(lang, 'pantry'), t.chrome.nav.pantry], [href(lang, 'calabria'), t.chrome.nav.calabria], [href(lang, 'project'), t.chrome.nav.project], ...(hasStories ? [[href(lang, 'blog'), t.chrome.nav.blog]] : []),
   ...(hasCampaigns && !vetrina ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
 const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
 const alt = LANGS.filter((l) => alternates[l]);
@@ -106,7 +106,9 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
       <ul>
         <li><a href={href(lang, 'recipes')}>{t.chrome.footer.recipes}</a></li>
         <li><a href={href(lang, 'pantry')}>{t.chrome.footer.pantry}</a></li>
+        <li><a href={href(lang, 'calabria')}>{t.chrome.footer.calabria}</a></li>
         <li><a href={href(lang, 'project')}>{t.chrome.footer.project}</a></li>
+        <li><a href={href(lang, 'newsletter')}>{t.chrome.footer.newsletter}</a></li>
         {!vetrina && <>
         <li><a href={href(lang, 'shop')}>{t.chrome.footer.shop} <small>({t.chrome.footer.soon})</small></a></li>
         <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
@@ -116,11 +118,12 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
         </>}
         <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
         <li><a href={href(lang, 'credits')}>{t.chrome.footer.credits}</a></li>
-        <li><button type="button" data-cookie-reopen class="cookie-footer">{t.chrome.footer.cookieReopen}</button></li>
+        <li><button type="button" data-cookie-reopen class="upk-info-footer">{t.chrome.footer.cookieReopen}</button></li>
       </ul>
     </nav>
     <div>
-      <p>{site.owner}<br />{site.ownerAddress}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p>{site.owner}<br />{site.ownerAddress}{site.vat && <><br />P. IVA {site.vat}</>}<br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p class="up-dev">{t.chrome.footer.developedBy} <a href={site.developer.url} rel="noopener">{site.developer.name}</a></p>
       <ul class="up-social">
         {site.social.instagram && <li><a href={site.social.instagram} rel="me">Instagram</a></li>}
         {site.social.facebook && <li><a href={site.social.facebook} rel="me">Facebook</a></li>}
@@ -130,14 +133,14 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
   </div>
 </footer>
 )}
-<aside id="cookie-banner" hidden aria-labelledby="cookie-title">
-  <button type="button" id="cookie-close" aria-label={t.chrome.cookie.close}>×</button>
-  <h2 id="cookie-title">{t.chrome.cookie.title}</h2>
+<aside id="upk-info" hidden aria-labelledby="upk-info-title">
+  <button type="button" id="upk-info-close" aria-label={t.chrome.cookie.close}>×</button>
+  <h2 id="upk-info-title">{t.chrome.cookie.title}</h2>
   <p>{t.chrome.cookie.text}</p>
   <p><a href={href(lang, 'privacy')}>{t.chrome.cookie.link}</a></p>
-  <button type="button" id="cookie-ack" class="up-btn up-btn-primary">{t.chrome.cookie.ack}</button>
+  <button type="button" id="upk-info-ok" class="up-btn up-btn-primary">{t.chrome.cookie.ack}</button>
 </aside>
-<script is:inline src="/cookie-notice-v2.js" defer></script>
+<script is:inline src="/upk-avviso-v3.js" defer></script>
 <script>
   // Menu mobile: senza JavaScript la navigazione resta visibile (nessun contenuto nascosto).
   const btn = document.querySelector<HTMLButtonElement>('.up-menu-btn');
@@ -192,9 +195,10 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
   .up-footer { background: var(--kraft-soft); border-top: 1px solid var(--line); padding: var(--space-12) 0 var(--space-8); font-size: var(--text-sm); color: var(--ink); }
   .up-footer-grid { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
   .up-footer img { display: block; height: 56px; width: auto; margin-bottom: var(--space-3); }
-  .up-footer a, .up-footer .cookie-footer { color: var(--ink); }
+  .up-footer a, .up-footer .upk-info-footer { color: var(--ink); }
+  .up-dev { font-size: 13px; color: var(--ink-muted); }
   .up-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
-  .up-footer li a, .up-footer .cookie-footer { display: inline-flex; align-items: center; min-height: 44px; }
+  .up-footer li a, .up-footer .upk-info-footer { display: inline-flex; align-items: center; min-height: 44px; }
   main:focus { outline: none; }
 </style>
 </body>

@@ -19,6 +19,7 @@
       "chrome.nav.recipes": "a238acc48de6",
       "chrome.nav.pantry": "f8466228c6f0",
       "chrome.nav.project": "a221e1b1286c",
+      "chrome.nav.calabria": "d47930a8eabc",
       "chrome.whatsappOrder": "0e89c515754c",
       "chrome.language": "7706fab82789",
       "chrome.footerAbout": "9dba6750b09f",
@@ -33,6 +34,9 @@
       "chrome.footer.project": "ab2191a51eff",
       "chrome.footer.credits": "94461737c425",
       "chrome.footer.soon": "e59856369000",
+      "chrome.footer.developedBy": "ad75639cda6e",
+      "chrome.footer.calabria": "8fe756aecd42",
+      "chrome.footer.newsletter": "35d496853301",
       "chrome.cookie.title": "37b2b29418ef",
       "chrome.cookie.close": "3395adc0d378",
       "chrome.cookie.text": "5155405d302e",
@@ -478,6 +482,7 @@
       "recipes.types.zuppa": "6e1f6fc2f46f",
       "recipes.types.piatto unico": "20dc19863635",
       "recipes.types.senza cottura": "ff837be68df8",
+      "recipes.types.pane e forno": "73eef256bc5c",
       "recipes.types.dolce": "de60ed253144",
       "recipes.all": "aac7f5628045",
       "recipes.serves": "1bcc6425abfb",
@@ -556,20 +561,69 @@
       "credits.source": "cb961e9fd35e",
       "credits.empty": "21b852cad171",
       "privacyVetrina.title": "489df6798e15",
-      "privacyVetrina.description": "4c4e61039efa",
+      "privacyVetrina.description": "737cfd676f95",
       "privacyVetrina.h1": "14370746c52a",
       "privacyVetrina.sections.0.h": "e82b7bc709da",
       "privacyVetrina.sections.0.p": "fe58b2b4c7ec",
       "privacyVetrina.sections.1.h": "3c86d8918947",
-      "privacyVetrina.sections.1.p": "83b082a96d68",
+      "privacyVetrina.sections.1.p": "720cd2e09d82",
       "privacyVetrina.sections.2.h": "548d0a204395",
       "privacyVetrina.sections.2.p": "2915515f5525",
       "privacyVetrina.sections.3.h": "08aea7f5ed63",
       "privacyVetrina.sections.3.p": "530efab2d4fe",
-      "privacyVetrina.sections.4.h": "1e78060fba54",
-      "privacyVetrina.sections.4.p": "fb0666d80956",
-      "privacyVetrina.sections.5.h": "9676ca14f574",
-      "privacyVetrina.sections.5.p": "acc615436164",
+      "privacyVetrina.sections.4.h": "35d496853301",
+      "privacyVetrina.sections.4.p": "53aa929d6d26",
+      "privacyVetrina.sections.5.h": "1e78060fba54",
+      "privacyVetrina.sections.5.p": "fb0666d80956",
+      "privacyVetrina.sections.6.h": "9676ca14f574",
+      "privacyVetrina.sections.6.p": "acc615436164",
+      "portal.title": "20d489fea6c0",
+      "portal.description": "2d620d6abc08",
+      "portal.eyebrow": "825e0f458666",
+      "portal.h1": "e7e76df1edeb",
+      "portal.lead": "b6071d4bc8e8",
+      "portal.sections.tradizioni.title": "424b2f2df510",
+      "portal.sections.tradizioni.text": "ec9b3c32a946",
+      "portal.sections.tradizioni.audience": "00f905209391",
+      "portal.sections.storia.title": "bacf6b73f91d",
+      "portal.sections.storia.text": "9f1b6f000af5",
+      "portal.sections.storia.audience": "826ff4cedf6d",
+      "portal.sections.nel-mondo.title": "7006f64d2eb6",
+      "portal.sections.nel-mondo.text": "2f7491ba3936",
+      "portal.sections.nel-mondo.audience": "c5f9d8178dba",
+      "portal.sections.vivere.title": "a4b5e65d1ea3",
+      "portal.sections.vivere.text": "8e4a58ffdbd4",
+      "portal.sections.vivere.audience": "0360278c786e",
+      "portal.all": "1807d8142886",
+      "portal.read": "91ad928c1efc",
+      "portal.more": "8d00102882be",
+      "portal.updated": "dbd810fca192",
+      "portal.verified": "28300b716d0a",
+      "portal.empty": "718ae1f46743",
+      "portal.sectionAll": "7a8abf56d539",
+      "portal.homeEyebrow": "f65cb5566a42",
+      "portal.homeTitle": "8e293e759742",
+      "portal.homeText": "1e61955d14d4",
+      "portal.homeAll": "6f184f2c59d2",
+      "newsletter.title": "8af69000880a",
+      "newsletter.description": "3fa590fe6ae8",
+      "newsletter.h1": "435d61c1e909",
+      "newsletter.lead": "6387364c0171",
+      "newsletter.boxTitle": "675e0be7c8db",
+      "newsletter.boxText": "399dca5501cb",
+      "newsletter.email": "4e9a1ed0ae0a",
+      "newsletter.submit": "551f7a422091",
+      "newsletter.consent": "0d3ea45b69f9",
+      "newsletter.privacy": "8c25f86226b1",
+      "newsletter.sending": "3f647fd59b33",
+      "newsletter.states.inviata": "90379c91e434",
+      "newsletter.states.confermata": "24813c9910ed",
+      "newsletter.states.cancellata": "a1222a080f9c",
+      "newsletter.states.scaduto": "762c85a9e1bf",
+      "newsletter.states.errore": "6c4c00b03b3a",
+      "newsletter.states.email": "12cc928c6350",
+      "newsletter.states.consenso": "fe48bfe6d8bd",
+      "newsletter.states.troppe": "a7ea248a024b",
       "catalog.settimana-calabrese.name": "142de55217d9",
       "catalog.settimana-calabrese.short": "fd65a024ea9f",
       "catalog.settimana-calabrese.items_label": "3c59034ac224",
@@ -608,7 +662,8 @@
       "shop": "Shop",
       "recipes": "Recipes",
       "pantry": "The pantry",
-      "project": "The project"
+      "project": "The project",
+      "calabria": "Calabria"
     },
     "whatsappOrder": "Order on WhatsApp",
     "language": "Language",
@@ -624,7 +679,10 @@
       "pantry": "The Calabrian pantry",
       "project": "The uPakk project",
       "credits": "Photo credits",
-      "soon": "Coming soon"
+      "soon": "Coming soon",
+      "developedBy": "Website developed by",
+      "calabria": "The Calabria portal",
+      "newsletter": "Newsletter"
     },
     "machineNote": "Automatically translated from Italian, under review.",
     "cookie": {
@@ -1327,6 +1385,7 @@
       "zuppa": "Soups",
       "piatto unico": "One-dish meals",
       "senza cottura": "No cooking",
+      "pane e forno": "Bread and baking",
       "dolce": "Sweets"
     },
     "all": "← All recipes",
@@ -1449,7 +1508,7 @@
   },
   "privacyVetrina": {
     "title": "Privacy and cookie policy | uPakk",
-    "description": "How the uPakk website handles browsing data: no forms, no analytics or advertising cookies.",
+    "description": "How the uPakk portal handles data: double opt-in newsletter, no analytics or advertising cookies.",
     "h1": "Privacy and cookie policy",
     "sections": [
       {
@@ -1461,7 +1520,7 @@
       {
         "h": "What this site is",
         "p": [
-          "This is uPakk's information website: recipes, product guides and stories about Calabrian cooking. We don't sell anything on this site, there are no forms to fill in and no accounts to create."
+          "This is uPakk's information portal: recipes, product guides, traditions, history and guides about Calabria. We don't sell anything on this site and there are no accounts to create; the only form is the optional newsletter subscription."
         ]
       },
       {
@@ -1477,6 +1536,13 @@
         ]
       },
       {
+        "h": "Newsletter",
+        "p": [
+          "If you subscribe to the newsletter, we process your email address, your chosen language, the date and an encrypted fingerprint of the IP address from which you gave consent, in order to send you news from the portal (new recipes, articles, uPakk initiatives). Legal basis: your consent (Art. 6(1)(a) GDPR), which you confirm by clicking the link in the email we send you (double opt-in).",
+          "Emails are sent from our own server, without external mailing services. You can unsubscribe at any time using the link in every email: your address is deactivated immediately. We keep the data for as long as you remain subscribed; subscriptions that are never confirmed are ignored and receive nothing."
+        ]
+      },
+      {
         "h": "Cookies",
         "p": [
           "The site only uses strictly necessary technical tools, including remembering that you closed the cookie notice. Fonts and photos are hosted on our own server: browsing does not contact third-party sites. There are no analytics or advertising cookies; if we introduce them, we will ask for your consent first."
@@ -1489,5 +1555,68 @@
         ]
       }
     ]
+  },
+  "portal": {
+    "title": "Calabria: traditions, history, Calabrians abroad and living in Calabria | uPakk",
+    "description": "The portal about Calabria for Calabrians, emigrants and their children, and for those who chose to live there: traditions, history, roots and practical guides.",
+    "eyebrow": "The portal",
+    "h1": "Calabria, beyond the kitchen",
+    "lead": "Traditions, history, roots and everyday life: for Calabrians, for those who left and their children, for those who chose Calabria as home or are thinking about it.",
+    "sections": {
+      "tradizioni": {
+        "title": "Traditions",
+        "text": "Feasts, rituals, music, crafts and languages: the Calabria that is handed down.",
+        "audience": "For those who want to really know it"
+      },
+      "storia": {
+        "title": "History",
+        "text": "From Magna Graecia to today, the places and events that shaped the region.",
+        "audience": "For the curious and enthusiasts"
+      },
+      "nel-mondo": {
+        "title": "Calabrians around the world",
+        "text": "Emigration, communities abroad and how to trace your roots.",
+        "audience": "For those who left and their children"
+      },
+      "vivere": {
+        "title": "Living in Calabria",
+        "text": "Practical guides for newcomers: documents, housing, healthcare, taxes.",
+        "audience": "For those who chose Calabria or are thinking about it"
+      }
+    },
+    "all": "← The whole portal",
+    "read": "Read",
+    "more": "More articles",
+    "updated": "Updated on {date}",
+    "verified": "Information checked on {date}: rules and procedures change, always check the official sources listed.",
+    "empty": "New articles coming soon.",
+    "sectionAll": "All articles",
+    "homeEyebrow": "Not just food",
+    "homeTitle": "A portal dedicated to Calabria",
+    "homeText": "For Calabrians, for those who left and their children, for those who chose to live here or are thinking about it.",
+    "homeAll": "Discover the portal"
+  },
+  "newsletter": {
+    "title": "uPakk newsletter: recipes and stories from Calabria | uPakk",
+    "description": "Subscribe to the uPakk newsletter: new recipes, traditions and stories from Calabria. Unsubscribe at any time.",
+    "h1": "The uPakk newsletter",
+    "lead": "An email when we publish something new: recipes, traditions, stories from Calabria. No third-party advertising, one-click unsubscribe.",
+    "boxTitle": "Get the news from Calabria",
+    "boxText": "New recipes, traditions and stories, a couple of times a month at most.",
+    "email": "Your email",
+    "submit": "Subscribe",
+    "consent": "I agree to receive the uPakk – Aloisio sas newsletter. I have read the privacy policy.",
+    "privacy": "privacy policy",
+    "sending": "Sending…",
+    "states": {
+      "inviata": "Almost done: we have emailed you to confirm your subscription. Check your inbox (and spam) and open the link.",
+      "confermata": "Subscription confirmed. Thank you! You will receive uPakk news.",
+      "cancellata": "You have unsubscribed from the newsletter. You will not receive any more emails.",
+      "scaduto": "This link is no longer valid. Subscribe again below.",
+      "errore": "Something went wrong. Please try again in a few minutes.",
+      "email": "Please check the email address.",
+      "consenso": "Your consent is required to subscribe.",
+      "troppe": "Too many attempts: please try again later."
+    }
   }
 }
