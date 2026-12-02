@@ -4,8 +4,10 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Icon from '../components/Icon.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
 import { site, whatsappLink } from '../site';
-import { recipes, pantry, ingredientText } from '../lib/kitchen';
+import { recipes, pantry, ingredientText, articles, SECTIONS } from '../lib/kitchen';
 import { photo } from '../lib/photos';
 import { type Lang, dict, fmt, href, alternates, dateIn } from '../i18n/config';
 import { postsFor } from '../i18n/content';
@@ -18,6 +20,9 @@ const featured = featuredIds.map((id) => all.find((r) => r.id === id)).filter((r
 const items = await Promise.all((await pantry()).slice(0, 8).map(async (p) => ({ p, x: await ingredientText(p, lang) })));
 const posts = (await postsFor(lang)).filter((p) => !p.draft).slice(0, 3);
 const wa = whatsappLink(h.joinWaText);
+const p = dict(lang).portal;
+const psec: Record<string, { title: string; text: string; audience: string }> = p.sections;
+const latest = (await articles()).slice(0, 3);
 const social = Object.entries(site.social).filter(([, u]) => u);
 const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: new URL('/', Astro.site).href, inLanguage: lang, description: h.description };
 ---
@@ -86,6 +91,19 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
     </ul>
   </section>
 
+  <section class="section band portal" aria-labelledby="por-h">
+    <div class="wrap">
+      <div class="up-section-head">
+        <div><p class="up-eyebrow">{p.homeEyebrow}</p><h2 id="por-h">{p.homeTitle}</h2><p class="ptext">{p.homeText}</p></div>
+        <a href={href(lang, 'calabria')}>{p.homeAll} →</a>
+      </div>
+      <ul class="psecs">
+        {SECTIONS.map((k) => <li><a href={`${href(lang, 'calabria')}#${k}`}><span class="pa">{psec[k].audience}</span><span class="pt">{psec[k].title}</span><span class="pd">{psec[k].text}</span></a></li>)}
+      </ul>
+      {latest.length > 0 && <ul class="grid platest">{latest.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul>}
+    </div>
+  </section>
+
   <section class="territory" aria-labelledby="ter-h">
     <div class="wrap ter-grid">
       <Photo id="ciro-marina" ratio="21 / 9" />
@@ -135,6 +153,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         <p>{h.joinText}</p>
       </div>
       <div class="join-ctas">
+        <div class="join-nl"><NewsletterForm lang={lang} source="home" compact /></div>
         {wa && <a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />{h.joinWa}</a>}
         {social.map(([k, u]) => <a class="up-btn" href={u} rel="me noopener">{h.joinFollow}: {k[0].toUpperCase() + k.slice(1)}</a>)}
         <a class="up-btn" href={`${href(lang, 'project')}#partecipa`}>{h.joinMore}</a>
@@ -181,6 +200,15 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
   .soon > :global(svg) { width: 32px; height: 32px; flex: none; color: var(--peperoncino-ink); margin-top: 4px; }
   .soon p { margin: 0; color: var(--ink-muted); max-width: 70ch; }
   .soon .soon-title { font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; color: var(--ink); margin-bottom: var(--space-1); }
+  .portal .ptext { margin: var(--space-2) 0 0; color: var(--ink-muted); max-width: 60ch; }
+  .psecs { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .psecs a { display: grid; gap: var(--space-1); height: 100%; padding: var(--space-6); background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--mare, var(--peperoncino)); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; }
+  .psecs a:hover { box-shadow: var(--shadow-pop); }
+  .pa { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--peperoncino-ink); }
+  .pt { font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; }
+  .pd { font-size: 14px; color: var(--ink-muted); }
+  .platest { margin-top: var(--space-8); }
+  .join-nl { flex: 1 1 100%; background: var(--surface); color: var(--ink); border-radius: var(--radius-lg); padding: var(--space-4); }
   .territory { background: var(--mare-soft); padding-block: var(--space-16); }
   .ter-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--space-12); align-items: center; }
   .ter-links { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -193,7 +221,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
 
   .join { background: var(--peperoncino); color: var(--on-peperoncino); }
   .join h2, .join .up-eyebrow { color: var(--on-peperoncino); }
-  .join-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: var(--space-8); align-items: center; padding-block: var(--space-16); }
+  .join-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; padding-block: var(--space-16); }
   .join-ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; }
   .join .up-btn:not(.up-btn-primary) { background: transparent; color: var(--on-peperoncino); border-color: currentColor; }
   .join .up-btn-primary { background: var(--surface); color: var(--ink); border-color: var(--surface); }

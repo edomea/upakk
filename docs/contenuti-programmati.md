@@ -1,0 +1,42 @@
+# Contenuti programmati (autorizzazione del titolare, 02/12/2026)
+
+Ogni settimana, fino a nuove istruzioni:
+
+- **Mercoledì**: un articolo sulle **tradizioni calabresi** (`sezione: tradizioni`).
+- **Venerdì**: una **ricetta** secondo i criteri uPakk.
+- **Domenica**: un articolo su un **luogo da visitare in Calabria** (`sezione: luoghi`).
+
+## Criteri comuni
+
+- Italiano come sorgente, poi traduzioni **EN e PL** complete (`src/content/translations/<ricette|calabria>/<en|pl>/<id>.md`, con `source_hash` = sha256 del file italiano, `machine: true`, `reviewed: false`).
+- **Niente doppioni**: controllare prima `src/content/ricette/` e `src/content/calabria/`.
+- **Fatti verificabili**: date, nomi, luoghi e denominazioni (DOP/IGP) controllati su fonti affidabili. Nessuna invenzione di persone, citazioni, chef o produttori. Se un fatto non è certo, si toglie.
+- Tono: caldo, concreto, divulgativo; 450–800 parole; titolo ≤ 70 caratteri (articoli ≤ 80), descrizione ≤ 160.
+- Collegamenti interni ad almeno 2 pagine esistenti (ricette, schede della dispensa, articoli) con i percorsi della lingua giusta (`/ricette/…`, `/en/recipes/…`, `/pl/przepisy/…`; `/calabria/…`, `/en/calabria/…`, `/pl/kalabria/…`; dispensa `/dispensa/…`, `/en/pantry/…`, `/pl/spizarnia/…`).
+- Campo `correlate` con 2–3 contenuti esistenti.
+- **Foto**: solo da Wikimedia Commons con licenza CC0, pubblico dominio, CC BY o CC BY-SA (mai NC/ND), aggiunte in `src/data/foto.json` con nome file esatto verificato; altrimenti una foto già presente adatta. Nessuna foto di persone riconoscibili, opere d'arte o loghi.
+
+## Ricetta del venerdì
+
+- Solo ingredienti **a lunga conservazione** (secchi, sottovuoto, in latta, sott'olio/sotto sale, pasta, farine, spezie); in `da_casa` al massimo acqua, sale e facoltativi freschi.
+- Tradizione calabrese reale, zona indicata; `ingredienti` con `dispensa:` quando esiste la scheda.
+- Corpo: storia, segreto/consigli, varianti, conservazione. Avvertenze per allergie o favismo quando servono.
+
+## Articolo del mercoledì (tradizioni)
+
+Una festa, un rito, un mestiere, una musica, una lingua o un'usanza della Calabria: origine, come si svolge oggi, dove e quando vederla, legame con la cucina se c'è. Rispetto per i riti religiosi.
+
+## Articolo della domenica (luoghi)
+
+Un borgo, una costa, un parco, un sito archeologico o un museo: perché andarci, storia in breve, cosa vedere, quando andare, come arrivare, un piatto o un prodotto tipico del posto (con link alla ricetta o alla scheda se esiste). Orari e prezzi solo se verificati, sempre con l'invito a controllare le fonti ufficiali.
+
+## Procedura
+
+1. Branch `contenuti/AAAA-MM-GG-<slug>` da `main`.
+2. Scrivere IT + EN + PL; aggiungere foto se servono.
+3. `npm install`, `npm run build`, `node scripts/check-seo.mjs`; build vetrina: `PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_MODE=vetrina npm run build && PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_MODE=vetrina node scripts/check-seo.mjs`.
+4. PR con riepilogo e fonti consultate; attendere la CI verde.
+5. Merge su `main` (autorizzato per i soli contenuti) e workflow **Pubblica sito vetrina** con `conferma=PUBBLICA`.
+6. Controllare che la pagina risponda su www.upakk.com e aggiornare `docs/HANDOVER.md` (sezione Contenuti pubblicati).
+
+Se un passaggio fallisce o richiede un'autorizzazione non concessa, non forzare: lasciare la PR aperta e segnalarlo al titolare.

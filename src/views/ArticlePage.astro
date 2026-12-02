@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { render } from 'astro:content';
+import { site } from '../site';
+import { photo } from '../lib/photos';
+import { type Article, articles, articleText, langsOf } from '../lib/kitchen';
+import { type Lang, dict, fmt, href, dateIn } from '../i18n/config';
+interface Props { lang: Lang; article: Article }
+const { lang, article: a } = Astro.props;
+const t = dict(lang).portal;
+const sec: Record<string, { title: string }> = t.sections;
+const x = await articleText(a, lang);
+const { Content } = await render(x.entry);
+const langs = await langsOf('calabria', a.id);
+const canonical = href(x.lang, 'article', a.id);
+const alts = Object.fromEntries(langs.map((l) => [l, href(l, 'article', a.id)]));
+const all = await articles();
+const byId = new Map(all.map((o) => [o.id, o]));
+const related = [...a.data.correlate.map((id) => byId.get(id)).filter((o): o is Article => !!o),
+  ...all.filter((o) => o.id !== a.id && o.data.sezione === a.data.sezione), ...all.filter((o) => o.id !== a.id)]
+  .filter((o, i, arr) => o.id !== a.id && arr.indexOf(o) === i).slice(0, 3);
+const img = photo(a.data.foto);
+const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: x.description, inLanguage: x.lang,
+  image: img ? new URL(img.src, Astro.site).href : undefined, datePublished: a.data.published.toISOString().slice(0, 10),
+  dateModified: (a.data.updated ?? a.data.published).toISOString().slice(0, 10),
+  author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: new URL(canonical, Astro.site).href },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.name, item: new URL(href(lang, 'home'), Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href(lang, 'calabria'), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: x.title, item: new URL(canonical, Astro.site).href }] }];
+---
+<Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={ld} ogType="article" ogImage={img?.src}>
+  <article class="wrap art" lang={x.lang}>
+    <p class="back" lang={lang}><a href={href(lang, 'calabria')}>{t.all}</a> · <a href={`${href(lang, 'calabria')}#${a.data.sezione}`}>{sec[a.data.sezione].title}</a></p>
+    <header class="head">
+      <div>
+        <p class="up-eyebrow" lang={lang}>{sec[a.data.sezione].title}</p>
+        <h1>{x.title}</h1>
+        <p class="lead">{x.description}</p>
+        {x.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
+        {a.data.updated && <p class="meta" lang={lang}>{fmt(t.updated, { date: dateIn(lang, a.data.updated) })}</p>}
+      </div>
+      <Photo id={a.data.foto} ratio="4 / 3" eager />
+    </header>
+    {a.data.verificato && <p class="verified" lang={lang}>{fmt(t.verified, { date: dateIn(lang, a.data.verificato) })}</p>}
+    <div class="prose"><Content /></div>
+  </article>
+  <section class="section-tight band" aria-labelledby="nl-h">
+    <div class="wrap"><h2 id="nl-h" class="sr">{dict(lang).newsletter.boxTitle}</h2><NewsletterForm lang={lang} source={`articolo:${a.id}`} /></div>
+  </section>
+  <section class="section-tight wrap" aria-labelledby="rel-h">
+    <h2 id="rel-h">{t.more}</h2>
+    <ul class="grid">{related.map((o) => <li><ArticleCard article={o} lang={lang} /></li>)}</ul>
+  </section>
+</Base>
+<style>
+  .art { padding-top: var(--space-8); padding-bottom: var(--space-12); }
+  .back { font-size: var(--text-sm); margin: 0 0 var(--space-4); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--space-12); align-items: center; }
+  .meta { color: var(--ink-muted); font-size: var(--text-sm); }
+  .verified { margin: var(--space-8) 0 0; max-width: 70ch; background: var(--mare-soft); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: 14px; }
+  .prose { max-width: 70ch; margin-top: var(--space-8); }
+  .prose :global(h2) { font-size: var(--h3); margin-top: var(--space-8); }
+  .prose :global(li) { margin-bottom: var(--space-2); }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .prose :global(th), .prose :global(td) { text-align: left; border-bottom: 1px solid var(--line); padding: var(--space-2) var(--space-3); vertical-align: top; }
+  .section-tight { padding-block: var(--space-12); }
+  .band { background: var(--kraft-soft); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  h2#rel-h { margin-bottom: var(--space-6); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  @media (max-width: 899px) { .head { grid-template-columns: 1fr; gap: var(--space-8); } }
+</style>

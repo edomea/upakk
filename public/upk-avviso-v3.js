@@ -1,9 +1,11 @@
+// Avviso informativo (solo strumenti tecnici). Id e nome file neutri: le liste dei blocca-banner (es. EasyList Cookie,
+// filtri integrati in Brave/Opera/Edge) nascondono gli elementi chiamati cookie-banner subito dopo il caricamento.
 (()=>{ 'use strict';
 const key='upk_cookie_notice_v1';
-const banner=document.getElementById('cookie-banner');
+const banner=document.getElementById('upk-info');
 if(!banner)return;
-const closeButton=document.getElementById('cookie-close');
-const ack=document.getElementById('cookie-ack');
+const closeButton=document.getElementById('upk-info-close');
+const ack=document.getElementById('upk-info-ok');
 let previous=null;
 let saved=0;
 try{saved=Number(window.localStorage.getItem(key))||0;}catch{}

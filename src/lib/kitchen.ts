@@ -6,10 +6,11 @@ import { type Lang, DEFAULT_LANG, LANGS } from '../i18n/config';
 
 export type Recipe = CollectionEntry<'ricette'>;
 export type Ingredient = CollectionEntry<'dispensa'>;
+export type Article = CollectionEntry<'calabria'>;
 type Tr = CollectionEntry<'translations'>;
 
 let trCache: Map<string, Tr> | undefined;
-async function tr(kind: 'ricette' | 'dispensa', lang: Lang, id: string): Promise<Tr | undefined> {
+async function tr(kind: 'ricette' | 'dispensa' | 'calabria', lang: Lang, id: string): Promise<Tr | undefined> {
   if (lang === DEFAULT_LANG) return undefined;
   trCache ??= new Map((await getCollection('translations')).map((t) => [`${t.data.kind}/${t.data.lang}/${t.data.source}`, t]));
   return trCache.get(`${kind}/${lang}/${id}`);
@@ -49,7 +50,7 @@ export async function ingredientText(p: Ingredient, lang: Lang) {
 }
 
 /** Lingue in cui una ricetta o scheda esiste davvero (italiano + traduzioni). */
-export async function langsOf(kind: 'ricette' | 'dispensa', id: string): Promise<Lang[]> {
+export async function langsOf(kind: 'ricette' | 'dispensa' | 'calabria', id: string): Promise<Lang[]> {
   const out: Lang[] = [];
   for (const l of LANGS) if (l === DEFAULT_LANG || (await tr(kind, l, id))) out.push(l);
   return out;
@@ -72,3 +73,18 @@ export async function relatedTo(r: Recipe, n = 3): Promise<Recipe[]> {
 
 export const totalMinutes = (r: Recipe) => r.data.preparazione_min + r.data.cottura_min;
 export const isoDuration = (min: number) => `PT${Math.floor(min / 60) ? Math.floor(min / 60) + 'H' : ''}${min % 60 ? (min % 60) + 'M' : ''}`.replace(/^PT$/, 'PT0M');
+
+/** Articoli del portale sulla Calabria, dal più recente. */
+export async function articles(): Promise<Article[]> {
+  return (await getCollection('calabria', ({ data }) => env !== 'production' || !data.draft))
+    .sort((a, b) => b.data.published.getTime() - a.data.published.getTime() || a.data.title.localeCompare(b.data.title, 'it'));
+}
+
+/** Testi dell'articolo nella lingua richiesta (con ripiego sull'italiano). */
+export async function articleText(a: Article, lang: Lang) {
+  const t = await tr('calabria', lang, a.id);
+  return { lang: (t ? lang : DEFAULT_LANG) as Lang, translated: !!t, machine: !!t && !t.data.reviewed, entry: (t ?? a) as Article | Tr,
+    title: t?.data.title ?? a.data.title, description: t?.data.description ?? a.data.description };
+}
+
+export const SECTIONS = ['tradizioni', 'luoghi', 'storia', 'nel-mondo', 'vivere'] as const;

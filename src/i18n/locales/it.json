@@ -20,7 +20,8 @@
       "shop": "Shop",
       "recipes": "Ricette",
       "pantry": "La dispensa",
-      "project": "Il progetto"
+      "project": "Il progetto",
+      "calabria": "La Calabria"
     },
     "whatsappOrder": "Ordina su WhatsApp",
     "language": "Lingua",
@@ -36,7 +37,10 @@
       "pantry": "La dispensa calabrese",
       "project": "Il progetto uPakk",
       "credits": "Crediti foto",
-      "soon": "In arrivo"
+      "soon": "In arrivo",
+      "developedBy": "Sito sviluppato da",
+      "calabria": "Il portale sulla Calabria",
+      "newsletter": "Newsletter"
     },
     "machineNote": "",
     "cookie": {
@@ -694,6 +698,7 @@
       "zuppa": "Zuppe e minestre",
       "piatto unico": "Piatti unici",
       "senza cottura": "Senza cottura",
+      "pane e forno": "Pane e forno",
       "dolce": "Dolci"
     },
     "all": "← Tutte le ricette",
@@ -816,7 +821,7 @@
   },
   "privacyVetrina": {
     "title": "Informativa privacy e cookie | uPakk",
-    "description": "Come il sito di divulgazione uPakk tratta i dati di navigazione: nessun modulo, nessun cookie di analisi o pubblicitario.",
+    "description": "Come il portale uPakk tratta i dati: newsletter con doppio consenso, nessun cookie di analisi o pubblicitario.",
     "h1": "Informativa privacy e cookie",
     "sections": [
       {
@@ -828,7 +833,7 @@
       {
         "h": "Che sito è questo",
         "p": [
-          "Questo è il sito di divulgazione di uPakk: ricette, schede dei prodotti e racconti sulla cucina calabrese. Non vendiamo nulla da questo sito, non ci sono moduli da compilare né account da creare."
+          "Questo è il portale di divulgazione di uPakk: ricette, schede dei prodotti, tradizioni, storia e guide sulla Calabria. Non vendiamo nulla da questo sito e non ci sono account da creare; l'unico modulo è l'iscrizione facoltativa alla newsletter."
         ]
       },
       {
@@ -844,6 +849,13 @@
         ]
       },
       {
+        "h": "Newsletter",
+        "p": [
+          "Se ti iscrivi alla newsletter trattiamo il tuo indirizzo email, la lingua scelta, la data e un'impronta cifrata dell'indirizzo IP con cui hai dato il consenso, per inviarti le novità del portale (nuove ricette, articoli, iniziative di uPakk). Base giuridica: il tuo consenso (art. 6.1.a GDPR), che confermi cliccando il link nell'email che ti inviamo (doppio consenso).",
+          "Le email partono dal nostro server, senza servizi esterni di invio. Puoi cancellarti in ogni momento con il link presente in ogni email: il tuo indirizzo viene disattivato subito. Conserviamo i dati finché resti iscritto; le iscrizioni mai confermate vengono ignorate e non ricevono nulla."
+        ]
+      },
+      {
         "h": "Cookie",
         "p": [
           "Il sito usa solo strumenti tecnici necessari, compresa la memorizzazione della chiusura dell'avviso cookie. Caratteri e foto sono ospitati sul nostro server: la navigazione non contatta siti di terzi. Non ci sono cookie di analisi o pubblicitari; se li introdurremo, chiederemo prima il tuo consenso."
@@ -856,5 +868,73 @@
         ]
       }
     ]
+  },
+  "portal": {
+    "title": "La Calabria: tradizioni, storia, calabresi nel mondo e vivere in Calabria | uPakk",
+    "description": "Il portale sulla Calabria per i calabresi, gli emigrati e i loro figli, e per chi ha scelto di viverci: tradizioni, storia, radici e guide pratiche.",
+    "eyebrow": "Il portale",
+    "h1": "La Calabria, non solo in cucina",
+    "lead": "Tradizioni, storia, radici e vita di tutti i giorni: per i calabresi, per chi è partito e per i suoi figli, per chi ha scelto la Calabria come casa o ci sta pensando.",
+    "sections": {
+      "tradizioni": {
+        "title": "Tradizioni",
+        "text": "Feste, riti, musica, mestieri e lingue: la Calabria che si tramanda.",
+        "audience": "Per chi vuole conoscerla davvero"
+      },
+      "luoghi": {
+        "title": "Luoghi da visitare",
+        "text": "Borghi, coste, montagne e siti archeologici: dove andare e cosa vedere in Calabria.",
+        "audience": "Per chi viaggia e per chi torna"
+      },
+      "storia": {
+        "title": "Storia",
+        "text": "Dalla Magna Grecia a oggi, i luoghi e le vicende che hanno fatto la regione.",
+        "audience": "Per curiosi e appassionati"
+      },
+      "nel-mondo": {
+        "title": "Calabresi nel mondo",
+        "text": "L'emigrazione, le comunità all'estero e come ritrovare le proprie radici.",
+        "audience": "Per chi è partito e per i suoi figli"
+      },
+      "vivere": {
+        "title": "Vivere in Calabria",
+        "text": "Guide pratiche per chi si trasferisce: documenti, casa, sanità, fisco.",
+        "audience": "Per chi ha scelto la Calabria o ci sta pensando"
+      }
+    },
+    "all": "← Tutto il portale",
+    "read": "Leggi",
+    "more": "Altri articoli",
+    "updated": "Aggiornato il {date}",
+    "verified": "Informazioni verificate il {date}: norme e procedure cambiano, controlla sempre le fonti ufficiali indicate.",
+    "empty": "Nuovi articoli in arrivo.",
+    "sectionAll": "Tutti gli articoli",
+    "homeEyebrow": "Non solo cucina",
+    "homeTitle": "Un portale dedicato alla Calabria",
+    "homeText": "Ai calabresi, a chi è partito e ai suoi figli, a chi ha scelto di viverci o ci sta pensando.",
+    "homeAll": "Scopri il portale"
+  },
+  "newsletter": {
+    "title": "Newsletter di uPakk: ricette e storie dalla Calabria | uPakk",
+    "description": "Iscriviti alla newsletter di uPakk: nuove ricette, tradizioni e storie dalla Calabria. Puoi cancellarti quando vuoi.",
+    "h1": "La newsletter di uPakk",
+    "lead": "Una mail quando pubblichiamo qualcosa di nuovo: ricette, tradizioni, storie dalla Calabria. Niente pubblicità di terzi, cancellazione con un clic.",
+    "boxTitle": "Ricevi le novità dalla Calabria",
+    "boxText": "Nuove ricette, tradizioni e storie, al massimo un paio di volte al mese.",
+    "email": "La tua email",
+    "submit": "Iscriviti",
+    "consent": "Acconsento a ricevere la newsletter di uPakk – Aloisio sas. Ho letto l'informativa privacy.",
+    "privacy": "informativa privacy",
+    "sending": "Invio in corso…",
+    "states": {
+      "inviata": "Quasi fatto: ti abbiamo scritto per confermare l'iscrizione. Controlla la posta (anche nello spam) e apri il link.",
+      "confermata": "Iscrizione confermata. Grazie! Riceverai le novità di uPakk.",
+      "cancellata": "Ti sei cancellato dalla newsletter. Non riceverai altre email.",
+      "scaduto": "Il link non è più valido. Iscriviti di nuovo qui sotto.",
+      "errore": "Qualcosa non ha funzionato. Riprova tra qualche minuto.",
+      "email": "Controlla l'indirizzo email.",
+      "consenso": "Per iscriverti serve il consenso.",
+      "troppe": "Troppi tentativi: riprova più tardi."
+    }
   }
 }

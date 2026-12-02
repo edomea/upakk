@@ -5,11 +5,11 @@ const prod = process.env.PUBLIC_DEPLOY_ENV === 'production';
 // Sito vetrina (divulgazione su www.upakk.com): controlli dedicati, poi fine.
 if (process.env.PUBLIC_SITE_MODE === 'vetrina') {
   const pages = ['index.html', 'ricette/index.html', 'ricette/lagane-e-ceci/index.html', 'dispensa/index.html', 'dispensa/peperoncino/index.html',
-    'il-progetto/index.html', 'privacy/index.html', 'en/index.html', 'pl/index.html', 'en/recipes/index.html', 'pl/przepisy/index.html'];
+    'il-progetto/index.html', 'calabria/index.html', 'newsletter/index.html', 'privacy/index.html', 'en/index.html', 'pl/index.html', 'en/recipes/index.html', 'pl/przepisy/index.html'];
   for (const page of pages) {
     const html = await readFile('dist/' + page, 'utf8');
     assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, page + ' h1');
-    for (const token of ['name="description"', 'rel="canonical"', 'og:title', 'application/ld+json', 'cookie-banner', 'Trasys S.r.l.', 'href="/ricette/"'.replace('/ricette/', page.startsWith('en/') ? '/en/recipes/' : page.startsWith('pl/') ? '/pl/przepisy/' : '/ricette/')])
+    for (const token of ['name="description"', 'rel="canonical"', 'og:title', 'application/ld+json', 'upk-info', 'Aloisio sas', 'href="/ricette/"'.replace('/ricette/', page.startsWith('en/') ? '/en/recipes/' : page.startsWith('pl/') ? '/pl/przepisy/' : '/ricette/')])
       assert.ok(html.includes(token), page + ' ' + token);
     assert.ok(html.includes(prod ? 'index,follow' : 'noindex,nofollow'), page + ' robots');
     for (const bad of ['/shop/', '/pacchi/', '/punti-di-ritiro/', '/backend/', '/campagne/', 'env-banner'])
@@ -33,7 +33,7 @@ const pages = ['index.html', 'pacchi/index.html', 'pacchi/settimana-calabrese/in
 for (const page of pages) {
   const html = await readFile('dist/' + page, 'utf8');
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, page + ' h1');
-  for (const token of ['lang="it"', 'name="description"', 'rel="canonical"', 'og:title', 'twitter:card', 'application/ld+json', 'cookie-banner', 'Trasys S.r.l.'])
+  for (const token of ['lang="it"', 'name="description"', 'rel="canonical"', 'og:title', 'twitter:card', 'application/ld+json', 'upk-info', 'Aloisio sas'])
     assert.ok(html.includes(token), page + ' ' + token);
   assert.ok(html.includes(prod ? 'index,follow' : 'noindex,nofollow'), page + ' robots');
   assert.ok(!/fotovoltaico/i.test(html), page + ' residuo Fotovoltaico Pro');

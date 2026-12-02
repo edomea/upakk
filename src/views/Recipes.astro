@@ -9,7 +9,7 @@ const t = dict(lang).recipes;
 const types: Record<string, string> = t.types;
 const levels: Record<string, string> = t.levels;
 const all = await recipes();
-const order = ['primo', 'zuppa', 'piatto unico', 'senza cottura', 'dolce'] as const;
+const order = ['primo', 'zuppa', 'piatto unico', 'senza cottura', 'pane e forno', 'dolce'] as const;
 const groups = order.map((k) => ({ k, items: all.filter((r) => r.data.tipo === k) })).filter((g) => g.items.length);
 const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: t.h1,
   itemListElement: all.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(href('it', 'recipe', r.id), Astro.site).href, name: r.data.title })) };
@@ -20,11 +20,11 @@ const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: t.h1,
     <h1>{t.h1}</h1>
     <p class="lead intro">{t.lead}</p>
     <nav class="chips" aria-label={t.h1}>
-      {groups.map((g) => <a href={`#${g.k.replace(' ', '-')}`}>{types[g.k]} <span>{g.items.length}</span></a>)}
+      {groups.map((g) => <a href={`#${g.k.replaceAll(' ', '-')}`}>{types[g.k]} <span>{g.items.length}</span></a>)}
     </nav>
     {groups.map((g) => (
-      <section class="group" id={g.k.replace(' ', '-')} aria-labelledby={`h-${g.k.replace(' ', '-')}`}>
-        <h2 id={`h-${g.k.replace(' ', '-')}`}>{types[g.k]}</h2>
+      <section class="group" id={g.k.replaceAll(' ', '-')} aria-labelledby={`h-${g.k.replaceAll(' ', '-')}`}>
+        <h2 id={`h-${g.k.replaceAll(' ', '-')}`}>{types[g.k]}</h2>
         <ul class="grid">{g.items.map((r) => <li><RecipeCard recipe={r} lang={lang} /></li>)}</ul>
       </section>
     ))}

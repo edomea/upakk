@@ -1,0 +1,60 @@
+---
+// Iscrizione alla newsletter con doppio consenso: casella non spuntata, conferma via email (api/newsletter.php).
+import { type Lang, dict, href } from '../i18n/config';
+interface Props { lang: Lang; compact?: boolean; source?: string }
+const { lang, compact = false, source = 'sito' } = Astro.props;
+const t = dict(lang).newsletter;
+const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
+---
+<form class:list={['nl', { compact }]} action="/api/newsletter.php" method="post" data-newsletter novalidate>
+  {!compact && <p class="nl-title">{t.boxTitle}</p>}
+  {!compact && <p class="nl-text">{t.boxText}</p>}
+  <input type="hidden" name="action" value="subscribe" />
+  <input type="hidden" name="lang" value={lang} />
+  <input type="hidden" name="source" value={source} />
+  <div class="nl-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="nl-row">
+    <label class="sr-only" for={`${id}-e`}>{t.email}</label>
+    <input id={`${id}-e`} type="email" name="email" required autocomplete="email" inputmode="email" placeholder={t.email} />
+    <button type="submit" class="up-btn up-btn-primary">{t.submit}</button>
+  </div>
+  <label class="nl-consent"><input type="checkbox" name="consent" value="1" required /> <span>{t.consent.replace(t.privacy, '')}<a href={href(lang, 'privacy')}>{t.privacy}</a>.</span></label>
+  <p class="nl-msg" role="status" aria-live="polite" hidden></p>
+  <script type="application/json" data-states set:html={JSON.stringify({ ...t.states, sending: t.sending })} />
+</form>
+<style>
+  .nl { display: grid; gap: var(--space-3); max-width: 560px; }
+  .nl-title { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; margin: 0; }
+  .nl-text { margin: 0; }
+  .nl-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .nl-row input { flex: 1 1 220px; min-height: 48px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-md); font: inherit; background: var(--surface); color: var(--ink); }
+  .nl-consent { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 13px; line-height: 1.4; }
+  .nl-consent input { width: 20px; height: 20px; margin-top: 1px; flex: none; }
+  .nl-consent a { color: inherit; text-decoration: underline; }
+  .nl-msg { margin: 0; font-weight: 600; }
+  .nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+<script>
+  for (const f of document.querySelectorAll<HTMLFormElement>('form[data-newsletter]')) {
+    const msg = f.querySelector<HTMLElement>('.nl-msg')!;
+    const states = JSON.parse(f.querySelector('[data-states]')!.textContent || '{}');
+    const show = (k: string) => { msg.hidden = false; msg.textContent = states[k] ?? states.errore; };
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = f.querySelector<HTMLInputElement>('input[name=email]')!;
+      const consent = f.querySelector<HTMLInputElement>('input[name=consent]')!;
+      if (!email.validity.valid) return show('email');
+      if (!consent.checked) return show('consenso');
+      const btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true; show('sending');
+      try {
+        const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        show(j.state ?? (r.ok ? 'inviata' : 'errore'));
+        if (r.ok) f.reset();
+      } catch { show('errore'); }
+      btn.disabled = false;
+    });
+  }
+</script>

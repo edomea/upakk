@@ -11,6 +11,7 @@ on:
       - src/content/campagne/**
       - src/content/ricette/**
       - src/content/dispensa/**
+      - src/content/calabria/**
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,6 +40,7 @@ jobs:
           I18N_MODEL: ${{ vars.I18N_MODEL }}
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::warning::Secret ANTHROPIC_API_KEY mancante: traduzioni non eseguite"; exit 0; fi
+          npm install --no-audit --no-fund
           node scripts/i18n.mjs translate
       - name: Verifica build e SEO con le nuove traduzioni
         if: steps.check.outputs.todo == 'true'

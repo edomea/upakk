@@ -1,0 +1,83 @@
+name: Newsletter - invia le novità
+# Raccoglie i contenuti pubblicati dopo l'ultimo invio (newsletter/ultimo-invio.json) e li manda agli iscritti confermati
+# tramite www.upakk.com/api/newsletter.php. Prima di tutto si fa sempre una PROVA (arriva solo a info@upakk.com).
+# Invio automatico settimanale (venerdì mattina) solo se la variabile del repository NEWSLETTER_AUTO vale "si".
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'PROVA = solo a info@upakk.com, INVIA = a tutti gli iscritti confermati'
+        required: true
+        default: PROVA
+      dal:
+        description: 'Includi i contenuti pubblicati dopo questa data (AAAA-MM-GG). Vuoto = dopo l''ultimo invio'
+        required: false
+  schedule:
+    - cron: '23 8 * * 5'
+permissions:
+  contents: write
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+env:
+  SITE_URL: https://www.upakk.com
+jobs:
+  send:
+    if: github.event_name == 'workflow_dispatch' || vars.NEWSLETTER_AUTO == 'si'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Prepara il riepilogo
+        id: digest
+        run: |
+          node scripts/newsletter-digest.mjs ${{ github.event.inputs.dal }} > digest.json
+          n=$(jq .count digest.json)
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          echo "Contenuti nuovi dopo il $(jq -r .since digest.json): $n"
+          jq -r '.items[] | "- \(.published) \(.kind)/\(.id)"' digest.json
+          { echo "### Newsletter: $n contenuti"; jq -r '.items[] | "- \(.published) \(.kind)/\(.id)"' digest.json; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Invia
+        if: steps.digest.outputs.count != '0'
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          MODO: ${{ github.event.inputs.modo || 'INVIA' }}
+        run: |
+          set -euo pipefail
+          key=$(printf 'upakk-newsletter|%s' "$CPANEL_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$key"
+          api="$SITE_URL/api/newsletter.php?action=send"
+          curl -fsS --max-time 30 -H "X-Newsletter-Token: $key" "$SITE_URL/api/newsletter.php?action=stats" | jq -c '{counts, confirmed_by_lang, last_send}'
+          if [ "$MODO" = "PROVA" ]; then
+            for l in it en pl; do
+              jq -c --arg l "$l" '{subject, html, text, test: true, test_lang: $l}' digest.json | curl -fsS --max-time 60 -H "X-Newsletter-Token: $key" -H 'Content-Type: application/json' --data-binary @- "$api"; echo
+            done
+            echo "✓ Prova inviata a info@upakk.com in italiano, inglese e polacco. Se va bene, rilancia con INVIA."
+            exit 0
+          fi
+          [ "$MODO" = "INVIA" ] || { echo "::error::Modo non valido: scrivi PROVA o INVIA"; exit 1; }
+          offset=0
+          while :; do
+            r=$(jq -c --argjson o "$offset" '{subject, html, text, offset: $o}' digest.json | curl -fsS --max-time 120 -H "X-Newsletter-Token: $key" -H 'Content-Type: application/json' --data-binary @- "$api")
+            echo "$r"
+            next=$(jq -r '.next_offset' <<<"$r")
+            [ "$next" = "null" ] && break
+            offset=$next
+            sleep 30   # i server condivisi limitano le email all'ora
+          done
+          echo "SENT=1" >> "$GITHUB_ENV"
+      - name: Registra la data dell'invio
+        if: env.SENT == '1'
+        run: |
+          jq --arg d "$(TZ=Europe/Rome date +%F)" '.ultimo_invio = $d' newsletter/ultimo-invio.json > t.json && mv t.json newsletter/ultimo-invio.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add newsletter/ultimo-invio.json
+          git commit -m "Newsletter inviata il $(TZ=Europe/Rome date +%F)"
+          git push origin HEAD:main

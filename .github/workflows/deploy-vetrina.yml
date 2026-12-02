@@ -1,6 +1,7 @@
 name: Pubblica sito vetrina (www.upakk.com)
 # Solo il sito di divulgazione: home, ricette, dispensa, il progetto, racconti, privacy, crediti foto.
 # Niente shop, pacchi, punti di ritiro, campagne, Social Studio e backend PHP: restano in sviluppo su staging.
+# Unica parte dinamica: api/newsletter.php (iscrizione con doppio consenso, dati in ~/upakk-private/www).
 # main -> build statica (PUBLIC_SITE_MODE=vetrina, produzione) -> branch deploy-www -> cPanel -> ~/www.upakk.com
 # Avvio solo manuale, con conferma.
 on:
@@ -52,6 +53,8 @@ jobs:
           set -eu
           rm -rf dist/studio
           test ! -e dist/backend
+          # Unico file PHP della vetrina: la newsletter (dati fuori dalla cartella pubblica).
+          test "$(find dist -name '*.php' | sort)" = "dist/api/newsletter.php"
           mkdir -p release/public
           cp -a dist/. release/public/
           echo "${GITHUB_SHA}" > release/public/version.txt
@@ -128,7 +131,22 @@ jobs:
             [ "$st" = "run" ] || break
           done
           case "$st" in ok) echo "✓ deploy completato";; ko) echo "::error::Deploy fallito: vedi cPanel > Git Version Control > upakk-www"; exit 1;; *) echo "::warning::Deploy ancora in corso dopo 150 s";; esac
+          # Newsletter: chiave per invio e statistiche, derivata dal token cPanel (nessun segreto in più da gestire).
+          api2() {
+            local mod="$1" fn="$2"; shift 2
+            local args=(--data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=$mod" --data-urlencode "cpanel_jsonapi_func=$fn")
+            for a in "$@"; do args+=(--data-urlencode "$a"); done
+            curl -sS --max-time 120 -H "$AUTH" "https://$CPANEL_HOST:2083/json-api/cpanel" "${args[@]}" >/dev/null || true
+          }
+          nlkey=$(printf 'upakk-newsletter|%s' "$CPANEL_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$nlkey"
+          api2 Fileman mkdir "path=$home" "name=upakk-private"
+          api2 Fileman mkdir "path=$home/upakk-private" "name=www"
+          uapi Fileman/save_file_content "dir=$home/upakk-private/www" "file=newsletter.key" "content=$nlkey" >/dev/null
+          api2 Fileman fileop "op=chmod" "sourcefiles=$home/upakk-private/www/newsletter.key" "metadata=0600"
+          echo "✓ chiave newsletter aggiornata (cartella privata, 0600)"
       - name: Verifica www.upakk.com
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
           sleep 5
           v=$(curl -fsS --max-time 20 "$SITE_URL/version.txt" || true)
@@ -137,3 +155,5 @@ jobs:
           for p in / /ricette/ /dispensa/ /il-progetto/ /robots.txt /sitemap.xml; do echo "$p: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$p" || echo errore)"; done
           echo "/shop/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/shop/" || echo errore)"
           for d in https://upakk.com/ https://upakk.it/; do echo "$d -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$d" || echo errore)"; done
+          nlkey=$(printf 'upakk-newsletter|%s' "$CPANEL_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$nlkey"
+          echo "Newsletter: $(curl -sS --max-time 20 -H "X-Newsletter-Token: $nlkey" "$SITE_URL/api/newsletter.php?action=health" || echo errore)"
