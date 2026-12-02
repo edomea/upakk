@@ -585,6 +585,9 @@
       "portal.sections.tradizioni.title": "424b2f2df510",
       "portal.sections.tradizioni.text": "ec9b3c32a946",
       "portal.sections.tradizioni.audience": "00f905209391",
+      "portal.sections.luoghi.title": "ff006cfdac96",
+      "portal.sections.luoghi.text": "8b85296e7c0f",
+      "portal.sections.luoghi.audience": "2a1068ae85bf",
       "portal.sections.storia.title": "bacf6b73f91d",
       "portal.sections.storia.text": "9f1b6f000af5",
       "portal.sections.storia.audience": "826ff4cedf6d",
@@ -1567,6 +1570,11 @@
         "title": "Tradycje",
         "text": "Święta, obrzędy, muzyka, rzemiosło i języki: Kalabria przekazywana z pokolenia na pokolenie.",
         "audience": "Dla tych, którzy chcą ją naprawdę poznać"
+      },
+      "luoghi": {
+        "title": "Miejsca do odwiedzenia",
+        "text": "Miasteczka, wybrzeża, góry i stanowiska archeologiczne: dokąd jechać i co zobaczyć w Kalabrii.",
+        "audience": "Dla podróżnych i tych, którzy wracają"
       },
       "storia": {
         "title": "Historia",

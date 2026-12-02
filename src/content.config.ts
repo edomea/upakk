@@ -133,7 +133,7 @@ const dispensa = defineCollection({
 });
 
 /**
- * Il portale sulla Calabria: tradizioni, storia, calabresi nel mondo, vivere in Calabria.
+ * Il portale sulla Calabria: tradizioni, luoghi da visitare, storia, calabresi nel mondo, vivere in Calabria.
  * Fatti verificabili; per norme e procedure (fisco, cittadinanza) solo il quadro generale con rimando alle fonti ufficiali.
  */
 const calabria = defineCollection({
@@ -141,7 +141,7 @@ const calabria = defineCollection({
   schema: z.object({
     title: z.string().max(80),
     description: z.string().max(160),
-    sezione: z.enum(['tradizioni', 'storia', 'nel-mondo', 'vivere']),
+    sezione: z.enum(['tradizioni', 'luoghi', 'storia', 'nel-mondo', 'vivere']),
     published: z.coerce.date(),
     updated: z.coerce.date().optional(),
     foto: z.string().optional(),

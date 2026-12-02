@@ -1,7 +1,7 @@
 ---
 title: "Cirò, Krimisa e il tempio di Apollo Aleo a Punta Alice"
 description: "A Punta Alice, a nord di Cirò Marina, i resti del tempio di Apollo Aleo e l'antica Krimisa: storia, leggenda di Filottete e cosa vedere oggi."
-sezione: storia
+sezione: luoghi
 published: 2026-12-02
 foto: punta-alice
 correlate: [storia-della-calabria, tradizioni-calabresi]
