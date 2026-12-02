@@ -107,3 +107,6 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - uPakk: `backend/security/tps-security.php` collega il Core al plugin (CSP, guardia dei POST pubblici: login, recupero password, attivazione; widget nei moduli); rimossi `backend/security/antispam*.php` e `tests/antispam.php`; newsletter usa l'API (niente più `turnstile.json` in chiaro); deploy staging e vetrina copiano il plugin in `backend/plugins/` (accesso web negato).
 - Motivazioni: un solo componente riutilizzabile per tutti i Template (regole TPS), secret mai in chiaro su disco, protezione dal riutilizzo richiesta esplicitamente.
 - Test: plugin + pannello + login, suite PHP; collaudo reale con Cloudflare da fare dopo l'inserimento delle chiavi.
+
+## 2026-12-02 — Claude (chat UPAKK) — Pagina Plugin: elencati i plugin comuni pubblicati con il Core
+- Segnalazione del titolare: TPS Security non compariva nella pagina Plugin (elenca solo i pacchetti caricati dal pannello). Ora la pagina mostra anche i plugin in `backend/plugins/*/twc-plugin.json` (versione, stato, link alla configurazione in Sicurezza). Test `plugin-dashboard` esteso.
