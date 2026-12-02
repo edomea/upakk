@@ -1,7 +1,7 @@
 # TPS Core — Shared Development & Integration Rules
 
 **Progetto:** Trasys Project Studio (TPS)  
-**Versione documento:** 1.0  
+**Versione documento:** 1.1  
 **Data:** 2 dicembre 2026  
 **Destinatari:** tutti i provider AI, sviluppatori e manutentori dei progetti TPS  
 **Validità:** direttive comuni di sviluppo; le decisioni implementative ancora aperte sono esplicitamente indicate.
@@ -13,6 +13,8 @@ TPS Core deve diventare un unico prodotto software, sviluppato in maniera collab
 Le seguenti regole sono vincolanti per le attività future:
 
 - Un'unica sorgente ufficiale del codice TPS Core.
+- **uPakk è il Developer Master**, con priorità nello sviluppo e approvazione tecnica autonoma obbligatoria delle modifiche condivise provenienti dagli altri progetti.
+- Ogni intervento parte dall’ultimo stato verificato del codice e deve spiegare in dettaglio cosa viene fatto e perché.
 - Tutti i plugin devono essere progettati e realizzati per integrarsi nel TPS Core.
 - Ogni progetto contribuisce al miglioramento dei componenti comuni senza creare varianti permanenti del Core o dei plugin condivisi.
 - Ogni installazione rimane autonoma, con database, utenti, credenziali, contenuti, configurazioni e backup propri.
@@ -23,6 +25,7 @@ Le seguenti regole sono vincolanti per le attività future:
 
 ```text
 Trasys Project Studio (TPS)
+  ├── uPakk — Developer Master: priorità e validazione tecnica
   ├── TPS Core — sorgente ufficiale, versioni e release
   ├── TPS Plugin Library — componenti riutilizzabili
   ├── TPS Plugin Registry — compatibilità e versioni
@@ -103,7 +106,7 @@ Quando un provider individua una nuova necessità durante lo sviluppo di un Temp
 2. Consultare lo stato Git e la documentazione della sorgente ufficiale prima di intervenire.
 3. Per una funzionalità comune, aprire un branch dedicato nel repository del componente ufficiale, non sviluppare una variante del Core nel Template.
 4. Implementare la modifica con test, documentazione, migrazioni e compatibilità dichiarata.
-5. Aprire una Pull Request e sottoporla a revisione e ai controlli richiesti dal progetto.
+5. Aprire una Pull Request e sottoporla al gate obbligatorio del Developer Master uPakk e ai controlli richiesti dal progetto.
 6. Collaudare su staging e verificare la riusabilità su almeno un secondo Template compatibile prima della promozione nella libreria condivisa.
 7. Preparare una release versionata, firmata e documentata secondo il contratto Core.
 8. I Template interessati adottano la nuova release mediante il processo di aggiornamento approvato dall'Amministratore Tecnico locale.
@@ -168,7 +171,7 @@ Nessuna release ufficiale firmata e collaudata su più Template è stata verific
 
 ## 9. Primo caso applicativo: TPS Editor Plugin
 
-Il nome ufficiale è **TPS Editor Plugin**. Il progetto pilota è Fotovoltaico Pro, seguito da UPAKK per la verifica di portabilità.
+Il nome ufficiale è **TPS Editor Plugin**. Fotovoltaico Pro è il progetto di origine del prototipo; uPakk è il Developer Master e l’ambiente prioritario per la validazione delle modifiche comuni. Il collaudo include entrambi i Template.
 
 Branch di lavoro esistente: `Trasys-it/fotovoltaico-pro`, `feature/fvp-phase3-pages-editor`.
 
@@ -218,7 +221,7 @@ TPS Studio pubblica o segnala gli aggiornamenti; l'Amministratore Tecnico di ogn
 3. Consolidamento delle funzionalità comuni e separazione delle personalizzazioni.
 4. Definizione e implementazione del contratto plugin e dei servizi condivisi mancanti.
 5. Prima release comune TPS Core 1.0 da collaudare, senza dichiararla pronta prima dei test.
-6. TPS Editor Plugin come prova di integrazione, prima su Fotovoltaico Pro e poi su UPAKK.
+6. TPS Editor Plugin come prova di integrazione, recuperando il prototipo di Fotovoltaico Pro e dando priorità alla validazione uPakk; collaudare entrambi i Template.
 7. Migrazione progressiva e reversibile delle installazioni Fotovoltaico Pro, UPAKK e IperNatura; ordine definitivo subordinato alle dipendenze e ai rischi.
 8. Estrazione e promozione nella libreria degli altri plugin, dopo collaudo.
 9. Aggiornamento del registro e degli handover di tutti i Template.
@@ -254,7 +257,70 @@ Tratta questo documento come direttiva comune di progetto. Prima del prossimo in
 
 Il primo output richiesto al provider è un inventario verificabile e un piano di allineamento del proprio progetto al TPS Core unico. Distinguere chiaramente fatti verificati, proposte e attività ancora da svolgere.
 
-## 14. Riferimenti GitHub
+## 14. Governance: uPakk Developer Master (direttiva vincolante)
+
+**uPakk (`edomea/upakk`) è il Developer Master dell’ecosistema TPS.** Ha priorità nella roadmap dei componenti comuni e nella risoluzione dei conflitti tecnici. Fotovoltaico Pro, IperNatura e i futuri Template sono Developer Contributor. Tutti possono proporre e sviluppare miglioramenti, ma nessuna modifica condivisa proveniente da altri progetti o plugin può essere integrata nella sorgente comune senza approvazione tecnica del Developer Master. La priorità non autorizza regressioni negli altri Template.
+
+Il ruolo Master riguarda la governance dello sviluppo, non la proprietà dei dati o l’esecuzione runtime dei siti. La sorgente ufficiale di TPS Core e di ogni plugin resta unica e indipendente da uPakk. Il sito pubblico uPakk non deve ospitare un servizio di approvazione esposto né diventare una dipendenza operativa degli altri siti. Le modifiche puramente locali che non alterano contratti o codice condiviso non richiedono il gate Master.
+
+### 14.1 Flusso obbligatorio delle modifiche condivise
+
+1. Il Contributor legge l’ultimo stato ufficiale del componente e dell’integrazione uPakk, identifica base SHA e branch e documenta obiettivo, motivazione, impatto e dipendenze.
+2. Sviluppa su branch isolato, senza modificare direttamente main o le installazioni operative; conserva i commit precedenti.
+3. Apre una PR con diff, test, compatibilità, migrazioni, rischi e piano di rollback.
+4. Il Developer Master esamina automaticamente il candidato su un ambiente di test uPakk isolato, con dati sintetici e versioni delle dipendenze dichiarate. Verifica anche le integrazioni degli altri Template compatibili interessati.
+5. Il gate restituisce APPROVATO, RESPINTO oppure BLOCCATO/DA REVISIONARE, con motivazioni, evidenze, SHA esatto del candidato e versione delle regole. Mancanza di evidenze, test falliti o accessi insufficienti equivalgono a mancata approvazione. Nessuna approvazione presunta.
+6. Solo un candidato approvato può accedere ai successivi gate di merge e release. Qualsiasi modifica del candidato o della base che invalida i test richiede nuova validazione.
+7. Release firmata e documentata; adozione locale solo previa autorizzazione dell’Amministratore Tecnico. L’approvazione tecnica non è autorizzazione a installare, spendere o pubblicare in produzione.
+
+Anche le modifiche originate da uPakk devono superare i controlli comuni di sicurezza, compatibilità e qualità. Non derogare alle protezioni degli altri Template.
+
+### 14.2 Approvazione autonoma e implementazione proposta
+
+Realizzare un **TPS Master Validator** mediante GitHub Actions e/o un'app GitHub con permessi minimi, protezioni dei branch e check obbligatorio emesso da un'identità attendibile del Developer Master. Il nome e la scelta implementativa sono proposte; il requisito di approvazione autonoma uPakk è vincolante.
+
+Controlli minimi: aggiornamento rispetto alla base ufficiale, build, lint, test unitari e integrati, compatibilità Core/plugin, sicurezza e isolamento, migrazioni e rollback, documentazione e handover, prova su uPakk e sugli altri Template interessati. Definire un contratto di report verificabile e legato al commit. Proteggere le regole del validator da modifiche dei Contributor; non eseguire codice non fidato con token di scrittura o segreti di produzione. Separare job di test non privilegiati e attestazione attendibile; nessuna autoapprovazione basata soltanto su un commento AI o su un check modificabile dalla PR.
+
+L’automazione deve poter deliberare autonomamente per modifiche ordinarie che soddisfano le policy, senza richiedere la presenza continua di un provider AI. Modifiche a sicurezza, identità, dati, contratti incompatibili, policy del validator, operazioni distruttive o spese aggiuntive richiedono invece autorizzazione esplicita. Se il Master non è disponibile o non ha accesso, la PR resta bloccata; nessun bypass.
+
+Verificare i permessi tra `edomea` e `Trasys-it`, la disponibilità delle protezioni GitHub e le quote CI prima di attivare il sistema. Budget extra zero. Al momento il Validator, le protezioni cross-repository e il gate automatico non sono stati implementati né verificati. Non dichiararli operativi.
+
+## 15. Continuità dello sviluppo e rendicontazione obbligatoria
+
+### Prima di ogni intervento
+
+Leggere `AGENTS.md`, documentazione, handover, branch ufficiale e ultimo commit remoto, non basarsi soltanto sulla chat o su una copia locale. Verificare anche PR e modifiche concorrenti pertinenti. Partire dall’ultima modifica effettivamente disponibile sul branch di lavoro autorizzato, riconciliata con la base ufficiale più recente; non confondere un branch sperimentale con una release approvata. Se la base è cambiata, esaminare le differenze e preservare il lavoro di tutti; non eseguire reset distruttivi o force-push. Se non è possibile verificare lo stato, dichiarare il blocco prima di scrivere.
+
+Prima di modificare il codice, comunicare in dettaglio all’operatore:
+
+- repository, branch, SHA di partenza e stato effettivo;
+- cosa si intende realizzare, perché e quale esigenza risolve;
+- soluzione tecnica, file e componenti interessati;
+- impatto su Core, plugin, uPakk e altri Template, rischi, dipendenze e verifiche previste.
+
+Durante lo sviluppo, spiegare le decisioni significative e motivare gli scostamenti dal piano; non limitarsi a messaggi generici di avanzamento.
+
+### Dopo ogni intervento
+
+Registrare modifiche realmente effettuate, motivazione, file, commit risultante, test realmente eseguiti ed esiti, problemi, decisioni non esplicitamente autorizzate, attività residue, stato di approvazione Master, merge, release e deploy. Indicare il prossimo punto preciso di ripartenza. Aggiornare l’handover nello stesso ciclo di sviluppo, preservando lo storico. Il provider successivo deve poter riprendere il lavoro senza dipendere dalla chat precedente.
+
+Struttura documentale proposta (riusare equivalenti esistenti, senza duplicare fonti):
+
+| File | Funzione |
+|---|---|
+| `AGENTS.md` | Direttive comuni e riferimento versionato a questo documento |
+| `docs/ARCHITECTURE.md` | Contratti e integrazione |
+| `docs/DEVELOPMENT-LOG.md` | Registro cronologico append-only delle modifiche e motivazioni |
+| `docs/HANDOVER.md` | Stato corrente, branch, riferimento commit, verifiche e prossimo passo |
+| `docs/ROADMAP.md` | Priorità, dipendenze e attività residue, con precedenza uPakk |
+| `CHANGELOG.md` | Modifiche per release |
+| `tests/` | Evidenze riproducibili di verifica |
+
+Non inserire nel file il suo stesso SHA di commit futuro: indicare il commit del codice verificato e ricavare il commit dell’handover dallo storico Git. Non dichiarare completato ciò che è soltanto progettato, né inventare test o approvazioni.
+
+**Istruzione immediata al provider destinatario:** recepire la versione 1.1 come direttiva comune, confrontarla con le regole già presenti nel proprio repository, segnalare conflitti e proporre un allineamento non distruttivo. Per uPakk, predisporre il ruolo Developer Master e il piano di attuazione del gate; per i Contributor, predisporre il flusso PR verso il Master. Non attivare workflow con costi extra, modificare protezioni o concedere nuovi permessi senza autorizzazione.
+
+## 16. Riferimenti GitHub
 
 - Manuale architetturale esistente: https://github.com/Trasys-it/twc-project-studio/blob/main/docs/TWC-PROJECT-STUDIO-MANUALE-ARCHITETTURA-v1.md
 - Piano di riassemblaggio FVP: https://github.com/Trasys-it/twc-project-studio/blob/main/docs/FVP-REASSEMBLY-PLAN.md
@@ -264,4 +330,4 @@ Il primo output richiesto al provider è un inventario verificabile e un piano d
 
 ---
 
-**Principio finale: un solo TPS Core, una libreria di plugin interoperabili, più provider che contribuiscono alle sorgenti comuni e Template autonomi che adottano release compatibili e autorizzate.**
+**Principio finale: un solo TPS Core, una libreria di plugin interoperabili, uPakk Developer Master con approvazione tecnica autonoma, più provider che proseguono dall’ultimo commit documentato e Template autonomi che adottano release compatibili e autorizzate.**
