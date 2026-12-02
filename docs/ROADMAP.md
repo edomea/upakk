@@ -1,0 +1,54 @@
+# Roadmap TPS dal punto di vista di uPakk (Developer Master)
+
+Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Tutto ciò che segue è **proposta o attività da svolgere**, salvo dove indicato come verificato.
+
+## Priorità
+
+| # | Attività | Dipende da | Stato |
+|---|---|---|---|
+| 1 | Inventario verificabile del Core in `backend/` e confronto commit per commit con `Trasys-it/fotovoltaico-pro` (regole §4, §13) | accesso in lettura ai repository Trasys-it | da fare |
+| 2 | Classificazione definitiva Core / plugin / personalizzazioni (oggi solo preliminare in HANDOVER) | 1 | da fare |
+| 3 | Sorgente ufficiale di Core e plugin in `edomea/upakk` (**deciso dal titolare il 02/12/2026**); definire la struttura delle cartelle e congelare le varianti | 1, 2 | struttura da approvare |
+| 4 | **TPS Master Validator** (gate automatico, §14.2) | 3, permessi tra `edomea` e `Trasys-it` | progettato, non implementato |
+| 5 | TPS Editor Plugin: validazione su uPakk del prototipo FVP (`feature/fvp-phase3-pages-editor`, PR #56) | 3, 4 | da fare |
+| 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare |
+
+## Piano di attuazione del gate (TPS Master Validator) — proposta
+
+Requisito vincolante: approvazione tecnica **autonoma** di uPakk sulle modifiche condivise; nessun bypass; nessuna autoapprovazione da commento AI o da check modificabile dalla PR.
+
+1. **Verifiche preliminari (nessun costo, nessuna modifica)**: quali repository esistono in `Trasys-it`; se `edomea` e `Trasys-it` possono condividere un'app GitHub; disponibilità di branch protection e required checks sui piani attuali; quote di minuti CI (repository pubblici vs privati).
+2. **Contratto di report**: file JSON firmato legato allo SHA del candidato (esito APPROVATO/RESPINTO/BLOCCATO, versione delle regole, elenco controlli con evidenze, versioni delle dipendenze).
+3. **Due livelli di job** nella sorgente comune:
+   - *non privilegiato* (`pull_request`, nessun segreto, nessun token di scrittura): build, lint, test unitari e integrati, compatibilità Core/plugin, migrazioni su database sintetico, prova su un'istanza uPakk di test con dati sintetici e sugli altri Template interessati;
+   - *attestazione* (identità attendibile del Master, es. GitHub App con permessi minimi `checks:write` + `contents:read`, regole del validator in un repository/branch non modificabile dai Contributor): legge gli artefatti del job non privilegiato, applica la policy ed emette il check obbligatorio.
+4. **Protezioni**: required check del validator su `main` della sorgente comune; qualsiasi push sul candidato o sulla base invalida l'esito.
+5. **Eccezioni**: sicurezza, identità, dati, contratti incompatibili, policy del validator, operazioni distruttive o spese → autorizzazione esplicita del titolare.
+6. **Collaudo** del validator stesso con PR di prova (una da approvare, una da respingere, una con accessi insufficienti → BLOCCATO).
+
+Autorizzazioni necessarie prima di attivarlo: creazione/scelta dei repository, installazione dell'app GitHub, modifica delle protezioni dei branch, eventuale uso di minuti CI a pagamento. **Budget extra zero** finché il titolare non decide diversamente.
+
+## Core e plugin ufficiali nel repository uPakk — struttura proposta
+
+Decisione del titolare (02/12/2026): il TPS Core originale e i plugin ufficiali stanno in `edomea/upakk`. Proposta di organizzazione, **da approvare prima di spostare qualsiasi file**:
+
+```text
+edomea/upakk
+├── tps/                      ← sorgente ufficiale condivisa (gate Master obbligatorio)
+│   ├── core/                 ← TPS Core (oggi la copia in backend/, da consolidare con FVP)
+│   ├── plugins/<id>/         ← un plugin per cartella, con twc-plugin.json, test, changelog
+│   ├── registry.json         ← versioni, compatibilità, checksum delle release
+│   └── CHANGELOG.md
+├── backend/, src/, public/   ← Template uPakk (installazione, personalizzazioni, contenuti)
+└── tps-project.json          ← versioni di Core e plugin usate dal sito uPakk
+```
+
+Punti da gestire:
+
+1. **Separazione netta**: il codice in `tps/` non deve dipendere da dominio, database, credenziali o testi di uPakk; il sito uPakk usa Core e plugin come qualunque altro Template, attraverso una release.
+2. **Migrazione non distruttiva**: oggi il Core funzionante è in `backend/`. Prima l'inventario (#1), poi copia in `tps/core/` con storico, test e verifica su staging; `backend/` continua a funzionare finché la nuova strada non è collaudata.
+3. **Gate sui percorsi**: le regole del Master (CODEOWNERS e/o ruleset sui percorsi `tps/**`, check obbligatorio del validator) si applicano solo a `tps/`; contenuti e frontend di uPakk continuano con il flusso attuale.
+4. **Segreti**: le PR dei Contributor non devono mai accedere ai segreti di produzione di uPakk (environment `cpanel-upakk` protetto, nessun `pull_request_target` con checkout del codice proposto).
+5. **Release**: tag dedicati (es. `tps-core-v1.0.0`, `tps-plugin-<id>-v1.0.0`) e pacchetti firmati per gli altri Template, separati dai deploy del sito.
+6. **Accessi**: Fotovoltaico Pro e IperNatura (`Trasys-it`) devono poter leggere `edomea/upakk` e proporre PR (repository pubblico: lettura già possibile; scrittura via fork o collaboratori, da decidere).
+7. **Testo delle regole**: chiedere al curatore di TPS una v1.2 che recepisca la decisione, per non lasciare in contraddizione §5 e §14.

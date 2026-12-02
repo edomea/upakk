@@ -1,6 +1,26 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 02/12/2026. Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md).
+Ultimo aggiornamento: 02/12/2026. Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+
+## Ruolo nell'ecosistema TPS
+
+**uPakk è il Developer Master di TPS** (regole v1.1, §14): priorità sui componenti comuni e approvazione tecnica obbligatoria delle modifiche condivise degli altri Template. Il gate automatico (TPS Master Validator) **non è implementato**: oggi nessuna modifica condivisa può essere approvata in automatico.
+
+- Ultimo codice verificato su `main`: `40be4f0` (PR #19, CI verde, pubblicato su www.upakk.com il 02/12/2026).
+- PR aperte di altre chat da non sovrascrivere: #3 naming, #4/#5/#7 Lead Hunter, #6 Matomo, #16 SEO guide.
+- **Sorgente ufficiale**: per decisione del titolare (02/12/2026) il TPS Core originale e i plugin ufficiali sono custoditi in `edomea/upakk`; struttura proposta in ROADMAP, nessun file ancora spostato.
+- **Prossimo punto di ripartenza**: ROADMAP #1, inventario del Core in `backend/` contro `Trasys-it/fotovoltaico-pro` (serve accesso in lettura e autorizzazione del titolare).
+
+## Allineamento con le regole v1.1 (conflitti segnalati)
+
+| Regola v1.1 | Situazione precedente | Allineamento proposto |
+|---|---|---|
+| §6/§14: nessun merge senza autorizzazione; modifiche condivise solo col gate | Preferenza del 30/11: "piena autonomia su GitHub: push, merge, pubblicazione" | Resta valida per **modifiche locali** di UPAKK (contenuti, frontend, configurazione). Per Core e plugin condivisi vale il gate Master + autorizzazione. |
+| §15: prima di modificare il codice spiegare repo, branch, SHA, piano, impatti | Le chat UPAKK lavoravano direttamente su branch + PR | Obbligatorio da ora per ogni modifica di codice; le attività programmate toccano solo contenuti. |
+| §15: DEVELOPMENT-LOG append-only, ROADMAP | Non esistevano | Creati il 02/12/2026. |
+| §14: il sito uPakk non ospita servizi di approvazione | — | Il validator andrà su GitHub (Actions/App), mai su upakk.com. |
+| §5 e §14: sorgente del Core in un repository dedicato (`Trasys-it/tps-core`), "indipendente da uPakk" | — | **Superata dalla decisione del titolare**: Core e plugin ufficiali in `edomea/upakk`, cartella `tps/` separata dal Template. Da recepire in una v1.2 delle regole. |
+| §7: plugin via Plugin Manager, niente loader paralleli | Newsletter come `public/api/newsletter.php` (fuori dal backend) | Accettabile come personalizzazione locale; se diventa plugin comune va riportata nel contratto `twc-plugin.json`. |
 
 ## Stato
 

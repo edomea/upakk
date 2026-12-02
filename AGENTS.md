@@ -1,40 +1,50 @@
 # AGENTS.md — regole comuni per tutte le chat e tutti i provider AI che lavorano su UPAKK
 
-Valide dal 02/12/2026 per decisione del titolare. Leggere prima di ogni intervento.
+Riferimento versionato: [`docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md`](docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md) — **versione 1.1 del 02/12/2026** (sostituisce la 1.0, recuperabile dallo storico Git). Leggere prima di ogni intervento, insieme a [`docs/HANDOVER.md`](docs/HANDOVER.md) e [`docs/DEVELOPMENT-LOG.md`](docs/DEVELOPMENT-LOG.md).
+
+## 0. uPakk è il Developer Master di TPS (decisione del titolare, 02/12/2026)
+
+- `edomea/upakk` ha **priorità** nella roadmap dei componenti comuni e nella risoluzione dei conflitti tecnici. Fotovoltaico Pro, IperNatura e i futuri Template sono **Developer Contributor**.
+- **Nessuna modifica condivisa** (TPS Core, plugin della libreria, contratti) proveniente da altri progetti entra nella sorgente comune senza **approvazione tecnica del Developer Master** (gate, regole §14). Esiti possibili: APPROVATO, RESPINTO, BLOCCATO/DA REVISIONARE, sempre legati allo SHA esatto del candidato. Nessuna approvazione presunta; senza evidenze o accessi = non approvato.
+- La priorità **non autorizza regressioni** negli altri Template. Anche le modifiche nate in uPakk passano i controlli comuni.
+- Il ruolo riguarda la governance dello sviluppo, non i dati né il runtime: **il sito uPakk non ospita servizi di approvazione** e non diventa dipendenza degli altri siti.
+- **Sorgente ufficiale nel repository uPakk (decisione del titolare, 02/12/2026, prevale sul testo v1.1 §5 e §14 che la indicava indipendente da uPakk):** il TPS Core originale e i plugin ufficiali sono custoditi in `edomea/upakk`, in cartelle dedicate e separate dal Template (struttura proposta in [`docs/ROADMAP.md`](docs/ROADMAP.md), da approvare). Resta un'unica sorgente: gli altri Template ne ricevono solo release identificabili; dati, segreti e configurazioni del sito uPakk non entrano mai nelle cartelle del Core o dei plugin.
+- Il **TPS Master Validator** (gate automatico) **non è ancora implementato né verificato**: non dichiararlo operativo. Piano in [`docs/ROADMAP.md`](docs/ROADMAP.md). Finché manca, le PR condivise restano bloccate in attesa di revisione esplicita.
 
 ## 1. Regole TPS (vincolanti)
 
-UPAKK è un Template del **Trasys Project Studio (TPS)**. Si applicano le direttive comuni in
-[`docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md`](docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md) (v1.0, 02/12/2026). In sintesi:
-
-- **Un solo TPS Core**: la copia del Core in `backend/` (derivata da Fotovoltaico Pro, "Trasys Web Core") non va sviluppata come variante permanente. Le correzioni comuni risalgono al repository ufficiale del Core e tornano qui con una release identificabile.
-- **Tutto ciò che è riutilizzabile diventa plugin** con il contratto del Plugin Manager (`twc-plugin.json`, API `twc-plugin-api-1`); niente loader paralleli.
-- **Prima di toccare il Core o un modulo condivisibile**: classificare la richiesta (Core / plugin esistente / nuovo plugin / personalizzazione locale), leggere stato Git e handover, lavorare su branch dedicato, documentare.
-- **Dati, utenti, credenziali, contenuti e backup di UPAKK restano di UPAKK**: mai nei pacchetti condivisi né in altri Template.
-- **Nessun merge, rilascio o deploy di codice non autorizzato**; budget aggiuntivo zero senza autorizzazione.
-- **Test non eseguito = non verificato.** Non inventare risultati, commit o deploy.
-- **Editor**: il TPS Editor Plugin è in progettazione (pilota Fotovoltaico Pro, poi UPAKK). Astro resta il renderer pubblico. Non creare un editor locale alternativo in UPAKK.
+- **Un solo TPS Core**: la copia in `backend/` (derivata da Fotovoltaico Pro, "Trasys Web Core") non si sviluppa come variante permanente. Le correzioni comuni risalgono alla sorgente ufficiale e tornano con una release identificabile.
+- **Ciò che è riutilizzabile diventa plugin** secondo il contratto del Plugin Manager (`twc-plugin.json`, API `twc-plugin-api-1`); niente loader paralleli.
+- Classificare ogni richiesta: Core / plugin esistente / nuovo plugin / personalizzazione locale. Le modifiche puramente locali (contenuti, frontend, configurazione UPAKK) non richiedono il gate Master.
+- **Dati, utenti, credenziali, contenuti e backup di UPAKK restano di UPAKK.**
+- **Nessun merge, rilascio o deploy di codice non autorizzato**; budget aggiuntivo zero; nessuna modifica a protezioni dei branch o permessi senza autorizzazione.
+- **Test non eseguito = non verificato.** Non inventare risultati, commit, approvazioni o deploy.
+- **Editor**: il TPS Editor Plugin nasce dal prototipo di Fotovoltaico Pro; uPakk è l'ambiente prioritario di validazione, il collaudo include entrambi i Template. Astro resta il renderer pubblico. Non creare editor alternativi in UPAKK.
 - Nomi esistenti (TWC, `twc-*`, percorsi, namespace) **non si rinominano** automaticamente.
 
-## 2. Regole di lavoro UPAKK
+## 2. Continuità e rendicontazione (regole §15)
 
-- Il codice va sempre nel repository `edomea/upakk` (branch + PR), poi pubblicato; mai consegnato come file in chat.
+**Prima di ogni intervento**: leggere AGENTS.md, handover, development log, branch ufficiale, **ultimo commit remoto** e PR aperte pertinenti; partire dall'ultimo stato verificato, mai da una copia locale o dalla sola chat. Niente reset distruttivi o force-push. Se lo stato non è verificabile, dichiarare il blocco prima di scrivere.
+
+**Prima di modificare il codice**, comunicare all'operatore: repository, branch, SHA di partenza; cosa e perché; soluzione, file e componenti; impatto su Core, plugin, uPakk e altri Template; rischi e verifiche previste.
+
+**Dopo ogni intervento**: aggiungere una voce in [`docs/DEVELOPMENT-LOG.md`](docs/DEVELOPMENT-LOG.md) (append-only) e aggiornare [`docs/HANDOVER.md`](docs/HANDOVER.md): modifiche, motivazione, file, commit del codice verificato, test realmente eseguiti ed esiti, decisioni non esplicitamente autorizzate, stato di gate/merge/release/deploy, **prossimo punto di ripartenza**.
+
+## 3. Regole di lavoro UPAKK
+
+- Il codice va sempre nel repository `edomea/upakk` (branch + PR), mai consegnato come file in chat.
 - Due siti dallo stesso codice: `staging.upakk.com` (tutto, deploy automatico da `main`) e `www.upakk.com` (vetrina di divulgazione, workflow **Pubblica sito vetrina** con conferma `PUBBLICA`). Dettagli: [`docs/divulgazione.md`](docs/divulgazione.md).
-- Lingue attive: italiano (sorgente), inglese, polacco. Ogni pagina pubblicata deve avere EN e PL (`src/content/translations/...`, pipeline [`docs/i18n.md`](docs/i18n.md)).
+- Lingue attive: italiano (sorgente), inglese, polacco. Ogni pagina pubblicata deve avere EN e PL ([`docs/i18n.md`](docs/i18n.md)).
 - Titolare del sito: **uPakk – Aloisio sas**, Via Togliatti 19, 88811 Cirò Marina (KR). Trasys S.r.l. solo come sviluppatore.
 
-## 3. Pubblicazione autonoma dei contenuti (autorizzata dal titolare il 02/12/2026)
+## 4. Pubblicazione autonoma dei contenuti (autorizzata dal titolare il 02/12/2026)
 
-Claude è autorizzato a pubblicare **contenuti editoriali** su upakk.com in autonomia (merge della PR di contenuto + workflow Pubblica sito vetrina), con questo calendario, fino a nuove istruzioni:
+Claude pubblica **contenuti editoriali** su upakk.com in autonomia (merge della PR di contenuto + workflow Pubblica sito vetrina), fino a nuove istruzioni:
 
 | Giorno | Contenuto | Dove |
 |---|---|---|
-| Mercoledì | Articolo sulle tradizioni calabresi | `src/content/calabria/` con `sezione: tradizioni` |
+| Mercoledì | Articolo sulle tradizioni calabresi | `src/content/calabria/`, `sezione: tradizioni` |
 | Venerdì | Nuova ricetta secondo i criteri uPakk | `src/content/ricette/` |
-| Domenica | Articolo su un luogo da visitare in Calabria | `src/content/calabria/` con `sezione: luoghi` |
+| Domenica | Articolo su un luogo da visitare in Calabria | `src/content/calabria/`, `sezione: luoghi` |
 
-Criteri e procedura: [`docs/contenuti-programmati.md`](docs/contenuti-programmati.md). L'autorizzazione riguarda **solo i contenuti** (Markdown, traduzioni, voci foto): modifiche al codice, al Core o ai plugin seguono la sezione 1 e richiedono autorizzazione.
-
-## 4. Handover
-
-Stato del progetto, componenti e classificazione TPS: [`docs/HANDOVER.md`](docs/HANDOVER.md). Aggiornarlo a fine di ogni intervento rilevante (decisioni, file, commit, test eseguiti, rischi, attività residue).
+Criteri e procedura: [`docs/contenuti-programmati.md`](docs/contenuti-programmati.md). È una **personalizzazione locale** (nessun gate Master): solo Markdown, traduzioni, voci foto. Codice, Core e plugin seguono le sezioni 0–2.
