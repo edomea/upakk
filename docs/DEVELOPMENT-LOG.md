@@ -90,3 +90,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 ## 2026-12-02 — Claude (chat UPAKK) — Cron una tantum non rimossi: correzione
 - Prima pubblicazione con backup obbligatorio riuscita (archivio 53 KB verificato su Drive), ma il registro ha mostrato più esecuzioni: le righe cron temporanee non venivano rimosse (`remove_line` con parametro errato). Conseguenze: copia-utenti e backup pre-aggiornamento rieseguiti ogni minuto (copia-utenti si rifiuta senza modifiche; backup ruotati a 7 copie); una verifica fallita per esecuzioni concorrenti.
 - Correzioni: `scripts/cpanel-cron-remove.sh` (rimozione con verifica), rimozione appena il comando parte, azione `pulizia-cron` nel workflow del portale, blocco di esecuzione unica in `bkpRun`. Test aggiornato.
+
+## 2026-12-02 — Claude (chat UPAKK) — TPS Security — AntiSpam (Cloudflare Turnstile)
+
+- Richiesta del titolare (funzione richiesta da un altro provider TPS): AntiSpam nel backend dell'Amministratore Tecnico con Cloudflare Turnstile.
+- Modulo del Core (`backend/security/antispam.php`, `antispam-view.php`), sezione Sicurezza: chiavi cifrate (`antispam.enc`), protezioni attivabili solo dopo una verifica Turnstile riuscita (niente blocco per chiavi errate), disattivazione con password + TOTP; ogni azione con password + TOTP; CSP del pannello aperta a challenges.cloudflare.com solo con chiavi configurate.
+- Protetti: login del pannello (amministratore e utenti operativi, verifica prima di ogni tentativo; Cloudflare irraggiungibile = accesso non bloccato ma registrato) e iscrizione newsletter (`api/newsletter.php` legge `turnstile.json` 0600 scritto dal pannello; widget caricato solo all'interazione con il modulo).
+- Privacy IT/EN/PL: sezione "Protezione anti-spam"; nuovo stato newsletter `antispam`.
+- Test: `tests/antispam.php` (nuovo), `tests/login-render.php` esteso; build vetrina e check-seo verdi.

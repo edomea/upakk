@@ -1546,6 +1546,12 @@
         ]
       },
       {
+        "h": "Ochrona przed spamem",
+        "p": [
+          "Aby chronić formularz zapisu przed botami, korzystamy z Cloudflare Turnstile: podczas wypełniania Cloudflare otrzymuje dane techniczne przeglądarki (np. adres IP i cechy urządzenia) wyłącznie w celu odróżnienia człowieka od programu automatycznego, bez plików cookie profilujących. Podstawa prawna: prawnie uzasadniony interes w bezpieczeństwie usługi (art. 6 ust. 1 lit. f RODO). Polityka prywatności Cloudflare: https://www.cloudflare.com/privacypolicy/"
+        ]
+      },
+      {
         "h": "Pliki cookie",
         "p": [
           "Strona używa wyłącznie niezbędnych narzędzi technicznych, w tym zapamiętania zamknięcia informacji o cookies. Czcionki i zdjęcia są przechowywane na naszym serwerze: przeglądanie nie łączy się ze stronami zewnętrznymi. Nie ma plików cookie analitycznych ani reklamowych; jeśli je wprowadzimy, najpierw poprosimy o Twoją zgodę."
@@ -1624,7 +1630,8 @@
       "errore": "Coś poszło nie tak. Spróbuj ponownie za kilka minut.",
       "email": "Sprawdź adres e-mail.",
       "consenso": "Do zapisu potrzebna jest zgoda.",
-      "troppe": "Zbyt wiele prób: spróbuj później."
+      "troppe": "Zbyt wiele prób: spróbuj później.",
+      "antispam": "Ukończ weryfikację antyspamową i spróbuj ponownie."
     }
   }
 }

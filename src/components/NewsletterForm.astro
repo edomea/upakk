@@ -19,6 +19,7 @@ const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
     <button type="submit" class="up-btn up-btn-primary">{t.submit}</button>
   </div>
   <label class="nl-consent"><input type="checkbox" name="consent" value="1" required /> <span>{t.consent.replace(t.privacy, '')}<a href={href(lang, 'privacy')}>{t.privacy}</a>.</span></label>
+  <div class="nl-cf" data-turnstile></div>
   <p class="nl-msg" role="status" aria-live="polite" hidden></p>
   <script type="application/json" data-states set:html={JSON.stringify({ ...t.states, sending: t.sending })} />
 </form>
@@ -32,11 +33,32 @@ const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
   .nl-consent input { width: 20px; height: 20px; margin-top: 1px; flex: none; }
   .nl-consent a { color: inherit; text-decoration: underline; }
   .nl-msg { margin: 0; font-weight: 600; }
+  .nl-cf:empty { display: none; }
   .nl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 <script>
+  // TPS Security — AntiSpam: il widget Cloudflare Turnstile si carica solo quando qualcuno inizia a compilare il modulo.
+  type TS = { render: (el: Element, o: Record<string, unknown>) => string; reset: (id: string) => void };
+  let siteKey: Promise<string | null> | null = null;
+  let script: Promise<TS> | null = null;
+  const getKey = () => (siteKey ??= fetch('/api/newsletter.php?action=antispam').then((r) => r.json()).then((j) => j.site_key ?? null).catch(() => null));
+  const loadTs = () => (script ??= new Promise<TS>((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+    s.onload = () => ok((window as unknown as { turnstile: TS }).turnstile); s.onerror = ko;
+    document.head.appendChild(s);
+  }));
   for (const f of document.querySelectorAll<HTMLFormElement>('form[data-newsletter]')) {
+    const box = f.querySelector<HTMLElement>('[data-turnstile]')!;
+    let widget: string | null = null;
+    const arm = async () => {
+      if (box.dataset.armed) return; box.dataset.armed = '1';
+      const key = await getKey(); if (!key) return;
+      try { const ts = await loadTs(); widget = ts.render(box, { sitekey: key, action: 'newsletter', size: 'flexible', theme: 'auto' }); } catch { /* se Cloudflare non si carica decide il server */ }
+    };
+    f.addEventListener('focusin', arm, { once: true });
+    f.addEventListener('pointerdown', arm, { once: true });
     const msg = f.querySelector<HTMLElement>('.nl-msg')!;
     const states = JSON.parse(f.querySelector('[data-states]')!.textContent || '{}');
     const show = (k: string) => { msg.hidden = false; msg.textContent = states[k] ?? states.errore; };
@@ -53,6 +75,7 @@ const id = `nl-${Math.random().toString(36).slice(2, 8)}`;
         const j = await r.json().catch(() => ({}));
         show(j.state ?? (r.ok ? 'inviata' : 'errore'));
         if (r.ok) f.reset();
+        if (widget) (window as unknown as { turnstile: TS }).turnstile.reset(widget);
       } catch { show('errore'); }
       btn.disabled = false;
     });
