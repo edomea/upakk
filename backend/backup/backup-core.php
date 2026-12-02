@@ -41,12 +41,22 @@ function bkpWriteAtomic(string $path, string $content): void {
 }
 /** @return array{public_key?:string,client_id?:string,oauth_secret?:string,refresh_token?:string,folder_id?:string,account?:string,alert_email?:string} */
 function bkpSettings(string $dir): array {
- $p = $dir.'/backup.enc'; if (!file_exists($p)) return [];
- $s = json_decode(bkpUnseal(bkpPrivate($p), bkpKey($dir)), true, 8, JSON_THROW_ON_ERROR);
- return is_array($s) ? $s : [];
+ $s = [];
+ $p = $dir.'/backup.enc';
+ if (file_exists($p)) { $s = json_decode(bkpUnseal(bkpPrivate($p), bkpKey($dir)), true, 8, JSON_THROW_ON_ERROR); $s = is_array($s) ? $s : []; }
+ // Credenziali dell'app Google "TPS Backup" scritte dal workflow del portale (segreti GitHub), se il pannello non ne ha di proprie.
+ $g = $dir.'/tps-gdrive-client.json';
+ if ((($s['client_id'] ?? '') === '' || ($s['oauth_secret'] ?? '') === '') && file_exists($g)) {
+  $c = json_decode(bkpPrivate($g), true, 4, JSON_THROW_ON_ERROR);
+  if (is_array($c) && is_string($c['client_id'] ?? null) && is_string($c['client_secret'] ?? null) && $c['client_id'] !== '' && $c['client_secret'] !== '') {
+   $s['client_id'] = $c['client_id']; $s['oauth_secret'] = $c['client_secret']; $s['client_from'] = 'github';
+  }
+ }
+ return $s;
 }
 function bkpSettingsSave(string $dir, array $s): void {
  $allowed = ['public_key', 'client_id', 'oauth_secret', 'refresh_token', 'folder_id', 'account', 'alert_email'];
+ if (($s['client_from'] ?? '') === 'github') unset($s['client_id'], $s['oauth_secret']);
  $s = array_intersect_key($s, array_flip($allowed));
  foreach ($s as $k => $v) if (!is_string($v) || strlen($v) > 4096) throw new InvalidArgumentException('setting '.$k);
  bkpWriteAtomic($dir.'/backup.enc', bkpSeal(json_encode($s, JSON_THROW_ON_ERROR), bkpKey($dir)));

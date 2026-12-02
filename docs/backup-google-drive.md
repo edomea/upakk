@@ -31,3 +31,6 @@ Il server conserva solo la parte pubblica: **senza questo file i backup non si a
 - Verifica e anteprima del contenuto con la chiave di ripristino: disponibili nel motore (`twcBackupVerify`, `twcRestoreInspect`); pagina dedicata nel pannello da aggiungere.
 - Ripristino automatico del database: non ancora implementato; si esegue con assistenza tecnica.
 - Archivi fino a 256 MB (invio in un'unica richiesta); oltre serve l'invio a blocchi.
+
+## Credenziali dell'app dai segreti GitHub (siti TPS successivi)
+Segreti `TPS_GDRIVE_CLIENT_ID` e `TPS_GDRIVE_CLIENT_SECRET` (environment `cpanel-upakk` o repository): il workflow *cPanel - portale* → `setup` li scrive in `~/upakk-private/production/tps-gdrive-client.json` (0600). Il pannello li usa se non ha credenziali proprie e non li salva mai in `backup.enc`; le credenziali inserite nel pannello hanno la precedenza. Resta da fare in ogni sito solo "Collega Google Drive".

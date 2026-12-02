@@ -2,7 +2,8 @@ name: cPanel - portale www.upakk.com (TPS Core)
 # Decisione del titolare 02/12/2026: TPS Core e plugin del portale direttamente su www.upakk.com, senza staging.
 # Idempotente, non cancella nulla. Password, chiavi e token non compaiono mai nei log (il repository è pubblico).
 #   setup           database e utente MySQL <prefisso>upk_prod con privilegi minimi; ~/upakk-private/production (0700);
-#                   config.php e app.key (0600) solo se mancano; cron del backup quotidiano
+#                   config.php e app.key (0600) solo se mancano; cron del backup quotidiano;
+#                   credenziali dell'app Google TPS Backup dai segreti TPS_GDRIVE_CLIENT_ID / TPS_GDRIVE_CLIENT_SECRET
 #   copia-utenti    prima attivazione: copia utenti, password, TOTP, recovery key e SMTP dallo staging (si rifiuta se il portale ha già utenti)
 #   allinea-staging gli utenti del portale sostituiscono quelli dello staging (il portale è l'archivio utenti di riferimento)
 # La copia gira sul server (cron una tantum, poi rimosso): i segreti non passano da GitHub.
@@ -39,6 +40,8 @@ jobs:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          TPS_GDRIVE_CLIENT_ID: ${{ secrets.TPS_GDRIVE_CLIENT_ID }}
+          TPS_GDRIVE_CLIENT_SECRET: ${{ secrets.TPS_GDRIVE_CLIENT_SECRET }}
         run: |
           set -euo pipefail
           CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
@@ -111,6 +114,16 @@ jobs:
             file_exists "$envdir" plugins || api2 Fileman mkdir "path=$envdir" "name=plugins" >/dev/null
             chmod_path "$envdir/plugins" 0700
             echo "✓ permessi 0700/0600 verificati"
+            # App Google "TPS Backup" (segreti GitHub TPS_GDRIVE_CLIENT_ID / TPS_GDRIVE_CLIENT_SECRET): usata se il pannello non ha credenziali proprie.
+            if [ -n "${TPS_GDRIVE_CLIENT_ID:-}" ] && [ -n "${TPS_GDRIVE_CLIENT_SECRET:-}" ]; then
+              echo "::add-mask::$TPS_GDRIVE_CLIENT_SECRET"
+              gjson=$(jq -cn --arg i "$TPS_GDRIVE_CLIENT_ID" --arg s "$TPS_GDRIVE_CLIENT_SECRET" '{client_id:$i, client_secret:$s}')
+              uapi Fileman/save_file_content "dir=$envdir" "file=tps-gdrive-client.json" "content=$gjson" >/dev/null
+              chmod_path "$envdir/tps-gdrive-client.json" 0600
+              echo "✓ credenziali dell'app Google TPS Backup aggiornate (cartella privata, 0600)"
+            else
+              echo "Credenziali Google TPS Backup non presenti nei segreti GitHub: restano quelle salvate nel pannello"
+            fi
             # Backup quotidiano (TPS Backup): una riga di cron, aggiunta solo se manca. Finché il backup non è configurato registra "NON CONFIGURATO".
             if api2 Cron listcron | jq -e '.cpanelresult.data[]? | select((.command // "") | contains("backend/tools/backup-run.php daily"))' >/dev/null; then
               echo "✓ backup quotidiano già programmato"
