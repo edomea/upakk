@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { render } from 'astro:content';
+import { site } from '../site';
+import { photo } from '../lib/photos';
+import { type Ingredient, pantry, recipesUsing, ingredientText, langsOf } from '../lib/kitchen';
+import { type Lang, dict, href, alternates } from '../i18n/config';
+interface Props { lang: Lang; item: Ingredient }
+const { lang, item: p } = Astro.props;
+const t = dict(lang).pantry;
+const d = p.data;
+const x = await ingredientText(p, lang);
+const { Content } = await render(x.entry);
+const langs = await langsOf('dispensa', p.id);
+const cat: Record<string, string> = t.categories;
+const used = await recipesUsing(p.id);
+const others = (await pantry()).filter((x) => x.id !== p.id && x.data.categoria === d.categoria).slice(0, 6);
+const more = (await pantry()).filter((x) => x.id !== p.id && x.data.categoria !== d.categoria).slice(0, 6 - others.length);
+const img = photo(d.foto);
+const canonical = href(x.lang, 'ingredient', p.id);
+const alts = Object.fromEntries(langs.map((l) => [l, href(l, 'ingredient', p.id)]));
+const names = Object.fromEntries(await Promise.all([...others, ...more].map(async (o) => [o.id, await ingredientText(o, lang)])));
+const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.title, description: x.description, inLanguage: x.lang,
+  image: img ? new URL(img.src, Astro.site).href : undefined, author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
+  mainEntityOfPage: new URL(canonical, Astro.site).href },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.name, item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href(lang, 'pantry'), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: x.nome, item: new URL(canonical, Astro.site).href }] }];
+---
+<Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={ld} ogType="article" ogImage={img?.src}>
+  <article class="wrap item" lang={x.lang}>
+    <p class="back" lang={lang}><a href={href(lang, 'pantry')}>{t.all}</a></p>
+    <div class="head">
+      <div>
+        <p class="up-eyebrow" lang={lang}>{cat[d.categoria] ?? d.categoria}</p>
+        <h1>{x.title}</h1>
+        <p class="lead">{x.description}</p>
+        {x.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
+        <dl class="facts">
+          <div><dt lang={lang}>{t.zone}</dt><dd>{x.zona}</dd></div>
+          <div><dt lang={lang}>{t.keep}</dt><dd>{x.conservazione}</dd></div>
+        </dl>
+      </div>
+      <Photo id={d.foto} ratio="4 / 3" eager />
+    </div>
+    <div class="prose"><Content /></div>
+  </article>
+
+  <section class="section-tight band" aria-labelledby="used-h">
+    <div class="wrap">
+      <h2 id="used-h">{t.usedIn}</h2>
+      {used.length ? <ul class="grid">{used.map((r) => <li><RecipeCard recipe={r} lang={lang} /></li>)}</ul> : <p>{t.noRecipes}</p>}
+    </div>
+  </section>
+
+  <section class="section-tight wrap" aria-labelledby="oth-h">
+    <h2 id="oth-h">{t.others}</h2>
+    <ul class="chips">{[...others, ...more].map((o) => <li><a href={href(lang, 'ingredient', o.id)} lang={names[o.id].lang}>{names[o.id].nome}</a></li>)}</ul>
+  </section>
+</Base>
+<style>
+  .item { padding-top: var(--space-8); padding-bottom: var(--space-12); }
+  .back { margin: 0 0 var(--space-4); font-size: var(--text-sm); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-12); align-items: center; }
+  .facts { display: grid; gap: var(--space-3); margin: var(--space-6) 0 0; }
+  .facts div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .facts dt { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+  .facts dd { margin: 0; }
+  .prose { max-width: 70ch; margin-top: var(--space-12); }
+  .prose :global(h2) { font-size: var(--h3); margin-top: var(--space-8); }
+  .prose :global(table) { border-collapse: collapse; width: 100%; margin: var(--space-4) 0; font-size: 15px; }
+  .prose :global(th), .prose :global(td) { text-align: left; border-bottom: 1px solid var(--line); padding: var(--space-2) var(--space-3); }
+  .section-tight { padding-block: var(--space-12); }
+  .band { background: var(--kraft-soft); }
+  h2 { margin-bottom: var(--space-6); }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .chips a:hover { border-color: var(--peperoncino); }
+  @media (max-width: 899px) { .head { grid-template-columns: 1fr; gap: var(--space-8); } }
+</style>

@@ -2,12 +2,12 @@
 // Pagine testuali (come funziona, privacy, condizioni) da sezioni del dizionario con segnaposto.
 import Base from '../layouts/Base.astro';
 import InPostBadge from '../components/InPostBadge.astro';
-import { site, shipTo } from '../site';
+import { site, shipTo, vetrina } from '../site';
 import { type Lang, type RouteKey, DEFAULT_LANG, dict, fmt, alternates, countryName, listIn, isMachine } from '../i18n/config';
 interface Props { lang: Lang; page: 'how' | 'privacy' | 'terms' }
 const { lang, page } = Astro.props;
 const d = dict(lang);
-const t = d[page] as { title: string; description: string; h1: string; lead?: string; draft?: string; legalNote?: string; sections: { h: string; p: string[] }[] };
+const t = (page === 'privacy' && vetrina ? d.privacyVetrina : d[page]) as { title: string; description: string; h1: string; lead?: string; draft?: string; legalNote?: string; sections: { h: string; p: string[] }[] };
 const vars = { owner: site.owner, address: site.ownerAddress, email: site.email, countries: listIn(lang, shipTo.map((c) => countryName(lang, c))) };
 const key: RouteKey = page;
 ---

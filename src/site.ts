@@ -1,6 +1,12 @@
 import catalog from '../backend/commerce/catalog.json';
 
 export const env = import.meta.env.PUBLIC_DEPLOY_ENV === 'production' ? 'production' : 'staging';
+/**
+ * Modalità del sito. "vetrina" = sito pubblico di divulgazione (home, ricette, dispensa, progetto, racconti, privacy):
+ * niente shop, pacchi, punti di ritiro, campagne, backend. "completo" = tutto (staging).
+ */
+export const mode: 'vetrina' | 'completo' = import.meta.env.PUBLIC_SITE_MODE === 'vetrina' ? 'vetrina' : 'completo';
+export const vetrina = mode === 'vetrina';
 export const site = {
   name: 'uPakk',
   owner: 'Trasys S.r.l.',

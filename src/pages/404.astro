@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { LANGS, dict, href, localeInfo } from '../i18n/config';
+import { vetrina } from '../site';
 ---
 <Base title="404 | uPakk" description="404" noindex lang="it">
   <section class="section wrap">
@@ -8,7 +9,7 @@ import { LANGS, dict, href, localeInfo } from '../i18n/config';
     <p class="lead">{dict('it').notFound.lead}</p>
     <ul class="nf">
       {LANGS.map((l) => (
-        <li lang={l}><a class="up-btn" href={href(l, 'packs')}>{dict(l).notFound.cta}</a> <span class="meta">{localeInfo[l].label}</span></li>
+        <li lang={l}><a class="up-btn" href={href(l, vetrina ? 'recipes' : 'packs')}>{vetrina ? dict(l).recipes.h1 : dict(l).notFound.cta}</a> <span class="meta">{localeInfo[l].label}</span></li>
       ))}
     </ul>
   </section>

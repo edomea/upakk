@@ -13,18 +13,26 @@
       "chrome.nav.packs": "77eed2fe1816",
       "chrome.nav.pickup": "282495f94529",
       "chrome.nav.how": "fbfec67ba402",
-      "chrome.nav.blog": "2c987d3df717",
+      "chrome.nav.blog": "fc14e7926c56",
       "chrome.nav.campaigns": "2c1af629fa21",
       "chrome.nav.shop": "2bc9477cdc1f",
+      "chrome.nav.recipes": "a238acc48de6",
+      "chrome.nav.pantry": "f8466228c6f0",
+      "chrome.nav.project": "a221e1b1286c",
       "chrome.whatsappOrder": "0e89c515754c",
       "chrome.language": "7706fab82789",
-      "chrome.footerAbout": "5f8830367073",
+      "chrome.footerAbout": "9dba6750b09f",
       "chrome.footer.packs": "77eed2fe1816",
       "chrome.footer.shipping": "ae3489870f4f",
       "chrome.footer.terms": "1c10288a59fd",
       "chrome.footer.privacy": "69a2042157c6",
       "chrome.footer.cookieReopen": "8be66953c99c",
       "chrome.footer.shop": "c294836ecff6",
+      "chrome.footer.recipes": "37a00a53a9d8",
+      "chrome.footer.pantry": "f63cb663975c",
+      "chrome.footer.project": "ab2191a51eff",
+      "chrome.footer.credits": "94461737c425",
+      "chrome.footer.soon": "e59856369000",
       "chrome.cookie.title": "37b2b29418ef",
       "chrome.cookie.close": "3395adc0d378",
       "chrome.cookie.text": "5155405d302e",
@@ -412,6 +420,156 @@
       "shopItems.aperitivo-nduja-taralli.name": "d301cb5149e4",
       "shopItems.aperitivo-nduja-taralli.desc": "b68c908fb376",
       "shopItems.aperitivo-nduja-taralli.procure": "ee1a4917ca62",
+      "hub.title": "2dc0882da6d0",
+      "hub.description": "4fbfe64e7b58",
+      "hub.payoff": "5a5022ceb087",
+      "hub.h1": "64960d10dd09",
+      "hub.lead": "e9d5afd2f72c",
+      "hub.ctaRecipes": "10062beb6cdb",
+      "hub.ctaProject": "a221e1b1286c",
+      "hub.facts": "a90439cbb538",
+      "hub.manifestoEyebrow": "c665a5293345",
+      "hub.manifestoTitle": "f130cf601731",
+      "hub.manifesto": "28f35415ba6a",
+      "hub.recipesEyebrow": "41c4cfce6e2f",
+      "hub.recipesTitle": "6a92cf154d68",
+      "hub.recipesAll": "804504d8e22c",
+      "hub.pantryEyebrow": "b347fb4aca74",
+      "hub.pantryTitle": "f63cb663975c",
+      "hub.pantryText": "b771f3f16bd6",
+      "hub.pantryAll": "f9a5e58d0895",
+      "hub.territoryEyebrow": "b4ac06bc1593",
+      "hub.territoryTitle": "fc4c4ef6cc96",
+      "hub.territoryText": "e39c9436db0e",
+      "hub.storiesEyebrow": "fc14e7926c56",
+      "hub.storiesTitle": "a7fcc9fad11a",
+      "hub.storiesAll": "84a0465b9872",
+      "hub.joinEyebrow": "1ca3d2889b56",
+      "hub.joinTitle": "860e2f98f7b2",
+      "hub.joinText": "1e43da1e6279",
+      "hub.joinWa": "5eb837ac15c6",
+      "hub.joinWaText": "6a366445c021",
+      "hub.joinMore": "b93fdf41962c",
+      "hub.draft": "85751e4b554a",
+      "hub.voicesEyebrow": "ceb653971f29",
+      "hub.voicesTitle": "242264bf79a6",
+      "hub.voices.0.h": "818c75fd9371",
+      "hub.voices.0.p": "dfd996aebb4c",
+      "hub.voices.0.cta": "7885a990facf",
+      "hub.voices.1.h": "6dbcdb0d66c6",
+      "hub.voices.1.p": "363d04829586",
+      "hub.voices.1.cta": "2f222858c2ba",
+      "hub.voices.2.h": "ea45d7657374",
+      "hub.voices.2.p": "674215eae899",
+      "hub.voices.2.cta": "6cee05de8a3a",
+      "hub.soonEyebrow": "75ed84f946ca",
+      "hub.soonTitle": "c5e994ac8829",
+      "hub.soonText": "1cf0fef70fce",
+      "hub.soonLink": "a1731112ca30",
+      "hub.waVoice": "b472d62dd53f",
+      "hub.joinFollow": "889f6d4b3c25",
+      "hub.territoryLinks": "1027305771ae",
+      "recipes.title": "ef54e7e14d39",
+      "recipes.description": "62815827e20e",
+      "recipes.eyebrow": "21359d002faf",
+      "recipes.h1": "6a92cf154d68",
+      "recipes.lead": "f3a9a62de2e3",
+      "recipes.types.primo": "20c0dc84c870",
+      "recipes.types.zuppa": "6e1f6fc2f46f",
+      "recipes.types.piatto unico": "20dc19863635",
+      "recipes.types.senza cottura": "ff837be68df8",
+      "recipes.types.dolce": "de60ed253144",
+      "recipes.all": "aac7f5628045",
+      "recipes.serves": "1bcc6425abfb",
+      "recipes.prep": "c6e82aaddf42",
+      "recipes.cook": "559bcb2603ef",
+      "recipes.soak": "c533f3722d06",
+      "recipes.hours": "d8aec2da8410",
+      "recipes.minutes": "064b1c2aa672",
+      "recipes.noCook": "ff837be68df8",
+      "recipes.difficulty": "cb85cbc38ef6",
+      "recipes.levels.facile": "2fd1075f11da",
+      "recipes.levels.media": "cf7fa47c1b7d",
+      "recipes.levels.impegnativa": "a001f17e01c3",
+      "recipes.zone": "c14cce45f017",
+      "recipes.season": "236663512076",
+      "recipes.ingredients": "90680b399ba9",
+      "recipes.fromHome": "94a0b6789cdf",
+      "recipes.nothingFromHome": "d68ed2a5836f",
+      "recipes.method": "8a64e1e0ec88",
+      "recipes.story": "0921d6f6406e",
+      "recipes.related": "1e9c56ae5295",
+      "recipes.pantryLink": "f6bfc92b14b4",
+      "recipes.chefSoon": "7b25baccb2f2",
+      "recipes.chef": "97eff3cae4f0",
+      "recipes.packTeaser": "a9c979ee0184",
+      "recipes.packTeaserLink": "a1731112ca30",
+      "recipes.print": "da1571506266",
+      "recipes.share": "d810d1788aaa",
+      "pantry.title": "64a6a483f908",
+      "pantry.description": "acb16cb5c156",
+      "pantry.eyebrow": "271ec84e37e5",
+      "pantry.h1": "f63cb663975c",
+      "pantry.lead": "4ad129966934",
+      "pantry.all": "d8768e022841",
+      "pantry.zone": "e8db32e99e85",
+      "pantry.keep": "caeff1df50c3",
+      "pantry.usedIn": "9e39a3c711b6",
+      "pantry.noRecipes": "10b8392ace38",
+      "pantry.others": "0b86d7f5bba9",
+      "pantry.categories.Legumi secchi": "ed356b561f9a",
+      "pantry.categories.Spezie ed erbe": "ecd4329f93ae",
+      "pantry.categories.Forno e pasta secca": "669462b70748",
+      "pantry.categories.Conserve": "ff9a2810241b",
+      "pantry.categories.Frutta secca e dolci": "0a1cd388c69d",
+      "pantry.recipeOne": "3ac0db373741",
+      "pantry.recipeMany": "3c59034ac224",
+      "project.title": "47f299c26144",
+      "project.description": "fe68bd6cc4b1",
+      "project.eyebrow": "a221e1b1286c",
+      "project.h1": "d5dcddecf5bb",
+      "project.lead": "d0d99ddab6e2",
+      "project.sections.0.h": "69ba164c37b5",
+      "project.sections.0.p": "8055c181771b",
+      "project.sections.1.h": "14527a893622",
+      "project.sections.1.p": "70d179642999",
+      "project.sections.2.h": "9f5a576b205e",
+      "project.sections.2.p": "69873ac56539",
+      "project.sections.3.h": "de538311a2c9",
+      "project.sections.3.p": "d515e4ce0e24",
+      "project.sections.4.h": "6e1d426e6a15",
+      "project.sections.4.p": "6d03a50ece64",
+      "project.sections.5.h": "5bf6743a8525",
+      "project.sections.5.p": "0cc392c95f18",
+      "project.sections.6.h": "1ca3d2889b56",
+      "project.sections.6.p": "d8378d0b5d15",
+      "project.whoTitle": "376086f06aa7",
+      "project.whoText": "9ece3259bb71",
+      "project.ctaRecipes": "4cdea2b96dd9",
+      "project.ctaPantry": "34a827342775",
+      "credits.title": "24edc53afe32",
+      "credits.description": "fc0424e95335",
+      "credits.h1": "ef6cb2591e88",
+      "credits.lead": "3c7e973964c4",
+      "credits.author": "cfb3abe45046",
+      "credits.license": "fb09306c2579",
+      "credits.source": "cb961e9fd35e",
+      "credits.empty": "21b852cad171",
+      "privacyVetrina.title": "489df6798e15",
+      "privacyVetrina.description": "4c4e61039efa",
+      "privacyVetrina.h1": "14370746c52a",
+      "privacyVetrina.sections.0.h": "e82b7bc709da",
+      "privacyVetrina.sections.0.p": "fe58b2b4c7ec",
+      "privacyVetrina.sections.1.h": "3c86d8918947",
+      "privacyVetrina.sections.1.p": "83b082a96d68",
+      "privacyVetrina.sections.2.h": "548d0a204395",
+      "privacyVetrina.sections.2.p": "2915515f5525",
+      "privacyVetrina.sections.3.h": "08aea7f5ed63",
+      "privacyVetrina.sections.3.p": "530efab2d4fe",
+      "privacyVetrina.sections.4.h": "1e78060fba54",
+      "privacyVetrina.sections.4.p": "fb0666d80956",
+      "privacyVetrina.sections.5.h": "9676ca14f574",
+      "privacyVetrina.sections.5.p": "acc615436164",
       "catalog.settimana-calabrese.name": "142de55217d9",
       "catalog.settimana-calabrese.short": "fd65a024ea9f",
       "catalog.settimana-calabrese.items_label": "3c59034ac224",
@@ -445,20 +603,28 @@
       "packs": "Paczki",
       "pickup": "Punkty odbioru",
       "how": "Jak to działa",
-      "blog": "Przepisy i historie",
+      "blog": "Historie",
       "campaigns": "Kampanie",
-      "shop": "Sklep"
+      "shop": "Sklep",
+      "recipes": "Przepisy",
+      "pantry": "Spiżarnia",
+      "project": "Projekt"
     },
     "whatsappOrder": "Zamów przez WhatsApp",
     "language": "Język",
-    "footerAbout": "Paczki z jedzeniem od małych producentów z Kalabrii. Pakowane w {origin}.",
+    "footerAbout": "Wysyłamy składniki z Kalabrii, żebyś mógł przygotować własne przepisy. Na razie opowiadamy o nich tutaj, jeden po drugim. Z {origin}.",
     "footer": {
       "packs": "Paczki",
       "shipping": "Wysyłka i odbiór",
       "terms": "Regulamin sprzedaży",
       "privacy": "Prywatność i cookies",
       "cookieReopen": "Otwórz ponownie informację o cookies",
-      "shop": "Skomponuj paczkę uPakk"
+      "shop": "Skomponuj paczkę uPakk",
+      "recipes": "Przepisy kalabryjskie",
+      "pantry": "Kalabryjska spiżarnia",
+      "project": "Projekt uPakk",
+      "credits": "Autorzy zdjęć",
+      "soon": "Wkrótce"
     },
     "machineNote": "Przetłumaczono automatycznie z włoskiego, tłumaczenie w trakcie weryfikacji.",
     "cookie": {
@@ -1079,5 +1245,249 @@
         "coś do picia"
       ]
     }
+  },
+  "hub": {
+    "title": "uPakk | Składniki z Kalabrii do Twoich przepisów",
+    "description": "Tradycyjne przepisy kalabryjskie z suchymi strączkami, przyprawami, makaronem i przetworami: historie, producenci i szefowie kuchni. Projekt uPakk rodzi się w Cirò Marina.",
+    "payoff": "Wysyłamy składniki z Kalabrii do Twoich przepisów",
+    "h1": "Kalabria nie mieści się w słoiku. Mieści się w przepisie.",
+    "lead": "Zbieramy przepisy kuchni kalabryjskiej, które możesz przygotować wszędzie, ze składników, które wytrzymują miesiące: suche strączki, przyprawy, rzemieślniczy makaron, przetwory. Opowiadamy je jeden po drugim, razem z szefami kuchni i producentami, którzy utrzymują je przy życiu.",
+    "ctaRecipes": "Odkryj przepisy",
+    "ctaProject": "Projekt",
+    "facts": [
+      "Tradycyjne przepisy krok po kroku",
+      "Tylko składniki o długiej trwałości",
+      "Kalabryjscy szefowie kuchni i mali producenci"
+    ],
+    "manifestoEyebrow": "Dlaczego istniejemy",
+    "manifestoTitle": "Nie sprzedajemy zwykłych słoików.",
+    "manifesto": [
+      "Każdy, kto kocha Kalabrię i mieszka daleko, zna ten obraz: wracasz do domu z walizką pełną słoików, a po tygodniu już ich nie ma. Zostają smaki kuchni kalabryjskiej, ale nie przepisy ani właściwe składniki, żeby je odtworzyć.",
+      "uPakk zaczyna od drugiej strony: najpierw przepis, potem składniki. Szukamy tradycyjnych dań, które można ugotować z produktów o długiej trwałości, producentów, którzy wciąż robią je po staremu, i szefów kuchni, którzy potrafią je wytłumaczyć. To długa praca i opowiadamy o niej na bieżąco."
+    ],
+    "recipesEyebrow": "Ze spiżarni na stół",
+    "recipesTitle": "Przepisy",
+    "recipesAll": "Wszystkie przepisy",
+    "pantryEyebrow": "Składniki, które przetrwają",
+    "pantryTitle": "Kalabryjska spiżarnia",
+    "pantryText": "Każdy przepis zaczyna się tutaj: suche strączki, przyprawy i zioła, makaron i suchy chleb, przetwory. O każdym produkcie opowiadamy, skąd pochodzi, jak go wybrać i jak przechowywać.",
+    "pantryAll": "Otwórz spiżarnię",
+    "territoryEyebrow": "Skąd startujemy",
+    "territoryTitle": "Cirò Marina, na wybrzeżu Morza Jońskiego",
+    "territoryText": "Jesteśmy w Cirò Marina, w prowincji Crotone: to kraina wina Cirò, oliwy z Alto Crotonese, sardelli i lukrecji, która rośnie dziko wzdłuż wybrzeża. Stąd zaczynają się nasze poszukiwania i, pewnego dnia, nasze paczki.",
+    "storiesEyebrow": "Historie",
+    "storiesTitle": "Historie z Kalabrii",
+    "storiesAll": "Wszystkie historie",
+    "joinEyebrow": "Dołącz",
+    "joinTitle": "Obserwuj, jak budujemy uPakk",
+    "joinText": "Nowe przepisy co tydzień, producenci, których spotykamy, szefowie kuchni, którzy do nas dołączają. Obserwuj nasze kanały albo napisz do nas: każdy nowy przepis to kawałek Kalabrii, który nie zginie.",
+    "joinWa": "Napisz do nas na WhatsApp",
+    "joinWaText": "Cześć uPakk, chciałbym wziąć udział w projekcie.",
+    "joinMore": "Jak dołączyć",
+    "draft": "Szkic",
+    "voicesEyebrow": "Kalabrię opowiadają Kalabryjczycy",
+    "voicesTitle": "Szukamy ludzi, którzy naprawdę żyją tą kuchnią",
+    "voices": [
+      {
+        "h": "Kalabryjscy szefowie kuchni",
+        "p": "Podpisz przepis ze swojej ziemi: Twoja wersja, Twoje triki, Twoje warianty. Opublikujemy go z Twoim nazwiskiem i nazwą Twojego lokalu.",
+        "cta": "Zaproponuj przepis"
+      },
+      {
+        "h": "Mali producenci",
+        "p": "Uprawiasz górską fasolę, suszysz figi na słońcu, robisz rzemieślniczy makaron albo przetwory? Chcemy opowiedzieć Twoją historię i Twój produkt.",
+        "cta": "Opowiedz nam o swoim produkcie"
+      },
+      {
+        "h": "Wszyscy, którzy kochają Kalabrię",
+        "p": "Masz rodzinny przepis, danie, które robi Twoja babcia, wspomnienie związane ze smakiem? Wyślij nam je: wypróbujemy i, jeśli pasuje, opublikujemy.",
+        "cta": "Wyślij nam swój przepis"
+      }
+    ],
+    "soonEyebrow": "Wkrótce",
+    "soonTitle": "Pewnego dnia każdy przepis trafi do Twojego domu w paczce.",
+    "soonText": "Przygotowujemy paczki \"Int' u Pakk\": wszystkie składniki jednego przepisu od małych producentów, z wydrukowanym przepisem. Na razie gotujmy razem tutaj.",
+    "soonLink": "Poznaj projekt",
+    "waVoice": "Cześć uPakk, chciałbym wziąć udział w projekcie: {who}.",
+    "joinFollow": "Obserwuj",
+    "territoryLinks": [
+      "Sardella i przetwory rybne",
+      "Oliwa z Alto Crotonese",
+      "Lukrecja kalabryjska"
+    ]
+  },
+  "recipes": {
+    "title": "Tradycyjne przepisy kalabryjskie ze składników ze spiżarni | uPakk",
+    "description": "Lagane z ciecierzycą, millecosedde, macco di fave, fileja z 'ndują i inne kalabryjskie przepisy z suchymi strączkami, makaronem i przetworami. Krok po kroku.",
+    "eyebrow": "Kuchnia kalabryjska",
+    "h1": "Przepisy",
+    "lead": "Tradycyjne dania kalabryjskie, które możesz ugotować wszędzie: wszystkie składniki długo się przechowują, w domu dodajesz tylko wodę i sól. Każdy przepis ma swoją historię, triki i warianty.",
+    "types": {
+      "primo": "Dania z makaronem",
+      "zuppa": "Zupy",
+      "piatto unico": "Dania jednogarnkowe",
+      "senza cottura": "Bez gotowania",
+      "dolce": "Słodkości"
+    },
+    "all": "← Wszystkie przepisy",
+    "serves": "Dla {n} osób",
+    "prep": "Przygotowanie",
+    "cook": "Gotowanie",
+    "soak": "Moczenie",
+    "hours": "{n} godz.",
+    "minutes": "{n} min",
+    "noCook": "Bez gotowania",
+    "difficulty": "Trudność",
+    "levels": {
+      "facile": "Łatwy",
+      "media": "Średni",
+      "impegnativa": "Wymagający"
+    },
+    "zone": "Region",
+    "season": "Sezon",
+    "ingredients": "Składniki",
+    "fromHome": "Do dodania w domu",
+    "nothingFromHome": "Nic: wszystko jest tutaj.",
+    "method": "Przygotowanie krok po kroku",
+    "story": "Historia i porady",
+    "related": "Inne przepisy do wypróbowania",
+    "pantryLink": "karta",
+    "chefSoon": "Wkrótce wersja podpisana przez kalabryjskiego szefa kuchni.",
+    "chef": "Przepis: {chef}",
+    "packTeaser": "Przygotowujemy paczkę ze wszystkimi składnikami tego przepisu.",
+    "packTeaserLink": "Poznaj projekt",
+    "print": "Wydrukuj przepis",
+    "share": "Udostępnij"
+  },
+  "pantry": {
+    "title": "Kalabryjska spiżarnia: strączki, przyprawy, makaron i przetwory | uPakk",
+    "description": "Papryczka chili, dzikie oregano, cebula z Tropei, fasola, groszek siewny, bób, fileja, 'nduja, tuńczyk z Pizzo, figi z Cosenzy: karty i porady.",
+    "eyebrow": "Składniki",
+    "h1": "Kalabryjska spiżarnia",
+    "lead": "Produkty o długiej trwałości, z których powstaje kuchnia kalabryjska: skąd pochodzą, jak je wybierać i przechowywać oraz w jakich przepisach ich używać.",
+    "all": "← Cała spiżarnia",
+    "zone": "Skąd pochodzi",
+    "keep": "Jak przechowywać",
+    "usedIn": "Znajdziesz go w tych przepisach",
+    "noRecipes": "Przepisy z tym składnikiem pojawią się wkrótce.",
+    "others": "Inne składniki ze spiżarni",
+    "categories": {
+      "Legumi secchi": "Suche strączki",
+      "Spezie ed erbe": "Przyprawy i zioła",
+      "Forno e pasta secca": "Pieczywo i suchy makaron",
+      "Conserve": "Przetwory",
+      "Frutta secca e dolci": "Suszone owoce i słodycze"
+    },
+    "recipeOne": "przepis",
+    "recipeMany": "przepisy"
+  },
+  "project": {
+    "title": "Projekt uPakk: kuchnia kalabryjska w paczce | uPakk",
+    "description": "uPakk powstał w Cirò Marina, żeby pokazać kuchnię kalabryjską: przepisy, szefowie kuchni i mali producenci, składniki o długiej trwałości.",
+    "eyebrow": "Projekt",
+    "h1": "Jedna paczka, jeden przepis, jedna historia.",
+    "lead": "uPakk powstał w Cirò Marina, na jońskim wybrzeżu Kalabrii, z prostego pomysłu: kuchnię kalabryjską trzeba gotować, a nie tylko jej próbować.",
+    "sections": [
+      {
+        "h": "Nazwa",
+        "p": [
+          "W dialekcie kalabryjskim \"u pacc\" to paczka: ta, którą rodziny przygotowują dla dzieci mieszkających daleko, pełna rzeczy, których nigdzie indziej nie ma. Nasze motto to \"un'e' nu pacc\": to nie jest zwykła paczka. W środku jest przepis i wszystko, czego potrzebujesz, żeby go przygotować."
+        ]
+      },
+      {
+        "h": "Dlaczego nie sprzedajemy zwykłych słoików",
+        "p": [
+          "Kalabryjskie produkty można dziś znaleźć prawie wszędzie: kremy, gotowe sosy, słoiki wszelkiego rodzaju. Próbujesz ich i znikają. My chcemy robić coś innego: uczyć gotowania tradycyjnych dań i dawać tym, którzy gotują, właściwe składniki.",
+          "Dlatego wybieramy tylko przepisy, które można przygotować z produktów o długiej trwałości: suchych strączków, przypraw, rzemieślniczego makaronu, suchego chleba, przetworów w oliwie i w soli. Składników, które dobrze znoszą podróż, wytrzymują miesiące i nie tracą nic ze swojego smaku."
+        ]
+      },
+      {
+        "h": "Najpierw poszukiwania",
+        "p": [
+          "Zanim coś sprzedamy, chcemy to poznać. Jeździmy po Kalabrii, szukając właściwych dań, lokalnych odmian strączków, rzemieślniczych wytwórni makaronu, ludzi, którzy wciąż suszą figi na słońcu i ręcznie przerabiają tuńczyka. To długa praca i postanowiliśmy opowiadać o niej na bieżąco: ta strona to nasz dziennik podróży."
+        ]
+      },
+      {
+        "h": "Szefowie kuchni",
+        "p": [
+          "Zaprosimy kalabryjskich szefów kuchni, którzy podpiszą swoje przepisy: własną wersję domowych dań, swoje triki i warianty. Każdy przepis zostanie przetestowany i dopasowany tak, żeby działał ze składnikami ze spiżarni, gdziekolwiek jesteś."
+        ]
+      },
+      {
+        "h": "Producenci",
+        "p": [
+          "Współpracujemy z małymi producentami z Kalabrii i, gdy trzeba, z reszty południowych Włoch. Wolimy puszki od szkła, bo lepiej chronią produkt i lepiej znoszą podróż. Każdy producent będzie miał swoją stronę i swoją historię."
+        ]
+      },
+      {
+        "h": "Paczka, kiedy będzie gotowa",
+        "p": [
+          "Kiedy przepisy, szefowie kuchni i producenci będą na swoim miejscu, każdy przepis stanie się paczką: wszystkie składniki, żeby przygotować go w domu, z wydrukowanym przepisem i instrukcją. Będziemy wysyłać do Włoch i Europy, zaczynając od Polski, z odbiorem w punkcie InPost blisko domu."
+        ]
+      },
+      {
+        "h": "Dołącz",
+        "p": [
+          "Jeśli jesteś szefem kuchni, producentem albo po prostu masz rodzinny przepis do opowiedzenia, chcemy Cię poznać. Napisz do nas na naszych kanałach: każdy nowy przepis to kawałek Kalabrii, który nie zginie."
+        ]
+      }
+    ],
+    "whoTitle": "Kto za tym stoi",
+    "whoText": "uPakk to projekt firmy {owner} z siedzibą operacyjną w {origin}.",
+    "ctaRecipes": "Zacznij od przepisów",
+    "ctaPantry": "Poznaj spiżarnię"
+  },
+  "credits": {
+    "title": "Autorzy zdjęć | uPakk",
+    "description": "Autorzy i licencje zdjęć użytych na stronie uPakk, pochodzących z Wikimedia Commons.",
+    "h1": "Autorzy zdjęć",
+    "lead": "Dopóki nie mamy własnych zdjęć, używamy obrazów z Wikimedia Commons na wolnych licencjach. Dziękujemy autorom: tutaj znajdziesz nazwisko, licencję i oryginalną stronę każdego z nich.",
+    "author": "Autor",
+    "license": "Licencja",
+    "source": "Oryginał",
+    "empty": "Brak zewnętrznych zdjęć."
+  },
+  "privacyVetrina": {
+    "title": "Polityka prywatności i cookies | uPakk",
+    "description": "Jak strona informacyjna uPakk przetwarza dane z przeglądania: brak formularzy, brak plików cookie analitycznych i reklamowych.",
+    "h1": "Polityka prywatności i cookies",
+    "sections": [
+      {
+        "h": "Administrator danych",
+        "p": [
+          "{owner}, {address}. E-mail: {email}."
+        ]
+      },
+      {
+        "h": "Czym jest ta strona",
+        "p": [
+          "To strona informacyjna uPakk: przepisy, karty produktów i historie o kuchni kalabryjskiej. Na tej stronie niczego nie sprzedajemy, nie ma formularzy do wypełnienia ani kont do założenia."
+        ]
+      },
+      {
+        "h": "Dane z przeglądania",
+        "p": [
+          "Jak każda strona, serwer, na którym jest ona hostowana, automatycznie zapisuje dane techniczne wizyt (adres IP, datę i godzinę, żądaną stronę, przeglądarkę). Służą one wyłącznie do działania strony i ochrony przed nadużyciami i są okresowo usuwane zgodnie z zasadami dostawcy hostingu. Podstawa prawna: prawnie uzasadniony interes w bezpieczeństwie strony (art. 6 ust. 1 lit. f RODO)."
+        ]
+      },
+      {
+        "h": "Kontakt przez WhatsApp i media społecznościowe",
+        "p": [
+          "Jeśli napiszesz do nas na WhatsApp lub w mediach społecznościowych, będziemy przetwarzać Twoje imię, numer lub profil oraz treść wiadomości wyłącznie po to, aby Ci odpowiedzieć, a jeśli wyślesz nam przepis, aby go ocenić i uzgodnić z Tobą sposób publikacji. Wiadomości przechodzą także przez platformy (Meta, TikTok) na ich własnych zasadach. Przechowujemy rozmowy przez czas potrzebny do obsługi zapytania."
+        ]
+      },
+      {
+        "h": "Pliki cookie",
+        "p": [
+          "Strona używa wyłącznie niezbędnych narzędzi technicznych, w tym zapamiętania zamknięcia informacji o cookies. Czcionki i zdjęcia są przechowywane na naszym serwerze: przeglądanie nie łączy się ze stronami zewnętrznymi. Nie ma plików cookie analitycznych ani reklamowych; jeśli je wprowadzimy, najpierw poprosimy o Twoją zgodę."
+        ]
+      },
+      {
+        "h": "Twoje prawa",
+        "p": [
+          "Możesz zażądać dostępu, sprostowania, usunięcia, ograniczenia, przeniesienia danych oraz wnieść sprzeciw wobec przetwarzania, pisząc na {email}. Możesz złożyć skargę do włoskiego organu ochrony danych (Garante per la protezione dei dati personali)."
+        ]
+      }
+    ]
   }
 }

@@ -1,0 +1,28 @@
+---
+// Foto con credito (autore, licenza, fonte) obbligatorio per le immagini di Wikimedia Commons.
+// Senza foto disponibile mostra un segnaposto illustrato, così la pagina non si rompe mai.
+import { photo } from '../lib/photos';
+interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; credit?: boolean; class?: string; sizes?: string }
+const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '' } = Astro.props;
+const p = photo(id);
+const fallback = '/illustrations/pacco-ricette.svg';
+---
+<figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`}>
+  {p ? (
+    <img src={p.src} alt={alt ?? p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+  ) : (
+    <img src={fallback} alt="" class="up-photo-ph" loading="lazy" />
+  )}
+  {p && credit && !p.own && (
+    <figcaption>
+      Foto: <a href={p.source} rel="noopener nofollow" target="_blank">{p.author}</a>{p.license && <>, {p.licenseUrl ? <a href={p.licenseUrl} rel="noopener nofollow license" target="_blank">{p.license}</a> : p.license}</>} · Wikimedia Commons
+    </figcaption>
+  )}
+</figure>
+<style>
+  .up-photo { margin: 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--kraft-soft); aspect-ratio: var(--ratio); }
+  .up-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .up-photo .up-photo-ph { object-fit: contain; padding: 12%; opacity: .9; }
+  .up-photo figcaption { position: absolute; right: 0; bottom: 0; max-width: 100%; font-size: 11px; line-height: 1.3; padding: 3px 8px; background: rgb(0 0 0 / .55); color: #fff; border-top-left-radius: var(--radius-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .up-photo figcaption a { color: #fff; text-decoration: underline; }
+</style>

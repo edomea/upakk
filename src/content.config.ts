@@ -65,7 +65,7 @@ const campagne = defineCollection({
 const translations = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
   schema: z.object({
-    kind: z.enum(['blog', 'campagne']),
+    kind: z.enum(['blog', 'campagne', 'ricette', 'dispensa']),
     lang: z.enum(['en', 'es', 'fr', 'pl']),
     source: z.string(),
     source_hash: z.string().regex(/^[a-f0-9]{64}$/),
@@ -76,8 +76,60 @@ const translations = defineCollection({
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
-    social: z.string().max(300).optional()
+    social: z.string().max(300).optional(),
+    // Ricette e dispensa: campi testuali tradotti (quantità comprese); numeri, foto e collegamenti restano quelli italiani.
+    nome: z.string().optional(),
+    zona: z.string().optional(),
+    stagione: z.string().optional(),
+    conservazione: z.string().optional(),
+    ingredienti: z.array(z.object({ nome: z.string(), qta: z.string() })).optional(),
+    da_casa: z.array(z.string()).optional(),
+    passi: z.array(z.string()).optional()
   })
 });
 
-export const collections = { blog, campagne, translations };
+/**
+ * Ricette della cucina calabrese (divulgazione). Solo ingredienti a lunga conservazione: il lettore aggiunge
+ * a casa al massimo quanto elencato in "da_casa". Il corpo markdown racconta storia, consigli e varianti.
+ */
+const ricette = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/ricette' }),
+  schema: z.object({
+    title: z.string().max(70),
+    description: z.string().max(160),
+    published: z.coerce.date(),
+    draft: z.boolean().default(false),
+    foto: z.string().optional(),
+    tipo: z.enum(['primo', 'zuppa', 'piatto unico', 'senza cottura', 'dolce']),
+    zona: z.string(),
+    stagione: z.string(),
+    persone: z.number().int().min(1).max(12),
+    difficolta: z.enum(['facile', 'media', 'impegnativa']),
+    ammollo_ore: z.number().min(0).default(0),
+    preparazione_min: z.number().int().min(0),
+    cottura_min: z.number().int().min(0),
+    ingredienti: z.array(z.object({ nome: z.string(), qta: z.string(), dispensa: z.string().optional() })).min(2),
+    da_casa: z.array(z.string()).default([]),
+    passi: z.array(z.string()).min(2),
+    correlate: z.array(z.string()).default([]),
+    // Sarà la ricetta di uno chef: nome e città, dopo l'accordo scritto.
+    chef: z.string().optional()
+  })
+});
+
+/** La dispensa: schede dei prodotti a lunga conservazione che entrano nelle ricette. */
+const dispensa = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/dispensa' }),
+  schema: z.object({
+    title: z.string().max(70),
+    nome: z.string(),
+    description: z.string().max(160),
+    categoria: z.enum(['Legumi secchi', 'Spezie ed erbe', 'Forno e pasta secca', 'Conserve', 'Frutta secca e dolci']),
+    foto: z.string().optional(),
+    zona: z.string(),
+    conservazione: z.string(),
+    ordine: z.number().default(50)
+  })
+});
+
+export const collections = { blog, campagne, translations, ricette, dispensa };

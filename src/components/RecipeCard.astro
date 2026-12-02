@@ -1,0 +1,36 @@
+---
+import Photo from './Photo.astro';
+import type { Recipe } from '../lib/kitchen';
+import { totalMinutes, recipeText } from '../lib/kitchen';
+import { type Lang, dict, fmt, href } from '../i18n/config';
+interface Props { recipe: Recipe; lang: Lang; headingLevel?: 'h2' | 'h3' }
+const { recipe: r, lang, headingLevel = 'h3' } = Astro.props;
+const t = dict(lang).recipes;
+const types: Record<string, string> = t.types;
+const levels: Record<string, string> = t.levels;
+const H = headingLevel;
+const x = await recipeText(r, lang);
+const mins = totalMinutes(r);
+const time = mins >= 60 ? `${Math.floor(mins / 60)} h${mins % 60 ? ' ' + (mins % 60) : ''}` : `${mins} min`;
+---
+<article class="rc">
+  <a class="rc-link" href={href(lang, 'recipe', r.id)} lang={x.lang}>
+    <Photo id={r.data.foto} ratio="4 / 3" credit={false} />
+    <div class="rc-body">
+      <p class="rc-meta" lang={lang}><span>{types[r.data.tipo]}</span><span>{time}{r.data.ammollo_ore ? ` + ${t.soak.toLowerCase()} ${r.data.ammollo_ore} h` : ''}</span></p>
+      <H class="rc-title">{x.title}</H>
+      <p class="rc-desc">{x.zona}</p>
+    </div>
+  </a>
+</article>
+<style>
+  .rc { height: 100%; }
+  .rc-link { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; color: var(--ink); text-decoration: none; transition: box-shadow .15s, transform .15s; }
+  .rc-link:hover { box-shadow: var(--shadow-pop); transform: translateY(-2px); text-decoration: none; }
+  .rc-link :global(.up-photo) { border-radius: 0; }
+  .rc-body { padding: var(--space-4) var(--space-4) var(--space-6); display: grid; gap: var(--space-2); }
+  .rc-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--peperoncino-ink); }
+  .rc-meta span + span { color: var(--ink-muted); }
+  .rc-title { font-size: 1.2rem; line-height: 1.3; margin: 0; }
+  .rc-desc { margin: 0; font-size: 14px; color: var(--ink-muted); }
+</style>

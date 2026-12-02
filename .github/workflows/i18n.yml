@@ -9,6 +9,8 @@ on:
       - backend/commerce/catalog.json
       - src/content/blog/**
       - src/content/campagne/**
+      - src/content/ricette/**
+      - src/content/dispensa/**
   workflow_dispatch:
 permissions:
   contents: write
@@ -42,6 +44,7 @@ jobs:
         if: steps.check.outputs.todo == 'true'
         run: |
           npm install --no-audit --no-fund
+          node scripts/fetch-photos.mjs
           npm run build
           node scripts/check-seo.mjs
           node scripts/i18n.mjs check --strict

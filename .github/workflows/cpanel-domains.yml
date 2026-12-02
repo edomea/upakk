@@ -1,11 +1,26 @@
 name: cPanel - domini e redirect UPAKK
-# Schema già usato sull'account: i domini parcheggiati reindirizzano, i siti vivono su sottodomini con cartella propria.
-#   www.upakk.com      -> sottodominio, cartella ~/www.upakk.com      (sito UPAKK)
-#   staging.upakk.com  -> sottodominio, cartella ~/staging.upakk.com  (staging)
-#   upakk.com, upakk.it, www.upakk.it -> 301 https://www.upakk.com/<percorso>
-# Idempotente. Non cancella file. Backup del .htaccess principale prima di aggiungere redirect.
+# Schema (dal 01/12/2026):
+#   upakk.com          -> DOMINIO AGGIUNTIVO, cartella ~/www.upakk.com (cPanel serve anche www.upakk.com da lì)
+#                         upakk.com -> 301 https://www.upakk.com/<percorso> con il .htaccess della cartella
+#   staging.upakk.com  -> sottodominio di upakk.com, cartella ~/staging.upakk.com (staging, invariato)
+#   upakk.it, www.upakk.it -> parcheggiati sul dominio principale, 301 https://www.upakk.com/<percorso>
+# cPanel non permette di creare il sottodominio "www": per avere www.upakk.com upakk.com deve essere un dominio aggiuntivo.
+# Il piano ha 2 domini aggiuntivi: lo slot si libera togliendo likemosaic.com (deciso dal titolare il 01/12/2026).
+#
+# Senza conferma il workflow mostra solo cosa farebbe. Con conferma = SOSTITUISCI:
+#   1. toglie likemosaic.com dai domini aggiuntivi (i FILE in ~/likemosaic.com NON vengono cancellati);
+#   2. stacca staging.upakk.com (i file restano) e toglie upakk.com dai domini parcheggiati;
+#   3. aggiunge upakk.com come dominio aggiuntivo con cartella ~/www.upakk.com;
+#   4. riattacca staging.upakk.com alla stessa cartella di prima.
+#   Se il passo 2 o 3 fallisce ripristina upakk.com parcheggiato e staging.upakk.com.
+# Poi, idempotente: pagina provvisoria noindex, redirect, AutoSSL.
 on:
   workflow_dispatch:
+    inputs:
+      conferma:
+        description: 'Scrivi SOSTITUISCI per togliere likemosaic.com e mettere upakk.com come dominio aggiuntivo (vuoto = solo anteprima)'
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -14,14 +29,17 @@ concurrency:
 jobs:
   domains:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: cpanel-upakk
     env:
       ROOT: upakk.com
       ALIAS: upakk.it
       CANONICAL: www.upakk.com
+      SITE_DIR: www.upakk.com
+      OLD_ADDON: likemosaic.com
+      CONFERMA: ${{ github.event.inputs.conferma }}
     steps:
-      - name: Sottodomini, redirect, certificati
+      - name: Domini, redirect, certificati
         env:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
@@ -35,51 +53,149 @@ jobs:
           uapi() {
             local fn="$1"; shift
             local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
-            local out; out=$(curl -sS --max-time 120 -H "$AUTH" -G "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete"; return 1; }
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" -G "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
             if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
             printf '%s' "$out"
           }
-
-          data=$(uapi DomainInfo/domains_data)
-          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
-          mainroot=$(jq -r '.data.main_domain.documentroot' <<<"$data")
-          has_sub() { jq -e --arg d "$1" '.data.sub_domains[] | select(.domain==$d)' <<<"$data" >/dev/null; }
-          is_parked() { jq -e --arg d "$1" '.data.parked_domains | map(if type=="object" then .domain else . end) | index($d)' <<<"$data" >/dev/null; }
-          is_parked "$ROOT" && is_parked "$ALIAS" || { echo "::error::$ROOT e $ALIAS devono essere parcheggiati sul dominio principale"; exit 1; }
-
-          # 1) Sottodomini con cartella propria
-          for label in staging www; do
-            fqdn="$label.$ROOT"
-            if has_sub "$fqdn"; then echo "✓ $fqdn esiste già"; continue; fi
-            if uapi SubDomain/addsubdomain "domain=$label" "rootdomain=$ROOT" "dir=$fqdn" "disallowdot=0" >/dev/null; then
-              echo "✓ $fqdn creato con cartella ~/$fqdn"
-            else
-              echo "::error::Creazione di $fqdn non riuscita. Mi fermo prima dei redirect."
-              exit 1
-            fi
-          done
-
-          # 2) Pagina provvisoria noindex dove non c'è ancora un index
-          for fqdn in "www.$ROOT" "staging.$ROOT"; do
-            if uapi Fileman/list_files "dir=$home/$fqdn" | jq -e '.data[] | select(.file=="index.html" or .file=="index.php")' >/dev/null; then
-              echo "✓ ~/$fqdn ha già una pagina iniziale"
-            else
-              uapi Fileman/save_file_content "dir=$home/$fqdn" "file=index.html" "content=<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>UPAKK</title></head><body style=\"font-family:system-ui,sans-serif;background:#ecdcc0;color:#12355b;display:grid;place-items:center;min-height:100vh;margin:0\"><main><h1>UPAKK</h1><p>Il pacco è in preparazione.</p></main></body></html>" >/dev/null
-              echo "✓ pagina provvisoria in ~/$fqdn"
-            fi
-          done
-
-          # 3) Redirect dei domini parcheggiati: blocco UPAKK in CIMA al .htaccess del dominio principale.
-          #    In fondo (dove li mette cPanel) le regole di WordPress intercetterebbero tutti i percorsi tranne "/".
           uapi_post() {
             local fn="$1"; shift
             local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
-            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete"; return 1; }
-            [ "$(jq -r '.status' <<<"$out")" = "1" ] || { echo "::error::$fn: $(jq -c '.errors' <<<"$out")"; return 1; }
+            local out; out=$(curl -sS --max-time 120 -H "$AUTH" "$BASE/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
+            [ "$(jq -r '.status' <<<"$out")" = "1" ] || { echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; }
           }
+          # API 2 (domini aggiuntivi e parcheggiati non hanno equivalenti UAPI su tutti i server)
+          api2() {
+            local mod="$1" fn="$2"; shift 2
+            local args=(--data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode "cpanel_jsonapi_apiversion=2" --data-urlencode "cpanel_jsonapi_module=$mod" --data-urlencode "cpanel_jsonapi_func=$fn")
+            for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 180 -H "$AUTH" -G "$BASE/json-api/cpanel" "${args[@]}") || { echo "::error::$mod::$fn: errore di rete" >&2; return 1; }
+            local err; err=$(jq -r '.cpanelresult.error // empty' <<<"$out")
+            local res; res=$(jq -r 'if (.cpanelresult.data|type)=="array" and (.cpanelresult.data|length)>0 and (.cpanelresult.data[0]|type)=="object" and (.cpanelresult.data[0]|has("result")) then (.cpanelresult.data[0].result|tostring) else "1" end' <<<"$out")
+            if [ -n "$err" ] || [ "$res" != "1" ]; then
+              echo "::error::$mod::$fn: ${err:-$(jq -r '.cpanelresult.data[0].reason // "errore sconosciuto"' <<<"$out")}" >&2; return 1
+            fi
+            printf '%s' "$out"
+          }
+
+          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          load() { data=$(uapi DomainInfo/domains_data); }
+          load
+          is_addon()  { jq -e --arg d "$1" '[.data.addon_domains[]? | select(type=="object") | .domain] | index($d)' <<<"$data" >/dev/null; }
+          is_parked() { jq -e --arg d "$1" '.data.parked_domains | map(if type=="object" then .domain else . end) | index($d)' <<<"$data" >/dev/null; }
+          sub_root()  { jq -r --arg d "$1" '.data.sub_domains[]? | select(type=="object" and .domain==$d) | .documentroot' <<<"$data"; }
+          rel() { local p="$1"; p="${p#"$home"}"; printf '%s' "${p#/}"; }
+
+          echo "== Stato attuale =="
+          jq -r '"Domini aggiuntivi: " + ([.data.addon_domains[]? | select(type=="object") | .domain] | join(", "))' <<<"$data"
+          jq -r '"Parcheggiati: " + (.data.parked_domains | map(if type=="object" then .domain else . end) | join(", "))' <<<"$data"
+          stg_root=$(sub_root "staging.$ROOT"); stg_rel=$(rel "${stg_root:-$home/staging.$ROOT}")
+          echo "staging.$ROOT -> ~/${stg_rel} $( [ -n "$stg_root" ] || echo '(non esiste)')"
+
+          # ---------- Sostituzione likemosaic.com -> upakk.com ----------
+          if is_addon "$ROOT"; then
+            echo "✓ $ROOT è già un dominio aggiuntivo"
+          else
+            is_parked "$ROOT" || { echo "::error::$ROOT non è né parcheggiato né aggiuntivo: stato inatteso, mi fermo."; exit 1; }
+            n=$(uapi Fileman/list_files "dir=$home/$OLD_ADDON" 2>/dev/null | jq '.data | length' || echo "?")
+            echo "== Piano =="
+            echo "1. togliere $OLD_ADDON dai domini aggiuntivi (la cartella ~/$OLD_ADDON resta, oggi contiene $n elementi)"
+            echo "2. staccare staging.$ROOT (cartella ~/$stg_rel intatta) e togliere $ROOT dai parcheggiati"
+            echo "3. aggiungere $ROOT come dominio aggiuntivo con cartella ~/$SITE_DIR"
+            echo "4. riattaccare staging.$ROOT a ~/$stg_rel"
+            if [ "$CONFERMA" != "SOSTITUISCI" ]; then
+              echo "::notice::Anteprima: nessuna modifica. Rilancia con conferma = SOSTITUISCI per eseguire."
+              exit 0
+            fi
+
+            # 1) libera lo slot
+            if is_addon "$OLD_ADDON"; then
+              key=$(api2 AddonDomain listaddondomains | jq -r --arg d "$OLD_ADDON" '.cpanelresult.data[] | select(.domain==$d) | (.domainkey // (.fullsubdomain | sub("\\."; "_")))')
+              [ -n "$key" ] || { echo "::error::non trovo la chiave di $OLD_ADDON"; exit 1; }
+              api2 AddonDomain deladdondomain "domain=$OLD_ADDON" "subdomain=$key" >/dev/null
+              echo "✓ $OLD_ADDON tolto dai domini aggiuntivi (file in ~/$OLD_ADDON conservati)"
+            else
+              echo "✓ $OLD_ADDON non è più un dominio aggiuntivo"
+            fi
+
+            restore_staging() {
+              if uapi SubDomain/addsubdomain "domain=staging" "rootdomain=$ROOT" "dir=$stg_rel" "disallowdot=0" >/dev/null; then
+                echo "✓ staging.$ROOT riattaccato a ~/$stg_rel"
+              else
+                echo "::error::staging.$ROOT NON riattaccato: crearlo a mano in cPanel > Sottodomini con cartella ~/$stg_rel"; return 1
+              fi
+            }
+
+            # 2) stacca staging e toglie il parcheggio
+            if [ -n "$stg_root" ]; then
+              api2 SubDomain delsubdomain "domain=staging.$ROOT" >/dev/null
+              echo "✓ staging.$ROOT staccato (file intatti)"
+            fi
+            if ! api2 Park unpark "domain=$ROOT" >/dev/null; then
+              echo "::error::$ROOT non tolto dai parcheggiati: ripristino staging"; [ -z "$stg_root" ] || restore_staging || true; exit 1
+            fi
+            echo "✓ $ROOT tolto dai parcheggiati"
+
+            # 3) dominio aggiuntivo
+            if ! api2 AddonDomain addaddondomain "newdomain=$ROOT" "subdomain=upakk" "dir=$SITE_DIR" >/dev/null; then
+              echo "::error::$ROOT non aggiunto: lo rimetto parcheggiato e ripristino staging"
+              api2 Park park "domain=$ROOT" >/dev/null && echo "✓ $ROOT di nuovo parcheggiato" || echo "::error::rimettere $ROOT parcheggiato a mano"
+              [ -z "$stg_root" ] || restore_staging || true
+              exit 1
+            fi
+            echo "✓ $ROOT aggiunto come dominio aggiuntivo, cartella ~/$SITE_DIR (www.$ROOT incluso)"
+
+            # 4) staging di nuovo al suo posto
+            load
+            [ -n "$(sub_root "staging.$ROOT")" ] || restore_staging
+            load
+          fi
+
+          # ---------- Parte idempotente ----------
+          [ -n "$(sub_root "staging.$ROOT")" ] || { uapi SubDomain/addsubdomain "domain=staging" "rootdomain=$ROOT" "dir=staging.$ROOT" "disallowdot=0" >/dev/null; echo "✓ staging.$ROOT creato"; }
+          site_root=$(jq -r --arg d "$ROOT" '.data.addon_domains[]? | select(type=="object" and .domain==$d) | .documentroot' <<<"$data")
+          [ "$site_root" = "$home/$SITE_DIR" ] || { echo "::error::la cartella di $ROOT è ~/$(rel "$site_root"), attesa ~/$SITE_DIR: mi fermo."; exit 1; }
+
+          # Pagina provvisoria noindex finché non si pubblica la vetrina
+          if uapi Fileman/list_files "dir=$site_root" | jq -e '.data[] | select(.file=="index.html" or .file=="index.php")' >/dev/null; then
+            echo "✓ ~/$SITE_DIR ha già una pagina iniziale"
+          else
+            uapi_post Fileman/save_file_content "dir=$site_root" "file=index.html" "content=<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>uPakk</title></head><body style=\"font-family:system-ui,sans-serif;background:#ecdcc0;color:#12355b;display:grid;place-items:center;min-height:100vh;margin:0\"><main><h1>uPakk</h1><p>Il pacco è in preparazione.</p></main></body></html>"
+            echo "✓ pagina provvisoria in ~/$SITE_DIR"
+          fi
+
+          # .htaccess della cartella del sito: upakk.com -> www, http -> https (il deploy vetrina non tocca .htaccess)
+          ht_site=$(uapi Fileman/get_file_content "dir=$site_root" "file=.htaccess" 2>/dev/null | jq -r '.data.content // empty' || true)
+          if grep -q '^# BEGIN UPAKK-CANONICAL' <<<"$ht_site"; then
+            echo "✓ redirect canonico già presente in ~/$SITE_DIR/.htaccess"
+          else
+            canon=$(cat <<'HT'
+          # BEGIN UPAKK-CANONICAL (gestito da github.com/edomea/upakk, workflow cpanel-domains; non modificare a mano)
+          <IfModule mod_rewrite.c>
+          RewriteEngine On
+          RewriteCond %{REQUEST_URI} !^/\.well-known/
+          RewriteCond %{HTTP_HOST} ^upakk\.com$ [NC]
+          RewriteRule ^(.*)$ https://www.upakk.com/$1 [R=301,L]
+          RewriteCond %{REQUEST_URI} !^/\.well-known/
+          RewriteCond %{HTTPS} !=on
+          RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+          RewriteRule ^(.*)$ https://www.upakk.com/$1 [R=301,L]
+          </IfModule>
+          ErrorDocument 404 /404.html
+          # END UPAKK-CANONICAL
+          HT
+            )
+            canon=$(sed 's/^          //' <<<"$canon")
+            uapi_post Fileman/save_file_content "dir=$site_root" "file=.htaccess" "content=$canon
+          $ht_site"
+            echo "✓ redirect upakk.com e http -> https://www.upakk.com in ~/$SITE_DIR/.htaccess"
+          fi
+
+          # upakk.it / www.upakk.it parcheggiati: blocco in CIMA al .htaccess del dominio principale
+          # (in fondo le regole di WordPress intercetterebbero tutti i percorsi tranne "/").
+          mainroot=$(jq -r '.data.main_domain.documentroot' <<<"$data")
           ht=$(uapi Fileman/get_file_content "dir=$mainroot" "file=.htaccess" | jq -r '.data.content // empty')
           if grep -q '^# BEGIN UPAKK' <<<"$ht"; then
-            echo "✓ blocco redirect UPAKK già presente"
+            echo "✓ blocco redirect UPAKK già presente nel dominio principale"
           else
             stamp=$(date -u +%Y%m%dT%H%M%SZ)
             uapi_post Fileman/save_file_content "dir=$mainroot" "file=.htaccess.backup-upakk-$stamp" "content=$ht"
@@ -89,7 +205,6 @@ jobs:
           <IfModule mod_rewrite.c>
           RewriteEngine On
           RewriteCond %{REQUEST_URI} !^/\.well-known/
-          RewriteCond %{HTTP_HOST} ^upakk\.com$ [NC,OR]
           RewriteCond %{HTTP_HOST} ^(www\.)?upakk\.it$ [NC]
           RewriteRule ^(.*)$ https://www.upakk.com/$1 [R=301,L]
           </IfModule>
@@ -99,8 +214,7 @@ jobs:
             block=$(sed 's/^          //' <<<"$block")
             uapi_post Fileman/save_file_content "dir=$mainroot" "file=.htaccess" "content=$block
           $ht"
-            echo "✓ redirect 301 upakk.com, upakk.it, www.upakk.it -> https://www.upakk.com (percorso mantenuto)"
-            # Il sito principale deve continuare a rispondere; in caso di errore 5xx ripristino immediato del backup.
+            echo "✓ redirect 301 upakk.it, www.upakk.it -> https://www.upakk.com (percorso mantenuto)"
             maindom=$(jq -r '.data.main_domain.domain' <<<"$data")
             sleep 3
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "https://$maindom/" || echo 000)
@@ -112,17 +226,17 @@ jobs:
             echo "✓ sito principale ancora raggiungibile (HTTP $code)"
           fi
 
-          # 4) Certificati: AutoSSL (provider configurato sul server)
-          uapi SSL/start_autossl_check >/dev/null && echo "✓ richiesta certificati avviata (AutoSSL)"
+          uapi SSL/start_autossl_check >/dev/null && echo "✓ richiesta certificati avviata (AutoSSL): upakk.com, www.upakk.com, staging.upakk.com"
 
       - name: Verifica dall'esterno
+        if: github.event.inputs.conferma == 'SOSTITUISCI'
         run: |
-          sleep 30
-          for url in http://upakk.com/pacchi/ http://upakk.it/pacchi/ http://www.upakk.it/; do
+          sleep 45
+          for url in http://upakk.com/ricette/ http://upakk.it/ricette/ http://www.upakk.it/; do
             r=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$url" || echo "errore")
             echo "$url -> $r"
-            case "$r" in 301" https://www.upakk.com/"*) ;; *) echo "::warning::$url non reindirizza ancora a https://www.upakk.com/";; esac
+            case "$r" in 301" https://www.upakk.com/"*) ;; *) echo "::warning::$url non reindirizza ancora a https://www.upakk.com/ (DNS o cache?)";; esac
           done
-          for host in www.upakk.com staging.upakk.com; do
-            echo "http://$host/ -> $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 http://$host/ || echo errore)"
+          for u in http://www.upakk.com/ https://www.upakk.com/ https://staging.upakk.com/version.txt; do
+            echo "$u -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$u" || echo 'errore (certificato non ancora pronto?)')"
           done

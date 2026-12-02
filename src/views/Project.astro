@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { site, whatsappLink } from '../site';
+import { type Lang, dict, fmt, href, alternates } from '../i18n/config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = dict(lang);
+const t = d.project;
+const wa = whatsappLink(d.hub.joinWaText);
+const photos = ['ciro-marina', 'fagioli-cortale', 'fichi-secchi', 'peperoncino', 'tropea-borgo', 'punta-alice', 'legumi'];
+const ld = { '@context': 'https://schema.org', '@type': 'AboutPage', name: t.h1, description: t.description, inLanguage: lang };
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('project')} jsonLd={ld}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="up-eyebrow">{t.eyebrow}</p>
+        <h1>{t.h1}</h1>
+        <p class="lead">{t.lead}</p>
+      </div>
+      <Photo id="ciro-marina" ratio="16 / 9" eager />
+    </div>
+  </section>
+  <div class="wrap story">
+    {t.sections.map((s, i) => (
+      <section class:list={['chapter', { alt: i % 2 === 1 }]} id={i === t.sections.length - 1 ? 'partecipa' : undefined}>
+        <div class="text">
+          <p class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+          <h2>{s.h}</h2>
+          {s.p.map((p) => <p>{p}</p>)}
+          {i === t.sections.length - 1 && wa && <p><a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />{d.hub.joinWa}</a></p>}
+        </div>
+        {photos[i] && <Photo id={photos[i]} ratio="4 / 3" />}
+      </section>
+    ))}
+    <section class="who up-panel">
+      <h2>{t.whoTitle}</h2>
+      <p>{fmt(t.whoText, { owner: site.owner, origin: site.origin })}</p>
+      <p class="ctas">
+        <a class="up-btn up-btn-primary" href={href(lang, 'recipes')}><Icon name="recipe" />{t.ctaRecipes}</a>
+        <a class="up-btn" href={href(lang, 'pantry')}><Icon name="box" />{t.ctaPantry}</a>
+      </p>
+    </section>
+  </div>
+</Base>
+<style>
+  .hero { background: radial-gradient(1000px 420px at 90% 0%, var(--peperoncino-soft), transparent 60%), var(--paper); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; padding-block: var(--space-16); }
+  .hero h1 { max-width: 16ch; }
+  .story { padding-bottom: var(--space-16); }
+  .chapter { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: var(--space-12); align-items: center; padding-block: var(--space-12); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  .chapter.alt .text { order: 2; }
+  .text { max-width: 62ch; }
+  .text p { line-height: 1.7; }
+  .num { font-family: var(--font-display); font-size: 3rem; line-height: 1; color: var(--kraft); margin: 0 0 var(--space-2); }
+  .who { margin-top: var(--space-8); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+  @media (max-width: 899px) {
+    .hero-grid, .chapter { grid-template-columns: 1fr; gap: var(--space-6); }
+    .chapter.alt .text { order: 0; }
+  }
+</style>

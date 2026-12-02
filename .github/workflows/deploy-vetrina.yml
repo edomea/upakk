@@ -1,0 +1,139 @@
+name: Pubblica sito vetrina (www.upakk.com)
+# Solo il sito di divulgazione: home, ricette, dispensa, il progetto, racconti, privacy, crediti foto.
+# Niente shop, pacchi, punti di ritiro, campagne, Social Studio e backend PHP: restano in sviluppo su staging.
+# main -> build statica (PUBLIC_SITE_MODE=vetrina, produzione) -> branch deploy-www -> cPanel -> ~/www.upakk.com
+# Avvio solo manuale, con conferma.
+on:
+  workflow_dispatch:
+    inputs:
+      conferma:
+        description: 'Scrivi PUBBLICA per mettere online la versione di main su www.upakk.com'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: deploy-vetrina
+  cancel-in-progress: false
+env:
+  SITE_URL: https://www.upakk.com
+  DOCROOT_DIR: www.upakk.com
+  REPO_DIR: repositories/upakk-www
+  BRANCH: deploy-www
+jobs:
+  build:
+    if: github.event.inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Foto da Wikimedia Commons
+        run: node scripts/fetch-photos.mjs
+      - name: Build vetrina (produzione)
+        run: npm run build
+        env:
+          PUBLIC_DEPLOY_ENV: production
+          PUBLIC_SITE_MODE: vetrina
+          PUBLIC_SITE_URL: ${{ env.SITE_URL }}
+          PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
+          PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
+          PUBLIC_FACEBOOK_URL: ${{ vars.PUBLIC_FACEBOOK_URL }}
+          PUBLIC_TIKTOK_URL: ${{ vars.PUBLIC_TIKTOK_URL }}
+      - name: Controlli SEO vetrina
+        run: node scripts/check-seo.mjs
+        env:
+          PUBLIC_DEPLOY_ENV: production
+          PUBLIC_SITE_MODE: vetrina
+      - name: Prepara il pacchetto (solo file statici)
+        run: |
+          set -eu
+          rm -rf dist/studio
+          test ! -e dist/backend
+          mkdir -p release/public
+          cp -a dist/. release/public/
+          echo "${GITHUB_SHA}" > release/public/version.txt
+          cat > release/.cpanel.yml <<YML
+          ---
+          deployment:
+            tasks:
+              - export DEPLOYPATH=\$HOME/${DOCROOT_DIR}/
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.htaccess --exclude=error_log public/ \$DEPLOYPATH
+          YML
+          sed -i 's/^          //' release/.cpanel.yml
+          echo "Branch generato dal workflow 'Pubblica sito vetrina' a partire da main. Non modificare a mano." > release/README.md
+      - name: Pubblica sul branch deploy-www
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin "$BRANCH" 2>/dev/null; then
+            git worktree add deploy FETCH_HEAD && cd deploy && git checkout -B "$BRANCH"
+          else
+            git worktree add --orphan -b "$BRANCH" deploy && cd deploy
+          fi
+          git rm -rq --ignore-unmatch .
+          cp -a ../release/. .
+          git add -A
+          git diff --cached --quiet && { echo "Nessuna modifica da pubblicare"; exit 0; }
+          git commit -qm "Vetrina da ${GITHUB_SHA::7}"
+          git push origin "$BRANCH"
+
+  cpanel:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    steps:
+      - name: Collega e aggiorna www.upakk.com
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          REPO_URL: https://github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          uapi() {
+            local fn="$1"; shift
+            local args=(); for a in "$@"; do args+=(--data-urlencode "$a"); done
+            local out; out=$(curl -sS --max-time 180 -H "$AUTH" "https://$CPANEL_HOST:2083/execute/$fn" "${args[@]}") || { echo "::error::$fn: errore di rete" >&2; return 1; }
+            if [ "$(jq -r '.status' <<<"$out")" != "1" ]; then echo "::error::$fn: $(jq -c '.errors' <<<"$out")" >&2; return 1; fi
+            printf '%s' "$out"
+          }
+          home=$(uapi Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          # upakk.com è un dominio aggiuntivo (www.upakk.com servito dalla stessa cartella): lo imposta il workflow "cPanel - domini e redirect UPAKK".
+          docroot=$(uapi DomainInfo/domains_data | jq -r '[.data.addon_domains[]?, .data.sub_domains[]?] | map(select(type=="object" and (.domain=="upakk.com" or .domain=="www.upakk.com"))) | .[0].documentroot // empty')
+          if [ -z "$docroot" ]; then echo "::error::upakk.com non è un dominio aggiuntivo su cPanel: esegui prima il workflow 'cPanel - domini e redirect UPAKK'."; exit 1; fi
+          if [ "$docroot" != "$home/$DOCROOT_DIR" ]; then echo "::error::La cartella di www.upakk.com non è ~/$DOCROOT_DIR: mi fermo per non sovrascrivere altro."; exit 1; fi
+          root="$home/$REPO_DIR"
+          if uapi VersionControl/retrieve | jq -e --arg r "$root" '.data[] | select(.repository_root==$r)' >/dev/null; then
+            uapi VersionControl/update "repository_root=$root" "branch=$BRANCH" >/dev/null
+            echo "✓ cPanel ha scaricato l'ultimo $BRANCH"
+          else
+            src=$(jq -cn --arg u "$REPO_URL" '{remote_name:"origin", url:$u}')
+            uapi VersionControl/create "type=git" "name=upakk-www" "repository_root=$root" "source_repository=$src" "checkedout_branch=$BRANCH" >/dev/null
+            echo "✓ repository Git collegato (~/$REPO_DIR, branch $BRANCH)"
+            sleep 10
+          fi
+          dep=$(uapi VersionControlDeployment/create "repository_root=$root")
+          id=$(jq -r '.data.deploy_id' <<<"$dep")
+          for i in $(seq 1 30); do
+            sleep 5
+            st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '.data[] | select((.deploy_id|tostring)==$id) | if .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
+            [ "$st" = "run" ] || break
+          done
+          case "$st" in ok) echo "✓ deploy completato";; ko) echo "::error::Deploy fallito: vedi cPanel > Git Version Control > upakk-www"; exit 1;; *) echo "::warning::Deploy ancora in corso dopo 150 s";; esac
+      - name: Verifica www.upakk.com
+        run: |
+          sleep 5
+          v=$(curl -fsS --max-time 20 "$SITE_URL/version.txt" || true)
+          echo "Versione online: ${v:-non disponibile}"
+          test "$v" = "$GITHUB_SHA" || echo "::warning::La versione online non corrisponde a questo commit (certificato HTTPS o DNS non ancora pronti?)"
+          for p in / /ricette/ /dispensa/ /il-progetto/ /robots.txt /sitemap.xml; do echo "$p: HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL$p" || echo errore)"; done
+          echo "/shop/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/shop/" || echo errore)"
+          for d in https://upakk.com/ https://upakk.it/; do echo "$d -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$d" || echo errore)"; done

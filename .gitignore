@@ -165,3 +165,8 @@ app.key
 # Bundle QR generato in build (scripts/build-totp-qr.sh)
 backend/totp-qr-v1.js
 
+
+# Foto scaricate da Wikimedia Commons in build (scripts/fetch-photos.mjs)
+public/foto/*
+!public/foto/.gitkeep
+src/data/foto-credits.json

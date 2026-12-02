@@ -1,178 +1,206 @@
 ---
+// Home di divulgazione: ricette, dispensa, progetto e partecipazione. I pacchi e lo shop restano raggiungibili dal footer.
 import Base from '../layouts/Base.astro';
-import PackCard from '../components/PackCard.astro';
+import Photo from '../components/Photo.astro';
+import RecipeCard from '../components/RecipeCard.astro';
 import Icon from '../components/Icon.astro';
-import FillMeter from '../components/FillMeter.astro';
-import SizeSelector from '../components/SizeSelector.astro';
-import { getCollection } from 'astro:content';
-import { packs, whatsappLink, site, shipTo, env } from '../site';
-import { type Lang, dict, fmt, href, alternates, countryName, listIn, dateIn, packText } from '../i18n/config';
+import { site, whatsappLink } from '../site';
+import { recipes, pantry, ingredientText } from '../lib/kitchen';
+import { photo } from '../lib/photos';
+import { type Lang, dict, fmt, href, alternates, dateIn } from '../i18n/config';
 import { postsFor } from '../i18n/content';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = dict(lang);
-const h = t.home;
-const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
-const wa = whatsappLink(fmt(h.waText, { brand: site.name }));
-const hero = packs[0];
-const heroTxt = packText(lang, hero);
-const posts = (await postsFor(lang)).slice(0, 3);
-const icons = ['box', 'locker', 'recipe'] as const;
+const h = dict(lang).hub;
+const all = await recipes();
+const featuredIds = ['lagane-e-ceci', 'fileja-alla-nduja', 'millecosedde', 'frisa-calabrese', 'macco-di-fave', 'crocette-di-fichi-secchi'];
+const featured = featuredIds.map((id) => all.find((r) => r.id === id)).filter((r) => !!r);
+const items = await Promise.all((await pantry()).slice(0, 8).map(async (p) => ({ p, x: await ingredientText(p, lang) })));
+const posts = (await postsFor(lang)).filter((p) => !p.draft).slice(0, 3);
+const wa = whatsappLink(h.joinWaText);
+const social = Object.entries(site.social).filter(([, u]) => u);
+const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: new URL('/', Astro.site).href, inLanguage: lang, description: h.description };
 ---
-<Base lang={lang} title={fmt(h.title, { countries })} description={h.description} alternates={alternates('home')}>
+<Base lang={lang} title={h.title} description={h.description} alternates={alternates('home')} jsonLd={ld} ogImage={photo('tropea-spiaggia')?.src}>
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <p class="payoff"><span aria-hidden="true">u</span> {h.payoff}</p>
-        <h1>{h.h1}</h1>
-        <p class="lead">{fmt(h.lead, { pack: heroTxt.name, count: hero.items_count, label: heroTxt.items_label, serves: heroTxt.serves, countries })}</p>
-        <div class="hero-actions">
-          <a class="up-btn up-btn-primary" href={href(lang, 'packs')}><Icon name="box" />{h.ctaPacks}</a>
-          {wa && <a class="up-btn" href={wa} rel="noopener"><Icon name="chat" />{h.ctaWhatsapp}</a>}
-        </div>
-        <ul class="trust" aria-label={h.trustLabel}>
-          <li><Icon name="truck" />{h.trust[0]}</li>
-          <li><Icon name="locker" />{h.trust[1]}</li>
-          <li><Icon name="card" />{h.trust[2]}</li>
-        </ul>
+    <Photo id="tropea-spiaggia" ratio="auto" eager class="hero-bg" credit />
+    <div class="wrap hero-in">
+      <p class="payoff"><span aria-hidden="true">u</span> {h.payoff}</p>
+      <h1>{h.h1}</h1>
+      <p class="lead">{h.lead}</p>
+      <div class="actions">
+        <a class="up-btn up-btn-primary" href={href(lang, 'recipes')}><Icon name="recipe" />{h.ctaRecipes}</a>
+        <a class="up-btn" href={href(lang, 'project')}>{h.ctaProject}</a>
       </div>
-      <div class="hero-art">
-        <img src="/illustrations/pacco-ricette.svg" alt={h.heroAlt} width="400" height="500" fetchpriority="high" />
-      </div>
+      <ul class="facts">{h.facts.map((f) => <li><Icon name="check" />{f}</li>)}</ul>
     </div>
   </section>
 
-  <div class="strip" role="note">
-    <div class="wrap">{h.strip.map((s, i) => <>{i > 0 && <span aria-hidden="true">·</span>}<span>{fmt(s, { countries })}</span></>)}</div>
-  </div>
+  <section class="section wrap manifesto" aria-labelledby="man-h">
+    <div>
+      <p class="up-eyebrow">{h.manifestoEyebrow}</p>
+      <h2 id="man-h">{h.manifestoTitle}</h2>
+    </div>
+    <div>{h.manifesto.map((p) => <p>{p}</p>)}</div>
+  </section>
 
-  <section class="section wrap" aria-labelledby="pacchi-title">
+  <section class="section-tight wrap" aria-labelledby="rec-h">
     <div class="up-section-head">
-      <div><p class="up-eyebrow">{h.packsEyebrow}</p><h2 id="pacchi-title">{h.packsTitle}</h2></div>
-      <a href={href(lang, 'packs')}>{h.packsAll}</a>
+      <div><p class="up-eyebrow">{h.recipesEyebrow}</p><h2 id="rec-h">{h.recipesTitle}</h2></div>
+      <a href={href(lang, 'recipes')}>{h.recipesAll} →</a>
     </div>
-    <ul class="grid-packs">{packs.map((p) => <li><PackCard pack={p} lang={lang} /></li>)}</ul>
+    <ul class="grid">{featured.map((r) => <li><RecipeCard recipe={r!} lang={lang} /></li>)}</ul>
   </section>
 
-  <section class="section-tight wrap" aria-labelledby="come-title">
-    <p class="up-eyebrow">{h.howEyebrow}</p>
-    <h2 id="come-title">{h.howTitle}</h2>
-    <ol class="steps">
-      {h.steps.map((s, i) => <li><span class="num" aria-hidden="true">{i + 1}</span><Icon name={icons[i]} /><h3>{s.h}</h3><p>{s.p}</p></li>)}
-    </ol>
-    <p class="how-links">
-      <a href={href(lang, 'how')}>{h.howLink}</a>
-      <a class="up-btn" href={href(lang, 'pickup')}><Icon name="locker" />{h.pickupLink}</a>
-    </p>
-  </section>
-
-  <section class="section wrap" aria-labelledby="config-title">
-    <div class="builder">
-      <div class="builder-info">
-        <p class="up-eyebrow">{h.builderEyebrow}</p>
-        <h2 id="config-title">{h.builderTitle}</h2>
-        <p>{h.builderText}</p>
-        <SizeSelector lang={lang} disabled label={h.builderSizes} />
+  <section class="section band" aria-labelledby="pan-h">
+    <div class="wrap pantry">
+      <div class="pantry-text">
+        <p class="up-eyebrow">{h.pantryEyebrow}</p>
+        <h2 id="pan-h">{h.pantryTitle}</h2>
+        <p>{h.pantryText}</p>
+        <a class="up-btn up-btn-primary" href={href(lang, 'pantry')}><Icon name="box" />{h.pantryAll}</a>
       </div>
-      <div class="builder-sum" aria-label={h.builderPreviewLabel}>
-        <p class="up-badge up-badge-info">{h.builderBadge}</p>
-        <FillMeter fill={62} lang={lang} />
-        <p class="note">{h.builderNote}</p>
+      <ul class="tiles">
+        {items.map(({ p, x }) => (
+          <li><a href={href(lang, 'ingredient', p.id)} lang={x.lang}><Photo id={p.data.foto} ratio="1 / 1" credit={false} /><span>{x.nome}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="voi-h">
+    <p class="up-eyebrow">{h.voicesEyebrow}</p>
+    <h2 id="voi-h">{h.voicesTitle}</h2>
+    <ul class="voices">
+      {h.voices.map((v, i) => {
+        const link = whatsappLink(fmt(h.waVoice, { who: v.h.toLowerCase() })) ?? `${href(lang, 'project')}#partecipa`;
+        return (
+          <li>
+            <span class="vnum" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{v.h}</h3>
+            <p>{v.p}</p>
+            <a href={link} rel="noopener">{v.cta} →</a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="territory" aria-labelledby="ter-h">
+    <div class="wrap ter-grid">
+      <Photo id="ciro-marina" ratio="21 / 9" />
+      <div>
+        <p class="up-eyebrow">{h.territoryEyebrow}</p>
+        <h2 id="ter-h">{h.territoryTitle}</h2>
+        <p>{h.territoryText}</p>
+        <p class="ter-links">
+          {['conserve-di-mare', 'olio-evo', 'liquirizia'].map((id, i) => <a href={href(lang, 'ingredient', id)}>{h.territoryLinks[i]}</a>)}
+        </p>
       </div>
     </div>
   </section>
 
   {posts.length > 0 && (
-    <section class="section-tight band" aria-labelledby="ricette-title">
-      <div class="wrap">
-        <div class="up-section-head">
-          <div><p class="up-eyebrow">{h.storiesEyebrow}</p><h2 id="ricette-title">{h.storiesTitle}</h2></div>
-          <a href={href(lang, 'blog')}>{h.storiesAll}</a>
-        </div>
-        <ul class="posts">
-          {posts.map((p) => (
-            <li>
-              <p class="meta">{dateIn(lang, p.published)}{p.draft && <span class="up-badge up-badge-warn">{h.draft}</span>}</p>
-              <h3><a href={href(lang, 'post', p.id)} lang={p.lang}>{p.title}</a></h3>
-              <p lang={p.lang}>{p.description}</p>
-            </li>
-          ))}
-        </ul>
+    <section class="section-tight wrap" aria-labelledby="sto-h">
+      <div class="up-section-head">
+        <div><p class="up-eyebrow">{h.storiesEyebrow}</p><h2 id="sto-h">{h.storiesTitle}</h2></div>
+        <a href={href(lang, 'blog')}>{h.storiesAll} →</a>
       </div>
+      <ul class="posts">
+        {posts.map((p) => (
+          <li>
+            <p class="meta">{dateIn(lang, p.published)}</p>
+            <h3><a href={href(lang, 'post', p.id)} lang={p.lang}>{p.title}</a></h3>
+            <p lang={p.lang}>{p.description}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   )}
 
-  {wa && (
-    <section class="wa-band" aria-labelledby="wa-title">
-      <div class="wrap wa-row">
-        <div>
-          <p class="up-eyebrow">{h.waEyebrow}</p>
-          <h2 id="wa-title">{h.waTitle}</h2>
-          <p>{h.waTextBand}</p>
-        </div>
-        <a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />{h.waCta}</a>
-      </div>
-    </section>
-  )}
+  <aside class="wrap soon" aria-labelledby="soon-h">
+    <Icon name="box" />
+    <div>
+      <p class="up-eyebrow">{h.soonEyebrow}</p>
+      <p id="soon-h" class="soon-title">{h.soonTitle}</p>
+      <p>{h.soonText} <a href={href(lang, 'project')}>{h.soonLink} →</a></p>
+    </div>
+  </aside>
 
-  <section class="section wrap" aria-labelledby="nome-title">
-    <h2 id="nome-title">{h.whyTitle}</h2>
-    <p>{h.whyText}</p>
+  <section class="join" aria-labelledby="join-h">
+    <div class="wrap join-row">
+      <div>
+        <p class="up-eyebrow">{h.joinEyebrow}</p>
+        <h2 id="join-h">{h.joinTitle}</h2>
+        <p>{h.joinText}</p>
+      </div>
+      <div class="join-ctas">
+        {wa && <a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />{h.joinWa}</a>}
+        {social.map(([k, u]) => <a class="up-btn" href={u} rel="me noopener">{h.joinFollow}: {k[0].toUpperCase() + k.slice(1)}</a>)}
+        <a class="up-btn" href={`${href(lang, 'project')}#partecipa`}>{h.joinMore}</a>
+      </div>
+    </div>
   </section>
 </Base>
 <style>
-  .hero { background: radial-gradient(1200px 500px at 85% 0%, var(--peperoncino-soft), transparent 60%), var(--paper); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-12); align-items: center; padding-block: var(--space-16); }
-  .hero h1 { max-width: 15ch; }
-  .payoff { display: inline-flex; align-items: center; gap: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px var(--space-3) 4px 4px; font-size: 13px; font-weight: 600; margin-bottom: var(--space-6); }
-  .payoff span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 700; font-size: 13px; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
-  .trust { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: var(--space-6) 0 0; }
-  .trust li { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 13px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 6px var(--space-3); }
-  .trust :global(svg) { width: 18px; height: 18px; color: var(--peperoncino-ink); }
-  .hero-art { background: var(--kraft-soft); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); max-width: 460px; justify-self: end; width: 100%; }
-  .hero-art img { display: block; width: 100%; height: auto; }
+  .hero { position: relative; min-height: min(78vh, 720px); display: grid; align-items: end; color: #fff; overflow: hidden; }
+  .hero :global(.hero-bg) { position: absolute; inset: 0; border-radius: 0; aspect-ratio: auto; height: 100%; }
+  .hero :global(.hero-bg)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(20 14 10 / .15) 0%, rgb(20 14 10 / .55) 45%, rgb(20 14 10 / .85) 100%); }
+  .hero :global(.hero-bg figcaption) { z-index: 2; bottom: auto; top: 0; border-radius: 0 0 0 var(--radius-sm); }
+  .hero-in { position: relative; z-index: 1; padding-block: var(--space-16); }
+  .hero h1 { color: #fff; max-width: 18ch; text-wrap: balance; }
+  .hero .lead { color: rgb(255 255 255 / .92); max-width: 60ch; }
+  .payoff { display: inline-flex; align-items: center; gap: var(--space-2); background: rgb(255 255 255 / .14); backdrop-filter: blur(6px); border: 1px solid rgb(255 255 255 / .3); border-radius: var(--radius-pill); padding: 4px var(--space-3) 4px 4px; font-size: 13px; font-weight: 600; margin-bottom: var(--space-6); }
+  .payoff span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 700; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .facts { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: 14px; font-weight: 600; }
+  .facts li { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .facts :global(svg) { width: 18px; height: 18px; }
 
-  .strip { background: var(--peperoncino); color: var(--on-peperoncino); font-weight: 600; font-size: 14px; }
-  .strip .wrap { display: flex; flex-wrap: wrap; justify-content: center; text-align: center; gap: var(--space-1) var(--space-4); padding-block: var(--space-3); }
-  @media (max-width: 599px) { .strip .wrap { flex-direction: column; } .strip [aria-hidden] { display: none; } }
-
-  .grid-packs { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
-  @media (min-width: 600px) { .grid-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) { .grid-packs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .manifesto { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--space-12); align-items: start; }
+  .manifesto p { font-size: 1.1rem; line-height: 1.75; }
+  .manifesto h2 { font-size: var(--h1); line-height: 1.1; }
 
   .section-tight { padding-block: var(--space-12); }
-  .steps { list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-  .steps li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); }
-  .steps li > :global(svg) { width: 24px; height: 24px; color: var(--peperoncino-ink); margin-bottom: var(--space-4); }
-  .steps h3 { font-size: 1.25rem; }
-  .steps p { margin: 0; color: var(--ink-muted); font-size: 15px; }
-  .how-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
-  .num { position: absolute; top: var(--space-3); right: var(--space-4); font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--kraft); }
-
-  .builder { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
-  .builder-info { background: var(--kraft-soft); padding: var(--space-8); }
-  .builder-sum { background: var(--surface); padding: var(--space-8); display: grid; gap: var(--space-4); align-content: center; }
-  .builder-sum > .up-badge { justify-self: start; margin: 0; }
-  .builder .up-size { cursor: default; }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 
   .band { background: var(--kraft-soft); }
+  .pantry { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--space-12); align-items: center; }
+  .tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+  .tiles a { display: grid; gap: var(--space-2); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; line-height: 1.25; }
+  .tiles a:hover span { color: var(--peperoncino-ink); }
+  .tiles :global(.up-photo) { border-radius: var(--radius-md); }
+
+  .voices { list-style: none; padding: 0; margin: var(--space-8) 0 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .voices li { display: flex; flex-direction: column; gap: var(--space-2); background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--peperoncino); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .voices h3 { font-size: 1.25rem; margin: 0; }
+  .voices p { margin: 0; color: var(--ink-muted); flex: 1; }
+  .voices a { font-weight: 700; }
+  .vnum { font-family: var(--font-display); font-size: 2rem; line-height: 1; color: var(--kraft); }
+  .soon { display: flex; gap: var(--space-4); align-items: flex-start; padding-block: var(--space-8); border-top: 1px dashed var(--line-strong); margin-top: var(--space-8); }
+  .soon > :global(svg) { width: 32px; height: 32px; flex: none; color: var(--peperoncino-ink); margin-top: 4px; }
+  .soon p { margin: 0; color: var(--ink-muted); max-width: 70ch; }
+  .soon .soon-title { font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; color: var(--ink); margin-bottom: var(--space-1); }
+  .territory { background: var(--mare-soft); padding-block: var(--space-16); }
+  .ter-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--space-12); align-items: center; }
+  .ter-links { display: flex; flex-direction: column; gap: var(--space-2); }
+
   .posts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
   .posts li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-6); }
-  .posts .meta { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-2); }
-  .posts h3 { font-size: 1.25rem; }
+  .posts h3 { font-size: 1.2rem; }
   .posts h3 a { color: var(--ink); }
   .posts p:last-child { margin: 0; color: var(--ink-muted); font-size: 15px; }
 
-  .wa-band { background: var(--mare-soft); }
-  .wa-row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: center; justify-content: space-between; padding-block: var(--space-12); }
-  .wa-row .up-eyebrow { color: var(--mare); }
-  .wa-row p:last-child { margin: 0; }
+  .join { background: var(--peperoncino); color: var(--on-peperoncino); }
+  .join h2, .join .up-eyebrow { color: var(--on-peperoncino); }
+  .join-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: var(--space-8); align-items: center; padding-block: var(--space-16); }
+  .join-ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; }
+  .join .up-btn:not(.up-btn-primary) { background: transparent; color: var(--on-peperoncino); border-color: currentColor; }
+  .join .up-btn-primary { background: var(--surface); color: var(--ink); border-color: var(--surface); }
 
   @media (max-width: 899px) {
-    .hero-grid { grid-template-columns: 1fr; padding-block: var(--space-8) var(--space-12); gap: var(--space-8); }
-    .hero-art { justify-self: center; max-width: 300px; }
-    .builder { grid-template-columns: 1fr; }
-    .builder-info, .builder-sum { padding: var(--space-6); }
+    .manifesto, .pantry, .ter-grid, .join-row { grid-template-columns: 1fr; gap: var(--space-6); }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .join-ctas { justify-content: flex-start; }
   }
 </style>
