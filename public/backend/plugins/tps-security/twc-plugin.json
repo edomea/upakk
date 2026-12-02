@@ -1,9 +1,15 @@
 {
   "id": "tps-security",
   "name": "TPS Security — AntiSpam",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "api": "twc-plugin-api-1",
   "requires_core": ">=0.1.0",
   "entrypoint": "src/plugin.php",
-  "capabilities": ["panel.section", "panel.action", "http.outbound", "security.antispam"]
+  "capabilities": [
+    "panel.section",
+    "panel.action",
+    "http.outbound",
+    "security.antispam"
+  ],
+  "managed_by_core": true
 }
