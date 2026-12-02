@@ -35,11 +35,11 @@ ok(!$s->ready() && !$s->enabled('login') && $s->verify('login', '', '1.2.3.4')->
 throws(fn() => $s->saveKeys('abc', 'def', []), 'chiavi non valide');
 throws(fn() => $s->saveKeys($SITE, $SECRET, ['not a domain']), 'dominio non valido');
 throws(fn() => $s->verify('sconosciuto', 'x', ''), 'servizio sconosciuto');
-$s->saveKeys($SITE, $SECRET, ['www.upakk.com', 'WWW.FOTOVOLTAICOPRO.IT ', 'www.upakk.com']);
+$s->saveKeys($SITE, $SECRET, ['www.upakk.com', 'WWW.ALTRO-TEMPLATE.EXAMPLE ', 'www.upakk.com']);
 $raw = file_get_contents($dir . '/tps-security.enc');
 ok(!str_contains($raw, $SECRET) && (fileperms($dir . '/tps-security.enc') & 0777) === 0600, 'secret cifrata, file 0600');
 ok(TpsSecurity::forInstall($dir, [], $http)->config()['secret'] === $SECRET, 'rilettura');
-ok($s->domains() === ['www.upakk.com', 'www.fotovoltaicopro.it'], 'domini normalizzati e senza doppioni');
+ok($s->domains() === ['www.upakk.com', 'www.altro-template.example'], 'domini normalizzati e senza doppioni');
 
 // 2. attivazione solo dopo verifica riuscita
 ok($s->activate(['login' => true], '', '1.2.3.4')->reason === 'missing' && !$s->enabled('login'), 'senza token nessuna attivazione');
@@ -64,7 +64,7 @@ $cf['action'] = 'smtp';
 ok($s->verify('smtp', $tok(), '')->allowed, 'smtp');
 ok($s->verify('smtp', '', '')->reason === 'missing' && !$s->verify('smtp', '', '')->allowed, 'token mancante');
 ok($s->verify('contact', '', '')->reason === 'disabled' && $s->verify('contact', '', '')->allowed, 'servizio non attivo = consentito');
-$cf['host'] = 'www.fotovoltaicopro.it';
+$cf['host'] = 'www.altro-template.example';
 ok($s->verify('smtp', $tok(), '')->allowed, 'stesse credenziali su un secondo dominio autorizzato');
 $cf['host'] = 'www.upakk.com';
 

@@ -54,7 +54,7 @@ TpsSecurity::cspSources();               // origini da aggiungere alla CSP dove 
 
 ## Configurazione
 
-1. Cloudflare → **Turnstile** → *Add widget*: nome, **Widget mode: Managed**, hostname: tutti i domini che useranno le stesse chiavi (es. `www.upakk.com`, `staging.upakk.com`, `www.fotovoltaicopro.it`).
+1. Cloudflare → **Turnstile** → *Add widget*: nome, **Widget mode: Managed**, hostname: tutti i domini che useranno le stesse chiavi (es. `www.upakk.com`, `staging.upakk.com` e il dominio di Fotovoltaico Pro).
 2. Pannello → **Sicurezza → TPS Security — AntiSpam** → incollare Site Key e Secret Key, elencare gli stessi domini, salvare (password + TOTP).
 3. Spuntare i servizi da proteggere, completare il controllo Turnstile nel riquadro e salvare: le protezioni si attivano solo se Cloudflare conferma.
 4. Ripetere su ogni ambiente (staging e produzione sono indipendenti).

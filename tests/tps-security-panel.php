@@ -14,10 +14,10 @@ $render=function(?TpsSecurity $tpsSecurity)use($view){ob_start();require __DIR__
 $h=$render(null);if(!str_contains($h,'role="alert"'))throw new RuntimeException('unavailable state');
 $s=TpsSecurity::forInstall($d,['www.upakk.com'],$http);
 $h=$render($s);if(!str_contains($h,'value="tps_security_keys"')||str_contains($h,'value="tps_security_activate"'))throw new RuntimeException('setup state');
-$secret='0x4AAAAAAAB_cdEfGhIjKlMnOpQrStUvWxYz012345';$s->saveKeys('0x4AAAAAAAB_cdEfGhIjKlMn',$secret,['www.upakk.com','www.fotovoltaicopro.it']);
+$secret='0x4AAAAAAAB_cdEfGhIjKlMnOpQrStUvWxYz012345';$s->saveKeys('0x4AAAAAAAB_cdEfGhIjKlMn',$secret,['www.upakk.com','www.altro-template.example']);
 $s->activate(['smtp'=>true,'login'=>true],'t1','');
 $h=$render($s);
-foreach(['value="tps_security_activate"','value="tps_security_disable"','data-action="tps_security_test"','www.fotovoltaicopro.it','name="service_smtp" value="1" checked','Recupero password'] as $t)if(!str_contains($h,$t))throw new RuntimeException('ready state lacks '.$t);
+foreach(['value="tps_security_activate"','value="tps_security_disable"','data-action="tps_security_test"','www.altro-template.example','name="service_smtp" value="1" checked','Recupero password'] as $t)if(!str_contains($h,$t))throw new RuntimeException('ready state lacks '.$t);
 if(str_contains($h,$secret))throw new RuntimeException('secret in page');
 foreach(['tps_security_keys','tps_security_activate','tps_security_disable'] as $a)if(backendActionPermission($a)!=='security.manage')throw new RuntimeException('permission '.$a);
 if(roleAllows('operational_admin','security.manage'))throw new RuntimeException('operational admin must not manage security');
