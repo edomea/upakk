@@ -19,6 +19,9 @@ const TPS_SECURITY_CORE_ACTIONS = [
 function tpsSecurity(): ?TpsSecurity {
  static $s = false;
  if (!class_exists('TpsSecurity', false)) return null;
+ // Interruttore nella pagina Plugin: TPS Security sospeso = nessuna protezione finché non viene riacceso.
+ if (function_exists('webCorePrivateDir') && class_exists('TwcRuntime', false)) { try { if (TwcRuntime::isSuspended(webCorePrivateDir(WEB_CORE_ENVIRONMENT), 'tps-security')) return null; } catch (Throwable) {} }
+ elseif (function_exists('webCorePrivateDir')) { try { $rs = webCorePrivateDir(WEB_CORE_ENVIRONMENT).'/plugin-runtime.json'; if (is_file($rs) && !empty(json_decode((string)file_get_contents($rs), true)['plugins']['tps-security']['suspended'])) return null; } catch (Throwable) {} }
  if ($s === false) { try { $s = TpsSecurity::fromCore(WEB_CORE_ENVIRONMENT); $s->config(); } catch (Throwable $e) { error_log('TPS Security unavailable '.get_class($e)); $s = null; } }
  return $s;
 }

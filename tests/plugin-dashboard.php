@@ -23,6 +23,10 @@ $twcRuntime=new TwcRuntime($rtPriv,$rtCore,$rtPdo,'0.1.0',['login']);$twcRuntime
 $twcRuntime=new TwcRuntime($rtPriv,$rtCore,$rtPdo,'0.1.0',['login']);$twcRuntime->boot();
 ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
 foreach(['Plugin eseguiti dal Core','tps-hello','value="plugin_deactivate"','value="plugin_activate"','name="approve_capabilities"','Integrato nel Core','Configura in Sicurezza','Plugin attivi','?section=p-tps-hello-saluti'] as $t)if(!str_contains($html,$t))throw new RuntimeException('runtime panel lacks '.$t);
+if(!str_contains($html,'value="plugin_unlock"')||!str_contains($html,'value="plugin_toggle"')||!preg_match('/aria-pressed="true" disabled/',$html))throw new RuntimeException('locked switches');
+$_SESSION['plugin_unlock_until']=time()+600;ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
+if(str_contains($html,'value="plugin_unlock"')||preg_match('/value="plugin_toggle" aria-pressed="(true|false)" disabled/',$html)||!str_contains($html,'Gestione plugin sbloccata'))throw new RuntimeException('unlocked switches');
+unset($_SESSION['plugin_unlock_until']);
 $_GET['section']='p-tps-hello-saluti';ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
 if(!str_contains($html,'Saluti salvati: 0'))throw new RuntimeException('plugin section not rendered');
 unset($_GET['section']);

@@ -121,5 +121,24 @@ $r = $rt(); $r->boot(); ok(isset($r->actions['hello_save']), 'ripristinato rinom
 $rt()->deactivate('tps-hello');
 $r = $rt(); $r->boot(); ok(!isset($r->actions['hello_save']) && $r->plugins['tps-hello']['status'] === 'disabled', 'disattivato');
 
+// 13. interruttore: riaccensione senza nuova approvazione, ma con file ricontrollati
+$rt()->reenable('tps-hello');
+$r = $rt(); $r->boot(); ok(isset($r->actions['hello_save']), 'riacceso con un clic');
+$rt()->deactivate('tps-hello');
+file_put_contents($core . '/tps-hello/src/plugin.php', "\n// alterato", FILE_APPEND);
+$threw = false; try { $rt()->reenable('tps-hello'); } catch (RuntimeException $e) { $threw = str_contains($e->getMessage(), 'file diversi'); }
+ok($threw && empty($rt()->state('tps-hello')['enabled']), 'riaccensione rifiutata con file alterati');
+$threw = false; try { $rt()->reenable('tps-greedy'); } catch (RuntimeException $e) { $threw = str_contains($e->getMessage(), 'prima attivazione'); }
+ok($threw, 'mai attivato: serve la prima attivazione con approvazione');
+
+// 14. plugin gestito dal Core (TPS Security): sospensione e ripresa
+copytree(__DIR__ . '/../tps/plugins/tps-security', $core . '/tps-security'); publish($core . '/tps-security');
+ok($rt()->discover()['tps-security']['status'] === 'core', 'gestito dal Core');
+$rt()->setSuspended('tps-security', true);
+ok($rt()->discover()['tps-security']['status'] === 'suspended' && TwcRuntime::isSuspended($priv, 'tps-security'), 'sospeso');
+$rt()->setSuspended('tps-security', false);
+ok($rt()->discover()['tps-security']['status'] === 'core' && !TwcRuntime::isSuspended($priv, 'tps-security'), 'ripreso');
+$threw = false; try { $rt()->setSuspended('tps-hello', true); } catch (RuntimeException) { $threw = true; } ok($threw, 'sospensione solo per i plugin gestiti dal Core');
+
 rmtree($priv); rmtree($core);
 echo "TPS Plugin Runtime: scoperta, attivazione, migrazioni, sezioni/azioni/servizi, cron, integrità, quarantena (anche fatale), capacità, compatibilità, azioni riservate, pacchetti installati — OK\n";

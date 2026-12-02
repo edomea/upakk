@@ -105,6 +105,8 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 
 **Ciclo di vita**: disattivo → *Attiva* (approvazione delle capacità, password + TOTP, backup del Core se configurato, migrazioni) → attivo. *Disattiva*, *Aggiorna database* (nuove migrazioni dopo un aggiornamento: finché non si esegue il plugin non viene caricato), *Togli dalla quarantena* (torna disattivo). Stato in `<privato>/plugin-runtime.json` (0600).
 
+**Interruttore (debug)** — richiesta del titolare, 02/12/2026: nella pagina Plugin ogni plugin ha un interruttore Acceso/Spento. Si sblocca con password + TOTP per 15 minuti, poi ogni clic accende o spegne (CSRF sempre). Riaccendere non richiede una nuova approvazione ma ricontrolla i file e le migrazioni; la **prima** attivazione resta con approvazione delle capacità e backup. Per i plugin gestiti dal Core (TPS Security) l'interruttore **sospende/riprende** il loro effetto.
+
 **Isolamento**: eccezioni durante caricamento, sezioni e azioni isolate per plugin; errore all'avvio → quarantena; errore fatale non intercettabile (memoria, ecc.) → quarantena a fine richiesta (`register_shutdown_function`). Un plugin non può ridefinire le azioni del Core (`TWC_CORE_ACTIONS`): rifiutato all'attivazione, in quarantena se succede al caricamento.
 
 **API v1** (`TwcPluginApi`): `section`, `action` (con `reauth`), `cron` (`hourly`/`daily`), `service`, `migrate`, `hook` (registrazione), `table`, `db`, `dataDir`. Ogni metodo richiede la capacità dichiarata nel manifest. Capacità riconosciute: `panel.section`, `panel.action`, `cron`, `db.own-tables`, `http.outbound`, `mail`, `service`, `export.public`, `security.antispam`.
