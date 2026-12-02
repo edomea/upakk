@@ -32,7 +32,7 @@ api2() { curl -sS --max-time 60 -H "$AUTH" -G "https://$CPANEL_HOST:2083/json-ap
   --data-urlencode cpanel_jsonapi_module=Cron "$@"; }
 keys=$(api2 --data-urlencode cpanel_jsonapi_func=listcron | jq -r '.cpanelresult.data[]? | select((.command // "") | contains("backend/pudo/sync.php staging")) | .linekey')
 if [ "$mode" = ensure ] && [ -n "$keys" ]; then echo "✓ Cron punti di ritiro già presente"; exit 0; fi
-for key in $keys; do api2 --data-urlencode cpanel_jsonapi_func=remove_line --data-urlencode "line=$key" >/dev/null; echo "Rimossa riga cron precedente"; done
+[ -n "$keys" ] && bash "$(dirname "$0")/cpanel-cron-remove.sh" "backend/pudo/sync.php staging"
 minute=$(( ( $(date -u +%-M) + 2 ) % 60 ))
 r=$(api2 --data-urlencode cpanel_jsonapi_func=add_line --data-urlencode "command=$cmd" \
   --data-urlencode "minute=$minute" --data-urlencode "hour=*" --data-urlencode "day=*" --data-urlencode "month=*" --data-urlencode "weekday=*")

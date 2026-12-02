@@ -22,13 +22,14 @@ quoted=""; for a in "$@"; do quoted+=" $(printf '%q' "$a")"; done
 cmd="echo RUN-$run >> $log; /opt/cpanel/ea-php84/root/usr/bin/php $home/$script$quoted >> $log 2>&1"
 r=$(api2 add_line "command=$cmd" "minute=*" "hour=*" "day=*" "month=*" "weekday=*")
 [ "$(jq -r '.cpanelresult.data[0].status // 0' <<<"$r")" = 1 ] || { echo "::error::Operazione programmata non creata: $(jq -c '.cpanelresult.error // .cpanelresult.data' <<<"$r")"; exit 1; }
-cleanup() { for k in $(api2 listcron | jq -r --arg r "RUN-$run" '.cpanelresult.data[]? | select((.command // "") | contains($r)) | .linekey'); do api2 remove_line "line=$k" >/dev/null; done; }
+cleanup() { bash "$(dirname "$0")/cpanel-cron-remove.sh" "RUN-$run" >/dev/null 2>&1 || echo "::warning::Operazione programmata RUN-$run non rimossa: eseguire 'cPanel - portale' → pulizia-cron"; }
 trap cleanup EXIT
 out=""
 for i in $(seq 1 36); do
   sleep 10
   content=$(uapi Fileman/get_file_content "dir=$(dirname "$log")" "file=$(basename "$log")" | jq -r '.data.content // empty' 2>/dev/null || true)
   out=$(awk -v r="RUN-$run" '$0==r{f=1;buf="";next} f{buf=buf $0 "\n"} END{printf "%s", buf}' <<<"$content")
+  if [ -n "$out" ]; then cleanup; fi   # appena partita, toglie la riga: nessuna seconda esecuzione
   grep -q '^ESITO:' <<<"$out" && break
 done
 cleanup; trap - EXIT

@@ -6,6 +6,7 @@ name: cPanel - portale www.upakk.com (TPS Core)
 #                   credenziali dell'app Google TPS Backup dai segreti TPS_GDRIVE_CLIENT_ID / TPS_GDRIVE_CLIENT_SECRET
 #   copia-utenti    prima attivazione: copia utenti, password, TOTP, recovery key e SMTP dallo staging (si rifiuta se il portale ha già utenti)
 #   allinea-staging gli utenti del portale sostituiscono quelli dello staging (il portale è l'archivio utenti di riferimento)
+#   pulizia-cron    rimuove le operazioni temporanee rimaste nel cron e mostra quelle presenti
 # La copia gira sul server (cron una tantum, poi rimosso): i segreti non passano da GitHub.
 on:
   workflow_dispatch:
@@ -13,7 +14,7 @@ on:
       azione:
         description: Operazione
         type: choice
-        options: [setup, copia-utenti, allinea-staging]
+        options: [setup, copia-utenti, allinea-staging, pulizia-cron]
         default: setup
 permissions:
   contents: read
@@ -135,6 +136,12 @@ jobs:
             exit 0
           fi
 
+          if [ "$AZIONE" = pulizia-cron ]; then
+            # Rimuove le operazioni temporanee rimaste (righe con "echo RUN-") e mostra le righe cron rimaste, senza percorsi.
+            bash scripts/cpanel-cron-remove.sh "echo RUN-"
+            api2 Cron listcron | jq -r '.cpanelresult.data[]? | select(.command) | "  \(.minute) \(.hour) \(.day) \(.month) \(.weekday)  \(.command | sub("^.*/"; "…/") | .[0:90])"'
+            exit 0
+          fi
           # copia-utenti / allinea-staging: comando una tantum sul server (cron temporaneo, poi rimosso)
           mode=staging-to-production; [ "$AZIONE" = allinea-staging ] && mode=production-to-staging
           rc=0; bash scripts/cpanel-run-once.sh "$SITE_DIR/backend/tools/identity-copy.php" "$PRIVATE_DIR/$ENVIRONMENT/identity-copy.log" "$mode" || rc=$?

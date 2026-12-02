@@ -48,6 +48,8 @@ $plain=fopen('php://temp','w+b');$secret=base64_decode($keys['recovery']);
 require __DIR__.'/../backend/backup-restore-preview.php';
 $inspect=twcRestoreInspect((function()use($last){$f=fopen('php://temp','w+b');fwrite($f,$last);rewind($f);return $f;})(),$keys['recovery'],'twc_');
 $json=json_encode($inspect,JSON_UNESCAPED_SLASHES);check(str_contains($json,'twc_bkp_probe')&&str_contains($json,'newsletter/newsletter.sqlite')&&str_contains($json,'private/app.key'),'archive content: '.substr($json,0,300));
+// un secondo backup contemporaneo si ferma
+$l=fopen($dir.'/backups/.run.lock','c');flock($l,LOCK_EX);$ok=false;try{bkpRun($pdo,$dir,'manual','x','x','uPakk backup',null,$http);}catch(RuntimeException $e){$ok=str_contains($e->getMessage(),'già in corso');}flock($l,LOCK_UN);fclose($l);check($ok,'concurrent run blocked');
 // verifica non superata: errore registrato, avviso inviato, nessuna rotazione
 $drive['corrupt']=true;$ok=false;try{bkpRun($pdo,$dir,'preupdate','deploy','github','uPakk backup',null,$http,$alert);}catch(RuntimeException){$ok=true;}
 check($ok&&count($alerts)===1&&$pdo->query("SELECT status FROM twc_backup_runs ORDER BY id DESC LIMIT 1")->fetchColumn()==='error','failure recorded and alerted');
