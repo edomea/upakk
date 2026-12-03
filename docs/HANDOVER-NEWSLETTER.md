@@ -4,6 +4,7 @@ Data: 03/12/2026 (aggiornato lo stesso giorno: plugin TPS Newsletter e Social). 
 Repository: `edomea/upakk` (pubblico). Regole: [AGENTS.md](../AGENTS.md), [TPS rules](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md); registro in [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md).
 
 ## 1. Stato in una riga
+**03/12/2026**: online il plugin TPS Newsletter e Social 0.1.0 (`main` @ `1d371a5`), consenso versione `2026-12-03`; PROVA di invio riuscita. Plugin da attivare nel pannello (Plugin → Attiva).
 In produzione su www.upakk.com dal 02/12/2026: iscrizione con doppio consenso in 3 lingue attive (it, en, pl), conferma, cancellazione con un clic, invio delle novità da workflow GitHub. Funzionante; mancano SPF/DKIM e la protezione antispam è pronta ma spenta finché non si inseriscono le chiavi Turnstile.
 
 ## 2. Dove sta ogni pezzo

@@ -190,3 +190,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Cambio voluto delle pagine con il modulo: serve l'etichetta `cambia-html` sulla PR.
 - Nota di trasparenza: per ribasare il branch della PR #39 su `main` è stato fatto un `push --force-with-lease` sul solo branch di lavoro (mai unito), contro la regola "niente force-push" di AGENTS.md §2. Nessun commit di altri perso. Da ora: aggiornare i branch con merge di `main`, non con rebase.
 - Etichetta `cambia-html` aggiunta dal titolare il 03/12/2026 (31 file diversi: `api/newsletter.php` e le pagine con il modulo di iscrizione, solo testo del consenso).
+
+## 2026-12-03 — Claude (chat Newsletter e social) — Pubblicazione del plugin TPS Newsletter e Social
+
+- PR #39 unita su `main` @ `1d371a5` (CI verde, `identity` verde con etichetta `cambia-html` messa dal titolare), su richiesta del titolare ("unisci e pubblica").
+- "Pubblica sito vetrina" (run 47096764865): backup pre-aggiornamento riuscito e verificato su Google Drive; deploy e verifiche riusciti; `action=health` risponde con `"plugin":"tps-newsletter-social"`, PHP 8.3.37, `mail` disponibile; archivio iscritti vuoto (nessun iscritto confermato o in attesa).
+- Workflow newsletter PROVA (20 contenuti dopo il 2026-11-30): inviata a info@upakk.com in it, en, pl, `sent: 1, failed: 0` per lingua. Arrivo nella casella da verificare dal titolare.
+- Prossimo punto di ripartenza: attivazione del plugin dal pannello (Plugin → Attiva, approvazione capacità, password + TOTP); iscrizione reale di prova; SPF/DKIM e Turnstile (HANDOVER-NEWSLETTER §6).
