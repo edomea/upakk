@@ -26,6 +26,8 @@ jobs:
         env:
           PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
       - run: node scripts/check-brand.mjs
+      - name: Schemi del TPS Content Editor allineati al contratto
+        run: node scripts/content-schemas.mjs --check
       - run: node scripts/i18n.mjs check
       - run: node scripts/test-fillmeter.mjs
       - run: node scripts/test-shop.mjs
@@ -71,6 +73,8 @@ jobs:
           node-version: '22'
       - name: TOTP QR bundle and synthetic decode
         run: sh scripts/build-totp-qr.sh /tmp/totp-qr-v1.js
+      - name: Dipendenze Node (export dei Markdown usato dai test del TPS Content Editor)
+        run: npm install --no-audit --no-fund
       - name: PHP lint and unit tests
         run: sh scripts/test-php.sh
       - name: MySQL tests
@@ -78,6 +82,7 @@ jobs:
           php tests/staff-mysql.php
           php tests/backup-mysql.php
           php tests/commerce-mysql.php
+          php tests/content-editor-mysql.php
           php tests/catalog-mysql.php
           php tests/identity-copy-mysql.php
           php tests/backup-drive-mysql.php

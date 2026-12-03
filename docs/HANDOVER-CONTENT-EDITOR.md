@@ -3,7 +3,14 @@
 Data: 03/12/2026. Da: chat UPAKK (Developer Master: portale, Core, runtime, tema). A: nuova chat **TPS Content Editor**, che da ora sviluppa il plugin.
 Repository: `edomea/upakk` (pubblico), base `main` @ `933f7cc` o successivo. Leggere prima: [AGENTS.md](../AGENTS.md), [regole TPS](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md) (§9 TPS Editor Plugin, §15), [PLUGIN-RUNTIME](tps/PLUGIN-RUNTIME.md), [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md), [README del tema](../tps/themes/tps-base/README.md).
 
-## 1. Stato
+## 0. Avanzamento (chat "TPS Content Editor")
+| Data | Fatto | Prossimo |
+|---|---|---|
+| 03/12 | **Fase A (senza Runtime 1.1)**: plugin `tps/plugins/tps-content-editor` 0.1.0 (archivio, validazione con gli schemi, revisioni firmate, SEO Autopilot limitato ai campi SEO, archivio SEO per la dashboard, programmazione con cron, redirect 301, import/export); formato `tps-content-export` v1; `scripts/content-export-md.mjs`; `scripts/content-schemas.mjs` → `backend/content-schemas/`; tema 0.3.0 con `tpsSource()`; CI: prova Markdown = export (vetrina 170, staging 215 file identici), test MySQL. Dettagli nel README e in TESTS.md del plugin. | **Runtime 1.1** nel Core (§4 punto 1) + endpoint export con token + API per Claude/autopilot; poi fase B |
+
+Tabelle reali: prefisso imposto dal runtime `twc_p_tps_content_editor_` (non `tps_ce_`), così sono incluse nei backup del Core.
+
+## 1. Stato iniziale (03/12, prima della fase A)
 **Non iniziato: nessun codice dell'editor esiste.** Sono pronti tutti i prerequisiti: Core online su www.upakk.com, backup automatico, runtime plugin v1 con interruttore, TPS Security, tema base TPS 0.2.1 con contratto dei contenuti e prova "HTML identico" in CI.
 
 ## 2. Decisioni del titolare (vincolanti)
@@ -17,6 +24,12 @@ Repository: `edomea/upakk` (pubblico), base `main` @ `933f7cc` o successivo. Leg
 | 02/12 | L'editor produce le pagine **esattamente come oggi** e deve essere compatibile con **tutti i temi Astro futuri** (per questo esiste il tema base TPS). |
 | 02/12 | L'editor pubblica autonomamente i propri contenuti (regole §9), senza approvazione preventiva; non estendere a codice o social. |
 | 02/12 | Autopilot SEO pieno senza approvazione; nessuna API AI: una sessione Claude programmata userà l'API dell'editor (revisioni firmate "autopilot", annullabili). |
+| 03/12 | Il trasferimento nel database avviene **senza variare l'indicizzazione** (stessi indirizzi, stesso HTML: prova identica obbligatoria). |
+| 03/12 | Redazione: il titolare, Claude e gli **editor che verranno censiti in futuro** (ruoli editoriali del catalogo RBAC). |
+| 03/12 | Flusso: dalla bozza un tasto **Anteprima** mostra la pagina; se va bene si clicca **Pubblica**. |
+| 03/12 | Foto: anche **foto proprie** caricate dalla redazione (licenza e autore obbligatori), oltre a Wikimedia Commons. |
+| 03/12 | **Claude** inserisce e modifica articoli tramite l'API dell'editor, applica le foto fornite dal titolare e **pubblica in autonomia**; anche creazioni e modifiche programmate passano dall'editor e poi vengono pubblicate. |
+| 03/12 | Ogni contenuto ha una **sezione SEO** modificabile in autonomia da SEO Autopilot (scopo: verificare il posizionamento e migliorare il ranking). Tutti i risultati di visibilità raccolti dall'autopilot vanno in una sezione dell'editor (tabella `seo`) che li passerà alla **dashboard SEO** quando sarà realizzata. |
 | sempre | Budget extra zero. Nessun segreto nel repository. Test non eseguito = non verificato. |
 
 ## 3. Cosa c'è già e va usato
@@ -58,10 +71,11 @@ Repository: `edomea/upakk` (pubblico), base `main` @ `933f7cc` o successivo. Leg
 - **Altre chat**: newsletter → chat "Newsletter e social" ([HANDOVER-NEWSLETTER](HANDOVER-NEWSLETTER.md)); il tema e il Core restano del Developer Master (chat UPAKK): modifiche lì passano da PR con prova identica.
 
 ## 6. Aperto, da chiedere al titolare
-1. Conferma dell'ordine delle fasi e del runtime 1.1 come primo passo.
-2. Ruoli editoriali effettivi (chi scrive, chi rivede) e se gli utenti operativi esistenti avranno accesso alla redazione.
-3. Pubblicazione: token GitHub (Actions) oppure solo controllo programmato.
-4. Upload di foto proprie (oggi solo Wikimedia Commons con licenza libera).
+1. ~~Ordine delle fasi~~: confermato "realizziamo il plugin, al termine spostiamo i contenuti senza variare l'indicizzazione" (03/12).
+2. ~~Ruoli~~: titolare, Claude, editor futuri (03/12).
+3. Meccanismo dietro "Pubblica" (token GitHub con il solo permesso Actions oppure controllo programmato): **non ancora scelto**. Ipotesi di lavoro: token GitHub, che pubblica in pochi minuti. Da confermare prima della fase C.
+4. ~~Foto proprie~~: sì (03/12).
+5. Anteprima: per mostrare la pagina come sarà davvero serve una build Astro. Proposta per la fase B: anteprima sullo staging, dove le bozze sono già visibili; nessun frontend PHP.
 
 ## 7. Regole di lavoro
 - Prima di cambiare codice: repository, branch, SHA, piano, impatti (§15); dopo: `DEVELOPMENT-LOG.md`, `HANDOVER.md`, `ROADMAP.md` (riga 5b).
