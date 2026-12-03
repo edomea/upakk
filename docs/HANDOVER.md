@@ -100,3 +100,6 @@ Doppio consenso, dati in `~/upakk-private/www/newsletter.sqlite`, invio con il w
 
 ## Newsletter: passata alla chat "Newsletter e social" (03/12/2026)
 Responsabilità, stato e cose aperte in [HANDOVER-NEWSLETTER.md](HANDOVER-NEWSLETTER.md).
+
+## TPS Content Editor: passato alla chat dedicata (03/12/2026)
+Stato, decisioni, piano e domande aperte in [HANDOVER-CONTENT-EDITOR.md](HANDOVER-CONTENT-EDITOR.md).
