@@ -346,6 +346,9 @@ final class TpsCeStore
             ->execute([$id, $lang, $rev, mb_substr($action, 0, 20), $author, $slug, $status, $json, $body, $hash, $now, $sourceHash]);
     }
 
+    /** Più operazioni in un'unica transazione (es. una richiesta di Claude): un errore = nessuna modifica. */
+    public function transaction(callable $fn): mixed { return $this->tx($fn); }
+
     private function tx(callable $fn): mixed
     {
         if ($this->db->inTransaction()) return $fn();
@@ -518,8 +521,11 @@ final class TpsCeStore
         }
         usort($tr, fn($a, $b) => strcmp($a['id'], $b['id']));
         $collections['translations'] = $tr;
+        // "edited": contenuti e traduzioni la cui ultima modifica viene dall'editor (non dall'import dei Markdown). Fuori dal checksum.
+        $edited = (int)$this->db->query('SELECT COUNT(*) FROM ' . $this->t('content') . " WHERE updated_by<>'import'")->fetchColumn()
+            + (int)$this->db->query('SELECT COUNT(*) FROM ' . $this->t('i18n') . " WHERE updated_by<>'import'")->fetchColumn();
         return ['format' => self::FORMAT, 'version' => self::FORMAT_VERSION, 'source' => 'tps-content-editor', 'collections' => $collections,
-            'checksum' => hash('sha256', self::canonical($collections))];
+            'checksum' => hash('sha256', self::canonical($collections)), 'edited' => $edited];
     }
 
     /** @return list<array{type:string,from:string,to:string}> */
