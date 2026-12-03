@@ -1,5 +1,24 @@
 # Changelog — Tema base TPS
 
+## 0.5.1 — 2026-12-03
+- `tpsSource`: una collezione assente dall'export (introdotta dalla stessa pubblicazione, prima che il server la conosca) si legge dai Markdown con un avviso, invece di fermare la build.
+
+## 0.5.0 — 2026-12-03
+Contratto dei contenuti **1.1.0** (solo campi nuovi facoltativi): pagine, blocchi multimediali e script per il TPS Content Editor 1.0.
+- Contratto: `block` / `blocks` (text, photo, gallery, youtube, vimeo, video), `scripts` (src https o inline, head/body), `extras` (blocchi e script facoltativi per qualsiasi tipo), `pageSchema` (pagine libere), `translatedExtras` (h1 e blocchi tradotti). `blogSchema` accetta blocchi e script.
+- Componenti `Blocks`, `Video` (YouTube/Vimeo caricati solo al clic, nessuna richiesta esterna prima; file `<video>`), `Scripts`; vista `Page`; `pagesFor()` con le lingue in cui la pagina esiste; slot `head` nel layout `Base`.
+- Foto e video caricati nell'editor: `photo()` legge anche `media` dell'export; `mediaUrl()` con `PUBLIC_MEDIA_ORIGIN` per lo staging.
+- Stili dei blocchi (`styles/blocks.css`) inseriti solo nelle pagine che li usano: tutte le altre pagine restano identiche (uPakk: vetrina 170 e staging 215 file identici).
+- Progetto di partenza: collezione `pages`, rotta `/<slug>/`, pagina d'esempio con video.
+
+## 0.4.0 — 2026-12-03
+- `NewsletterForm` **silente**: il modulo nasce nascosto e compare solo se `/api/newsletter.php?action=status` risponde `{"enabled":true}`. Con il plugin TPS Newsletter e Social spento nel pannello, oppure in un sito senza newsletter, nessun modulo compare, senza ripubblicare. I riquadri che contengono il modulo si marcano `data-nl-box hidden` e compaiono insieme a lui (viste `Landing` e `Newsletter` del tema già aggiornate).
+- Contratto per il Template: l'adattatore della newsletter risponde ad `action=status`.
+
+## 0.3.0 — 2026-12-03
+- Nuovo `lib/content-source`: `tpsSource(collezione, { keepMarkdown })` legge i contenuti dai Markdown (predefinito, loader `glob`) oppure, con `TPS_CONTENT_SOURCE=export`, dall'export `tps-content-export` v1 del TPS Content Editor (file in `TPS_CONTENT_EXPORT`). Stessa validazione e stessa resa del corpo Markdown: le pagine non cambiano.
+- uPakk: blog, ricette, dispensa, Calabria e traduzioni usano `tpsSource`; build dai Markdown e build dall'export identiche (vetrina 170 file, staging 215 file).
+
 ## 0.2.1 — 2026-12-03
 - `NewsletterForm`: il link all'informativa sostituisce la parola nel testo del consenso, senza punto in più ("Ho letto l'informativa privacy."; prima "l'.informativa"). Cambia l'HTML delle pagine con il modulo (voluto).
 

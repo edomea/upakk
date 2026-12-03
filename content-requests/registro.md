@@ -1,0 +1,35 @@
+# Registro delle richieste applicate al TPS Content Editor
+
+- 2026-12-03T16:56:14Z · `20261203-1700-prova-canale.json` · autopilot — Prova del canale: titolo SEO uguale all'attuale, nessuna modifica attesa
+  - op 0 seo dispensa/nduja: unchanged
+- 2026-12-03T18:37:14Z · `20261203-1930-traduzioni-ricette.json` · claude — Traduzioni EN e PL delle 4 ricette che ne erano prive (chat SEO, 03/12/2026)
+  - op 0 translation ricette/baccala-alla-calabrese [en]: created
+  - op 1 translation ricette/baccala-alla-calabrese [pl]: created
+  - op 2 translation ricette/mostaccioli-calabresi [en]: created
+  - op 3 translation ricette/mostaccioli-calabresi [pl]: created
+  - op 4 translation ricette/riso-e-lenticchie [en]: created
+  - op 5 translation ricette/riso-e-lenticchie [pl]: created
+  - op 6 translation ricette/taralli-al-finocchietto [en]: created
+  - op 7 translation ricette/taralli-al-finocchietto [pl]: created
+- 2026-12-03T18:38:18Z · `20261203-1935-traduzioni-calabria.json` · claude — Traduzioni EN e PL dei 7 articoli Calabria che ne erano privi (chat SEO, 03/12/2026)
+  - op 0 translation calabria/ciro-krimisa-punta-alice [en]: created
+  - op 1 translation calabria/ciro-krimisa-punta-alice [pl]: created
+  - op 2 translation calabria/emigrazione-calabrese [en]: created
+  - op 3 translation calabria/emigrazione-calabrese [pl]: created
+  - op 4 translation calabria/lingue-minoritarie-calabria [en]: created
+  - op 5 translation calabria/lingue-minoritarie-calabria [pl]: created
+  - op 6 translation calabria/ritrovare-le-radici-in-calabria [en]: created
+  - op 7 translation calabria/ritrovare-le-radici-in-calabria [pl]: created
+  - op 8 translation calabria/storia-della-calabria [en]: created
+  - op 9 translation calabria/storia-della-calabria [pl]: created
+  - op 10 translation calabria/tradizioni-calabresi [en]: created
+  - op 11 translation calabria/tradizioni-calabresi [pl]: created
+  - op 12 translation calabria/trasferirsi-in-calabria [en]: created
+  - op 13 translation calabria/trasferirsi-in-calabria [pl]: created
+- 2026-12-03T18:39:10Z · `20261203-1940-guide-piatti-prodotti.json` · claude — Pagine guida SEO: piatti tipici e prodotti tipici calabresi, IT/EN/PL (chat SEO, 03/12/2026)
+  - op 0 save calabria/piatti-tipici-calabresi: created
+  - op 1 translation calabria/piatti-tipici-calabresi [en]: created
+  - op 2 translation calabria/piatti-tipici-calabresi [pl]: created
+  - op 3 save calabria/prodotti-tipici-calabresi: created
+  - op 4 translation calabria/prodotti-tipici-calabresi [en]: created
+  - op 5 translation calabria/prodotti-tipici-calabresi [pl]: created

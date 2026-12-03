@@ -10,7 +10,41 @@ concurrency:
   group: deploy-staging
   cancel-in-progress: false
 jobs:
+  contenuti:
+    # TPS Content Editor: il sito si costruisce dai contenuti del database di produzione (ponte dai Markdown durante il passaggio).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: cpanel-upakk
+    outputs:
+      source: ${{ steps.src.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Contenuti dal database di produzione
+        id: src
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -uo pipefail
+          rc=0; bash scripts/content-from-server.sh content-export.json || rc=$?
+          case $rc in
+            0) echo "source=database" >> "$GITHUB_OUTPUT"; echo "### Contenuti: database del TPS Content Editor" >> "$GITHUB_STEP_SUMMARY";;
+            3) echo "source=markdown" >> "$GITHUB_OUTPUT"; echo "### ⚠️ Contenuti: Markdown (TPS Content Editor non pronto sul server)" >> "$GITHUB_STEP_SUMMARY";;
+            *) exit 1;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: steps.src.outputs.source == 'database'
+        with:
+          name: content-export
+          path: content-export.json
+          retention-days: 1
   build:
+    needs: contenuti
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -24,16 +58,57 @@ jobs:
         with:
           php-version: '8.4'
           extensions: sodium, zip, curl, mbstring
+      # Prima le dipendenze Node: i test del TPS Content Editor usano l'export dei Markdown (scripts/content-export-md.mjs).
+      - run: npm install --no-audit --no-fund
       - name: Test PHP
         run: sh scripts/test-php.sh
-      - run: npm install --no-audit --no-fund
       - name: Foto da Wikimedia Commons
         run: node scripts/fetch-photos.mjs
+      - uses: actions/download-artifact@v4
+        if: needs.contenuti.outputs.source == 'database'
+        with:
+          name: content-export
+          path: /tmp/content
+      - name: Sorgente dei contenuti
+        run: |
+          if [ "${{ needs.contenuti.outputs.source }}" = "database" ]; then
+            echo "TPS_CONTENT_SOURCE=export" >> "$GITHUB_ENV"; echo "TPS_CONTENT_EXPORT=/tmp/content/content-export.json" >> "$GITHUB_ENV"
+            echo "Contenuti: database del TPS Content Editor"
+          else echo "::warning::Contenuti: Markdown"; fi
       - name: Build Astro (staging)
         run: npm run build
         env:
           PUBLIC_DEPLOY_ENV: staging
           PUBLIC_SITE_URL: https://staging.upakk.com
+          # Foto e video caricati nel TPS Content Editor stanno su www: lo staging li legge da lì.
+          PUBLIC_MEDIA_ORIGIN: https://www.upakk.com
+          PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
+          PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
+          PUBLIC_FACEBOOK_URL: ${{ vars.PUBLIC_FACEBOOK_URL }}
+          PUBLIC_TIKTOK_URL: ${{ vars.PUBLIC_TIKTOK_URL }}
+      - name: Passaggio al database — nessuna pagina persa
+        # Finché i Markdown restano nel repository, il sito costruito dal database deve essere identico a quello dai Markdown:
+        # nessuna differenza può arrivare online senza essere vista. Si toglie con il ritiro dei Markdown (fase D).
+        if: needs.contenuti.outputs.source == 'database'
+        run: |
+          set -euo pipefail
+          mv dist /tmp/dist-db
+          TPS_CONTENT_SOURCE=markdown npm run build >/dev/null
+          mv dist /tmp/dist-md && mv /tmp/dist-db dist
+          edited=$(jq -r '.edited // 0' /tmp/content/content-export.json)
+          if [ "$edited" = "0" ]; then
+            # Nessuna modifica fatta nell'editor: il sito dal database deve essere identico a quello dai Markdown.
+            node scripts/html-identity.mjs /tmp/dist-md dist || { echo "::error::Il sito dal database è diverso da quello dai Markdown: pubblicazione annullata."; exit 1; }
+          else
+            # Modifiche dell'editor (Claude, SEO Autopilot, redazione): ammesse ed elencate; nessuna pagina indicizzata può sparire.
+            echo "Modifiche fatte nell'editor: $edited"
+            node scripts/pages-kept.mjs /tmp/dist-md dist | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          PUBLIC_DEPLOY_ENV: staging
+          PUBLIC_SITE_URL: https://staging.upakk.com
+          # Foto e video caricati nel TPS Content Editor stanno su www: lo staging li legge da lì.
+          PUBLIC_MEDIA_ORIGIN: https://www.upakk.com
           PUBLIC_WHATSAPP: ${{ vars.PUBLIC_WHATSAPP }}
           PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
           PUBLIC_FACEBOOK_URL: ${{ vars.PUBLIC_FACEBOOK_URL }}
@@ -45,6 +120,9 @@ jobs:
           mkdir -p release/public
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' backend/ release/public/backend/
+          # TPS Content Editor: contenuti del sito al momento della pubblicazione, per "Importa i contenuti del sito" (mai raggiungibile dal web).
+          node scripts/content-export-md.mjs --out release/public/backend/content-schemas/content-export.json
+          test -f release/public/backend/content-schemas/.htaccess
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
           python3 scripts/plugin-files-manifest.py release/public/backend/plugins
           printf '# Cartella dei plugin TPS: codice incluso dal Core, mai raggiungibile dal web.\n# Per escludere un plugin che blocca il pannello: cancella o rinomina la sua cartella (FTP o File Manager di cPanel).\nRequire all denied\n' > release/public/backend/plugins/.htaccess
@@ -54,7 +132,7 @@ jobs:
           deployment:
             tasks:
               - export DEPLOYPATH=$HOME/staging.upakk.com/
-              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.user.ini --exclude=php.ini --exclude=error_log --exclude=/backend/plugins/ public/ $DEPLOYPATH
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=.user.ini --exclude=php.ini --exclude=error_log --exclude=/backend/plugins/ --exclude=/media/ public/ $DEPLOYPATH
               - /bin/mkdir -p $DEPLOYPATH/backend/plugins
               - /usr/bin/rsync -a public/backend/plugins/.htaccess $DEPLOYPATH/backend/plugins/.htaccess
           YML

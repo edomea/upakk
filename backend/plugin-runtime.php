@@ -18,7 +18,9 @@ declare(strict_types=1);
  */
 
 const TWC_RUNTIME_API = 'twc-plugin-api-1';
-const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam'];
+const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam'];
+/** Sezioni del pannello operativo che un plugin può fornire (Runtime 1.1). */
+const TWC_RUNTIME_OP_SECTIONS = ['posts', 'pages', 'media', 'seo'];
 const TWC_RUNTIME_CRON = ['hourly' => 3300, 'daily' => 82800];
 
 final class TwcPluginCapabilityError extends RuntimeException {}
@@ -32,6 +34,8 @@ final class TwcPluginApi
     /** @var array<string,callable> */ public array $services = [];
     /** @var array<int,callable> */ public array $migrations = [];
     /** @var array<string,list<callable>> */ public array $hooks = [];
+    /** @var array<string,array{label:string,render:callable}> */ public array $opSections = [];
+    /** @var array<string,array{permissions:list<string>,handler:callable}> */ public array $opActions = [];
 
     public function __construct(public readonly string $id, public readonly array $manifest, private readonly ?PDO $pdo, private readonly string $dataRoot) {}
 
@@ -50,6 +54,27 @@ final class TwcPluginApi
         $this->need('panel.action');
         if (!preg_match('/^[a-z][a-z0-9_]{2,40}$/D', $name)) throw new InvalidArgumentException($this->id . ': azione non valida');
         $this->actions[$name] = ['permission' => $permission, 'handler' => $handler, 'reauth' => $reauth];
+    }
+    /**
+     * Runtime 1.1 — sezione del pannello OPERATIVO (redazione, media, SEO) al posto del segnaposto del Core.
+     * $coreSection: posts | pages | media | seo; la visibilità segue i permessi del Core per quella sezione.
+     * render(array $query, array $user): string HTML. $user = id, username, role, csrf, can(permesso).
+     */
+    public function opSection(string $coreSection, string $label, callable $render): void
+    {
+        $this->need('panel.operational');
+        if (!in_array($coreSection, TWC_RUNTIME_OP_SECTIONS, true)) throw new InvalidArgumentException($this->id . ': sezione operativa non valida');
+        $this->opSections[$coreSection] = ['label' => mb_substr($label, 0, 60), 'render' => $render];
+    }
+    /**
+     * Runtime 1.1 — azione del pannello operativo (POST con CSRF del Core). Nome "p_<...>"; basta uno dei permessi indicati.
+     * handler(array $post, array $files, array $user): array{notice:string, query?:string} (query = parametri della pagina di ritorno).
+     */
+    public function opAction(string $name, array $permissions, callable $handler): void
+    {
+        $this->need('panel.operational');
+        if (!preg_match('/^p_[a-z0-9_]{2,40}$/D', $name) || !$permissions) throw new InvalidArgumentException($this->id . ': azione operativa non valida');
+        $this->opActions[$name] = ['permissions' => array_values(array_map('strval', $permissions)), 'handler' => $handler];
     }
     public function cron(string $name, string $every, callable $fn): void
     {
@@ -104,6 +129,8 @@ final class TwcRuntime
     /** @var array<string,array{plugin:string,label:string,permission:string,render:callable}> */ public array $sections = [];
     /** @var array<string,array{plugin:string,permission:string,handler:callable,reauth:bool}> */ public array $actions = [];
     /** @var array<string,callable> */ public array $services = [];
+    /** @var array<string,array{plugin:string,label:string,render:callable}> */ public array $opSections = [];
+    /** @var array<string,array{plugin:string,permissions:list<string>,handler:callable}> */ public array $opActions = [];
     private array $state = ['plugins' => [], 'cron' => []];
     private ?string $running = null;
 
@@ -198,6 +225,30 @@ final class TwcRuntime
         foreach ($api->sections as $sid => $s) $this->sections[$sid] = ['plugin' => $id] + $s;
         foreach ($api->actions as $name => $a) $this->actions[$name] = ['plugin' => $id] + $a;
         foreach ($api->services as $name => $f) $this->services[$name] ??= $f;
+        foreach ($api->opActions as $name => $a) if (isset($this->opActions[$name])) throw new RuntimeException("azione $name già usata");
+        foreach ($api->opSections as $sid => $sec) $this->opSections[$sid] ??= ['plugin' => $id] + $sec;
+        foreach ($api->opActions as $name => $a) $this->opActions[$name] = ['plugin' => $id] + $a;
+    }
+
+    /**
+     * Runtime 1.1 — file statici dei plugin (assets/*.js|css) per il pannello: backend/?plugin_asset=<id>/<file>.
+     * Solo plugin accesi; per i plugin del repository il file deve corrispondere all'impronta pubblicata (.twc-files.json).
+     */
+    public static function serveAsset(string $privateDir, string $pluginsDir, string $ref): void
+    {
+        $types = ['js' => 'text/javascript; charset=UTF-8', 'css' => 'text/css; charset=UTF-8'];
+        if (!preg_match('~^([a-z][a-z0-9-]{2,62})/([a-z0-9][a-z0-9._-]{0,60}\.(js|css))$~D', $ref, $m) || str_contains($m[2], '..')) { http_response_code(404); return; }
+        $file = $pluginsDir . '/' . $m[1] . '/assets/' . $m[2];
+        if (!self::isEnabled($privateDir, $m[1]) || !is_file($file) || is_link($file)) { http_response_code(404); return; }
+        $list = $pluginsDir . '/' . $m[1] . '/.twc-files.json';
+        if (is_file($list)) {
+            $files = json_decode((string)file_get_contents($list), true)['files'] ?? [];
+            if (!hash_equals((string)($files['assets/' . $m[2]] ?? ''), hash_file('sha256', $file))) { http_response_code(404); return; }
+        }
+        header('Content-Type: ' . $types[$m[3]]);
+        header('Cache-Control: private, max-age=3600');
+        header('X-Content-Type-Options: nosniff');
+        readfile($file);
     }
 
     /** Esegue una callback di un plugin isolando le eccezioni; un errore fatale verrà intercettato da onShutdown. */
@@ -277,6 +328,19 @@ final class TwcRuntime
         if (!is_file($p) || is_link($p)) return false;
         $s = json_decode((string)@file_get_contents($p), true);
         return is_array($s) && !empty($s['plugins'][$id]['suspended']);
+    }
+
+    /**
+     * Lettura rapida, senza istanziare il runtime: il plugin è acceso (attivato, non spento, non in quarantena)?
+     * Usata dalle parti pubbliche di un Template (es. api/newsletter.php) per restare silenti quando il plugin è spento.
+     */
+    public static function isEnabled(string $privateDir, string $id): bool
+    {
+        $p = $privateDir . '/plugin-runtime.json';
+        if (!is_file($p) || is_link($p)) return false;
+        $s = json_decode((string)@file_get_contents($p), true);
+        $st = is_array($s) ? ($s['plugins'][$id] ?? null) : null;
+        return is_array($st) && !empty($st['enabled']) && empty($st['quarantined']);
     }
 
     public function deactivate(string $id): void

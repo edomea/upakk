@@ -105,7 +105,9 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 
 **Ciclo di vita**: disattivo → *Attiva* (approvazione delle capacità, password + TOTP, backup del Core se configurato, migrazioni) → attivo. *Disattiva*, *Aggiorna database* (nuove migrazioni dopo un aggiornamento: finché non si esegue il plugin non viene caricato), *Togli dalla quarantena* (torna disattivo). Stato in `<privato>/plugin-runtime.json` (0600).
 
-**Interruttore (debug)** — richiesta del titolare, 02/12/2026: nella pagina Plugin ogni plugin ha un interruttore Acceso/Spento. Si sblocca con password + TOTP per 15 minuti, poi ogni clic accende o spegne (CSRF sempre). Riaccendere non richiede una nuova approvazione ma ricontrolla i file e le migrazioni; la **prima** attivazione resta con approvazione delle capacità e backup. Per i plugin gestiti dal Core (TPS Security) l'interruttore **sospende/riprende** il loro effetto.
+**Sessione di gestione plugin** — decisione del titolare, 03/12/2026 (`backend/plugin-session.php`): aprendo la sezione Plugin si chiedono password + TOTP **una volta** (`plugin_unlock`, con limite dei tentativi e codice non riutilizzabile). Dentro, attivazione, interruttori, aggiornamento del database, quarantena e pacchetti funzionano senza ripetere le credenziali. La sessione si chiude dopo **15 minuti senza attività** nella sezione, oltre che con logout o scadenza del pannello. Restano: backup prima di attivare/aggiornare, approvazione delle capacità alla prima attivazione, CSRF. Le azioni dei plugin con `reauth` (es. cancellare un iscritto) chiedono ancora le credenziali.
+
+**Interruttore (debug)** — richiesta del titolare, 02/12/2026: nella pagina Plugin ogni plugin ha un interruttore Acceso/Spento. Ogni clic accende o spegne (CSRF sempre) dentro la **sessione di gestione plugin**. Riaccendere non richiede una nuova approvazione ma ricontrolla i file e le migrazioni; la **prima** attivazione resta con approvazione delle capacità e backup. Per i plugin gestiti dal Core (TPS Security) l'interruttore **sospende/riprende** il loro effetto.
 
 **Isolamento**: eccezioni durante caricamento, sezioni e azioni isolate per plugin; errore all'avvio → quarantena; errore fatale non intercettabile (memoria, ecc.) → quarantena a fine richiesta (`register_shutdown_function`). Un plugin non può ridefinire le azioni del Core (`TWC_CORE_ACTIONS`): rifiutato all'attivazione, in quarantena se succede al caricamento.
 
@@ -119,7 +121,13 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 
 **Plugin gestiti dal Core**: manifest con `managed_by_core: true` (es. TPS Security 1.0.1): mostrati come "Integrato nel Core", non attivabili dal runtime.
 
-**Non ancora in v1** (prossimi passi): sezioni dei plugin nel pannello operativo (serve al Content Editor per la redazione), `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
+### Runtime 1.1 (03/12/2026)
+- Capacità `panel.operational`: `opSection($sezione, $etichetta, render)` per le sezioni del pannello **operativo** `posts`, `pages`, `media`, `seo` (al posto del segnaposto del Core); `opAction('p_<nome>', [permessi], handler)` con CSRF del Core e almeno uno dei permessi del ruolo. `render(array $query, array $utente)`, `handler(array $post, array $files, array $utente)` → `['notice' => ..., 'query' => ...]`. `$utente` = id, username, role, csrf, `can(permesso)`.
+- Il Core apre **Post** con qualsiasi permesso editoriale (`posts.manage|publish|review|draft|own.draft`) e **Media** con `media.manage|media.upload` (`operationalSectionAllowed()` in `rbac-core.php`).
+- File statici: `backend/?plugin_asset=<id>/<file>.js|css` da `backend/plugins/<id>/assets/`, solo plugin acceso e, per i plugin del repository, file identico all'impronta pubblicata. Rispetta la CSP del pannello (`script-src 'self'`).
+- Il runtime del pannello operativo applica gli stessi controlli del pannello tecnico (integrità, quarantena, migrazioni).
+
+**Non ancora** (prossimi passi): `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
 
 ### Scrivere un plugin (sintesi)
 ```

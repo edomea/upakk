@@ -1,0 +1,31 @@
+---
+// Pagina libera multilingua del TPS Content Editor (collezione "pages"): titolo, foto, corpo Markdown, blocchi, script.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Blocks from '../components/Blocks.astro';
+import Scripts from '../components/Scripts.astro';
+import { render } from 'astro:content';
+import config from '@project/tps.config';
+import { i18n } from '@project/i18n/config';
+import type { PageView } from '../lib/content';
+import blocksCss from '../styles/blocks.css?raw';
+const { dict, alternates, intl } = i18n as any;
+interface Props { lang: string; page: PageView }
+const { lang, page } = Astro.props;
+const { Content } = await render(page.entry);
+const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, description: page.description, inLanguage: intl(page.lang),
+  datePublished: page.published.toISOString(), dateModified: (page.updated ?? page.published).toISOString() };
+const note = page.machine ? dict(lang).chrome?.machineNote : '';
+---
+<Base lang={lang} title={`${page.title} | ${config.site.name}`} description={page.description} jsonLd={ld} noindex={page.draft || page.noindex} alternates={alternates('page', page.id, page.langs)}>
+  <article class="section wrap tps-page" lang={page.lang}>
+    <h1>{page.h1}</h1>
+    {note && <p class="up-badge up-badge-info" lang={lang}>{note}</p>}
+    {page.photo && <Photo id={page.photo} eager ratio="16 / 9" />}
+    <div class="tps-page-body"><Content /></div>
+    <Blocks blocks={page.blocks} lang={lang} />
+    <Scripts list={page.scripts} />
+  </article>
+  <style slot="head" is:inline set:html={blocksCss}></style>
+  <Scripts slot="head" list={page.scripts} placement="head" />
+</Base>

@@ -11,7 +11,7 @@
  */
 import { z } from 'astro/zod';
 
-export const CONTRACT_VERSION = '1.0.0';
+export const CONTRACT_VERSION = '1.1.0';
 
 /** Mattoni comuni a tutti i tipi pubblicabili. */
 export const seo = {
@@ -28,6 +28,65 @@ export const photo = z.string().regex(/^[a-z0-9][a-z0-9-]{1,80}$/);
 /** Riferimenti ad altri contenuti dello stesso tipo (id/slug). */
 export const related = z.array(z.string()).default([]);
 
+// ------------------------------------------------------------------ blocchi multimediali e script (contratto 1.1.0)
+/**
+ * Blocchi di contenuto: si aggiungono dopo il corpo Markdown di pagine e articoli. Solo dati, mai HTML:
+ * il tema decide l'aspetto. Ogni blocco ha il campo `type`.
+ *  - text:    testo Markdown (stesse regole del corpo: niente HTML)
+ *  - photo:   foto del manifesto o caricata nell'editor, con didascalia; `wide` = a tutta larghezza
+ *  - gallery: da 2 a 24 foto
+ *  - youtube / vimeo: video incorporato; il lettore si carica solo al clic (nessun cookie di terzi prima)
+ *  - video:   file video caricato nell'editor (/media/...) o indirizzo https di un file .mp4/.webm
+ */
+const caption = z.string().max(300).optional();
+export const textBlock = z.object({ type: z.enum(['text']), md: z.string().min(1).max(20000) });
+export const photoBlock = z.object({ type: z.enum(['photo']), photo, caption, wide: z.boolean().optional() });
+export const galleryBlock = z.object({ type: z.enum(['gallery']), photos: z.array(photo).min(2).max(24), caption });
+export const youtubeBlock = z.object({ type: z.enum(['youtube']), id: z.string().regex(/^[A-Za-z0-9_-]{11}$/), title: z.string().min(2).max(140), caption, start: z.number().int().min(0).max(86400).optional() });
+export const vimeoBlock = z.object({ type: z.enum(['vimeo']), id: z.string().regex(/^[0-9]{6,12}$/), title: z.string().min(2).max(140), caption });
+export const videoBlock = z.object({
+  type: z.enum(['video']),
+  src: z.string().max(500).regex(/^(\/media\/[a-z0-9][a-z0-9/_.-]*|https:\/\/[^\s"'<>]+)\.(mp4|webm)$/),
+  title: z.string().min(2).max(140), caption, poster: photo.optional()
+});
+export const block = z.union([textBlock, photoBlock, galleryBlock, youtubeBlock, vimeoBlock, videoBlock]);
+export const blocks = z.array(block).max(80);
+
+/**
+ * Script aggiuntivi (widget, mappe, moduli esterni, misurazioni). Solo https; `head` li mette nel <head>, `body` in fondo
+ * alla pagina. Nell'editor li possono inserire solo gli amministratori: uno script gira con i privilegi del sito.
+ */
+export const scriptSrc = z.object({
+  kind: z.enum(['src']), src: z.string().max(500).regex(/^https:\/\/[^\s"'<>]+$/),
+  placement: z.enum(['head', 'body']).default('body'), async: z.boolean().optional(), defer: z.boolean().optional(), module: z.boolean().optional()
+});
+export const scriptInline = z.object({
+  kind: z.enum(['inline']), code: z.string().min(1).max(20000).refine((c) => !/<\/script/i.test(c), 'Il codice non può contenere </script>'),
+  placement: z.enum(['head', 'body']).default('body'), module: z.boolean().optional()
+});
+export const scripts = z.array(z.union([scriptSrc, scriptInline])).max(10);
+
+/** Campi facoltativi per articoli e pagine di qualsiasi tipo: `...extras` nello schema del tipo. */
+export const extras = { blocks: blocks.optional(), scripts: scripts.optional() };
+
+/** Pagina libera multilingua (chi siamo, servizi, eventi, landing): indirizzo /<slug>/ in ogni lingua. */
+export const pageSchema = z.object({
+  title: z.string().max(70),
+  description: z.string().max(160),
+  /** Titolo in pagina, se diverso dal titolo SEO. */
+  h1: z.string().max(120).optional(),
+  published: z.coerce.date(),
+  updated: z.coerce.date().optional(),
+  draft: z.boolean().default(true),
+  photo: photo.optional(),
+  blocks: blocks.default([]),
+  scripts: scripts.optional(),
+  /** Pagina tecnica (ringraziamenti, prove): esclusa dai motori di ricerca e dalla sitemap. */
+  noindex: z.boolean().optional()
+});
+/** Campi delle traduzioni per pagine e articoli con blocchi (da aggiungere a translationSchema). */
+export const translatedExtras = { h1: z.string().max(120).optional(), blocks: blocks.optional() };
+
 /** Tipo "racconto"/blog comune a tutti i progetti TPS. */
 export const blogSchema = z.object({
   title: z.string().max(70),
@@ -37,7 +96,8 @@ export const blogSchema = z.object({
   author: z.string(),
   draft: z.boolean().default(true),
   // Testo breve pensato per la condivisione sui social.
-  social: z.string().max(280).optional()
+  social: z.string().max(280).optional(),
+  ...extras
 });
 
 /**

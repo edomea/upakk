@@ -1,11 +1,12 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { blogSchema, translationSchema, tpsType } from '@edomea/tps-theme/contract';
+import { tpsSource } from '@edomea/tps-theme/lib/content-source';
+import { blogSchema, pageSchema, translationSchema, translatedExtras, extras, tpsType } from '@edomea/tps-theme/contract';
 import rules from '../tps/plugins/tps-newsletter-social/channels.json';
 import catalog from '../backend/commerce/catalog.json';
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: tpsSource('blog'),
   // Tipo comune del contratto TPS; per uPakk l'autore predefinito è la redazione.
   schema: blogSchema.extend({ author: z.string().default('Redazione uPakk') })
 });
@@ -56,8 +57,11 @@ const campagne = defineCollection({
  * machine = traduzione automatica; reviewed = rivista da una persona.
  */
 const translations = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
-  schema: translationSchema(['blog', 'campagne', 'ricette', 'dispensa', 'calabria'], ['en', 'es', 'fr', 'pl'], {
+  // Le traduzioni delle campagne restano Markdown anche quando la sorgente è il TPS Content Editor.
+  loader: tpsSource('translations', { keepMarkdown: 'campagne/**/*.md' }),
+  schema: translationSchema(['blog', 'campagne', 'ricette', 'dispensa', 'calabria', 'pages'], ['en', 'es', 'fr', 'pl'], {
+    // Pagine e articoli con blocchi (contratto 1.1): titolo in pagina e blocchi tradotti.
+    ...translatedExtras,
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
@@ -78,7 +82,7 @@ const translations = defineCollection({
  * a casa al massimo quanto elencato in "da_casa". Il corpo markdown racconta storia, consigli e varianti.
  */
 const ricette = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/ricette' }),
+  loader: tpsSource('ricette'),
   schema: tpsType('ricette', z.object({
     title: z.string().max(70),
     description: z.string().max(160),
@@ -104,7 +108,7 @@ const ricette = defineCollection({
 
 /** La dispensa: schede dei prodotti a lunga conservazione che entrano nelle ricette. */
 const dispensa = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/dispensa' }),
+  loader: tpsSource('dispensa'),
   schema: tpsType('dispensa', z.object({
     title: z.string().max(70),
     nome: z.string(),
@@ -122,7 +126,7 @@ const dispensa = defineCollection({
  * Fatti verificabili; per norme e procedure (fisco, cittadinanza) solo il quadro generale con rimando alle fonti ufficiali.
  */
 const calabria = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/calabria' }),
+  loader: tpsSource('calabria'),
   schema: tpsType('calabria', z.object({
     title: z.string().max(80),
     description: z.string().max(160),
@@ -133,8 +137,16 @@ const calabria = defineCollection({
     draft: z.boolean().default(false),
     // Articoli con informazioni che cambiano nel tempo (norme, procedure): data di verifica mostrata in pagina.
     verificato: z.coerce.date().optional(),
-    correlate: z.array(z.string()).default([])
-  }), { label: 'Articolo Calabria', titleField: 'title', translatable: ['title', 'description'] })
+    correlate: z.array(z.string()).default([]),
+    // Foto, gallerie, video e script aggiuntivi inseriti dal TPS Content Editor (contratto 1.1).
+    ...extras
+  }), { label: 'Articolo Calabria', titleField: 'title', translatable: ['title', 'description', 'blocks'] })
 });
 
-export const collections = { blog, campagne, translations, ricette, dispensa, calabria };
+/** Pagine libere multilingua create nel TPS Content Editor (indirizzo /<slug>/ in ogni lingua). */
+const pages = defineCollection({
+  loader: tpsSource('pages'),
+  schema: tpsType('pages', pageSchema, { label: 'Pagina', titleField: 'title', translatable: ['title', 'description', 'h1', 'blocks'] })
+});
+
+export const collections = { blog, campagne, translations, ricette, dispensa, calabria, pages };

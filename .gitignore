@@ -170,3 +170,4 @@ backend/totp-qr-v1.js
 public/foto/*
 !public/foto/.gitkeep
 src/data/foto-credits.json
+content-export.json

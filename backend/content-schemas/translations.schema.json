@@ -1,0 +1,307 @@
+{
+  "$ref": "#/definitions/translations",
+  "definitions": {
+    "translations": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "blog",
+            "campagne",
+            "ricette",
+            "dispensa",
+            "calabria",
+            "pages"
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "pl"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "machine": {
+          "type": "boolean",
+          "default": true
+        },
+        "reviewed": {
+          "type": "boolean",
+          "default": false
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 90
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "h1": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "text"
+                    ]
+                  },
+                  "md": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "type",
+                  "md"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "photo"
+                    ]
+                  },
+                  "photo": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,80}$"
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "wide": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "type",
+                  "photo"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "gallery"
+                    ]
+                  },
+                  "photos": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/translations/properties/blocks/items/anyOf/1/properties/photo"
+                    },
+                    "minItems": 2,
+                    "maxItems": 24
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/translations/properties/blocks/items/anyOf/1/properties/caption"
+                  }
+                },
+                "required": [
+                  "type",
+                  "photos"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "youtube"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{11}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/translations/properties/blocks/items/anyOf/1/properties/caption"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400
+                  }
+                },
+                "required": [
+                  "type",
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "vimeo"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6,12}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/translations/properties/blocks/items/anyOf/1/properties/caption"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "video"
+                    ]
+                  },
+                  "src": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^(\\/media\\/[a-z0-9][a-z0-9/_.-]*|https:\\/\\/[^\\s\"'<>]+)\\.(mp4|webm)$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/translations/properties/blocks/items/anyOf/1/properties/caption"
+                  },
+                  "poster": {
+                    "$ref": "#/definitions/translations/properties/blocks/items/anyOf/1/properties/photo"
+                  }
+                },
+                "required": [
+                  "type",
+                  "src",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "payoff": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "cover_alt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "social": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "nome": {
+          "type": "string"
+        },
+        "zona": {
+          "type": "string"
+        },
+        "stagione": {
+          "type": "string"
+        },
+        "conservazione": {
+          "type": "string"
+        },
+        "ingredienti": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string"
+              },
+              "qta": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nome",
+              "qta"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "da_casa": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "passi": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "lang",
+        "source",
+        "source_hash",
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

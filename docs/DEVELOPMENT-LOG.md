@@ -197,3 +197,120 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - "Pubblica sito vetrina" (run 47096764865): backup pre-aggiornamento riuscito e verificato su Google Drive; deploy e verifiche riusciti; `action=health` risponde con `"plugin":"tps-newsletter-social"`, PHP 8.3.37, `mail` disponibile; archivio iscritti vuoto (nessun iscritto confermato o in attesa).
 - Workflow newsletter PROVA (20 contenuti dopo il 2026-11-30): inviata a info@upakk.com in it, en, pl, `sent: 1, failed: 0` per lingua. Arrivo nella casella da verificare dal titolare.
 - Prossimo punto di ripartenza: attivazione del plugin dal pannello (Plugin → Attiva, approvazione capacità, password + TOTP); iscrizione reale di prova; SPF/DKIM e Turnstile (HANDOVER-NEWSLETTER §6).
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Content Editor fase A: plugin 0.1.0 e prova Markdown = export
+
+- Base: `main` @ `be6f552`, branch `feature/content-editor-fase-a`.
+- Perché: richiesta del titolare. Realizzare il plugin e poi spostare al suo interno tutti i contenuti del sito vetrina, senza variare l'indicizzazione ([handover](HANDOVER-CONTENT-EDITOR.md)).
+- Cosa:
+  - nuovo plugin `tps/plugins/tps-content-editor` 0.1.0: archivio con revisioni firmate (persona, `claude`, `autopilot`, `import`), validazione con gli schemi di Astro, import idempotente e atomico, export deterministico con checksum, programmazione con cron, redirect 301, archivio SEO per pagina destinato alla dashboard SEO;
+  - formato `tps-content-export` v1 e `scripts/content-export-md.mjs`; `scripts/content-schemas.mjs` con copia degli schemi in `backend/content-schemas/` (non raggiungibile dal web);
+  - tema 0.3.0 con `lib/content-source` (`tpsSource()`); `src/content.config.ts` lo usa per blog, ricette, dispensa, Calabria e traduzioni (le traduzioni delle campagne restano Markdown);
+  - CI: confronto build dai Markdown vs build dall'export nel workflow "Prova HTML identico" (senza etichetta che lo sblocchi), controllo degli schemi, test MySQL.
+- Nessuna modifica al Core. Il plugin viene pubblicato con il sito ma resta **disattivo** finché non lo si attiva dal pannello (password + TOTP, backup).
+- Test eseguiti (locale): suite `scripts/test-php.sh` verde; `ContentEditorTest`, `content-editor-runtime`, `content-editor-mysql` (su MariaDB locale; MySQL 8.4 in CI); vetrina e staging **identici** tra Markdown ed export (170 e 215 file) e identici a `main`. I test locali `staff-mysql` e `identity-copy-mysql` falliscono su MariaDB: non sono stati toccati, in CI girano su MySQL.
+- Decisioni del titolare registrate nell'handover del Content Editor: redazione con editor futuri, Anteprima → Pubblica, foto proprie, Claude pubblica in autonomia (anche programmati), sezione SEO per contenuto modificabile da SEO Autopilot, risultati di visibilità per la dashboard SEO.
+- Scelta non esplicitamente autorizzata: il meccanismo dietro "Pubblica" resta aperto (ipotesi: token GitHub Actions).
+- Prossimo punto di ripartenza: Runtime 1.1 nel Core (redazione nel pannello operativo, permessi `content.*`, `settings()`, `audit()`, endpoint export con token) e API dell'editor per Claude e SEO Autopilot.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Deploy: dipendenze Node prima dei test PHP
+
+- Base: `main` @ `9ff6fd2` (dopo il merge della PR #40).
+- Perché: il "Deploy staging" partito dal merge si è fermato al passo "Test PHP". Il test del TPS Content Editor genera l'export dai Markdown con Node, ma nei workflow di pubblicazione `npm install` veniva dopo i test. Lo staging non è stato toccato: il workflow si è fermato prima della build.
+- Cosa: in `deploy-staging.yml` e `deploy-vetrina.yml`, `npm install` spostato prima di "Test PHP" (come già in `ci.yml`).
+- Test: CI della PR; poi nuovo deploy staging e pubblicazione del sito vetrina con backup obbligatorio.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Pannello Plugin: sessione di gestione con MFA all'ingresso
+
+- Base: `main` @ `871d23c`, branch `feat/pannello-plugin-sessione`. Modifica condivisa del Core (§15), richiesta dal titolare.
+- Perché: pannello troppo complesso (password + codice su ogni riga e tasto "Sblocca gli interruttori"). Decisione del titolare: MFA al clic sulla sezione Plugin, poi si opera senza ripetere le credenziali; la sessione si blocca dopo 15 minuti di inattività.
+- Cosa: nuovo `backend/plugin-session.php`. `plugin_unlock` diventa l'ingresso della sezione. Attiva, interruttori, aggiornamento, quarantena e pacchetti (`plugin_prepare/install/remove`) controllano la sessione aperta invece di password + TOTP, e ogni operazione la prolunga. Pagina: a sessione chiusa solo il modulo d'ingresso. Tolti il tasto "Sblocca", i campi credenziali per riga e il tasto Disattiva, che duplicava l'interruttore. La tabella legacy "Plugin TWC" compare solo se ci sono pacchetti in attesa.
+- Invariati: backup prima di attivare/aggiornare, approvazione delle capacità alla prima attivazione, CSRF, limite dei tentativi, azioni dei plugin con `reauth`, permesso `plugins.manage`.
+- Test: `tests/plugin-dashboard.php` (ingresso, sessione aperta senza credenziali, chiusura dopo 15 minuti); suite `scripts/test-php.sh` verde.
+## 2026-12-03 — Claude (chat TPS Content Editor) — Newsletter silente con il plugin spento
+
+- Base: `main` @ `871d23c`, branch `feat/newsletter-silente`. Tocca Core (lettura dello stato), adattatore uPakk, tema e workflow newsletter.
+- Perché, decisione del titolare: a plugin disattivato il modulo newsletter non deve comparire. Non tutti i siti usano il servizio, e un modulo acquistato ma spento resta silente.
+- Cosa:
+  - `TwcRuntime::isEnabled()` legge lo stato senza istanziare il runtime;
+  - `public/api/newsletter.php`: `action=status` e servizio "disattivo" a plugin spento; la cancellazione resta sempre possibile;
+  - tema 0.4.0: `NewsletterForm` nasce nascosto e compare solo con `enabled:true`; i riquadri sono marcati `data-nl-box hidden` (home, portale Calabria, articoli, pagina newsletter, Landing);
+  - `newsletter.yml`: con il servizio spento nessun invio e nessun errore.
+- HTML: cambio voluto (attributi `hidden` e una regola CSS sui riquadri della newsletter). Etichetta `cambia-html`. La prova Markdown = export resta identica.
+- Test: nuovo `tests/newsletter-switch.php` (stato, servizio silente, cancellazione sempre possibile, host sconosciuto, servizio acceso); suite PHP verde.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Content Editor 0.2.0: multilingua e import dei contenuti del sito
+
+- Base: `main` @ `6350847`, branch `feat/content-editor-import-multilingua`.
+- Perché, dal titolare: gli articoli esistenti vanno migrati nell'editor; l'editor è multilingua; tutte le traduzioni presenti vanno mantenute e si aggiungeranno quelle future.
+- Cosa:
+  - plugin 0.2.0: migrazione 2 (`source_hash`), lingue del progetto, copertura delle traduzioni, anteprima e azione d'import dal pannello;
+  - `scripts/content-export-md.mjs` aggiunge `source_hash` (SHA-256 del Markdown, come `i18n.mjs`); `scripts/content-schemas.mjs` scrive le lingue in `types.json`;
+  - i workflow di pubblicazione aggiungono `backend/content-schemas/content-export.json`.
+- Verifica dei dati reali: 50 traduzioni su 50 risultano aggiornate. Mancanti per le lingue attive: 7 articoli Calabria × EN/PL e 4 ricette × EN/PL. ES/FR del blog conservate.
+- Test: `ContentEditorTest` (anteprima, copertura, modifica → da aggiornare, rollback → aggiornata, traduzione nuova, pubblicazione senza cambio d'impronta), `content-editor-runtime` (import dal pannello ripetibile, sezione), `content-editor-mysql`; suite PHP verde.
+- Dopo la pubblicazione, a cura del titolare nel pannello: Plugin → "Aggiorna database" per tps-content-editor, poi Contenuti → "Importa i contenuti del sito".
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Il sito si pubblica dal database (Content Editor 0.3.0)
+
+- Base: `main` @ `fa8d2d6` (dopo la PR #45), branch `feat/sito-dal-database`.
+- Perché, dal titolare: spostare la lettura al database con tutte le modifiche necessarie; definire l'editor prima di partire con indicizzazione e SEO, senza dover tornare indietro.
+- Cosa:
+  - `TpsCeCli` e `backend/tools/content-run.php` (sync/export eseguiti sul server tramite cPanel);
+  - ponte `importBridge()`: i Markdown aggiungono e aggiornano solo ciò che non è stato toccato nell'editor;
+  - `scripts/content-from-server.sh`;
+  - nei workflow di staging e vetrina: job `contenuti`, build dall'export e controllo "pagine identiche ai Markdown" finché i Markdown esistono.
+- Sicurezza: nessun endpoint pubblico e nessun token nuovo; l'export resta nella cartella privata (0600) e passa alla build come artefatto del workflow, conservato 1 giorno. Il repository è pubblico: l'artefatto contiene solo i contenuti del sito, cioè pagine già pubbliche più eventuali bozze; nessun dato personale.
+- Avvio: la prima pubblicazione dopo il merge non trova ancora lo strumento sul server e pubblica dai Markdown. Dalla seconda in poi i contenuti arrivano dal database, se il plugin è acceso e il database aggiornato (Plugin → Aggiorna database). Il primo `sync` importa da solo tutti i contenuti, quindi non serve il pulsante d'import.
+- Test: `CliTest` (plugin non pronto, primo allineamento 85 nuovi, ripetizione, modifica dell'editor protetta, nuovo articolo dai Markdown, aggiornamento di contenuto mai modificato, Markdown non valido → nessuna modifica); prova manuale degli esiti di `content-run.php`; suite PHP verde.
+- Le attività programmate (mercoledì, venerdì, domenica) continuano a scrivere Markdown: il ponte li porta nel database. Il passaggio all'API dell'editor è il prossimo passo.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Accesso dell'editor per Claude e SEO Autopilot (0.4.0)
+
+- Base: `main` @ dopo la PR #46, branch `feat/content-editor-api`.
+- Perché, dal titolare: costruire l'editor subito, prima di SEO e indicizzazione; Claude deve inserire e pubblicare in autonomia; SEO Autopilot modifica la parte SEO e registra i risultati di visibilità.
+- Cosa:
+  - comando `apply` (richieste JSON atomiche e firmate);
+  - canale `content-requests/` con il workflow "Contenuti - richieste all'editor" (cPanel, registro, pubblicazione);
+  - campo `edited` nell'export;
+  - il controllo in pubblicazione passa da "identico" a "nessuna pagina persa" quando esistono modifiche dell'editor (`scripts/pages-kept.mjs`).
+- Sicurezza: nessun endpoint pubblico. Possono scrivere solo i commit su `main`, cioè chi ha accesso al repository. Autori ammessi `claude` e `autopilot`; i permessi dell'autopilot sono limitati alla SEO.
+- Test: `CliTest` (Claude: articolo programmato con traduzioni EN/PL; autopilot: SEO + osservazione; autopilot oltre i permessi → nulla applicato; richiesta con un errore → nulla applicato; autore sconosciuto); suite PHP verde.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Contenuti programmati tramite l'editor
+
+- Prova dal vivo del canale `content-requests/`: richiesta dell'autopilot senza effetti applicata sul server (`unchanged`), file rimosso, registro scritto (PR #48 per il registro in `.md`).
+- Nuovo `scripts/check-content-requests.php`: prova ogni richiesta su una copia del database con le regole del server e, con `--out`, produce l'export per un'anteprima locale della build. Va in CI (job backend).
+- `docs/contenuti-programmati.md`: dal 03/12 gli articoli di mercoledì, venerdì e domenica si scrivono come richieste all'editor (firma `claude`), non più in Markdown. Merge → applicazione sul server → pubblicazione automatica.
+- Prova locale completa: richiesta con ricetta + EN + PL → anteprima → build vetrina con le tre pagine nuove → `check-seo` OK.
+
+## 2026-12-03 — Claude (chat Contenuti e auto-SEO) — Traduzioni mancanti, guide SEO, autopilot programmato
+
+- Base: `main` @ `a2f7599`. PR #52 (solo `content-requests/`), CI verde, merge @ `a65909a`; workflow "Contenuti - richieste all'editor" OK; "Pubblica sito vetrina" fallito per timeout cPanel, rilanciato con successo.
+- Perché, dal titolare: importare il lavoro SEO delle altre chat e procedere con i 4 punti (chiusura PR superate, autopilot settimanale, pagine guida, traduzioni).
+- Contenuti: EN/PL di 4 ricette e 7 articoli Calabria; nuove guide `piatti-tipici-calabresi` e `prodotti-tipici-calabresi` (IT/EN/PL). Nessuna pagina nuova sulla 'nduja: `/dispensa/nduja/` copre già "nduja cos'è".
+- Chiuse le PR #3 (naming) e #16 (guide SEO in file, redirect verso il dominio senza www): superate.
+- Attività programmata "uPakk – SEO Autopilot settimanale" (lunedì 14:17 Europe/Rome).
+- Test: `check-content-requests` (3 richieste), build staging e vetrina dall'anteprima, `check-seo` OK, controllo link interni (0 rotti). Pagine verificate online.
+- Prossimo passo: primo ciclo autopilot quando Search Console ha dati; revisione madrelingua EN/PL.
+## 2026-12-03 — Claude (chat UPAKK) — TPS Content Editor 1.0: redazione per tutti i provider
+
+- Base: `main` @ `7e9583e`, branch `feat/content-editor-1.0`.
+- Perché, dal titolare: concludere il Content Editor per pagine multilingua con foto, video e script aggiuntivi; tutti i provider devono poter inserire articoli; guida d'uso nella cartella del plugin.
+- Cosa:
+  - Core, Runtime 1.1: sezioni e azioni dei plugin nel pannello operativo, file statici dei plugin, sezioni per ruolo editoriale, media nel backup;
+  - tema 0.5.0 / contratto 1.1.0: `pages`, blocchi (testo, foto, galleria, YouTube, Vimeo, video), script, `Page`, `Blocks`, `Video`, `Scripts`, slot `head`; stili dei blocchi solo nelle pagine che li usano;
+  - plugin 1.0.0: `Editor.php` (moduli dagli schemi, ruoli, traduzioni, versioni, rinomina, media con foto ripulite e ridotte), `assets/editor.js|css`, `GUIDA.md`; nessuna migrazione del database;
+  - uPakk: collezione `pages`, rotta `/<slug>/` con controllo dei conflitti, blocchi e script in racconti e articoli Calabria, sitemap; starter con pagina d'esempio;
+  - workflow `contenuti-pubblica.yml` (ogni 10 minuti, richiesta del pannello → pubblicazione), deploy con `/media/` preservata.
+- Test: `EditorTest` (nuovo), `content-editor-runtime` esteso, suite PHP verde; HTML identico (vetrina 170, staging 215); prova dal vivo in locale dell'export con pagina IT/EN, foto caricata, YouTube, Vimeo, script; `pages-kept` 0 mancanti; screenshot desktop e mobile.
+
+## 2026-12-03 — Claude (chat UPAKK) — Correzione: collezione nuova assente dall'export (tema 0.5.1)
+
+- La prima pubblicazione del Content Editor 1.0 (run 47185878921) si è fermata in build, prima di toccare il sito: l'export prodotto sul server dal codice precedente non conteneva ancora la collezione `pages`. Il sito è rimasto alla versione precedente.
+- Correzione: `tpsSource` legge dai Markdown una collezione assente dall'export, con avviso. Prova locale con export senza `pages`: build riuscita; HTML identico a `main`.
+
+## 2026-12-03 — Claude (chat UPAKK) — Verifica Node.js sull'hosting e handover Editor 2.0
+
+- Workflow di sola lettura `cpanel-node-check.yml` (PR #56): nessun Node.js sul server; funzione «Applicazioni» assente dal piano; risorse ampie.
+- Decisione del titolare: editor nel Core, open source, contenuti indipendenti da GitHub; il plugin Content Editor sarà eliminato. Handover in `docs/HANDOVER-EDITOR-2.md` per una nuova chat.

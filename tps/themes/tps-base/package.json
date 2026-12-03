@@ -1,6 +1,6 @@
 {
   "name": "@edomea/tps-theme",
-  "version": "0.2.1",
+  "version": "0.5.1",
   "description": "Tema base TPS per Astro: contratto dei contenuti, layout, componenti, lingue e interfacce dei plugin. Sorgente master: edomea/upakk.",
   "type": "module",
   "license": "UNLICENSED",
@@ -41,5 +41,8 @@
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^6.3.9"
   }
 }

@@ -153,7 +153,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         <p>{h.joinText}</p>
       </div>
       <div class="join-ctas">
-        <div class="join-nl"><NewsletterForm lang={lang} source="home" compact /></div>
+        <div class="join-nl" data-nl-box hidden><NewsletterForm lang={lang} source="home" compact /></div>
         {wa && <a class="up-btn up-btn-primary" href={wa} rel="noopener"><Icon name="chat" />{h.joinWa}</a>}
         {social.map(([k, u]) => <a class="up-btn" href={u} rel="me noopener">{h.joinFollow}: {k[0].toUpperCase() + k.slice(1)}</a>)}
         <a class="up-btn" href={`${href(lang, 'project')}#partecipa`}>{h.joinMore}</a>
