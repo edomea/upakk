@@ -17,6 +17,8 @@ $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
 foreach (['seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
 TpsCeStore::migrate1($pdo, $table);
 TpsCeStore::migrate1($pdo, $table);
+TpsCeStore::migrate2($pdo, $table);
+TpsCeStore::migrate2($pdo, $table);
 $types = json_decode((string)file_get_contents($root . '/backend/content-schemas/types.json'), true)['types'];
 $s = new TpsCeStore($pdo, $table, $root . '/backend/content-schemas', $types);
 $r = $s->import($md);

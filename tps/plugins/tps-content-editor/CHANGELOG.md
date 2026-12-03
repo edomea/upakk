@@ -1,5 +1,13 @@
 # Changelog — TPS Content Editor
 
+## 0.2.0 — 2026-12-03
+Multilingua e trasferimento dei contenuti del sito.
+- Migrazione 2: `source_hash` in `content` e `revisions`. È l'impronta dell'originale a cui puntano le traduzioni (`data.source_hash`). Per i contenuti importati vale lo SHA-256 del file Markdown, come `scripts/i18n.mjs`, così tutte le traduzioni di oggi restano "aggiornate". Dopo una modifica nell'editor l'impronta si ricalcola; pubblicare o cambiare la bozza non la cambia; il rollback la ripristina.
+- Lingue del progetto in `content-schemas/types.json` (da `backend/commerce/locales.json`): sorgente IT, attive EN e PL. `translationStatus()` restituisce per ogni contenuto e lingua attiva lo stato aggiornata, da aggiornare o mancante. `sourceHash()` serve per scrivere traduzioni nuove. Le traduzioni in lingue non attive (ES, FR del blog) restano conservate ed esportate.
+- Import dal pannello: azione `content_import` (password + codice), che legge `content-schemas/content-export.json` aggiunto a ogni pubblicazione. `importPreview()` mostra nuovi, modificati e invariati senza scrivere. L'import è ripetibile.
+- Sezione Contenuti: copertura delle traduzioni per tipo e lingua; stato del database rispetto ai contenuti pubblicati.
+- Formato `tps-content-export` v1: campo `source_hash` per ogni contenuto (anche in `scripts/content-export-md.mjs`).
+
 ## 0.1.0 — 2026-12-03
 Fase A, fondamenta. Nessuna modifica al Core.
 - Archivio dei contenuti: tabelle `content`, `i18n`, `revisions` (append-only, autore firmato), `media`, `redirects`, `seo` (MySQL e SQLite).

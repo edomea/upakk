@@ -8,6 +8,8 @@
 // Regole: id calcolato come il loader glob di Astro (segmenti del percorso con github-slugger), corpo = testo dopo il
 // frontmatter senza spazi iniziali/finali (come Astro), date a mezzanotte UTC scritte come AAAA-MM-GG, il resto invariato.
 // Ordine deterministico (per id); checksum SHA-256 della forma canonica (chiavi ordinate) di "collections".
+// Ogni contenuto (non le traduzioni) porta source_hash = SHA-256 del file Markdown originale, la stessa impronta che le
+// traduzioni hanno in data.source_hash (scripts/i18n.mjs): così il database sa quali traduzioni sono aggiornate.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep, extname } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -48,20 +50,23 @@ export function canonical(v) {
   return JSON.stringify(v);
 }
 
-export function readCollection(root, name, filter = () => true) {
+export function readCollection(root, name, filter = () => true, withSourceHash = false) {
   const base = join(root, 'src/content', name);
   if (!existsSync(base)) return [];
   return walk(base).filter((f) => f.endsWith('.md')).map((f) => {
     const rel = relative(base, f).split(sep).join('/');
-    const parsed = parseFrontmatter(readFileSync(f, 'utf8'), { frontmatter: 'empty-with-spaces' });
+    const raw = readFileSync(f, 'utf8');
+    const parsed = parseFrontmatter(raw, { frontmatter: 'empty-with-spaces' });
     const data = plain(parsed.frontmatter);
-    return { id: astroId(rel, data), data, body: parsed.content.trim() };
+    const entry = { id: astroId(rel, data), data, body: parsed.content.trim() };
+    if (withSourceHash) entry.source_hash = createHash('sha256').update(raw).digest('hex');
+    return entry;
   }).filter(filter).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 export function exportFromMarkdown(root = process.cwd()) {
   const collections = {};
-  for (const name of MANAGED) collections[name] = readCollection(root, name);
+  for (const name of MANAGED) collections[name] = readCollection(root, name, () => true, true);
   collections.translations = readCollection(root, 'translations', (e) => MANAGED_TRANSLATIONS.includes(e.data.kind));
   const checksum = createHash('sha256').update(canonical(collections)).digest('hex');
   return { format: FORMAT, version: FORMAT_VERSION, source: 'markdown', collections, checksum };
