@@ -252,7 +252,7 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - ponte `importBridge()`: i Markdown aggiungono e aggiornano solo ciò che non è stato toccato nell'editor;
   - `scripts/content-from-server.sh`;
   - nei workflow di staging e vetrina: job `contenuti`, build dall'export e controllo "pagine identiche ai Markdown" finché i Markdown esistono.
-- Sicurezza: nessun endpoint pubblico e nessun token nuovo; l'export resta nella cartella privata (0600) e passa come artefatto del workflow (7 giorni, repository pubblico ma artefatti visibili solo ai collaboratori).
+- Sicurezza: nessun endpoint pubblico e nessun token nuovo; l'export resta nella cartella privata (0600) e passa alla build come artefatto del workflow, conservato 1 giorno. Il repository è pubblico: l'artefatto contiene solo i contenuti del sito, cioè pagine già pubbliche più eventuali bozze; nessun dato personale.
 - Avvio: la prima pubblicazione dopo il merge non trova ancora lo strumento sul server e pubblica dai Markdown. Dalla seconda in poi i contenuti arrivano dal database, se il plugin è acceso e il database aggiornato (Plugin → Aggiorna database). Il primo `sync` importa da solo tutti i contenuti, quindi non serve il pulsante d'import.
 - Test: `CliTest` (plugin non pronto, primo allineamento 85 nuovi, ripetizione, modifica dell'editor protetta, nuovo articolo dai Markdown, aggiornamento di contenuto mai modificato, Markdown non valido → nessuna modifica); prova manuale degli esiti di `content-run.php`; suite PHP verde.
 - Le attività programmate (mercoledì, venerdì, domenica) continuano a scrivere Markdown: il ponte li porta nel database. Il passaggio all'API dell'editor è il prossimo passo.

@@ -60,7 +60,7 @@ jobs:
         with:
           name: content-export
           path: content-export.json
-          retention-days: 7
+          retention-days: 1
   build:
     needs: contenuti
     if: github.event.inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
