@@ -296,3 +296,8 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - uPakk: collezione `pages`, rotta `/<slug>/` con controllo dei conflitti, blocchi e script in racconti e articoli Calabria, sitemap; starter con pagina d'esempio;
   - workflow `contenuti-pubblica.yml` (ogni 10 minuti, richiesta del pannello → pubblicazione), deploy con `/media/` preservata.
 - Test: `EditorTest` (nuovo), `content-editor-runtime` esteso, suite PHP verde; HTML identico (vetrina 170, staging 215); prova dal vivo in locale dell'export con pagina IT/EN, foto caricata, YouTube, Vimeo, script; `pages-kept` 0 mancanti; screenshot desktop e mobile.
+
+## 2026-12-03 — Claude (chat UPAKK) — Correzione: collezione nuova assente dall'export (tema 0.5.1)
+
+- La prima pubblicazione del Content Editor 1.0 (run 47185878921) si è fermata in build, prima di toccare il sito: l'export prodotto sul server dal codice precedente non conteneva ancora la collezione `pages`. Il sito è rimasto alla versione precedente.
+- Correzione: `tpsSource` legge dai Markdown una collezione assente dall'export, con avviso. Prova locale con export senza `pages`: build riuscita; HTML identico a `main`.

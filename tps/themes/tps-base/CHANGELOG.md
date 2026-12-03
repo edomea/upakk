@@ -1,5 +1,8 @@
 # Changelog — Tema base TPS
 
+## 0.5.1 — 2026-12-03
+- `tpsSource`: una collezione assente dall'export (introdotta dalla stessa pubblicazione, prima che il server la conosca) si legge dai Markdown con un avviso, invece di fermare la build.
+
 ## 0.5.0 — 2026-12-03
 Contratto dei contenuti **1.1.0** (solo campi nuovi facoltativi): pagine, blocchi multimediali e script per il TPS Content Editor 1.0.
 - Contratto: `block` / `blocks` (text, photo, gallery, youtube, vimeo, video), `scripts` (src https o inline, head/body), `extras` (blocchi e script facoltativi per qualsiasi tipo), `pageSchema` (pagine libere), `translatedExtras` (h1 e blocchi tradotti). `blogSchema` accetta blocchi e script.

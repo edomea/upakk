@@ -60,7 +60,10 @@ export function tpsSource(collection: string, options: TpsSourceOptions = {}): L
     name: 'tps-content-export',
     load: async (ctx: LoaderContext) => {
       const entries = readExport().collections[collection];
-      if (!Array.isArray(entries)) throw new Error(`TPS: la collezione "${collection}" manca nell'export`);
+      // Collezione nuova non ancora presente nell'export del server (es. il codice che la introduce viene pubblicato
+      // proprio ora): si usano i Markdown del progetto, come prima del passaggio al database.
+      if (entries === undefined) { ctx.logger.warn(`TPS: la collezione "${collection}" manca nell'export: uso i Markdown`); return markdown.load(ctx); }
+      if (!Array.isArray(entries)) throw new Error(`TPS: la collezione "${collection}" nell'export non è valida`);
       if (options.keepMarkdown) await glob({ pattern: options.keepMarkdown, base }).load(ctx);
       else ctx.store.clear();
       const md = ctx.entryTypes.get('.md');
