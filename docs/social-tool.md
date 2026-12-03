@@ -14,7 +14,7 @@ Amministratore
   └─ build Astro: nasce la landing /campagne/<slug>/ con OG, schema.org, sitemap
 Distribuzione
   ├─ Fase 1 (attiva): kit manuale nello Studio — testi finali pronti, copia, condivisione Facebook e WhatsApp
-  └─ Fase 2 (dry-run): pacchetto upakk.social-package/1 → backend/social/social-core.php
+  └─ Fase 2 (dry-run): pacchetto upakk.social-package/1 → tps/plugins/tps-newsletter-social/src/Social.php
                        valida, calcola revisione e chiavi idempotenti, produce il piano di richieste API
                        (nessuna chiamata di rete, nessun token)
 ```
@@ -25,13 +25,13 @@ Ruoli, in linea con `docs/core/backend-editorial-roadmap.md`: l'editor crea e in
 
 | File | Ruolo |
 |---|---|
-| `backend/social/channels.json` | Regole dei canali condivise da Studio e PHP: limiti tecnici (`hard_max`), consigli redazionali (`soft_max`), formati, parole vietate dalla voce del brand (`tone_lint`). |
+| `tps/plugins/tps-newsletter-social/channels.json` | Regole dei canali condivise da Studio e PHP: limiti tecnici (`hard_max`), consigli redazionali (`soft_max`), formati, parole vietate dalla voce del brand (`tone_lint`). |
 | `src/content.config.ts` → `campagne` | Schema della campagna (stati, pacchi collegati, UTM, varianti per canale). La build fallisce se un testo supera il limite tecnico. |
 | `src/content/campagne/*.md` | Campagne. `esempio-domenica-calabrese.md` è un esempio (`example: true`), mai pubblicato in produzione. |
 | `src/social/campaign.ts` | Logica condivisa: UTM, testo finale per canale, controlli, export `.md` e pacchetto JSON. |
 | `src/pages/studio/index.astro` | Social Studio (interno, `noindex`, escluso da robots e sitemap). |
 | `src/pages/campagne/` | Elenco e landing pubbliche. In produzione solo stato `pubblicata`. |
-| `backend/social/social-core.php` | Validazione del pacchetto e piano di pubblicazione in dry-run. Test: `tests/social-core.php`. |
+| `tps/plugins/tps-newsletter-social/src/Social.php` | Validazione del pacchetto e piano di pubblicazione in dry-run (plugin **TPS Newsletter e Social**, sezione *Social* del pannello). Test: `tps/plugins/tps-newsletter-social/tests/SocialTest.php`. |
 
 ## Controlli dello Studio
 
@@ -50,7 +50,7 @@ Da verificare sulla documentazione ufficiale al momento dell'attivazione.
 
 ## Prima di attivare la pubblicazione reale
 
-1. Endpoint `backend/social/api.php` autenticato (sessione Core, ruolo editor/amministratore, CSRF, MFA recente per approvare), che riceva `{markdown, package}` dallo Studio. Variabile di build `PUBLIC_SOCIAL_API`.
+1. Azione autenticata del plugin `tps-newsletter-social` (oggi `social_dry_run` nel pannello) (sessione Core, ruolo editor/amministratore, CSRF, MFA recente per approvare), che riceva `{markdown, package}` dallo Studio. Variabile di build `PUBLIC_SOCIAL_API`.
 2. Token solo nella configurazione privata `<home>/upakk-private/<ambiente>/config.php`, cifrati a riposo come le credenziali SMTP; mai nel browser né nel repository.
 3. Tabella coda: una riga per canale con `idempotency_key` univoca, stato, tentativi, ID remoto, audit; nessun doppio post sui retry.
 4. In staging: solo account di prova e TikTok privato. Produzione solo dopo autorizzazione esplicita del titolare.

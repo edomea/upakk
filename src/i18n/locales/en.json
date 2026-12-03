@@ -616,7 +616,7 @@
       "newsletter.boxText": "399dca5501cb",
       "newsletter.email": "4e9a1ed0ae0a",
       "newsletter.submit": "551f7a422091",
-      "newsletter.consent": "0d3ea45b69f9",
+      "newsletter.consent": "f12c7f74961c",
       "newsletter.privacy": "8c25f86226b1",
       "newsletter.sending": "3f647fd59b33",
       "newsletter.states.inviata": "90379c91e434",
@@ -1619,7 +1619,7 @@
     "boxText": "New recipes, traditions and stories, a couple of times a month at most.",
     "email": "Your email",
     "submit": "Subscribe",
-    "consent": "I agree to receive the uPakk – Aloisio sas newsletter. I have read the privacy policy.",
+    "consent": "I agree to receive the uPakk.com newsletter. I have read the privacy policy.",
     "privacy": "privacy policy",
     "sending": "Sending…",
     "states": {

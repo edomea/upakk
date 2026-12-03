@@ -168,6 +168,28 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Su richiesta del titolare ("pubblica tu in autonomia"): "Pubblica sito vetrina" da `main` @ `933f7cc` con backup obbligatorio (run 47082276985: backup TPS riuscito, pubblicazione e verifica www.upakk.com riuscite). Online il tema 0.2.1 e il consenso newsletter corretto (verificato sulla pagina /newsletter/).
 - Workflow "Tema TPS" con publish (run 47082313823): build del progetto di partenza e pubblicazione di `@edomea/tps-theme` 0.2.1 su GitHub Packages riuscite.
 
+## 2026-12-03 — Claude (chat Newsletter e social) — Plugin TPS Newsletter e Social 0.1.0
+
+- Base: `main` @ `48f0d88`, branch `feat/tps-newsletter-social`. Dichiarazione §15 fatta al titolare prima delle modifiche.
+- Perché: richiesta del titolare — un plugin per newsletter e canali social, recuperando i pezzi sparsi (handover `docs/HANDOVER-NEWSLETTER.md` §6.6).
+- Classificazione: nuovo plugin comune (`tps/plugins/tps-newsletter-social/`) + adattatore locale uPakk.
+- Cosa:
+  - Spostati nel plugin: `backend/social/social-core.php` → `src/Social.php`, `backend/social/channels.json` → `channels.json`, `tests/social-core.php` → `tests/SocialTest.php` con la sua fixture (contenuto invariato, solo percorsi). Import di Astro (`src/content.config.ts`, `src/social/campaign.ts`) e `scripts/test-php.sh` aggiornati.
+  - Logica della newsletter da `public/api/newsletter.php` a `src/Newsletter.php` (classe `TpsNewsletter`) e `src/http.php` (`tpsNewsletterHandle`, funzione pura). `public/api/newsletter.php` ora è un adattatore con la sola configurazione uPakk: **stesso archivio SQLite, stessi link, stessi stati, `NL_CONSENT_VERSION` invariata** (nessuna migrazione di dati). Senza la cartella del plugin risponde `{"state":"errore"}` (503).
+  - Entrypoint del runtime: sezioni *Newsletter* (conteggi, invii, cancellazione su richiesta con password + TOTP) e *Social* (regole canali, verifica dry-run del pacchetto dello Studio), servizio `newsletter.stats`. Permessi nuovi `newsletter.manage`, `social.manage` (fuori catalogo: solo Amministratore Tecnico).
+  - Social sempre in dry-run: nessuna chiamata di rete, nessun token.
+- Test eseguiti: `scripts/test-php.sh` completo (verde, inclusi i nuovi `NewsletterTest`, `PluginTest`, `SocialTest`); prova end-to-end dell'adattatore con il server PHP locale (antispam, email, consenso, trappola, conferma con redirect, stats con e senza chiave, one-click, plugin rimosso → 503); `npm run build` staging e vetrina, `check-seo` (staging e vetrina), `i18n check`, unico PHP in `dist` = `api/newsletter.php`. Non eseguiti qui: invio reale con `mail()` (manca sendmail nel container) e rsync del workflow → da verificare dopo la pubblicazione con `action=health` e una PROVA.
+- Gate Master: plugin nato in uPakk (Developer Master), validator non implementato; merge sotto l'autorizzazione permanente del titolare con CI verde.
+- Prossimo punto di ripartenza: pubblicare, verificare `health` e un'iscrizione reale, attivare il plugin nel pannello di www.upakk.com; poi SPF/DKIM e Turnstile (HANDOVER-NEWSLETTER §6).
+
+## 2026-12-03 — Claude (chat Newsletter e social) — Testo del consenso: "newsletter di uPakk.com"
+
+- Base: branch `feat/tps-newsletter-social` (PR #39) ribasato su `main` @ `be6f552`.
+- Perché: richiesta del titolare: "Acconsento a ricevere la newsletter di uPakk.com" al posto di "di uPakk – Aloisio sas".
+- Cosa: `newsletter.consent` in it/en/pl (traduzioni scritte a mano e marcate come aggiornate solo per questa chiave); il contenuto del consenso cambia, quindi `NL_CONSENT_VERSION` passa da `2026-12-02` a `2026-12-03`; nuovo `newsletter/registro-consensi.md` con i testi di entrambe le versioni. Il titolare del trattamento resta indicato nell'informativa.
+- Cambio voluto delle pagine con il modulo: serve l'etichetta `cambia-html` sulla PR.
+- Nota di trasparenza: per ribasare il branch della PR #39 su `main` è stato fatto un `push --force-with-lease` sul solo branch di lavoro (mai unito), contro la regola "niente force-push" di AGENTS.md §2. Nessun commit di altri perso. Da ora: aggiornare i branch con merge di `main`, non con rebase.
+- Etichetta `cambia-html` aggiunta dal titolare il 03/12/2026 (31 file diversi: `api/newsletter.php` e le pagine con il modulo di iscrizione, solo testo del consenso).
 ## 2026-12-03 — Claude (chat TPS Content Editor) — Content Editor fase A: plugin 0.1.0 e prova Markdown = export
 
 - Base: `main` @ `be6f552`, branch `feature/content-editor-fase-a`.

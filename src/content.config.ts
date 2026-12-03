@@ -2,7 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { tpsSource } from '@edomea/tps-theme/lib/content-source';
 import { blogSchema, translationSchema, tpsType } from '@edomea/tps-theme/contract';
-import rules from '../backend/social/channels.json';
+import rules from '../tps/plugins/tps-newsletter-social/channels.json';
 import catalog from '../backend/commerce/catalog.json';
 
 const blog = defineCollection({

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../backend/social/social-core.php';
+require __DIR__.'/../src/Social.php';
 function check(bool $v,string $why):void{if(!$v)throw new RuntimeException($why);}
 function throws(callable $f,string $why):void{try{$f();}catch(Throwable){return;}throw new RuntimeException($why);}
 $rules=socialRules();

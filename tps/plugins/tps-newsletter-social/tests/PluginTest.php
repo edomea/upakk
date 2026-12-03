@@ -1,0 +1,58 @@
+<?php
+declare(strict_types=1);
+// TPS Newsletter e Social nel TPS Plugin Runtime: attivazione, sezioni, azioni, servizio, doppia esecuzione dell'entrypoint.
+$repo = dirname(__DIR__, 4);
+require $repo . '/backend/plugin-runtime.php';
+require_once __DIR__ . '/../src/Newsletter.php';
+function plok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
+function pltmp(string $p): string { $d = sys_get_temp_dir() . '/' . $p . bin2hex(random_bytes(4)); mkdir($d, 0700, true); return realpath($d); }
+
+$home = pltmp('tps-nls-');
+$priv = $home . '/production'; mkdir($priv, 0700);
+mkdir($home . '/www', 0700);
+$core = $home . '/plugins'; mkdir($core, 0700);
+$src = dirname(__DIR__);
+$dst = $core . '/tps-newsletter-social';
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $f) {
+    $rel = substr($f->getPathname(), strlen($src) + 1);
+    if (str_starts_with($rel, 'tests') || str_ends_with($rel, '.md')) continue; // come il workflow di pubblicazione
+    $t = $dst . '/' . $rel; $f->isDir() ? mkdir($t, 0700, true) : (is_dir(dirname($t)) || mkdir(dirname($t), 0700, true)) && copy($f->getPathname(), $t);
+}
+file_put_contents($dst . '/.twc-files.json', json_encode(['files' => TwcRuntime::hashTree($dst)]));
+$pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$rt = fn() => new TwcRuntime($priv, $core, $pdo, '0.2.0', ['login', 'logout']);
+
+// archivio del sito pubblico (layout uPakk: ~/upakk-private/www) con un iscritto confermato
+$nl = new TpsNewsletter(['dir' => $home . '/www', 'base' => 'https://www.example.test', 'from' => 'a@b.it', 'consent_version' => 'v', 'langs' => ['it'], 'pages' => ['it' => '/n/'],
+    'texts' => ['it' => ['subject' => 's', 'hello' => 'h', 'body' => 'b', 'button' => 'x', 'ignore' => 'i', 'footer' => 'f', 'unsub' => 'u']]], fn() => true);
+$nl->subscribe(['email' => 'uno@b.it', 'consent' => '1'], '192.0.2.1');
+$tok = $nl->db()->query('SELECT token FROM subscribers')->fetchColumn(); $nl->confirm($tok);
+
+$r = $rt();
+plok($r->discover()['tps-newsletter-social']['status'] === 'disabled', 'scoperto, disattivo');
+$r->activate('tps-newsletter-social');
+$r = $rt(); plok($r->boot() === [], 'caricato senza problemi');
+plok(isset($r->sections['p-tps-newsletter-social-newsletter'], $r->sections['p-tps-newsletter-social-social']), 'sezioni');
+plok($r->sections['p-tps-newsletter-social-newsletter']['permission'] === 'newsletter.manage' && $r->actions['newsletter_unsubscribe']['reauth'] === true && $r->actions['social_dry_run']['reauth'] === false, 'permessi e reauth');
+$_SESSION = ['csrf' => 'c'];
+$html = $r->run('tps-newsletter-social', $r->sections['p-tps-newsletter-social-newsletter']['render']);
+plok(str_contains($html, '<dt>Confermati</dt><dd>1</dd>') && str_contains($html, 'name="csrf" value="c"') && !str_contains($html, 'uno@b.it'), 'sezione newsletter dal database del sito, nessun indirizzo mostrato');
+plok(($r->services['newsletter.stats'])()()['counts']['confirmed'] === 1, 'servizio statistiche');
+plok($r->run('tps-newsletter-social', $r->actions['newsletter_unsubscribe']['handler'], ['email' => 'uno@b.it']) === 'Indirizzo cancellato dalla newsletter.', 'cancellazione dal pannello');
+plok($nl->stats()['counts'] === ['unsubscribed' => 1], 'cancellato nell\'archivio del sito');
+
+// social: pacchetto valido e non valido
+$_SERVER['HTTP_HOST'] = 'upakk.com';
+$pkg = file_get_contents(__DIR__ . '/fixtures/social-package.json');
+plok(str_starts_with($r->run('tps-newsletter-social', $r->actions['social_dry_run']['handler'], ['package' => $pkg]), 'Pacchetto valido: 4 canali'), 'dry-run valido');
+$out = $r->run('tps-newsletter-social', $r->sections['p-tps-newsletter-social-social']['render']);
+plok(str_contains($out, 'Ultima verifica') && str_contains($out, 'media_publish') && str_contains($out, 'SELF_ONLY'), 'risultato mostrato');
+plok(str_starts_with($r->run('tps-newsletter-social', $r->actions['social_dry_run']['handler'], ['package' => '{"schema":"x"}']), 'Pacchetto non valido'), 'dry-run non valido');
+plok(str_contains($r->run('tps-newsletter-social', $r->sections['p-tps-newsletter-social-social']['render']), 'non valido'), 'errore mostrato');
+
+// entrypoint eseguito più volte nella stessa richiesta (attiva/aggiorna dopo il boot): nessuna ridichiarazione
+$r->update('tps-newsletter-social'); $r2 = $rt(); plok($r2->boot() === [], 'seconda esecuzione');
+
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($home, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+foreach ($it as $f) $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname()); rmdir($home);
+echo "newsletter-social plugin OK\n";

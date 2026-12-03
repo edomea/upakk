@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+// TPS Newsletter e Social: doppio consenso, conferma, scadenza, cancellazione (link e one-click), limite tentativi,
+// trappola, antispam, chiave di invio, invio a blocchi con List-Unsubscribe, statistiche, contratto HTTP del tema.
+require __DIR__ . '/../src/http.php';
+function nlok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
+
+$dir = sys_get_temp_dir() . '/tps-nl-' . bin2hex(random_bytes(4));
+$t = ['subject' => 'Conferma', 'hello' => 'Ciao,', 'body' => 'conferma', 'button' => 'Confermo', 'ignore' => 'ignora', 'footer' => 'Titolare <srl>', 'unsub' => 'Cancellati'];
+$cfg = ['dir' => $dir, 'base' => 'https://www.example.test', 'from' => 'info@example.test', 'from_name' => 'Esempio', 'consent_version' => '2026-12-02',
+    'langs' => ['it', 'en', 'pl'], 'pages' => ['it' => '/newsletter/', 'en' => '/en/newsletter/', 'pl' => '/pl/newsletter/'], 'batch' => 2, 'env' => 'test',
+    'texts' => ['it' => $t, 'en' => ['subject' => 'Confirm'] + $t, 'pl' => ['subject' => 'Potwierdź'] + $t]];
+$mails = [];
+$now = 1_800_000_000;
+$mailer = function (string $to, string $s, string $html, string $text, ?string $unsub) use (&$mails): bool { $mails[] = compact('to', 's', 'html', 'text', 'unsub'); return true; };
+$nl = new TpsNewsletter($cfg, $mailer, function () use (&$now) { return $now; });
+$req = fn(string $m, array $get = [], array $post = [], ?string $token = null, string $body = '', string $ip = '203.0.113.7') => ['method' => $m, 'get' => $get, 'post' => $post, 'token' => $token, 'body' => $body, 'ip' => $ip];
+$sub = fn(array $p, string $ip = '203.0.113.7', array $as = []) => tpsNewsletterHandle($nl, $req('POST', [], $p + ['action' => 'subscribe'], null, '', $ip), $as);
+
+// configurazione obbligatoria
+try { new TpsNewsletter(['dir' => $dir]); nlok(false, 'config incompleta'); } catch (InvalidArgumentException) {}
+
+// 1. validazione
+nlok($sub(['email' => 'nope', 'consent' => '1'])['json']['state'] === 'email', 'email non valida');
+nlok($sub(['email' => 'a@b.it'])['json']['state'] === 'consenso' && $sub(['email' => 'a@b.it'])['code'] === 422, 'consenso obbligatorio');
+nlok($sub(['email' => 'bot@b.it', 'consent' => '1', 'website' => 'x'])['json']['state'] === 'inviata' && $mails === [], 'trappola: stessa risposta, nessuna email');
+nlok($sub(['email' => 'x@b.it', 'consent' => '1'], '198.51.100.1', ['verify' => fn() => false])['json']['state'] === 'antispam', 'antispam bloccante');
+
+// 2. iscrizione: pending + email di conferma, consenso registrato senza IP in chiaro
+$r = $sub(['email' => ' Mario@Example.IT ', 'consent' => '1', 'lang' => 'pl', 'source' => 'home<script>'], '198.51.100.2');
+nlok($r['code'] === 200 && $r['json']['state'] === 'inviata' && count($mails) === 1 && $mails[0]['s'] === 'Potwierdź', 'iscrizione in polacco');
+$row = $nl->db()->query("SELECT * FROM subscribers WHERE email='mario@example.it'")->fetch();
+nlok($row['status'] === 'pending' && $row['consent_version'] === '2026-12-02' && $row['source'] === 'homescript' && strlen($row['consent_ip_hash']) === 64, 'pending e prova del consenso');
+nlok(!str_contains(json_encode($row), '198.51.100.2'), 'IP mai in chiaro');
+nlok(str_contains($mails[0]['text'], 'https://www.example.test/api/newsletter.php?action=confirm&t=' . $row['token']) && str_contains($mails[0]['html'], 'Titolare &lt;srl&gt;'), 'link di conferma e footer escapato');
+
+// 3. conferma → redirect alla pagina della lingua; token sconosciuto → scaduto
+$c = tpsNewsletterHandle($nl, $req('GET', ['action' => 'confirm', 't' => $row['token']]));
+nlok($c['code'] === 303 && $c['location'] === 'https://www.example.test/pl/newsletter/?stato=confermata', 'conferma');
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'confirm', 't' => 'zzz']))['location'] === 'https://www.example.test/newsletter/?stato=scaduto', 'token sconosciuto');
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'confirm', 't' => '']))['location'] === 'https://www.example.test/newsletter/?stato=scaduto', 'token vuoto');
+// già confermato: nessuna nuova email, nessuna rivelazione
+$n = count($mails);
+nlok($sub(['email' => 'mario@example.it', 'consent' => '1'], '198.51.100.3')['json']['state'] === 'inviata' && count($mails) === $n, 'già iscritto');
+
+// 4. scadenza della conferma dopo 7 giorni
+$sub(['email' => 'lento@b.it', 'consent' => '1'], '198.51.100.4');
+$tok = $nl->db()->query("SELECT token FROM subscribers WHERE email='lento@b.it'")->fetchColumn();
+$now += 8 * 86400;
+nlok(str_ends_with(tpsNewsletterHandle($nl, $req('GET', ['action' => 'confirm', 't' => $tok]))['location'], '?stato=scaduto'), 'conferma scaduta');
+
+// 5. limite tentativi per impronta IP (5 l'ora)
+for ($i = 0; $i < 5; $i++) $last = $sub(['email' => "r$i@b.it", 'consent' => '1'], '192.0.2.9');
+nlok($last['json']['state'] === 'inviata' && $sub(['email' => 'r9@b.it', 'consent' => '1'], '192.0.2.9')['code'] === 429, 'limite tentativi');
+$now += 3700;
+nlok($sub(['email' => 'r9@b.it', 'consent' => '1'], '192.0.2.9')['json']['state'] === 'inviata', 'limite azzerato dopo un\'ora');
+
+// 6. chiave di invio e statistiche
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'stats'], [], 'x'))['code'] === 403, 'senza chiave');
+$key = str_repeat('k', 40); file_put_contents($dir . '/newsletter.key', $key);
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'stats'], [], 'sbagliata'))['code'] === 403, 'chiave sbagliata');
+$s = tpsNewsletterHandle($nl, $req('GET', ['action' => 'health'], [], $key));
+nlok($s['code'] === 200 && $s['json']['counts']['confirmed'] === 1 && $s['json']['confirmed_by_lang'] === ['pl' => 1] && $s['json']['env'] === 'test', 'statistiche');
+
+// 7. invio a blocchi: conferma altri 2 iscritti (3 confermati, blocchi da 2)
+foreach (['r0@b.it', 'r1@b.it'] as $e) { $tk = $nl->db()->query("SELECT token FROM subscribers WHERE email='$e'")->fetchColumn(); $nl->db()->exec("UPDATE subscribers SET updated_at='" . $nl->now() . "' WHERE email='$e'"); tpsNewsletterHandle($nl, $req('GET', ['action' => 'confirm', 't' => $tk])); }
+$msg = ['subject' => ['it' => 'Novità', 'pl' => 'Nowości'], 'html' => ['it' => '<p>Ciao</p>', 'pl' => '<p>Cześć</p>']];
+$send = fn(array $extra) => tpsNewsletterHandle($nl, $req('POST', [], ['action' => 'send'], $key, json_encode($msg + $extra)));
+nlok(tpsNewsletterHandle($nl, $req('POST', [], ['action' => 'send'], $key, '{"subject":{}}'))['code'] === 422, 'oggetto obbligatorio');
+nlok(tpsNewsletterHandle($nl, $req('POST', [], ['action' => 'send'], null, json_encode($msg)))['code'] === 403, 'invio senza chiave');
+$mails = [];
+$p = $send(['test' => true, 'test_lang' => 'pl']);
+nlok($p['json']['sent'] === 1 && $mails[0]['to'] === 'info@example.test' && $mails[0]['s'] === 'Nowości' && $p['json']['next_offset'] === null, 'prova solo al mittente');
+$mails = [];
+$b1 = $send(['offset' => 0]); $b2 = $send(['offset' => $b1['json']['next_offset']]);
+nlok($b1['json']['sent'] === 2 && $b1['json']['next_offset'] === 2 && $b2['json']['sent'] === 1 && $b2['json']['next_offset'] === null && $b2['json']['total'] === 3, 'blocchi');
+nlok(count($mails) === 3 && count(array_unique(array_column($mails, 'to'))) === 3, 'ognuno una volta');
+$mpl = array_values(array_filter($mails, fn($m) => $m['to'] === 'mario@example.it'))[0];
+nlok($mpl['s'] === 'Nowości' && str_contains((string)$mpl['unsub'], 'action=unsubscribe&t=') && str_contains($mpl['text'], 'Cancellati: '), 'lingua dell\'iscritto e link di cancellazione');
+$sends = $nl->sends();
+nlok(count($sends) === 2 && (int)$sends[0]['test'] === 0 && (int)$sends[0]['recipients'] === 3 && (int)$sends[1]['test'] === 1, 'storico invii');
+
+// 8. cancellazione: link (redirect) e one-click (POST); poi non riceve più nulla
+$tk = $nl->db()->query("SELECT token FROM subscribers WHERE email='mario@example.it'")->fetchColumn();
+$u = tpsNewsletterHandle($nl, $req('GET', ['action' => 'unsubscribe', 't' => $tk]));
+nlok($u['code'] === 303 && str_ends_with($u['location'], '/pl/newsletter/?stato=cancellata'), 'cancellazione da link');
+$tk2 = $nl->db()->query("SELECT token FROM subscribers WHERE email='r0@b.it'")->fetchColumn();
+nlok(tpsNewsletterHandle($nl, $req('POST', [], ['action' => 'unsubscribe', 't' => $tk2]))['json']['state'] === 'cancellata', 'one-click');
+nlok($nl->unsubscribeEmail('R1@B.IT') === true && $nl->unsubscribeEmail('r1@b.it') === false, 'cancellazione dal pannello');
+nlok(($nl->stats()['counts']['confirmed'] ?? 0) === 0, 'nessun confermato rimasto');
+// re-iscrizione dopo cancellazione: torna pending con nuovo consenso
+$now += 3700;
+nlok($sub(['email' => 'r0@b.it', 'consent' => '1'], '192.0.2.50')['json']['state'] === 'inviata' && $nl->db()->query("SELECT status FROM subscribers WHERE email='r0@b.it'")->fetchColumn() === 'pending', 're-iscrizione');
+
+// 9. antispam: site key; azione sconosciuta
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'antispam']))['json'] === ['site_key' => null], 'antispam spento');
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'antispam']), ['site_key' => fn() => 'sk'])['json']['site_key'] === 'sk', 'antispam acceso');
+nlok(tpsNewsletterHandle($nl, $req('GET', ['action' => 'boh']))['code'] === 400, 'azione sconosciuta');
+nlok(tpsNewsletterHandle($nl, $req('GET', [], ['action' => 'subscribe']))['code'] === 400, 'iscrizione solo POST');
+
+// 10. errore del mailer → stato errore; database non disponibile → errore senza dettagli
+$bad = new TpsNewsletter($cfg, fn() => false, fn() => $now + 99999);
+nlok(tpsNewsletterHandle($bad, $req('POST', [], ['action' => 'subscribe', 'email' => 'z@b.it', 'consent' => '1'], null, '', '192.0.2.77'))['json']['state'] === 'errore', 'mailer in errore');
+file_put_contents($dir . '/file', 'x');
+$broken = new TpsNewsletter(['dir' => $dir . '/file/sub'] + $cfg, $mailer);
+$e = tpsNewsletterHandle($broken, $req('POST', [], ['action' => 'subscribe', 'email' => 'z@b.it', 'consent' => '1']));
+nlok($e['code'] === 500 && $e['json'] === ['state' => 'errore'], 'cartella non disponibile');
+
+foreach (glob($dir . '/*') as $f) unlink($f); rmdir($dir);
+echo "newsletter OK\n";
