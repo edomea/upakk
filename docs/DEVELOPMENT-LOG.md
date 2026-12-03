@@ -314,3 +314,35 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 
 - Workflow di sola lettura `cpanel-node-check.yml` (PR #56): nessun Node.js sul server; funzione «Applicazioni» assente dal piano; risorse ampie.
 - Decisione del titolare: editor nel Core, open source, contenuti indipendenti da GitHub; il plugin Content Editor sarà eliminato. Handover in `docs/HANDOVER-EDITOR-2.md` per una nuova chat.
+
+## 2026-12-03 — Claude (chat Logistica) — Spedizioni InPost con l'API Global al posto del robot
+
+- Base: `main` @ `f786841`, branch `feat/spedizioni-inpost-api`. Modulo locale uPakk (candidato TPS Shipping Plugin). Nessuna modifica a login, sessioni o ruoli del Core: solo nuove azioni ammesse nel pannello operativo, come per `pudo_season_save`.
+- Perché, decisione del titolare (03/12/2026): InPost ha attivato il contratto Smart con l'API Global (Merchant Portal, app `upakk-ecommerce`, Client Credentials). Il robot InPost Direct, mai realizzato, si sostituisce con le spedizioni da API. **Finché non finiscono i test, ogni spedizione chiede il codice Authenticator.**
+- Cosa:
+  - `backend/shipping/` contiene:
+    - token OAuth con gli scope scelti in dashboard;
+    - organizzazioni (`/account/v1/organizations`);
+    - creazione spedizione (`/shipping/v2/.../shipments`, `X-Deduplication-Id` fisso per ordine + pacco);
+    - etichetta PDF A4 salvata nella directory privata (0600);
+    - tabella `twc_shop_shipments`.
+  - Dashboard **Logistica**:
+    - pannello "Spedizioni InPost": ordini pagati, modulo precompilato, codice Authenticator, etichetta;
+    - pannello "Impostazioni InPost": mittente, partenza PUDO/HUB, paesi abilitati (solo IT), permessi InPost, codice obbligatorio, prova collegamento.
+  - Le impostazioni si salvano sempre con il codice Authenticator.
+- Credenziali: i secret esistenti `INPOST_GLOBAL_ID` / `INPOST_GLOBAL_KEY` (ambiente `cpanel-upakk`) → `inpost-global.json`, già scritto dal deploy di staging. Niente nel repository.
+- Test: nuovi
+  - `tests/shipping.php`: impostazioni, E.164, scope, cache del token, organizzazioni, payload IT/PL, anti-doppione, errori 400/500, etichetta PDF e JSON;
+  - `tests/shipping-view.php`;
+  - `tests/shipping-mysql.php`: errore registrato e nuovo tentativo con lo stesso ID, nessun doppione, due pacchi, codice Authenticator valido una volta sola, permessi.
+
+  Il finto server InPost è in `tests/fixtures/inpost/`. Suite PHP verde in locale. `shipping-mysql` e `commerce-mysql` verdi in locale su MariaDB; in CI girano su MySQL 8.4.
+- Non verificato: nessuna chiamata all'API InPost reale (account solo di produzione). Prima prova reale = "Prova collegamento" dal pannello, solo lettura.
+- Documentazione: `docs/spedizioni-inpost.md`.
+
+## 2026-12-03 — Claude (chat UPAKK) — PR #51 allineata con main
+
+- Base: `feat/spedizioni-inpost-api` @ `bbee32f` + merge di `main` @ `6df61c4` (merge, non rebase).
+- Conflitti risolti: `backend/operational-auth.php` e `backend/operational-view.php` (Runtime 1.1 dei plugin arrivato su `main`): tenuta la versione di `main` e riapplicate solo le aggiunte InPost (azioni `ship_*` nell'elenco ammesso, blocco su `commerce` spento, `shipDispatch`, `shipViewData`, vista in Logistica). `DEVELOPMENT-LOG.md` e `HANDOVER.md`: tenute tutte le voci.
+- Test: `scripts/test-php.sh` verde in locale (compresi `shipping.php` e `shipping-view.php`); `shipping-mysql.php` affidato alla CI.
+- Non verificato: API InPost reale (prima prova "Prova collegamento" in sola lettura, dopo i secret e il deploy di staging).

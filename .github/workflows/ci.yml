@@ -84,6 +84,7 @@ jobs:
           php tests/staff-mysql.php
           php tests/backup-mysql.php
           php tests/commerce-mysql.php
+          php tests/shipping-mysql.php
           php tests/content-editor-mysql.php
           php tests/catalog-mysql.php
           php tests/identity-copy-mysql.php
