@@ -10,8 +10,11 @@ import { MANAGED } from './content-export-md.mjs';
 
 const SRC = '.astro/collections';
 const DEST = 'backend/content-schemas';
+// Lingue: sorgente e lingue attive dalla configurazione unica del sito (backend/commerce/locales.json).
+const loc = JSON.parse(readFileSync('backend/commerce/locales.json', 'utf8'));
+const languages = { source: loc.default, targets: Object.entries(loc.locales).filter(([l, v]) => v.enabled && l !== loc.default).map(([l]) => l).sort() };
 const files = {
-  'types.json': JSON.stringify({ types: MANAGED }, null, 2) + '\n',
+  'types.json': JSON.stringify({ types: MANAGED, languages }, null, 2) + '\n',
   '.htaccess': '# Schemi dei contenuti letti dal TPS Content Editor: mai raggiungibili dal web.\nRequire all denied\n'
 };
 for (const name of [...MANAGED, 'translations']) {

@@ -29,7 +29,12 @@ $pdo->exec('PRAGMA foreign_keys = ON');
 $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
 TpsCeStore::migrate1($pdo, $table);
 TpsCeStore::migrate1($pdo, $table); // idempotente
+TpsCeStore::migrate2($pdo, $table);
+TpsCeStore::migrate2($pdo, $table); // idempotente
 $s = new TpsCeStore($pdo, $table, $schemas, $types, $clock);
+$cfg = json_decode((string)file_get_contents($schemas . '/types.json'), true);
+$s->setLanguages($cfg['languages']['source'], $cfg['languages']['targets']);
+ok($s->languages() === ['source' => 'it', 'targets' => ['en', 'pl']], 'lingue del progetto: it → en, pl');
 
 // 1. schemi: ricetta reale valida, errori riconosciuti
 $fileja = null; foreach ($md['collections']['ricette'] as $e) if ($e['id'] === 'fileja-alla-nduja') $fileja = $e;
@@ -47,12 +52,28 @@ ok(TpsCeStore::bodyErrors("Testo **forte** e [link](https://upakk.com)") === [],
 foreach (['<script>x</script>', 'a <b>b</b>', '<!-- c -->', '[x](javascript:alert(1))', "a\x01b"] as $b) ok(TpsCeStore::bodyErrors($b) !== [], 'corpo rifiutato: ' . $b);
 try { TpsCeSchema::fromArray('x', ['type' => 'object', 'properties' => ['a' => ['type' => 'string', 'oneOf' => []]]]); ok(false, 'parola chiave sconosciuta'); } catch (RuntimeException $e) { ok(str_contains($e->getMessage(), 'oneOf'), 'schema non supportato rifiutato'); }
 
-// 2. import di tutti i contenuti di oggi
+// 2. import di tutti i contenuti di oggi (anteprima prima, nessuna scrittura)
+$expected0 = array_sum(array_map('count', $md['collections']));
+ok($s->importPreview($md) === ['nuovi' => $expected0, 'modificati' => 0, 'invariati' => 0], 'anteprima dell\'import su database vuoto');
+ok((int)$pdo->query('SELECT COUNT(*) FROM ' . $table('content'))->fetchColumn() === 0, 'anteprima senza scritture');
 $r = $s->import($md);
 $expected = array_sum(array_map('count', $md['collections']));
 ok($r['errors'] === [] && $r['created'] === $expected && $r['updated'] === 0, 'import completo: ' . json_encode($r));
 ok($s->get('blog', 'come-arriva-il-pacco')['status'] === 'draft' && $s->get('ricette', 'fileja-alla-nduja')['status'] === 'published', 'stato dal campo draft');
 ok($s->get('dispensa', 'nduja')['status'] === 'published', 'tipo senza draft: pubblicato');
+
+ok($s->importPreview($md) === ['nuovi' => 0, 'modificati' => 0, 'invariati' => $expected0], 'anteprima dopo l\'import: tutto allineato');
+
+// 2b. multilingua: le traduzioni di oggi restano tutte "aggiornate"; ogni lingua attiva è coperta o segnalata
+$st = $s->translationStatus();
+$by = []; foreach ($st as $x) $by[$x['state']] = ($by[$x['state']] ?? 0) + 1;
+$enpl = count(array_filter($md['collections']['translations'], fn($t) => in_array($t['data']['lang'], ['en', 'pl'], true)));
+ok(($by['aggiornata'] ?? 0) === $enpl && !isset($by['da aggiornare']), 'traduzioni EN/PL importate tutte aggiornate: ' . json_encode($by));
+ok(count($st) === 2 * (count($md['collections']['ricette']) + count($md['collections']['dispensa']) + count($md['collections']['calabria']) + count($md['collections']['blog'])), 'copertura per contenuto e lingua attiva');
+ok(count(array_filter($st, fn($x) => $x['type'] === 'calabria' && $x['state'] === 'mancante')) === 2 * count($md['collections']['calabria']), 'articoli Calabria: traduzioni mancanti segnalate');
+ok(in_array('blog/es/come-arriva-il-pacco', array_column($s->export()['collections']['translations'], 'id'), true), 'traduzioni in lingue non attive (es, fr) conservate');
+$tr = fn(string $slug, string $l) => array_values(array_filter($s->translationStatus('ricette'), fn($x) => $x['slug'] === $slug && $x['lang'] === $l))[0]['state'];
+ok($tr('fileja-alla-nduja', 'en') === 'aggiornata', 'traduzione EN aggiornata');
 
 // 3. idempotenza: reimport senza modifiche e senza revisioni nuove
 $revs = (int)$pdo->query('SELECT COUNT(*) FROM ' . $table('revisions'))->fetchColumn();
@@ -91,22 +112,32 @@ $h = $s->history('ricette', 'fileja-alla-nduja');
 ok(array_column($h, 'author') === ['autopilot', 'antonio', 'import'] && array_column($h, 'action') === ['seo', 'save', 'import'], 'storico firmato: ' . json_encode(array_column($h, 'author')));
 $c = $s->get('ricette', 'fileja-alla-nduja');
 ok($c['data']['persone'] === 6 && $c['revision'] === 3 && $c['updated_by'] === 'autopilot', 'stato corrente');
+ok($tr('fileja-alla-nduja', 'en') === 'da aggiornare' && $tr('fileja-alla-nduja', 'pl') === 'da aggiornare', 'originale modificato: traduzioni da aggiornare');
 ok($s->rollback('ricette', 'fileja-alla-nduja', 1, 'antonio') === 'updated' && $s->get('ricette', 'fileja-alla-nduja')['hash'] === $orig['hash'], 'rollback alla revisione 1');
+ok($tr('fileja-alla-nduja', 'en') === 'aggiornata', 'dopo il rollback le traduzioni tornano aggiornate');
+
 ok($s->saveSeo('ricette', 'fileja-alla-nduja', ['title' => 'Fileja with \'nduja from Monte Poro'], 'autopilot', 'en') === 'updated', 'SEO della traduzione');
 ok($s->rollback('ricette', 'fileja-alla-nduja', 1, 'antonio', 'en') === 'updated', 'rollback della traduzione');
 ok($s->export()['checksum'] === $md['checksum'], 'dopo i rollback l\'export torna identico');
+// nuova traduzione (futura): si scrive con l'impronta corrente dell'originale ed è subito "aggiornata"
+$cal = $s->get('calabria', 'emigrazione-calabrese');
+ok($s->saveTranslation('calabria', 'emigrazione-calabrese', 'en', ['kind' => 'calabria', 'lang' => 'en', 'source' => 'emigrazione-calabrese', 'source_hash' => $s->sourceHash('calabria', 'emigrazione-calabrese'),
+    'machine' => true, 'reviewed' => false, 'title' => 'Calabrian emigration', 'description' => 'Why so many Calabrians left, where they went and what ties them to home.'], 'Text.', 'claude') === 'created', 'traduzione nuova di un articolo Calabria');
+ok(array_values(array_filter($s->translationStatus('calabria'), fn($x) => $x['slug'] === 'emigrazione-calabrese' && $x['lang'] === 'en'))[0]['state'] === 'aggiornata', 'traduzione nuova aggiornata');
 
 // 7. articolo nuovo scritto da Claude, programmato: fuori dall'export finché non scade, poi pubblicato dal cron
 $art = ['title' => 'La Varia di Palmi', 'description' => 'La festa della Varia di Palmi: storia, percorso e significato della macchina votiva portata a spalla.', 'sezione' => 'tradizioni',
     'published' => '2026-12-09', 'foto' => 'ciro-krimisa-punta-alice', 'draft' => true, 'correlate' => ['tradizioni-calabresi']];
 invalid(fn() => $s->save('calabria', 'la-varia-di-palmi', $art, 'Testo', 'claude', 'scheduled', '2026-12-31'), 'data di programmazione senza ora');
+$before = $s->export()['checksum'];
 ok($s->save('calabria', 'la-varia-di-palmi', $art, "## Una festa a spalla\n\nTesto dell'articolo.", 'claude', 'scheduled', '2026-12-09 07:00') === 'created', 'articolo programmato da Claude');
-ok($s->export()['checksum'] === $md['checksum'], 'programmato non esportato');
+ok($s->export()['checksum'] === $before, 'programmato non esportato');
 ok($s->publishDue() === [], 'non ancora scaduto');
 $now = strtotime('2026-12-09 07:05 UTC');
 ok($s->publishDue() === ['calabria/la-varia-di-palmi'], 'pubblicato alla scadenza');
 $c = $s->get('calabria', 'la-varia-di-palmi');
 ok($c['status'] === 'published' && $c['data']['draft'] === false && $c['publish_at'] === null, 'pubblicato con draft=false');
+ok($c['source_hash'] === TpsCeStore::sourceFingerprint($art, "## Una festa a spalla\n\nTesto dell'articolo."), 'la pubblicazione non cambia l\'impronta per le traduzioni');
 ok(in_array('la-varia-di-palmi', array_column($s->export()['collections']['calabria'], 'id'), true), 'ora nell\'export');
 invalid(fn() => $s->save('calabria', 'Varia Palmi', $art, '', 'claude'), 'slug non valido', 'slug');
 invalid(fn() => $s->save('campagne', 'x', [], '', 'claude'), 'tipo non gestito (campagne restano Markdown)');

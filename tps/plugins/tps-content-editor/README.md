@@ -5,7 +5,18 @@ Sorgente master: `edomea/upakk`, cartella `tps/plugins/tps-content-editor/`. Scr
 
 **Principio:** il database contiene solo **dati** conformi al contratto dei contenuti del tema TPS e un corpo in **Markdown limitato** (niente HTML, niente stili). Astro resta l'unico renderer pubblico e legge l'export del plugin. L'editor non conosce l'aspetto delle pagine: conosce solo i tipi e i campi dichiarati con `tpsType()`. Per questo funziona con ogni tema Astro TPS.
 
-## Stato — 0.1.0 (fase A, fondamenta)
+## Multilingua
+Lingua originale e lingue attive vengono da `backend/commerce/locales.json`; per uPakk: IT → EN, PL. Ogni contenuto ha le sue traduzioni (tabella `i18n`), validate dallo schema `translations` del tema. Per ogni lingua attiva una traduzione è:
+- **aggiornata** se il suo `data.source_hash` è uguale all'impronta corrente dell'originale;
+- **da aggiornare** se l'originale è cambiato dopo la traduzione;
+- **mancante** se non esiste ancora.
+
+Le traduzioni future si scrivono con `saveTranslation()` usando `sourceHash()` dell'originale. Le traduzioni in lingue non attive sono conservate.
+
+## Trasferimento dei contenuti del sito
+Ogni pubblicazione aggiunge `backend/content-schemas/content-export.json` (contenuti Markdown e traduzioni). In **Contenuti** il pannello mostra quanti sono nuovi o modificati rispetto al database. **Importa i contenuti del sito** (password + codice) li porta nel database: prima controlla tutto, è ripetibile e registra la revisione "import". Le pagine non cambiano finché il sito non passa alla lettura dal database (fase D).
+
+## Stato — 0.2.0 (fase A completa: archivio multilingua e import)
 | Parte | Stato |
 |---|---|
 | Archivio: contenuti, traduzioni, revisioni append-only, media, redirect 301, archivio SEO | ✅ |
@@ -13,7 +24,7 @@ Sorgente master: `edomea/upakk`, cartella `tps/plugins/tps-content-editor/`. Scr
 | Import idempotente e export deterministico (`tps-content-export` v1, checksum identico a Node) | ✅ |
 | Contenuti programmati: pubblicati dal cron orario del Core | ✅ |
 | Firme delle revisioni: persona, `claude` (redazione), `autopilot` (SEO Autopilot, solo campi SEO), `import`; rollback | ✅ |
-| Sezione di stato nel pannello tecnico | ✅ |
+| Sezione Contenuti: copertura delle traduzioni per lingua, import dei contenuti del sito | ✅ |
 | Redazione nel pannello operativo, permessi `content.*`, endpoint di export con token, API per Claude/autopilot | fase B (richiede Runtime 1.1 nel Core) |
 | Moduli generati dagli schemi, anteprima → Pubblica, pannello SEO per contenuto, media e foto proprie | fase B |
 | Pubblicazione (workflow GitHub) e trasferimento dei contenuti di oggi | fasi C–D |

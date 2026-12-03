@@ -72,6 +72,9 @@ jobs:
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' --exclude='/commerce/' --exclude='/shop/' --exclude='/pudo/' --exclude='/catalog/' --exclude='/social/' backend/ release/public/backend/
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
+          # TPS Content Editor: contenuti del sito al momento della pubblicazione, per "Importa i contenuti del sito" (mai raggiungibile dal web).
+          node scripts/content-export-md.mjs --out release/public/backend/content-schemas/content-export.json
+          test -f release/public/backend/content-schemas/.htaccess
           # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
           python3 scripts/plugin-files-manifest.py release/public/backend/plugins

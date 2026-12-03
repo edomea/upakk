@@ -230,3 +230,15 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - `newsletter.yml`: con il servizio spento nessun invio e nessun errore.
 - HTML: cambio voluto (attributi `hidden` e una regola CSS sui riquadri della newsletter). Etichetta `cambia-html`. La prova Markdown = export resta identica.
 - Test: nuovo `tests/newsletter-switch.php` (stato, servizio silente, cancellazione sempre possibile, host sconosciuto, servizio acceso); suite PHP verde.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Content Editor 0.2.0: multilingua e import dei contenuti del sito
+
+- Base: `main` @ `6350847`, branch `feat/content-editor-import-multilingua`.
+- Perché, dal titolare: gli articoli esistenti vanno migrati nell'editor; l'editor è multilingua; tutte le traduzioni presenti vanno mantenute e si aggiungeranno quelle future.
+- Cosa:
+  - plugin 0.2.0: migrazione 2 (`source_hash`), lingue del progetto, copertura delle traduzioni, anteprima e azione d'import dal pannello;
+  - `scripts/content-export-md.mjs` aggiunge `source_hash` (SHA-256 del Markdown, come `i18n.mjs`); `scripts/content-schemas.mjs` scrive le lingue in `types.json`;
+  - i workflow di pubblicazione aggiungono `backend/content-schemas/content-export.json`.
+- Verifica dei dati reali: 50 traduzioni su 50 risultano aggiornate. Mancanti per le lingue attive: 7 articoli Calabria × EN/PL e 4 ricette × EN/PL. ES/FR del blog conservate.
+- Test: `ContentEditorTest` (anteprima, copertura, modifica → da aggiornare, rollback → aggiornata, traduzione nuova, pubblicazione senza cambio d'impronta), `content-editor-runtime` (import dal pannello ripetibile, sezione), `content-editor-mysql`; suite PHP verde.
+- Dopo la pubblicazione, a cura del titolare nel pannello: Plugin → "Aggiorna database" per tps-content-editor, poi Contenuti → "Importa i contenuti del sito".

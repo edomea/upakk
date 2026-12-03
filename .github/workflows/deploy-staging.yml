@@ -46,6 +46,9 @@ jobs:
           mkdir -p release/public
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' backend/ release/public/backend/
+          # TPS Content Editor: contenuti del sito al momento della pubblicazione, per "Importa i contenuti del sito" (mai raggiungibile dal web).
+          node scripts/content-export-md.mjs --out release/public/backend/content-schemas/content-export.json
+          test -f release/public/backend/content-schemas/.htaccess
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
           python3 scripts/plugin-files-manifest.py release/public/backend/plugins
           printf '# Cartella dei plugin TPS: codice incluso dal Core, mai raggiungibile dal web.\n# Per escludere un plugin che blocca il pannello: cancella o rinomina la sua cartella (FTP o File Manager di cPanel).\nRequire all denied\n' > release/public/backend/plugins/.htaccess

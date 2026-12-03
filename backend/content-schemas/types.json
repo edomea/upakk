@@ -4,5 +4,12 @@
     "calabria",
     "dispensa",
     "ricette"
-  ]
+  ],
+  "languages": {
+    "source": "it",
+    "targets": [
+      "en",
+      "pl"
+    ]
+  }
 }

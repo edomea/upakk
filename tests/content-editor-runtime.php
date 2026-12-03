@@ -14,6 +14,9 @@ $priv = $base . '/private'; mkdir($priv, 0700, true);
 $plugin = $base . '/backend/plugins/tps-content-editor';
 copytree(__DIR__ . '/../tps/plugins/tps-content-editor', $plugin, ['tests']);
 copytree(__DIR__ . '/../backend/content-schemas', $base . '/backend/content-schemas');
+// Pacchetto dei contenuti del sito, come lo aggiunge il workflow di pubblicazione.
+exec('cd ' . escapeshellarg(dirname(__DIR__)) . ' && node scripts/content-export-md.mjs --out ' . escapeshellarg($base . '/backend/content-schemas/content-export.json') . ' 2>&1', $o, $rc);
+ok($rc === 0, 'pacchetto dei contenuti: ' . implode(' ', $o));
 file_put_contents($plugin . '/.twc-files.json', json_encode(['files' => TwcRuntime::hashTree($plugin)]));
 try {
     $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -28,10 +31,22 @@ try {
     ok(isset($r->sections['p-tps-content-editor-contenuti']) && $r->sections['p-tps-content-editor-contenuti']['permission'] === 'plugins.manage', 'sezione del pannello');
     $store = ($r->services['content.store'])();
     ok($store instanceof TpsCeStore, 'servizio content.store');
+    ok($store->languages() === ['source' => 'it', 'targets' => ['en', 'pl']], 'lingue dal progetto');
+    $html = (string)$r->run('tps-content-editor', $r->sections['p-tps-content-editor-contenuti']['render']);
+    ok(str_contains($html, 'Da importare: <strong>85 nuovi</strong>') && str_contains($html, 'value="content_import"') && str_contains($html, 'name="otp"'), 'sezione: import proposto con password e codice');
+    ok($r->actions['content_import']['reauth'] === true && $r->actions['content_import']['permission'] === 'plugins.manage', 'import protetto');
+    $msg = (string)$r->run('tps-content-editor', $r->actions['content_import']['handler'], [], '');
+    ok($msg === 'Import completato: 85 nuovi, 0 aggiornati, 0 invariati.', 'import dal pannello: ' . $msg);
+    $msg = (string)$r->run('tps-content-editor', $r->actions['content_import']['handler'], [], '');
+    ok(str_contains($msg, '0 nuovi, 0 aggiornati, 85 invariati'), 'import ripetuto: nessuna modifica');
+    $html = (string)$r->run('tps-content-editor', $r->sections['p-tps-content-editor-contenuti']['render']);
+    ok(str_contains($html, 'Database allineato') && str_contains($html, '<th>EN</th><th>PL</th>') && str_contains($html, '<td>dispensa</td><td>14</td><td>14 aggiornate</td>') && str_contains($html, '7 mancanti') && str_contains($html, 'ES, FR (lingue non attive)'), 'sezione: copertura delle lingue e traduzioni conservate');
+    $exp = json_decode((string)file_get_contents($base . '/backend/content-schemas/content-export.json'), true);
+    ok($store->export()['checksum'] === $exp['checksum'], 'database = contenuti del sito');
     $art = ['title' => 'Prova', 'description' => 'Articolo di prova del runtime.', 'sezione' => 'luoghi', 'published' => '2026-12-06', 'draft' => true, 'correlate' => []];
     $store->save('calabria', 'prova-runtime', $art, 'Testo.', 'claude', 'scheduled', '2000-01-01 00:00');
     $html = (string)$r->run('tps-content-editor', $r->sections['p-tps-content-editor-contenuti']['render']);
-    ok(str_contains($html, 'TPS Content Editor') && str_contains($html, '<td>calabria</td><td>0</td>'), 'sezione: programmato non conteggiato nell\'export');
+    ok(str_contains($html, 'TPS Content Editor') && str_contains($html, '<td>calabria</td><td>7</td>'), 'sezione: programmato non conteggiato nell\'export');
     $res = $r->runCron(time());
     ok($res['tps-content-editor:publish-due'] === 'ok' && $store->get('calabria', 'prova-runtime')['status'] === 'published', 'cron: programmato pubblicato');
     file_put_contents($plugin . '/src/plugin.php', "\n// alterato", FILE_APPEND);
