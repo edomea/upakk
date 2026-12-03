@@ -162,3 +162,8 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Perché: difetto preesistente segnalato dal controllo del tema ("Ho letto l'.informativa privacy.", anche in en/pl); richiesta del titolare di correggerlo e di passare la newsletter alla chat "Newsletter e social".
 - Cosa: `NewsletterForm` divide il testo del consenso prima/dopo la parola del link; tema 0.2.1; nuovo `docs/HANDOVER-NEWSLETTER.md`.
 - Test: build vetrina; confronto con la build precedente corretta a mano nel solo testo del consenso → identico (170 file): l'unica differenza è il punto rimosso, in 30 pagine con il modulo. `NL_CONSENT_VERSION` invariata (solo punteggiatura).
+
+## 2026-12-03 — Claude (chat UPAKK) — Pubblicazione portale e pacchetto del tema
+
+- Su richiesta del titolare ("pubblica tu in autonomia"): "Pubblica sito vetrina" da `main` @ `933f7cc` con backup obbligatorio (run 47082276985: backup TPS riuscito, pubblicazione e verifica www.upakk.com riuscite). Online il tema 0.2.1 e il consenso newsletter corretto (verificato sulla pagina /newsletter/).
+- Workflow "Tema TPS" con publish (run 47082313823): build del progetto di partenza e pubblicazione di `@edomea/tps-theme` 0.2.1 su GitHub Packages riuscite.
