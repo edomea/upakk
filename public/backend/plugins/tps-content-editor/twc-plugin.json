@@ -1,12 +1,13 @@
 {
   "id": "tps-content-editor",
   "name": "TPS Content Editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api": "twc-plugin-api-1",
   "requires_core": ">=0.1.0",
   "entrypoint": "src/plugin.php",
   "capabilities": [
     "panel.section",
+    "panel.action",
     "db.own-tables",
     "cron",
     "service"

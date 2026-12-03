@@ -83,6 +83,67 @@ final class TpsCeStore
         if (!$mysql) $db->exec("CREATE INDEX IF NOT EXISTS {$o}_page ON $o (type, slug, lang, observed_on)");
     }
 
+    /**
+     * Migrazione 2 (0.2.0): impronta della sorgente per le traduzioni. content.source_hash = impronta del testo originale
+     * a cui si riferiscono le traduzioni (data.source_hash della traduzione): uguali → traduzione aggiornata.
+     * Per i contenuti importati dai Markdown è lo SHA-256 del file originale (come scripts/i18n.mjs), così le traduzioni di oggi
+     * restano "aggiornate"; dopo una modifica nell'editor diventa sourceFingerprint().
+     */
+    public static function migrate2(PDO $db, callable $table): void
+    {
+        foreach (['content', 'revisions'] as $n) {
+            $t = $table($n);
+            $cols = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'
+                ? $db->query("SHOW COLUMNS FROM $t LIKE 'source_hash'")->fetchAll()
+                : array_filter($db->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), fn($c) => $c['name'] === 'source_hash');
+            if (!$cols) $db->exec("ALTER TABLE $t ADD COLUMN source_hash CHAR(64) NOT NULL DEFAULT ''");
+        }
+    }
+
+    /** Impronta del testo originale per le traduzioni: dati (senza lo stato di bozza) e corpo. */
+    public static function sourceFingerprint(array $data, string $body): string
+    {
+        unset($data['draft']);
+        return self::hash($data, $body);
+    }
+
+    // ------------------------------------------------------------ lingue
+
+    /** @var array{source:string,targets:list<string>} */ private array $languages = ['source' => 'it', 'targets' => []];
+    /** Lingue del progetto: sorgente e lingue attive per le traduzioni (le traduzioni in lingue non attive restano conservate). */
+    public function setLanguages(string $source, array $targets): void
+    {
+        foreach ([$source, ...$targets] as $l) if (!is_string($l) || !preg_match(self::LANG, $l)) throw new InvalidArgumentException('lingua non valida');
+        $this->languages = ['source' => $source, 'targets' => array_values(array_diff($targets, [$source]))];
+    }
+    public function languages(): array { return $this->languages; }
+
+    /**
+     * Copertura delle traduzioni: per ogni contenuto e lingua attiva "aggiornata", "da aggiornare" (originale cambiato dopo
+     * la traduzione) o "mancante". @return list<array{type:string,slug:string,lang:string,state:string,machine:bool,reviewed:bool}>
+     */
+    public function translationStatus(?string $type = null): array
+    {
+        $out = [];
+        foreach ($type ? [$type] : $this->types as $t) foreach ($this->list($t) as $c) {
+            $src = $c['source_hash'] !== '' ? $c['source_hash'] : self::sourceFingerprint($c['data'], $c['body']);
+            foreach ($this->languages['targets'] as $lang) {
+                $tr = $this->translation($t, $c['slug'], $lang);
+                $out[] = ['type' => $t, 'slug' => $c['slug'], 'lang' => $lang,
+                    'state' => !$tr ? 'mancante' : (($tr['data']['source_hash'] ?? '') === $src ? 'aggiornata' : 'da aggiornare'),
+                    'machine' => (bool)($tr['data']['machine'] ?? false), 'reviewed' => (bool)($tr['data']['reviewed'] ?? false)];
+            }
+        }
+        return $out;
+    }
+
+    /** Impronta corrente dell'originale (da scrivere in data.source_hash di una traduzione nuova o aggiornata). */
+    public function sourceHash(string $type, string $slug): string
+    {
+        $c = $this->get($type, $slug) ?? throw new InvalidArgumentException('contenuto inesistente');
+        return $c['source_hash'] !== '' ? $c['source_hash'] : self::sourceFingerprint($c['data'], $c['body']);
+    }
+
     // ------------------------------------------------------------ validazione
 
     /** Corpo: Markdown limitato. Nessun HTML (tag o commenti), nessuno script, dimensione limitata. */
@@ -118,7 +179,7 @@ final class TpsCeStore
     private function row(array $r): array
     {
         return ['id' => (int)$r['id'], 'type' => $r['type'], 'slug' => $r['slug'], 'status' => $r['status'], 'publish_at' => $r['publish_at'],
-            'data' => json_decode($r['data_json'], true, 64, JSON_THROW_ON_ERROR), 'body' => $r['body'], 'hash' => $r['hash'], 'revision' => (int)$r['revision'],
+            'data' => json_decode($r['data_json'], true, 64, JSON_THROW_ON_ERROR), 'body' => $r['body'], 'hash' => $r['hash'], 'revision' => (int)$r['revision'], 'source_hash' => (string)($r['source_hash'] ?? ''),
             'updated_at' => $r['updated_at'], 'updated_by' => $r['updated_by']];
     }
 
@@ -156,31 +217,35 @@ final class TpsCeStore
      * Lo stato segue il campo `draft` del contratto quando il tipo lo prevede (draft=true → bozza, Astro la mostra solo
      * in anteprima/staging); senza `draft` lo stato è quello indicato.
      */
-    public function save(string $type, string $slug, array $data, string $body, string $author, ?string $status = null, ?string $publishAt = null, string $action = 'save'): string
+    public function save(string $type, string $slug, array $data, string $body, string $author, ?string $status = null, ?string $publishAt = null, string $action = 'save', ?string $sourceHash = null): string
     {
         $this->check($type, $slug, $data, $body, $author);
+        if ($sourceHash !== null && !preg_match('/^[a-f0-9]{64}$/D', $sourceHash)) throw new InvalidArgumentException('impronta della sorgente non valida');
         $status ??= $this->schema($type)->has('draft') ? (!empty($data['draft']) ? 'draft' : 'published') : 'published';
         if (!in_array($status, self::STATUSES, true)) throw new InvalidArgumentException('stato non valido');
         if ($status === 'scheduled' && ($publishAt === null || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/D', $publishAt))) throw new InvalidArgumentException('data di programmazione non valida');
         if ($status !== 'scheduled') $publishAt = null;
         elseif (strlen($publishAt) === 16) $publishAt .= ':00'; // stessa forma restituita da MySQL
         $hash = self::hash($data, $body);
-        return $this->tx(function () use ($type, $slug, $data, $body, $author, $status, $publishAt, $hash, $action) {
+        return $this->tx(function () use ($type, $slug, $data, $body, $author, $status, $publishAt, $hash, $action, $sourceHash) {
             $cur = $this->get($type, $slug);
             $now = $this->now();
             $json = self::json($data);
-            if ($cur && $cur['hash'] === $hash && $cur['status'] === $status && $cur['publish_at'] === $publishAt) return 'unchanged';
+            // Impronta per le traduzioni: data dall'import/rollback; altrimenti invariata se il testo non cambia (anche se cambia solo la bozza).
+            $fp = self::sourceFingerprint($data, $body);
+            $src = $sourceHash ?? (($cur && self::sourceFingerprint($cur['data'], $cur['body']) === $fp && $cur['source_hash'] !== '') ? $cur['source_hash'] : $fp);
+            if ($cur && $cur['hash'] === $hash && $cur['status'] === $status && $cur['publish_at'] === $publishAt && $cur['source_hash'] === $src) return 'unchanged';
             if (!$cur) {
-                $q = $this->db->prepare('INSERT INTO ' . $this->t('content') . ' (type,slug,status,publish_at,data_json,body,hash,revision,created_at,updated_at,updated_by) VALUES (?,?,?,?,?,?,?,1,?,?,?)');
-                $q->execute([$type, $slug, $status, $publishAt, $json, $body, $hash, $now, $now, $author]);
+                $q = $this->db->prepare('INSERT INTO ' . $this->t('content') . ' (type,slug,status,publish_at,data_json,body,hash,revision,created_at,updated_at,updated_by,source_hash) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)');
+                $q->execute([$type, $slug, $status, $publishAt, $json, $body, $hash, $now, $now, $author, $src]);
                 $id = (int)$this->db->lastInsertId(); $rev = 1;
             } else {
                 $id = $cur['id']; $rev = $cur['revision'] + 1;
-                $q = $this->db->prepare('UPDATE ' . $this->t('content') . ' SET status=?,publish_at=?,data_json=?,body=?,hash=?,revision=?,updated_at=?,updated_by=? WHERE id=? AND revision=?');
-                $q->execute([$status, $publishAt, $json, $body, $hash, $rev, $now, $author, $id, $cur['revision']]);
+                $q = $this->db->prepare('UPDATE ' . $this->t('content') . ' SET status=?,publish_at=?,data_json=?,body=?,hash=?,revision=?,updated_at=?,updated_by=?,source_hash=? WHERE id=? AND revision=?');
+                $q->execute([$status, $publishAt, $json, $body, $hash, $rev, $now, $author, $src, $id, $cur['revision']]);
                 if ($q->rowCount() !== 1) throw new RuntimeException('contenuto modificato da un altro salvataggio: ricarica');
             }
-            $this->revision($id, '', $rev, $action, $author, $slug, $status, $json, $body, $hash, $now);
+            $this->revision($id, '', $rev, $action, $author, $slug, $status, $json, $body, $hash, $now, $src);
             return $cur ? 'updated' : 'created';
         });
     }
@@ -234,7 +299,7 @@ final class TpsCeStore
             if ($this->get($type, $to)) throw new InvalidArgumentException('slug già usato');
             $now = $this->now();
             $this->db->prepare('UPDATE ' . $this->t('content') . ' SET slug=?,revision=revision+1,updated_at=?,updated_by=? WHERE id=?')->execute([$to, $now, $author, $c['id']]);
-            $this->revision($c['id'], '', $c['revision'] + 1, 'rename', $author, $to, $c['status'], self::json($c['data']), $c['body'], $c['hash'], $now);
+            $this->revision($c['id'], '', $c['revision'] + 1, 'rename', $author, $to, $c['status'], self::json($c['data']), $c['body'], $c['hash'], $now, $c['source_hash']);
             foreach ($this->db->query('SELECT lang,data_json FROM ' . $this->t('i18n') . ' WHERE content_id=' . (int)$c['id'])->fetchAll(PDO::FETCH_ASSOC) as $tr) {
                 $d = json_decode($tr['data_json'], true); $d['source'] = $to;
                 $this->db->prepare('UPDATE ' . $this->t('i18n') . ' SET data_json=? WHERE content_id=? AND lang=?')->execute([self::json($d), $c['id'], $tr['lang']]);
@@ -256,7 +321,7 @@ final class TpsCeStore
         $r = $q->fetch(PDO::FETCH_ASSOC) ?: throw new InvalidArgumentException('revisione inesistente');
         $data = json_decode($r['data_json'], true, 64, JSON_THROW_ON_ERROR);
         if ($lang !== '') { $data['source'] = $slug; return $this->saveTranslation($type, $slug, $lang, $data, $r['body'], $author, 'rollback'); }
-        return $this->save($type, $slug, $data, $r['body'], $author, $r['status'] === 'scheduled' ? 'draft' : $r['status'], null, 'rollback');
+        return $this->save($type, $slug, $data, $r['body'], $author, $r['status'] === 'scheduled' ? 'draft' : $r['status'], null, 'rollback', ($r['source_hash'] ?? '') !== '' ? $r['source_hash'] : null);
     }
 
     /** Pubblica i contenuti programmati scaduti (cron). @return list<string> "tipo/slug" pubblicati */
@@ -275,10 +340,10 @@ final class TpsCeStore
         return $done;
     }
 
-    private function revision(int $id, string $lang, int $rev, string $action, string $author, string $slug, string $status, string $json, string $body, string $hash, string $now): void
+    private function revision(int $id, string $lang, int $rev, string $action, string $author, string $slug, string $status, string $json, string $body, string $hash, string $now, string $sourceHash = ''): void
     {
-        $this->db->prepare('INSERT INTO ' . $this->t('revisions') . ' (content_id,lang,revision,action,author,slug,status,data_json,body,hash,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-            ->execute([$id, $lang, $rev, mb_substr($action, 0, 20), $author, $slug, $status, $json, $body, $hash, $now]);
+        $this->db->prepare('INSERT INTO ' . $this->t('revisions') . ' (content_id,lang,revision,action,author,slug,status,data_json,body,hash,created_at,source_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$id, $lang, $rev, mb_substr($action, 0, 20), $author, $slug, $status, $json, $body, $hash, $now, $sourceHash]);
     }
 
     private function tx(callable $fn): mixed
@@ -344,7 +409,8 @@ final class TpsCeStore
         foreach ($this->types as $type) {
             foreach ($col[$type] ?? [] as $e) {
                 $why = $this->schema($type)->validate($e['data'] ?? null);
-                $why = array_merge($why, self::bodyErrors((string)($e['body'] ?? '')), preg_match(self::SLUG, (string)($e['id'] ?? '')) ? [] : ['slug non valido']);
+                $why = array_merge($why, self::bodyErrors((string)($e['body'] ?? '')), preg_match(self::SLUG, (string)($e['id'] ?? '')) ? [] : ['slug non valido'],
+                    !isset($e['source_hash']) || (is_string($e['source_hash']) && preg_match('/^[a-f0-9]{64}$/D', $e['source_hash'])) ? [] : ['impronta della sorgente non valida']);
                 foreach ($why as $w) $errors[] = "$type/" . ($e['id'] ?? '?') . ": $w";
             }
         }
@@ -362,13 +428,30 @@ final class TpsCeStore
         $out = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'errors' => $errors];
         if ($errors) return $out;
         $this->tx(function () use ($col, $author, &$out) {
-            foreach ($this->types as $type) foreach ($col[$type] ?? [] as $e) $out[$this->save($type, $e['id'], $e['data'], (string)($e['body'] ?? ''), $author, null, null, 'import')]++;
+            foreach ($this->types as $type) foreach ($col[$type] ?? [] as $e) $out[$this->save($type, $e['id'], $e['data'], (string)($e['body'] ?? ''), $author, null, null, 'import', $e['source_hash'] ?? null)]++;
             foreach ($col['translations'] ?? [] as $e) {
                 $d = $e['data'];
                 if (!in_array($d['kind'], $this->types, true)) continue;
                 $out[$this->saveTranslation($d['kind'], $d['source'], $d['lang'], $d, (string)($e['body'] ?? ''), $author, 'import')]++;
             }
         });
+        return $out;
+    }
+
+    /** Anteprima di un import, senza scrivere: quanti contenuti/traduzioni sarebbero nuovi, modificati o invariati. */
+    public function importPreview(array $export): array
+    {
+        self::checkExport($export);
+        $out = ['nuovi' => 0, 'modificati' => 0, 'invariati' => 0];
+        foreach ($this->types as $type) foreach ($export['collections'][$type] ?? [] as $e) {
+            $c = $this->get($type, (string)$e['id']);
+            $out[!$c ? 'nuovi' : ($c['hash'] === self::hash($e['data'], (string)($e['body'] ?? '')) && ($e['source_hash'] ?? $c['source_hash']) === $c['source_hash'] ? 'invariati' : 'modificati')]++;
+        }
+        foreach ($export['collections']['translations'] ?? [] as $e) {
+            $d = $e['data'] ?? []; if (!in_array($d['kind'] ?? null, $this->types, true)) continue;
+            $tr = $this->get($d['kind'], (string)$d['source']) ? $this->translation($d['kind'], (string)$d['source'], (string)$d['lang']) : null;
+            $out[!$tr ? 'nuovi' : ($tr['hash'] === self::hash($d, (string)($e['body'] ?? '')) ? 'invariati' : 'modificati')]++;
+        }
         return $out;
     }
 
@@ -383,7 +466,7 @@ final class TpsCeStore
             $collections[$type] = [];
             foreach ($this->list($type) as $c) {
                 if ($c['status'] === 'scheduled') continue;
-                $collections[$type][] = ['id' => $c['slug'], 'data' => $c['data'], 'body' => $c['body']];
+                $collections[$type][] = ['id' => $c['slug'], 'data' => $c['data'], 'body' => $c['body'], 'source_hash' => $c['source_hash'] !== '' ? $c['source_hash'] : self::sourceFingerprint($c['data'], $c['body'])];
             }
         }
         $tr = [];
