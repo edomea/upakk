@@ -7,7 +7,7 @@ Accesso dell'editor per Claude e SEO Autopilot.
   - Firma `claude` o `autopilot`; SEO Autopilot può usare solo `seo`, `observe` e `rollback`.
 - Canale `content-requests/*.json` con il workflow "Contenuti - richieste all'editor":
   - esecuzione sul server via cPanel;
-  - registro in `content-requests/registro.log`;
+  - registro in `content-requests/registro.md`;
   - pubblicazione con `publish: true`.
 - L'export riporta `edited`, cioè quante voci sono state modificate nell'editor. Non entra nel checksum.
 - Pubblicazione:

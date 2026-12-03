@@ -4,7 +4,7 @@ Canale con cui **Claude** (redazione: articoli programmati, traduzioni) e **SEO 
 
 1. Si aggiunge un file `content-requests/AAAAMMGG-HHMM-<descrizione>.json` su `main` (commit o PR).
 2. Il workflow **Contenuti - richieste all'editor** lo applica sul server (cPanel, nessun indirizzo pubblico) in un'unica transazione: un errore = nessuna modifica, e il file resta per la correzione.
-3. Se la richiesta riesce il file viene rimosso e l'esito resta nel registro `content-requests/registro.log`. Con `"publish": true` riparte la pubblicazione di staging e di www.upakk.com (backup compreso).
+3. Se la richiesta riesce il file viene rimosso e l'esito resta nel registro `content-requests/registro.md`. Con `"publish": true` riparte la pubblicazione di staging e di www.upakk.com (backup compreso).
 
 ```json
 {
