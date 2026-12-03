@@ -438,6 +438,47 @@ final class TpsCeStore
         return $out;
     }
 
+    /**
+     * Ponte dai Markdown durante il passaggio (pubblicazione dal database, Markdown ancora nel repository):
+     * aggiunge i contenuti e le traduzioni nuovi; aggiorna quelli esistenti SOLO se l'ultima modifica è un import
+     * (mai toccati nell'editor). Ciò che è stato modificato nell'editor non viene mai sovrascritto: è segnalato in "protetti".
+     * Valida tutto prima di scrivere (un errore = nessuna modifica). @return array{created:int,updated:int,unchanged:int,protected:list<string>,errors:list<string>}
+     */
+    public function importBridge(array $export): array
+    {
+        self::checkExport($export);
+        $col = $export['collections'];
+        $protected = [];
+        $keep = static fn(?array $row): bool => $row !== null && ($row['updated_by'] ?? '') !== 'import';
+        $filtered = $col;
+        foreach ($this->types as $type) {
+            $filtered[$type] = [];
+            foreach ($col[$type] ?? [] as $e) {
+                $c = $this->get($type, (string)($e['id'] ?? ''));
+                if ($keep($c) && $c['hash'] !== self::hash($e['data'] ?? [], (string)($e['body'] ?? ''))) { $protected[] = "$type/{$e['id']}"; continue; }
+                $filtered[$type][] = $e;
+            }
+        }
+        $filtered['translations'] = [];
+        foreach ($col['translations'] ?? [] as $e) {
+            $d = $e['data'] ?? [];
+            if (in_array($d['kind'] ?? null, $this->types, true) && $this->get((string)$d['kind'], (string)($d['source'] ?? ''))) {
+                $t = $this->translationRow((string)$d['kind'], (string)$d['source'], (string)($d['lang'] ?? ''));
+                if ($keep($t) && $t['hash'] !== self::hash($d, (string)($e['body'] ?? ''))) { $protected[] = 'translations/' . ($e['id'] ?? '?'); continue; }
+            }
+            $filtered['translations'][] = $e;
+        }
+        $filtered = ['format' => self::FORMAT, 'version' => self::FORMAT_VERSION, 'collections' => $filtered, 'checksum' => hash('sha256', self::canonical($filtered))];
+        return $this->import($filtered, 'import') + ['protected' => $protected];
+    }
+
+    private function translationRow(string $type, string $slug, string $lang): ?array
+    {
+        $q = $this->db->prepare('SELECT i.hash,i.updated_by FROM ' . $this->t('i18n') . ' i JOIN ' . $this->t('content') . ' c ON c.id=i.content_id WHERE c.type=? AND c.slug=? AND i.lang=?');
+        $q->execute([$type, $slug, $lang]);
+        return $q->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
     /** Anteprima di un import, senza scrivere: quanti contenuti/traduzioni sarebbero nuovi, modificati o invariati. */
     public function importPreview(array $export): array
     {
