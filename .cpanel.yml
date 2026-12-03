@@ -5,4 +5,5 @@ deployment:
     - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log --exclude=/backend/plugins/ public/ $DEPLOYPATH
     - /bin/mkdir -p $DEPLOYPATH/backend/plugins
     - /usr/bin/rsync -a public/backend/plugins/.htaccess $DEPLOYPATH/backend/plugins/.htaccess
+    - /usr/bin/rsync -a --delete public/backend/plugins/tps-newsletter-social/ $DEPLOYPATH/backend/plugins/tps-newsletter-social/
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-security/ $DEPLOYPATH/backend/plugins/tps-security/
