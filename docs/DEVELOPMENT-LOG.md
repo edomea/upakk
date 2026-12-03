@@ -268,3 +268,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - il controllo in pubblicazione passa da "identico" a "nessuna pagina persa" quando esistono modifiche dell'editor (`scripts/pages-kept.mjs`).
 - Sicurezza: nessun endpoint pubblico. Possono scrivere solo i commit su `main`, cioè chi ha accesso al repository. Autori ammessi `claude` e `autopilot`; i permessi dell'autopilot sono limitati alla SEO.
 - Test: `CliTest` (Claude: articolo programmato con traduzioni EN/PL; autopilot: SEO + osservazione; autopilot oltre i permessi → nulla applicato; richiesta con un errore → nulla applicato; autore sconosciuto); suite PHP verde.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Contenuti programmati tramite l'editor
+
+- Prova dal vivo del canale `content-requests/`: richiesta dell'autopilot senza effetti applicata sul server (`unchanged`), file rimosso, registro scritto (PR #48 per il registro in `.md`).
+- Nuovo `scripts/check-content-requests.php`: prova ogni richiesta su una copia del database con le regole del server e, con `--out`, produce l'export per un'anteprima locale della build. Va in CI (job backend).
+- `docs/contenuti-programmati.md`: dal 03/12 gli articoli di mercoledì, venerdì e domenica si scrivono come richieste all'editor (firma `claude`), non più in Markdown. Merge → applicazione sul server → pubblicazione automatica.
+- Prova locale completa: richiesta con ricetta + EN + PL → anteprima → build vetrina con le tre pagine nuove → `check-seo` OK.
