@@ -9,6 +9,9 @@ const { lang, compact = false, source = 'sito' } = Astro.props;
 const t = dict(lang).newsletter;
 // Identificatore stabile (lingua + posizione del modulo): stesse pagine a ogni build, necessario per la prova "HTML identico".
 const id = `nl-${createHash('sha256').update(`${lang}|${source}`).digest('hex').slice(0, 6)}`;
+// Testo del consenso con il link all'informativa al posto della parola del dizionario (t.privacy): prima, link, dopo.
+const at = t.consent.indexOf(t.privacy);
+const [before, after] = at >= 0 ? [t.consent.slice(0, at), t.consent.slice(at + t.privacy.length)] : [`${t.consent} `, ''];
 ---
 <form class:list={['nl', { compact }]} action="/api/newsletter.php" method="post" data-newsletter novalidate>
   {!compact && <p class="nl-title">{t.boxTitle}</p>}
@@ -22,7 +25,7 @@ const id = `nl-${createHash('sha256').update(`${lang}|${source}`).digest('hex').
     <input id={`${id}-e`} type="email" name="email" required autocomplete="email" inputmode="email" placeholder={t.email} />
     <button type="submit" class="up-btn up-btn-primary">{t.submit}</button>
   </div>
-  <label class="nl-consent"><input type="checkbox" name="consent" value="1" required /> <span>{t.consent.replace(t.privacy, '')}<a href={href(lang, 'privacy')}>{t.privacy}</a>.</span></label>
+  <label class="nl-consent"><input type="checkbox" name="consent" value="1" required /> <span>{before}<a href={href(lang, 'privacy')}>{t.privacy}</a>{after}</span></label>
   <div class="nl-cf" data-turnstile></div>
   <p class="nl-msg" role="status" aria-live="polite" hidden></p>
   <script type="application/json" data-states set:html={JSON.stringify({ ...t.states, sending: t.sending })} />

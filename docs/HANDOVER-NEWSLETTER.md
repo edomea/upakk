@@ -1,0 +1,58 @@
+# Handover — Newsletter uPakk → chat "Newsletter e social"
+
+Data: 03/12/2026. Da: chat UPAKK (portale, TPS Core, tema). A: chat **Newsletter e social**, che da ora è responsabile della newsletter.
+Repository: `edomea/upakk` (pubblico). Regole: [AGENTS.md](../AGENTS.md), [TPS rules](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md); registro in [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md).
+
+## 1. Stato in una riga
+In produzione su www.upakk.com dal 02/12/2026: iscrizione con doppio consenso in 3 lingue attive (it, en, pl), conferma, cancellazione con un clic, invio delle novità da workflow GitHub. Funzionante; mancano SPF/DKIM e la protezione antispam è pronta ma spenta finché non si inseriscono le chiavi Turnstile.
+
+## 2. Dove sta ogni pezzo
+| Pezzo | Percorso | Note |
+|---|---|---|
+| Modulo di iscrizione | `tps/themes/tps-base/components/NewsletterForm.astro` | **componente del tema TPS** (comune a tutti i progetti): `<NewsletterForm lang source compact? />` |
+| Pagina newsletter | `tps/themes/tps-base/views/Newsletter.astro` | gestisce `?stato=confermata|cancellata|scaduto|errore` dai link delle email |
+| Testi del sito | `src/i18n/locales/<lingua>.json` → sezione `newsletter` (titoli, consenso, stati) | `consent` deve contenere la parola di `privacy`: diventa il link all'informativa |
+| Servizio (API PHP) | `public/api/newsletter.php` → online in `/api/newsletter.php` | unico PHP fuori da `backend/` (il deploy lo verifica) |
+| Dati | `~/upakk-private/www/newsletter.sqlite` (staging: `~/upakk-private/staging/`) | fuori dalla cartella pubblica; mai nel repository |
+| Chiave per invio/statistiche | `~/upakk-private/www/newsletter.key` (0600) | scritta dal workflow "Pubblica sito vetrina"; derivata da `CPANEL_TOKEN` (`sha256("upakk-newsletter|"+token)`) |
+| Sale per impronta IP | `~/upakk-private/www/newsletter.salt` | creato al primo uso |
+| Riepilogo delle novità | `scripts/newsletter-digest.mjs` | ricette, articoli Calabria e racconti pubblicati dopo la data |
+| Data ultimo invio | `newsletter/ultimo-invio.json` | aggiornata e committata dal workflow dopo un invio reale (oggi: 2026-11-30) |
+| Workflow di invio | `.github/workflows/newsletter.yml` ("Newsletter - invia le novità") | PROVA / INVIA; venerdì 08:23 UTC solo se la variabile `NEWSLETTER_AUTO` = `si` |
+| Antispam | TPS Security (`tps/plugins/tps-security`), servizio `newsletter` | il modulo chiede la site key a `?action=antispam` e carica Turnstile solo quando si inizia a scrivere |
+| Informativa | `src/i18n/locales/*.json` → `privacyVetrina` (sezione newsletter) | va aggiornata se cambiano dati raccolti, fornitore di invio o finalità |
+
+## 3. API (`/api/newsletter.php`)
+- `POST action=subscribe` — `email`, `consent=1`, `lang`, `source`, campo trappola `website`, `cf-turnstile-response` (se l'antispam è attivo). Salva "pending" e invia l'email di conferma. Risposte `state`: `inviata`, `email`, `consenso`, `troppe`, `antispam`, `errore`.
+- `GET action=confirm&t=` → conferma, redirect a `/<lingua>/newsletter/?stato=confermata`.
+- `GET|POST action=unsubscribe&t=` → cancellazione (anche one-click RFC 8058 da `List-Unsubscribe-Post`).
+- `POST action=send` (header `X-Newsletter-Token`) — JSON `{subject:{it,en,pl}, html:{…}, text?:{…}, offset?, test?, test_to?, test_lang?}`; blocchi da 40 (`NL_BATCH`), risponde `next_offset`.
+- `GET action=health|stats` (header `X-Newsletter-Token`) — conteggi per stato e lingua, ultimo invio.
+- `GET action=antispam` — site key Turnstile se il servizio è attivo, altrimenti `null`.
+
+Tabelle SQLite: `subscribers` (email, lang, status pending/confirmed/unsubscribed, token, source, `consent_version`, `consent_at`, `consent_ip_hash`, date), `attempts` (limite tentativi per impronta IP), `sends` (storico invii, prove comprese).
+
+## 4. Consenso (prova GDPR)
+- Doppio opt-in; casella **non** spuntata; versione del testo `NL_CONSENT_VERSION = '2026-12-02'` registrata con data e impronta IP (sale locale, IP in chiaro mai salvato).
+- 03/12/2026: corretto il testo mostrato ("Ho letto l'.informativa privacy." → "Ho letto l'informativa privacy.", stesso difetto in en/pl). Solo punteggiatura, significato invariato: **versione del consenso non cambiata**. Se in futuro cambia il contenuto del consenso, aggiornare `NL_CONSENT_VERSION` e conservare il testo precedente nel registro.
+- Titolare del trattamento: uPakk – Aloisio sas (Trasys S.r.l. solo sviluppatore).
+
+## 5. Invio: come si usa oggi
+1. Actions → "Newsletter - invia le novità" → `PROVA` (arriva solo a info@upakk.com in it, en, pl). Facoltativo `dal` = AAAA-MM-GG.
+2. Se va bene, rilanciare con `INVIA`: blocchi da 40 con 30 s di pausa (limite email/ora del server condiviso).
+3. Se non ci sono contenuti nuovi il workflow non invia nulla.
+Invio con `mail()` di PHP da `info@upakk.com` (niente SMTP del Core, nessun fornitore esterno, costo zero).
+
+## 6. Aperto / da fare (in ordine)
+1. **SPF e DKIM per upakk.com** in cPanel (Email Deliverability): senza, le email rischiano lo spam. Lato titolare o con l'API cPanel.
+2. **Antispam**: il titolare inserisce le chiavi Turnstile nel pannello TPS (Sicurezza) e attiva il servizio `newsletter`; poi provare un'iscrizione vera.
+3. **Lingue es/fr** disattivate: i testi delle email (`NL_TEXT`) esistono solo per it/en/pl; prima di attivare es/fr aggiungerli e tradurre il digest.
+4. **Invio automatico**: deciderlo col titolare (variabile `NEWSLETTER_AUTO=si`).
+5. **Social**: il riepilogo può alimentare anche i post (`social` nei racconti, Studio campagne in `src/pages/studio/` e `src/social/`).
+6. **Futuro plugin "TPS Newsletter"** (comune a tutti i progetti): spostare l'API nel runtime plugin del Core (`backend/plugins/<id>/`, removibile via FTP), con SMTP cifrato del Core, permessi RBAC, pannello iscritti/invii, TPS Security. Il modulo del tema resta lo stesso (contratto: `action=subscribe`, `action=antispam`, stati sopra). Fino ad allora resta personalizzazione locale.
+
+## 7. Regole da rispettare
+- Prima di cambiare codice: dichiarare repository, branch, SHA, piano e impatti (§15); dopo, aggiornare DEVELOPMENT-LOG e HANDOVER.
+- Nessun indirizzo, iscritto, chiave o backup nel repository (pubblico). La chiave di invio non si stampa mai nei log (`::add-mask::`).
+- Modifiche al modulo o alla pagina newsletter = modifiche al **tema TPS**: devono passare "HTML identico" (o etichetta `cambia-html` se il cambio è voluto) e il workflow "Tema TPS"; aggiornare `CHANGELOG.md` del tema.
+- Pubblicazione del portale con backup obbligatorio prima dell'aggiornamento; budget extra zero.
