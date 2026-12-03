@@ -212,6 +212,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Cosa: in `deploy-staging.yml` e `deploy-vetrina.yml`, `npm install` spostato prima di "Test PHP" (come già in `ci.yml`).
 - Test: CI della PR; poi nuovo deploy staging e pubblicazione del sito vetrina con backup obbligatorio.
 
+## 2026-12-03 — Claude (chat TPS Content Editor) — Pannello Plugin: sessione di gestione con MFA all'ingresso
+
+- Base: `main` @ `871d23c`, branch `feat/pannello-plugin-sessione`. Modifica condivisa del Core (§15), richiesta dal titolare.
+- Perché: pannello troppo complesso (password + codice su ogni riga e tasto "Sblocca gli interruttori"). Decisione del titolare: MFA al clic sulla sezione Plugin, poi si opera senza ripetere le credenziali; la sessione si blocca dopo 15 minuti di inattività.
+- Cosa: nuovo `backend/plugin-session.php`. `plugin_unlock` diventa l'ingresso della sezione. Attiva, interruttori, aggiornamento, quarantena e pacchetti (`plugin_prepare/install/remove`) controllano la sessione aperta invece di password + TOTP, e ogni operazione la prolunga. Pagina: a sessione chiusa solo il modulo d'ingresso. Tolti il tasto "Sblocca", i campi credenziali per riga e il tasto Disattiva, che duplicava l'interruttore. La tabella legacy "Plugin TWC" compare solo se ci sono pacchetti in attesa.
+- Invariati: backup prima di attivare/aggiornare, approvazione delle capacità alla prima attivazione, CSRF, limite dei tentativi, azioni dei plugin con `reauth`, permesso `plugins.manage`.
+- Test: `tests/plugin-dashboard.php` (ingresso, sessione aperta senza credenziali, chiusura dopo 15 minuti); suite `scripts/test-php.sh` verde.
 ## 2026-12-03 — Claude (chat TPS Content Editor) — Newsletter silente con il plugin spento
 
 - Base: `main` @ `871d23c`, branch `feat/newsletter-silente`. Tocca Core (lettura dello stato), adattatore uPakk, tema e workflow newsletter.
