@@ -256,3 +256,15 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Avvio: la prima pubblicazione dopo il merge non trova ancora lo strumento sul server e pubblica dai Markdown. Dalla seconda in poi i contenuti arrivano dal database, se il plugin è acceso e il database aggiornato (Plugin → Aggiorna database). Il primo `sync` importa da solo tutti i contenuti, quindi non serve il pulsante d'import.
 - Test: `CliTest` (plugin non pronto, primo allineamento 85 nuovi, ripetizione, modifica dell'editor protetta, nuovo articolo dai Markdown, aggiornamento di contenuto mai modificato, Markdown non valido → nessuna modifica); prova manuale degli esiti di `content-run.php`; suite PHP verde.
 - Le attività programmate (mercoledì, venerdì, domenica) continuano a scrivere Markdown: il ponte li porta nel database. Il passaggio all'API dell'editor è il prossimo passo.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Accesso dell'editor per Claude e SEO Autopilot (0.4.0)
+
+- Base: `main` @ dopo la PR #46, branch `feat/content-editor-api`.
+- Perché, dal titolare: costruire l'editor subito, prima di SEO e indicizzazione; Claude deve inserire e pubblicare in autonomia; SEO Autopilot modifica la parte SEO e registra i risultati di visibilità.
+- Cosa:
+  - comando `apply` (richieste JSON atomiche e firmate);
+  - canale `content-requests/` con il workflow "Contenuti - richieste all'editor" (cPanel, registro, pubblicazione);
+  - campo `edited` nell'export;
+  - il controllo in pubblicazione passa da "identico" a "nessuna pagina persa" quando esistono modifiche dell'editor (`scripts/pages-kept.mjs`).
+- Sicurezza: nessun endpoint pubblico. Possono scrivere solo i commit su `main`, cioè chi ha accesso al repository. Autori ammessi `claude` e `autopilot`; i permessi dell'autopilot sono limitati alla SEO.
+- Test: `CliTest` (Claude: articolo programmato con traduzioni EN/PL; autopilot: SEO + osservazione; autopilot oltre i permessi → nulla applicato; richiesta con un errore → nulla applicato; autore sconosciuto); suite PHP verde.

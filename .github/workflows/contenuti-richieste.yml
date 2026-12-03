@@ -1,0 +1,77 @@
+name: Contenuti - richieste all'editor
+# Applica le richieste di Claude e di SEO Autopilot al TPS Content Editor (content-requests/*.json, vedi il README della cartella).
+# Ogni richiesta viene eseguita sul server di produzione (cPanel) in un'unica transazione. Se riesce il file viene rimosso
+# e l'esito annotato in content-requests/registro.log; se fallisce il file resta e il workflow segnala l'errore.
+# Con "publish": true riparte la pubblicazione di staging e di www.upakk.com.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content-requests/*.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: contenuti-richieste
+  cancel-in-progress: false
+jobs:
+  applica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Applica le richieste
+        id: apply
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          files=(content-requests/*.json)
+          [ ${#files[@]} -gt 0 ] || { echo "Nessuna richiesta."; exit 0; }
+          H=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##'); echo "::add-mask::$H"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          home=$(curl -sS --max-time 120 -H "$AUTH" "https://$H:2083/execute/Variables/get_user_information" | jq -r '.data.home'); echo "::add-mask::$home"
+          [ -n "$home" ] && [ "$home" != null ] || { echo "::error::home dell'account non disponibile"; exit 1; }
+          publish=0; failed=0
+          for f in "${files[@]}"; do
+            echo "== $f"
+            if ! jq -e '(.author == "claude" or .author == "autopilot") and (.ops | type == "array")' "$f" >/dev/null 2>&1; then
+              echo "::error file=$f::richiesta non valida (JSON, author claude|autopilot, ops)"; failed=1; continue
+            fi
+            r=$(curl -sS --max-time 120 -H "$AUTH" "https://$H:2083/execute/Fileman/save_file_content" --data-urlencode "dir=$home/upakk-private/production" --data-urlencode "file=content-request.json" --data-urlencode "content@$f")
+            [ "$(jq -r '.status' <<<"$r")" = 1 ] || { echo "::error file=$f::caricamento non riuscito"; failed=1; continue; }
+            rc=0; out=$(bash scripts/cpanel-run-once.sh "www.upakk.com/backend/tools/content-run.php" "upakk-private/production/content.log" apply) || rc=$?
+            printf '%s\n' "$out"
+            if [ $rc -eq 0 ]; then
+              { echo "$(date -u +%FT%TZ) $(basename "$f") $(jq -r '.author' "$f") — $(jq -r '.note // ""' "$f")"; grep -E '^op [0-9]+ ' <<<"$out" | sed 's/^/  /'; } >> content-requests/registro.log
+              [ "$(jq -r '.publish // false' "$f")" = true ] && publish=1
+              git rm -q "$f"
+              { echo "### ✓ $(basename "$f")"; grep -E '^op [0-9]+ ' <<<"$out" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error file=$f::richiesta non applicata: $(tail -1 <<<"$out")"; failed=1
+              { echo "### ✗ $(basename "$f")"; echo '```'; printf '%s\n' "$out" | tail -12; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          if ! git diff --cached --quiet || [ -n "$(git status --porcelain content-requests/registro.log)" ]; then
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add content-requests/registro.log
+            git commit -qm "Contenuti: richieste applicate all'editor" && git push -q origin HEAD:main
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          exit $failed
+      - name: Pubblica il sito
+        if: always() && steps.apply.outputs.publish == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh workflow run deploy-staging.yml --ref main
+          gh workflow run deploy-vetrina.yml --ref main -f conferma=PUBBLICA -f backup=obbligatorio
+          echo "Pubblicazione avviata (staging e www.upakk.com)." | tee -a "$GITHUB_STEP_SUMMARY"

@@ -37,6 +37,7 @@ try {
 
     // Modifica nell'editor: il Markdown non la sovrascrive mai
     $s = new TpsCeStore($pdo, $table, $schemas, json_decode((string)file_get_contents($schemas . '/types.json'), true)['types']);
+    $s->setLanguages('it', ['en', 'pl']);
     $s->saveSeo('ricette', 'fileja-alla-nduja', ['description' => 'Descrizione scritta nell\'editor dalla redazione, più vicina a ciò che cercano i lettori.'], 'antonio');
     $m2 = $md;
     foreach ($m2['collections']['ricette'] as &$e) if ($e['id'] === 'fileja-alla-nduja') $e['data']['description'] = 'Descrizione cambiata nel Markdown, che non deve prevalere sull\'editor.';
@@ -62,5 +63,29 @@ try {
     file_put_contents($priv . '/content-sync.json', json_encode($m4));
     $out = TpsCeCli::run($pdo, $priv, $schemas, 'sync');
     ok(str_starts_with(end($out), 'ESITO: ERRORE contenuti dei Markdown non validi'), 'Markdown non valido: errore');
+    // Richieste dell'editor (Claude, SEO Autopilot): una transazione, un errore = nessuna modifica
+    $apply = function (array $req) use ($pdo, $priv, $schemas): array { file_put_contents($priv . '/content-request.json', json_encode($req)); return TpsCeCli::run($pdo, $priv, $schemas, 'apply'); };
+    $art = ['title' => 'Il bergamotto di Reggio', 'description' => 'Il bergamotto della costa reggina: storia, profumo e usi in cucina di un agrume che cresce quasi solo qui.', 'sezione' => 'luoghi', 'published' => '2026-12-06', 'draft' => true, 'correlate' => []];
+    $out = $apply(['author' => 'claude', 'publish' => true, 'ops' => [
+        ['op' => 'save', 'type' => 'calabria', 'slug' => 'bergamotto-di-reggio', 'data' => $art, 'body' => "## Un agrume raro\n\nTesto.", 'status' => 'scheduled', 'publish_at' => '2026-12-06 07:00'],
+        ['op' => 'translation', 'type' => 'calabria', 'slug' => 'bergamotto-di-reggio', 'lang' => 'en', 'data' => ['title' => 'Bergamot from Reggio', 'description' => 'Bergamot from the Reggio coast: history, scent and kitchen uses of a citrus that grows almost only here.'], 'body' => 'Text.'],
+        ['op' => 'translation', 'type' => 'calabria', 'slug' => 'bergamotto-di-reggio', 'lang' => 'pl', 'data' => ['title' => 'Bergamota z Reggio', 'description' => 'Bergamota z wybrzeża Reggio: historia, zapach i zastosowanie w kuchni owocu, który rośnie prawie tylko tutaj.'], 'body' => 'Tekst.'],
+    ]]);
+    ok(end($out) === 'ESITO: OK' && $out[0] === 'op 0 save calabria/bergamotto-di-reggio: created' && str_contains($out[1], '[en]: created'), 'Claude: articolo programmato con traduzioni: ' . implode(' | ', $out));
+    ok(array_values(array_filter($s->translationStatus('calabria'), fn($x) => $x['slug'] === 'bergamotto-di-reggio' && $x['lang'] === 'pl'))[0]['state'] === 'aggiornata', 'traduzione di Claude aggiornata');
+    ok($s->get('calabria', 'bergamotto-di-reggio')['updated_by'] === 'claude' && $s->history('calabria', 'bergamotto-di-reggio')[0]['author'] === 'claude', 'firmato claude');
+    $out = $apply(['author' => 'autopilot', 'ops' => [
+        ['op' => 'seo', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'fields' => ['title' => 'Fileja alla \'nduja: la pasta vibonese col piccante']],
+        ['op' => 'observe', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'lang' => 'it', 'kind' => 'ranking', 'source' => 'openseo', 'on' => '2026-12-04', 'metrics' => ['query' => 'fileja nduja', 'position' => 9.5]],
+    ]]);
+    ok(end($out) === 'ESITO: OK' && str_contains($out[0], 'seo ricette/fileja-alla-nduja: updated') && str_contains(end($out), 'OK'), 'SEO Autopilot: titolo e osservazione');
+    ok(str_contains($out[2], 'modificati nell\'editor'), 'export con conteggio delle modifiche dell\'editor');
+    $before = $s->export()['checksum'];
+    $out = $apply(['author' => 'autopilot', 'ops' => [['op' => 'observe', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'lang' => 'it', 'kind' => 'ranking', 'source' => 'openseo', 'on' => '2026-12-05', 'metrics' => ['position' => 8.0]], ['op' => 'save', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'data' => [], 'body' => '']]]);
+    ok(str_contains(end($out), 'non consentita a SEO Autopilot') && count($s->seoReport('ricette', 'fileja-alla-nduja')) === 1, 'autopilot fuori dai suoi permessi: nessuna modifica (anche l\'osservazione)');
+    $out = $apply(['author' => 'claude', 'ops' => [['op' => 'seo', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'fields' => ['description' => 'Valida e abbastanza lunga per la pagina della ricetta.']], ['op' => 'save', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'data' => ['title' => 'x'], 'body' => '']]]);
+    ok(str_starts_with(end($out), 'ESITO: ERRORE richiesta non valida') && $s->export()['checksum'] === $before, 'richiesta con un errore: niente applicato');
+    ok(str_contains(implode('|', $apply(['author' => 'antonio', 'ops' => [['op' => 'observe']]])), 'autore non ammesso'), 'autore sconosciuto');
+    ok(TpsCeCli::run($pdo, $priv, $schemas, 'apply') === ['ESITO: ERRORE nessuna richiesta'], 'nessuna richiesta');
     echo "TPS Content Editor, comandi di pubblicazione: OK\n";
 } finally { foreach (glob($priv . '/{,.}*', GLOB_BRACE) as $f) if (is_file($f)) unlink($f); rmdir($priv); }

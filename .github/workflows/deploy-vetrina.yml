@@ -102,16 +102,24 @@ jobs:
           PUBLIC_INSTAGRAM_URL: ${{ vars.PUBLIC_INSTAGRAM_URL }}
           PUBLIC_FACEBOOK_URL: ${{ vars.PUBLIC_FACEBOOK_URL }}
           PUBLIC_TIKTOK_URL: ${{ vars.PUBLIC_TIKTOK_URL }}
-      - name: Passaggio al database — pagine identiche ai Markdown
+      - name: Passaggio al database — nessuna pagina persa
         # Finché i Markdown restano nel repository, il sito costruito dal database deve essere identico a quello dai Markdown:
         # nessuna differenza può arrivare online senza essere vista. Si toglie con il ritiro dei Markdown (fase D).
         if: needs.contenuti.outputs.source == 'database'
         run: |
-          set -eu
+          set -euo pipefail
           mv dist /tmp/dist-db
           TPS_CONTENT_SOURCE=markdown npm run build >/dev/null
           mv dist /tmp/dist-md && mv /tmp/dist-db dist
-          node scripts/html-identity.mjs /tmp/dist-md dist || { echo "::error::Il sito dal database è diverso da quello dai Markdown: pubblicazione annullata."; exit 1; }
+          edited=$(jq -r '.edited // 0' /tmp/content/content-export.json)
+          if [ "$edited" = "0" ]; then
+            # Nessuna modifica fatta nell'editor: il sito dal database deve essere identico a quello dai Markdown.
+            node scripts/html-identity.mjs /tmp/dist-md dist || { echo "::error::Il sito dal database è diverso da quello dai Markdown: pubblicazione annullata."; exit 1; }
+          else
+            # Modifiche dell'editor (Claude, SEO Autopilot, redazione): ammesse ed elencate; nessuna pagina indicizzata può sparire.
+            echo "Modifiche fatte nell'editor: $edited"
+            node scripts/pages-kept.mjs /tmp/dist-md dist | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
         env:
           PUBLIC_DEPLOY_ENV: production
           PUBLIC_SITE_MODE: vetrina
