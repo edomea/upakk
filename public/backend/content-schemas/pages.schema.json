@@ -1,0 +1,332 @@
+{
+  "$ref": "#/definitions/pages",
+  "definitions": {
+    "pages": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "h1": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "published": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "integer",
+              "format": "unix-time"
+            }
+          ]
+        },
+        "updated": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "integer",
+              "format": "unix-time"
+            }
+          ]
+        },
+        "draft": {
+          "type": "boolean",
+          "default": true
+        },
+        "photo": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,80}$"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "text"
+                    ]
+                  },
+                  "md": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  }
+                },
+                "required": [
+                  "type",
+                  "md"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "photo"
+                    ]
+                  },
+                  "photo": {
+                    "$ref": "#/definitions/pages/properties/photo"
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "wide": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "type",
+                  "photo"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "gallery"
+                    ]
+                  },
+                  "photos": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/pages/properties/photo"
+                    },
+                    "minItems": 2,
+                    "maxItems": 24
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/pages/properties/blocks/items/anyOf/1/properties/caption"
+                  }
+                },
+                "required": [
+                  "type",
+                  "photos"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "youtube"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{11}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/pages/properties/blocks/items/anyOf/1/properties/caption"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400
+                  }
+                },
+                "required": [
+                  "type",
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "vimeo"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6,12}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/pages/properties/blocks/items/anyOf/1/properties/caption"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id",
+                  "title"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "video"
+                    ]
+                  },
+                  "src": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^(\\/media\\/[a-z0-9][a-z0-9/_.-]*|https:\\/\\/[^\\s\"'<>]+)\\.(mp4|webm)$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 140
+                  },
+                  "caption": {
+                    "$ref": "#/definitions/pages/properties/blocks/items/anyOf/1/properties/caption"
+                  },
+                  "poster": {
+                    "$ref": "#/definitions/pages/properties/photo"
+                  }
+                },
+                "required": [
+                  "type",
+                  "src",
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 80,
+          "default": []
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "src"
+                    ]
+                  },
+                  "src": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "pattern": "^https:\\/\\/[^\\s\"'<>]+$"
+                  },
+                  "placement": {
+                    "type": "string",
+                    "enum": [
+                      "head",
+                      "body"
+                    ],
+                    "default": "body"
+                  },
+                  "async": {
+                    "type": "boolean"
+                  },
+                  "defer": {
+                    "type": "boolean"
+                  },
+                  "module": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "src"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "inline"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  },
+                  "placement": {
+                    "type": "string",
+                    "enum": [
+                      "head",
+                      "body"
+                    ],
+                    "default": "body"
+                  },
+                  "module": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 10
+        },
+        "noindex": {
+          "type": "boolean"
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "published"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

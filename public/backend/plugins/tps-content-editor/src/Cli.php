@@ -86,6 +86,7 @@ final class TpsCeCli
             $cfg = json_decode((string)file_get_contents($schemaDir . '/types.json'), true, 16, JSON_THROW_ON_ERROR);
             $store = new TpsCeStore($pdo, static fn(string $n): string => 'twc_p_tps_content_editor_' . $n, $schemaDir, $cfg['types']);
             $store->setLanguages($cfg['languages']['source'] ?? 'it', $cfg['languages']['targets'] ?? []);
+            $store->setMediaRoot(dirname(realpath($schemaDir) ?: $schemaDir, 2) . '/media');
             $req = $privateDir . '/content-request.json';
             if ($cmd === 'apply') {
                 if (!is_file($req) || is_link($req)) return ['ESITO: ERRORE nessuna richiesta'];
