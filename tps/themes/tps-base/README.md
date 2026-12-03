@@ -1,4 +1,4 @@
-# Tema base TPS (`@edomea/tps-theme`) — v0.3.0
+# Tema base TPS (`@edomea/tps-theme`) — v0.4.0
 
 Tema Astro comune a tutti i siti TPS. Sorgente master: `edomea/upakk`, cartella `tps/themes/tps-base/`. Distribuzione: pacchetto con versione su GitHub Packages.
 

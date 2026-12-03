@@ -1,5 +1,9 @@
 # Changelog — Tema base TPS
 
+## 0.4.0 — 2026-12-03
+- `NewsletterForm` **silente**: il modulo nasce nascosto e compare solo se `/api/newsletter.php?action=status` risponde `{"enabled":true}`. Con il plugin TPS Newsletter e Social spento nel pannello, oppure in un sito senza newsletter, nessun modulo compare, senza ripubblicare. I riquadri che contengono il modulo si marcano `data-nl-box hidden` e compaiono insieme a lui (viste `Landing` e `Newsletter` del tema già aggiornate).
+- Contratto per il Template: l'adattatore della newsletter risponde ad `action=status`.
+
 ## 0.3.0 — 2026-12-03
 - Nuovo `lib/content-source`: `tpsSource(collezione, { keepMarkdown })` legge i contenuti dai Markdown (predefinito, loader `glob`) oppure, con `TPS_CONTENT_SOURCE=export`, dall'export `tps-content-export` v1 del TPS Content Editor (file in `TPS_CONTENT_EXPORT`). Stessa validazione e stessa resa del corpo Markdown: le pagine non cambiano.
 - uPakk: blog, ricette, dispensa, Calabria e traduzioni usano `tpsSource`; build dai Markdown e build dall'export identiche (vetrina 170 file, staging 215 file).

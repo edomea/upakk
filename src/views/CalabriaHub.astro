@@ -31,7 +31,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 
         {g.items.length ? <ul class="grid">{g.items.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul> : <p>{t.empty}</p>}
       </section>
     ))}
-    <aside class="nlbox up-panel"><NewsletterForm lang={lang} source="portale" /></aside>
+    <aside class="nlbox up-panel" data-nl-box hidden><NewsletterForm lang={lang} source="portale" /></aside>
   </section>
 </Base>
 <style>

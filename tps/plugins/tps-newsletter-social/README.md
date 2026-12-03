@@ -33,6 +33,8 @@ $nl = new TpsNewsletter(['dir' => …, 'base' => 'https://www.example.com', 'env
 tpsNewsletterEmit(tpsNewsletterHandle($nl, $request, ['site_key' => fn() => …, 'verify' => fn($response, $ip) => …]));
 ```
 
+**Interruttore (03/12/2026):** l'adattatore legge lo stato del plugin nel Core con `TwcRuntime::isEnabled(<privato>, 'tps-newsletter-social')`. Con il plugin spento (o in quarantena, o mai attivato) risponde ad `action=status` con `{"enabled":false}` e a tutte le altre azioni con `{"state":"disattivo"}`, tranne `unsubscribe`: la cancellazione resta sempre possibile. Il modulo del tema (0.4.0) compare solo con `enabled:true`. Il workflow d'invio salta l'invio senza errori.
+
 Il pannello trova l'archivio in `<privato>/newsletter.sqlite`, oppure, se il Core gira come `production`, nella cartella sorella `www` (layout uPakk).
 
 ## Sicurezza e rimozione d'emergenza

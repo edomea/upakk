@@ -48,7 +48,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
     {a.data.verificato && <p class="verified" lang={lang}>{fmt(t.verified, { date: dateIn(lang, a.data.verificato) })}</p>}
     <div class="prose"><Content /></div>
   </article>
-  <section class="section-tight band" aria-labelledby="nl-h">
+  <section class="section-tight band" aria-labelledby="nl-h" data-nl-box hidden>
     <div class="wrap"><h2 id="nl-h" class="sr">{dict(lang).newsletter.boxTitle}</h2><NewsletterForm lang={lang} source={`articolo:${a.id}`} /></div>
   </section>
   <section class="section-tight wrap" aria-labelledby="rel-h">
