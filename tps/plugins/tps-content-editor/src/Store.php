@@ -78,8 +78,9 @@ final class TpsCeStore
         $db->exec("CREATE TABLE IF NOT EXISTS $x (id $id, type VARCHAR(40) NOT NULL, from_slug VARCHAR(190) NOT NULL, to_slug VARCHAR(190) NOT NULL, created_at DATETIME NOT NULL,
             UNIQUE (type, from_slug))$end");
         $db->exec("CREATE TABLE IF NOT EXISTS $o (id $id, type VARCHAR(40) NOT NULL, slug VARCHAR(190) NOT NULL, lang VARCHAR(8) NOT NULL, observed_on DATE NOT NULL,
-            source VARCHAR(40) NOT NULL, kind VARCHAR(20) NOT NULL, metrics_json $text NOT NULL, note VARCHAR(500) NOT NULL, created_at DATETIME NOT NULL, created_by VARCHAR(80) NOT NULL)$end");
-        $db->exec("CREATE INDEX IF NOT EXISTS {$o}_page ON $o (type, slug, lang, observed_on)");
+            source VARCHAR(40) NOT NULL, kind VARCHAR(20) NOT NULL, metrics_json $text NOT NULL, note VARCHAR(500) NOT NULL, created_at DATETIME NOT NULL, created_by VARCHAR(80) NOT NULL" . ($mysql ? ', INDEX page (type, slug, lang, observed_on)' : '') . ")$end");
+        // MySQL non ha CREATE INDEX IF NOT EXISTS: l'indice sta nella definizione della tabella; SQLite (test) a parte.
+        if (!$mysql) $db->exec("CREATE INDEX IF NOT EXISTS {$o}_page ON $o (type, slug, lang, observed_on)");
     }
 
     // ------------------------------------------------------------ validazione
