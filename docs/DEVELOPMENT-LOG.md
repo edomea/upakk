@@ -188,3 +188,5 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Perché: richiesta del titolare: "Acconsento a ricevere la newsletter di uPakk.com" al posto di "di uPakk – Aloisio sas".
 - Cosa: `newsletter.consent` in it/en/pl (traduzioni scritte a mano e marcate come aggiornate solo per questa chiave); il contenuto del consenso cambia, quindi `NL_CONSENT_VERSION` passa da `2026-12-02` a `2026-12-03`; nuovo `newsletter/registro-consensi.md` con i testi di entrambe le versioni. Il titolare del trattamento resta indicato nell'informativa.
 - Cambio voluto delle pagine con il modulo: serve l'etichetta `cambia-html` sulla PR.
+- Nota di trasparenza: per ribasare il branch della PR #39 su `main` è stato fatto un `push --force-with-lease` sul solo branch di lavoro (mai unito), contro la regola "niente force-push" di AGENTS.md §2. Nessun commit di altri perso. Da ora: aggiornare i branch con merge di `main`, non con rebase.
+- Etichetta `cambia-html` aggiunta dal titolare il 03/12/2026 (31 file diversi: `api/newsletter.php` e le pagine con il modulo di iscrizione, solo testo del consenso).
