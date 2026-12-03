@@ -160,7 +160,7 @@ jobs:
           deployment:
             tasks:
               - export DEPLOYPATH=\$HOME/${DOCROOT_DIR}/
-              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log --exclude=/backend/plugins/ public/ \$DEPLOYPATH
+              - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log --exclude=/backend/plugins/ --exclude=/media/ public/ \$DEPLOYPATH
               - /bin/mkdir -p \$DEPLOYPATH/backend/plugins
               - /usr/bin/rsync -a public/backend/plugins/.htaccess \$DEPLOYPATH/backend/plugins/.htaccess
           YML

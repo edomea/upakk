@@ -1,0 +1,24 @@
+/*
+ * Tema TPS — stili delle pagine libere e dei blocchi (testo, foto, gallerie, video) del TPS Content Editor.
+ * Caricati solo dalle pagine che li usano (<link> emesso dai componenti): le altre pagine restano identiche.
+ * Solo design token del progetto.
+ */
+.tps-blocks { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
+.tps-block-photo .up-photo { aspect-ratio: auto; }
+.tps-block-photo .up-photo img { height: auto; }
+.tps-wide { margin-inline: calc(-1 * var(--gutter)); }
+.tps-gallery { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.tps-gallery .tps-caption { grid-column: 1 / -1; }
+.tps-caption { font-size: var(--text-sm); color: var(--ink-muted); margin: var(--space-2) 0 0; }
+
+.tps-video { margin: var(--space-6) 0; }
+.tps-video video, .tps-video-frame { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background: var(--ink); display: block; }
+.tps-video-frame { display: grid; place-content: center; gap: var(--space-3); padding: var(--space-4); text-align: center; color: var(--paper); }
+.tps-video-frame iframe { width: 100%; height: 100%; border: 0; border-radius: inherit; }
+.tps-video-title { display: block; font-weight: 400; font-size: var(--text-sm); margin-top: var(--space-1); }
+.tps-video-note { font-size: var(--text-xs); opacity: .8; margin: 0; }
+.tps-video figcaption { font-size: var(--text-sm); color: var(--ink-muted); margin-top: var(--space-2); }
+
+.tps-page { max-width: calc(820px + 2 * var(--gutter)); }
+.tps-page h2 { font-size: var(--h3); margin-top: 2rem; }
+.tps-page > .up-photo { margin-block: var(--space-6); }

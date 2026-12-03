@@ -13,6 +13,39 @@ function operationalFind(PDO $pdo,int $id):?array{
 function operationalFingerprint(array $a):string{return hash('sha256',json_encode([$a['id'],$a['username'],$a['email'],$a['role_id'],$a['password_hash'],$a['totp_cipher'],$a['recovery_hash'],(int)($a['generation']??0)],JSON_THROW_ON_ERROR));}
 function operationalSessionValid(array $a,array $s):bool{return staffEnabled($a)&&($a['role_id']==='operational_admin'||ordinaryRole($a['role_id']))&&is_string($s['operational_fingerprint']??null)&&hash_equals(operationalFingerprint($a),$s['operational_fingerprint']);}
 function activationFormStart():void{echo '<form method="post" action="./"><input type="hidden" name="csrf" value="'.e($_SESSION['csrf']).'">';}
+/** Sezioni del pannello operativo che i plugin possono fornire (Runtime 1.1). */
+const TWC_OP_PLUGIN_SECTIONS=['posts','pages','media','seo'];
+/** Runtime dei plugin per il pannello operativo (stessi controlli del pannello tecnico: integrità, quarantena, migrazioni). */
+function twcOperationalRuntime(PDO $pdo,string $dir):?TwcRuntime{
+ static $rt=false;if($rt!==false)return $rt;
+ require_once __DIR__.'/plugin-runtime.php';
+ try{$rt=new TwcRuntime($dir,__DIR__.'/plugins',$pdo,(string)webCoreSiteDefinition()['version'],TWC_CORE_ACTIONS);foreach($rt->boot() as $id=>$p)error_log('TPS runtime (operativo) '.$id.': '.$p);}
+ catch(Throwable $e){error_log('TPS runtime (operativo) '.get_class($e));$rt=null;}
+ return $rt;
+}
+function twcOperationalUser(array $a):array{
+ return ['id'=>(int)$a['id'],'username'=>(string)$a['username'],'role'=>(string)$a['role_id'],'csrf'=>(string)($_SESSION['csrf']??''),'can'=>static fn(string $p):bool=>roleAllows((string)$a['role_id'],$p)];
+}
+/** HTML della sezione operativa fornita da un plugin (null = nessun plugin: resta il segnaposto del Core). */
+function twcOperationalPanel(PDO $pdo,string $dir,array $a,string $section):?string{
+ $rt=twcOperationalRuntime($pdo,$dir);$sec=$rt?->opSections[$section]??null;if(!$sec)return null;
+ try{$html=(string)$rt->run($sec['plugin'],$sec['render'],$_GET,twcOperationalUser($a));}
+ catch(Throwable $e){error_log('TPS plugin '.$sec['plugin'].' sezione operativa: '.get_class($e).' '.$e->getMessage());$html='<section class="panel"><p role="alert">'.htmlspecialchars('Sezione non disponibile: '.mb_substr($e->getMessage(),0,200),ENT_QUOTES,'UTF-8').'</p></section>';}
+ $notice=$_SESSION['op_plugin_notice']??null;unset($_SESSION['op_plugin_notice']);
+ return ($notice?'<p role="status" class="panel">'.htmlspecialchars((string)$notice,ENT_QUOTES,'UTF-8').'</p>':'').$html;
+}
+/** Esegue un'azione operativa di un plugin e torna alla sua sezione. */
+function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
+ $rt=twcOperationalRuntime($pdo,$dir);$op=$rt?->opActions[$act]??null;
+ if(!$op){http_response_code(403);exit('Operazione non disponibile.');}
+ $ok=false;foreach($op['permissions'] as $p)if(roleAllows((string)$a['role_id'],$p)){$ok=true;break;}
+ if(!$ok){auditEvent($pdo,$act,'failure');http_response_code(403);exit('Operazione non autorizzata.');}
+ $section=in_array($_POST['section']??'',TWC_OP_PLUGIN_SECTIONS,true)?$_POST['section']:'posts';$query='';
+ try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');}
+ catch(Throwable $e){error_log('TPS plugin '.$op['plugin'].' azione '.$act.': '.get_class($e));$notice='Operazione non riuscita: '.mb_substr($e->getMessage(),0,300);auditEvent($pdo,$act,'failure');}
+ if(!preg_match('/^[A-Za-z0-9_=&.%-]{0,300}$/D',$query))$query='';
+ $_SESSION['op_plugin_notice']=$notice;header('Location: ./?section='.$section.($query!==''?'&'.$query:''),true,303);exit;
+}
 function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
  $method=$_SERVER['REQUEST_METHOD']??'GET';$act=$_POST['action']??null;
  $safe=function():void{header('Location: ./',true,303);exit;};
@@ -33,6 +66,8 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   $a=operationalFind($pdo,(int)$_SESSION['operational_id']);
   if(!$a||!operationalSessionValid($a,$_SESSION)||!staffSessionCheck($pdo,$a,$_SESSION['staff_session']??null)){$reset();$safe();}
   if($method==='POST'){
+   // Runtime 1.1: azioni operative dei plugin (p_*), con CSRF e permessi del ruolo.
+   if(is_string($act)&&str_starts_with($act,'p_')){if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Operazione non autorizzata.');}twcOperationalAction($pdo,$dir,$a,$act);}
    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update','ship_create','ship_label','ship_settings_save','ship_test'],true)){http_response_code(403);exit('Operazione non autorizzata.');}
    if(is_string($act)&&str_starts_with($act,'catalog_')){require_once __DIR__.'/catalog/catalog-actions.php';catalogDispatch($pdo,$dir,$a,$act);}
    if(in_array($act,['staff_create','staff_resend','staff_state','staff_revoke','staff_edit','staff_delete','staff_cancel_invite'],true))staffManage($pdo,$dir,$a,$admin);
@@ -94,7 +129,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
    $reset();$safe();
   }
   $section=$_GET['section']??'home';
-  if(!is_string($section)||!in_array($section,['home','posts','pages','media','seo','analytics','ai','commerce','logistics','products','stock','profile','users'],true)||!webCoreSectionEnabled($section)||!roleAllows($a['role_id'],backendSectionPermission($section)??'')){http_response_code(403);exit('Sezione non autorizzata.');}
+  if(!is_string($section)||!in_array($section,['home','posts','pages','media','seo','analytics','ai','commerce','logistics','products','stock','profile','users'],true)||!webCoreSectionEnabled($section)||!operationalSectionAllowed($a['role_id'],$section)){http_response_code(403);exit('Sezione non autorizzata.');}
   if(isset($_SESSION['op_mfa'])&&($_SESSION['op_mfa']['until']??0)<time())unset($_SESSION['op_mfa']);
   $staffRows=[];$staffReady=false;if($section==='users'&&($staffReady=staffAvailable($pdo)))$staffRows=$pdo->query("SELECT p.id,p.username,p.email,p.role_id,a.activated_at,i.delivery,i.expires_at,COALESCE(s.status,'active') status,COALESCE(f.first_name,'') first_name,COALESCE(f.last_name,'') last_name,COALESCE(n.nickname,'') nickname FROM twc_pending_accounts p LEFT JOIN twc_operational_auth a ON a.account_id=p.id LEFT JOIN twc_account_invites i ON i.account_id=p.id LEFT JOIN twc_staff_state s ON s.account_id=p.id LEFT JOIN twc_staff_profiles f ON f.account_id=p.id LEFT JOIN twc_user_nicknames n ON n.identity_type='operational' AND n.identity_id=p.id WHERE p.role_id<>'operational_admin' ORDER BY p.id")->fetchAll(PDO::FETCH_ASSOC);
   $ownSessions=$section==='profile'?staffSessionList($pdo,$a):[];$staffHistory=[];$targetSessions=[];$revokeHistory=[];
@@ -103,6 +138,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   $catalogView=null;if($section==='products'||$section==='stock'){require_once __DIR__.'/catalog/catalog-actions.php';$catalogView=catalogViewData($pdo,$dir,$section,$_GET,$a);}
   $shippingView=null;if($section==='logistics'){require_once __DIR__.'/shipping/shipping-actions.php';$shippingView=shipViewData($pdo,$dir);}
   $commerceOrders=[];if($section==='commerce'){require_once __DIR__.'/commerce/commerce-core.php';commerceSchema($pdo);$commerceOrders=commerceOrderList($pdo,keyRead($dir));}
+  $pluginPanel=in_array($section,TWC_OP_PLUGIN_SECTIONS,true)?twcOperationalPanel($pdo,$dir,$a,$section):null;
   $a['nickname']=nicknameRead($pdo,'operational',(int)$a['id']);require __DIR__.'/operational-view.php';exit;
  }
  if(($_SESSION['auth']??false)===true)return;

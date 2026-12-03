@@ -27,6 +27,12 @@ function backendSectionPermission(string $section):?string{return [
  'home'=>'dashboard.view','profile'=>'profile.self','users'=>'users.directory','smtp'=>'smtp.manage','backup'=>'backup.manage','plugins'=>'plugins.manage','staging'=>'staging.manage','updates'=>'updates.manage','security'=>'security.manage','settings'=>'settings.technical',
  'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','ai'=>'ai.manage','commerce'=>'commerce.manage','logistics'=>'logistics.manage','products'=>'catalog.manage','stock'=>'stock.manage'
  ][$section]??null;}
+/** Sezioni del pannello operativo: la redazione si apre con qualsiasi permesso editoriale (Runtime 1.1, TPS Content Editor). */
+function operationalSectionAllowed(string $role,string $section):bool{
+ $any=['posts'=>['posts.manage','posts.publish','posts.review','posts.draft','posts.own.draft'],'media'=>['media.manage','media.upload']][$section]??[backendSectionPermission($section)??''];
+ foreach($any as $p)if($p!==''&&roleAllows($role,$p))return true;
+ return false;
+}
 function backendActionPermission(string $action):?string{return [
  'backup_keys'=>'backup.manage','backup_drive_save'=>'backup.manage','backup_drive_connect'=>'backup.manage','backup_now'=>'backup.manage','plugin_activate'=>'plugins.manage','plugin_deactivate'=>'plugins.manage','plugin_update'=>'plugins.manage','plugin_release'=>'plugins.manage','plugin_unlock'=>'plugins.manage','plugin_toggle'=>'plugins.manage','tps_security_keys'=>'security.manage','tps_security_activate'=>'security.manage','tps_security_disable'=>'security.manage', 'plugin_prepare'=>'plugins.manage','plugin_install'=>'plugins.manage','plugin_remove'=>'plugins.manage','logout'=>'profile.self','invite_save'=>'users.operational.provision','invite_send'=>'users.operational.provision','invite_save_send'=>'users.operational.provision','invite_revoke'=>'users.operational.provision','operational_provision'=>'users.operational.provision','admin_profile_save'=>'users.technical.manage','change_password'=>'profile.self','change_email'=>'profile.self','mfa_begin'=>'profile.self','mfa_finish'=>'profile.self','mfa_cancel'=>'profile.self','smtp_save'=>'smtp.manage','smtp_test'=>'smtp.manage','revoke_others'=>'security.manage'
  ][$action]??null;}

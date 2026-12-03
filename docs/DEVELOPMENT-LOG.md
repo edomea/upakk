@@ -190,6 +190,14 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Cambio voluto delle pagine con il modulo: serve l'etichetta `cambia-html` sulla PR.
 - Nota di trasparenza: per ribasare il branch della PR #39 su `main` è stato fatto un `push --force-with-lease` sul solo branch di lavoro (mai unito), contro la regola "niente force-push" di AGENTS.md §2. Nessun commit di altri perso. Da ora: aggiornare i branch con merge di `main`, non con rebase.
 - Etichetta `cambia-html` aggiunta dal titolare il 03/12/2026 (31 file diversi: `api/newsletter.php` e le pagine con il modulo di iscrizione, solo testo del consenso).
+
+## 2026-12-03 — Claude (chat Newsletter e social) — Pubblicazione del plugin TPS Newsletter e Social
+
+- PR #39 unita su `main` @ `1d371a5` (CI verde, `identity` verde con etichetta `cambia-html` messa dal titolare), su richiesta del titolare ("unisci e pubblica").
+- "Pubblica sito vetrina" (run 47096764865): backup pre-aggiornamento riuscito e verificato su Google Drive; deploy e verifiche riusciti; `action=health` risponde con `"plugin":"tps-newsletter-social"`, PHP 8.3.37, `mail` disponibile; archivio iscritti vuoto (nessun iscritto confermato o in attesa).
+- Workflow newsletter PROVA (20 contenuti dopo il 2026-11-30): inviata a info@upakk.com in it, en, pl, `sent: 1, failed: 0` per lingua. Arrivo nella casella da verificare dal titolare.
+- Prossimo punto di ripartenza: attivazione del plugin dal pannello (Plugin → Attiva, approvazione capacità, password + TOTP); iscrizione reale di prova; SPF/DKIM e Turnstile (HANDOVER-NEWSLETTER §6).
+
 ## 2026-12-03 — Claude (chat TPS Content Editor) — Content Editor fase A: plugin 0.1.0 e prova Markdown = export
 
 - Base: `main` @ `be6f552`, branch `feature/content-editor-fase-a`.
@@ -276,6 +284,37 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - `docs/contenuti-programmati.md`: dal 03/12 gli articoli di mercoledì, venerdì e domenica si scrivono come richieste all'editor (firma `claude`), non più in Markdown. Merge → applicazione sul server → pubblicazione automatica.
 - Prova locale completa: richiesta con ricetta + EN + PL → anteprima → build vetrina con le tre pagine nuove → `check-seo` OK.
 
+## 2026-12-03 — Claude (chat Contenuti e auto-SEO) — Traduzioni mancanti, guide SEO, autopilot programmato
+
+- Base: `main` @ `a2f7599`. PR #52 (solo `content-requests/`), CI verde, merge @ `a65909a`; workflow "Contenuti - richieste all'editor" OK; "Pubblica sito vetrina" fallito per timeout cPanel, rilanciato con successo.
+- Perché, dal titolare: importare il lavoro SEO delle altre chat e procedere con i 4 punti (chiusura PR superate, autopilot settimanale, pagine guida, traduzioni).
+- Contenuti: EN/PL di 4 ricette e 7 articoli Calabria; nuove guide `piatti-tipici-calabresi` e `prodotti-tipici-calabresi` (IT/EN/PL). Nessuna pagina nuova sulla 'nduja: `/dispensa/nduja/` copre già "nduja cos'è".
+- Chiuse le PR #3 (naming) e #16 (guide SEO in file, redirect verso il dominio senza www): superate.
+- Attività programmata "uPakk – SEO Autopilot settimanale" (lunedì 14:17 Europe/Rome).
+- Test: `check-content-requests` (3 richieste), build staging e vetrina dall'anteprima, `check-seo` OK, controllo link interni (0 rotti). Pagine verificate online.
+- Prossimo passo: primo ciclo autopilot quando Search Console ha dati; revisione madrelingua EN/PL.
+## 2026-12-03 — Claude (chat UPAKK) — TPS Content Editor 1.0: redazione per tutti i provider
+
+- Base: `main` @ `7e9583e`, branch `feat/content-editor-1.0`.
+- Perché, dal titolare: concludere il Content Editor per pagine multilingua con foto, video e script aggiuntivi; tutti i provider devono poter inserire articoli; guida d'uso nella cartella del plugin.
+- Cosa:
+  - Core, Runtime 1.1: sezioni e azioni dei plugin nel pannello operativo, file statici dei plugin, sezioni per ruolo editoriale, media nel backup;
+  - tema 0.5.0 / contratto 1.1.0: `pages`, blocchi (testo, foto, galleria, YouTube, Vimeo, video), script, `Page`, `Blocks`, `Video`, `Scripts`, slot `head`; stili dei blocchi solo nelle pagine che li usano;
+  - plugin 1.0.0: `Editor.php` (moduli dagli schemi, ruoli, traduzioni, versioni, rinomina, media con foto ripulite e ridotte), `assets/editor.js|css`, `GUIDA.md`; nessuna migrazione del database;
+  - uPakk: collezione `pages`, rotta `/<slug>/` con controllo dei conflitti, blocchi e script in racconti e articoli Calabria, sitemap; starter con pagina d'esempio;
+  - workflow `contenuti-pubblica.yml` (ogni 10 minuti, richiesta del pannello → pubblicazione), deploy con `/media/` preservata.
+- Test: `EditorTest` (nuovo), `content-editor-runtime` esteso, suite PHP verde; HTML identico (vetrina 170, staging 215); prova dal vivo in locale dell'export con pagina IT/EN, foto caricata, YouTube, Vimeo, script; `pages-kept` 0 mancanti; screenshot desktop e mobile.
+
+## 2026-12-03 — Claude (chat UPAKK) — Correzione: collezione nuova assente dall'export (tema 0.5.1)
+
+- La prima pubblicazione del Content Editor 1.0 (run 47185878921) si è fermata in build, prima di toccare il sito: l'export prodotto sul server dal codice precedente non conteneva ancora la collezione `pages`. Il sito è rimasto alla versione precedente.
+- Correzione: `tpsSource` legge dai Markdown una collezione assente dall'export, con avviso. Prova locale con export senza `pages`: build riuscita; HTML identico a `main`.
+
+## 2026-12-03 — Claude (chat UPAKK) — Verifica Node.js sull'hosting e handover Editor 2.0
+
+- Workflow di sola lettura `cpanel-node-check.yml` (PR #56): nessun Node.js sul server; funzione «Applicazioni» assente dal piano; risorse ampie.
+- Decisione del titolare: editor nel Core, open source, contenuti indipendenti da GitHub; il plugin Content Editor sarà eliminato. Handover in `docs/HANDOVER-EDITOR-2.md` per una nuova chat.
+
 ## 2026-12-03 — Claude (chat Logistica) — Spedizioni InPost con l'API Global al posto del robot
 
 - Base: `main` @ `f786841`, branch `feat/spedizioni-inpost-api`. Modulo locale uPakk (candidato TPS Shipping Plugin). Nessuna modifica a login, sessioni o ruoli del Core: solo nuove azioni ammesse nel pannello operativo, come per `pudo_season_save`.
@@ -300,3 +339,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   Il finto server InPost è in `tests/fixtures/inpost/`. Suite PHP verde in locale. `shipping-mysql` e `commerce-mysql` verdi in locale su MariaDB; in CI girano su MySQL 8.4.
 - Non verificato: nessuna chiamata all'API InPost reale (account solo di produzione). Prima prova reale = "Prova collegamento" dal pannello, solo lettura.
 - Documentazione: `docs/spedizioni-inpost.md`.
+
+## 2026-12-03 — Claude (chat UPAKK) — PR #51 allineata con main
+
+- Base: `feat/spedizioni-inpost-api` @ `bbee32f` + merge di `main` @ `6df61c4` (merge, non rebase).
+- Conflitti risolti: `backend/operational-auth.php` e `backend/operational-view.php` (Runtime 1.1 dei plugin arrivato su `main`): tenuta la versione di `main` e riapplicate solo le aggiunte InPost (azioni `ship_*` nell'elenco ammesso, blocco su `commerce` spento, `shipDispatch`, `shipViewData`, vista in Logistica). `DEVELOPMENT-LOG.md` e `HANDOVER.md`: tenute tutte le voci.
+- Test: `scripts/test-php.sh` verde in locale (compresi `shipping.php` e `shipping-view.php`); `shipping-mysql.php` affidato alla CI.
+- Non verificato: API InPost reale (prima prova "Prova collegamento" in sola lettura, dopo i secret e il deploy di staging).

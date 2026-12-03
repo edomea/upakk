@@ -1,0 +1,45 @@
+---
+// Video incorporato. YouTube e Vimeo: finché il visitatore non preme il pulsante non parte nessuna richiesta verso
+// il servizio esterno (nessun cookie di terzi); poi si carica il lettore senza tracciamento (youtube-nocookie, Vimeo dnt).
+// File (/media/... o https): elemento <video> nativo.
+import { mediaUrl, photo as photoOf } from '../lib/photos';
+interface Props { kind: 'youtube' | 'vimeo' | 'video'; id?: string; src?: string; title: string; caption?: string; start?: number; poster?: string; lang?: string }
+const { kind, id, src, title, caption, start, poster, lang = 'it' } = Astro.props;
+const L: Record<string, [string, string]> = {
+  it: ['Guarda il video', 'Il video si carica da {p} solo dopo il clic.'],
+  en: ['Play the video', 'The video loads from {p} only after you click.'],
+  pl: ['Odtwórz film', 'Film wczyta się z {p} dopiero po kliknięciu.'],
+  es: ['Ver el vídeo', 'El vídeo se carga desde {p} solo después del clic.'],
+  fr: ['Voir la vidéo', 'La vidéo se charge depuis {p} seulement après le clic.'],
+  de: ['Video ansehen', 'Das Video wird erst nach dem Klick von {p} geladen.']
+};
+const [play, note] = L[lang] ?? L.en;
+const provider = kind === 'youtube' ? 'YouTube' : 'Vimeo';
+const embed = kind === 'youtube'
+  ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${start ? `&start=${start}` : ''}`
+  : kind === 'vimeo' ? `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1` : '';
+const posterSrc = poster ? photoOf(poster)?.src : undefined;
+---
+<figure class="tps-video">
+  {kind === 'video'
+    ? <video controls preload="metadata" playsinline src={mediaUrl(src!)} poster={posterSrc} title={title}></video>
+    : (
+      <div class="tps-video-frame" data-tps-embed={embed} data-tps-title={title}>
+        <button type="button" class="up-btn up-btn-primary">▶ {play}<span class="tps-video-title">{title}</span></button>
+        <p class="tps-video-note">{note.replace('{p}', provider)}</p>
+      </div>
+    )}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<script>
+  // Sostituisce il pulsante con il lettore al primo clic (nessuna richiesta esterna prima).
+  document.querySelectorAll<HTMLElement>('[data-tps-embed]').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.tpsEmbed!; f.title = box.dataset.tpsTitle || 'Video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.replaceChildren(f);
+    }, { once: true });
+  });
+</script>

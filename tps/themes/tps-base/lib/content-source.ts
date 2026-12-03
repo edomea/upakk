@@ -21,7 +21,8 @@ export const EXPORT_FORMAT = 'tps-content-export';
 export const EXPORT_VERSION = 1;
 
 interface ExportEntry { id: string; data: Record<string, unknown>; body?: string }
-interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string }
+export interface ExportMedia { id: string; kind: 'image' | 'video'; src: string; alt: string; width?: number; height?: number; author?: string; license?: string }
+interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string; media?: ExportMedia[] }
 
 export interface TpsSourceOptions {
   /** Cartella dei Markdown (predefinita ./src/content/<collezione>). */
@@ -44,6 +45,13 @@ function readExport(): ExportFile {
   return file;
 }
 
+/** Media caricati nell'editor (foto e video), per id. Vuoto con la sorgente Markdown. */
+export function exportMedia(): Record<string, ExportMedia> {
+  if (contentSource() !== 'export') return {};
+  const list = readExport().media ?? [];
+  return Object.fromEntries(list.filter((m) => m && typeof m.id === 'string' && typeof m.src === 'string' && m.src.startsWith('/media/')).map((m) => [m.id, m]));
+}
+
 export function tpsSource(collection: string, options: TpsSourceOptions = {}): Loader {
   const base = options.base ?? `./src/content/${collection}`;
   const markdown = glob({ pattern: options.pattern ?? '**/*.md', base });
@@ -52,7 +60,10 @@ export function tpsSource(collection: string, options: TpsSourceOptions = {}): L
     name: 'tps-content-export',
     load: async (ctx: LoaderContext) => {
       const entries = readExport().collections[collection];
-      if (!Array.isArray(entries)) throw new Error(`TPS: la collezione "${collection}" manca nell'export`);
+      // Collezione nuova non ancora presente nell'export del server (es. il codice che la introduce viene pubblicato
+      // proprio ora): si usano i Markdown del progetto, come prima del passaggio al database.
+      if (entries === undefined) { ctx.logger.warn(`TPS: la collezione "${collection}" manca nell'export: uso i Markdown`); return markdown.load(ctx); }
+      if (!Array.isArray(entries)) throw new Error(`TPS: la collezione "${collection}" nell'export non è valida`);
       if (options.keepMarkdown) await glob({ pattern: options.keepMarkdown, base }).load(ctx);
       else ctx.store.clear();
       const md = ctx.entryTypes.get('.md');

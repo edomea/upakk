@@ -1,0 +1,63 @@
+name: cPanel - record TXT nel DNS
+# Aggiunge (se manca) un record TXT alla zona DNS gestita da cPanel, es. la verifica di Google Search Console.
+# Controlla prima i nameserver: se il dominio non usa il DNS di cPanel lo dice e non tocca nulla.
+on:
+  workflow_dispatch:
+    inputs:
+      dominio:
+        description: 'Zona DNS (es. upakk.com)'
+        required: true
+        default: 'upakk.com'
+      valore:
+        description: 'Valore del record TXT (es. google-site-verification=...)'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  txt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    steps:
+      - name: Nameserver e record attuali
+        env:
+          DOM: ${{ inputs.dominio }}
+        run: |
+          set -u
+          [[ "$DOM" =~ ^[a-z0-9.-]+$ ]] || { echo "::error::dominio non valido"; exit 1; }
+          echo "Nameserver di $DOM:"; dig +short NS "$DOM"
+          echo "TXT pubblici:"; dig +short TXT "$DOM"
+      - name: Aggiungi il TXT nella zona di cPanel
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DOM: ${{ inputs.dominio }}
+          VAL: ${{ inputs.valore }}
+        run: |
+          set -euo pipefail
+          [[ "$VAL" =~ ^[A-Za-z0-9=_.:-]{8,255}$ ]] || { echo "::error::valore non valido"; exit 1; }
+          H=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##'); echo "::add-mask::$H"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          uapi() { local fn="$1"; shift; local a=(); for x in "$@"; do a+=(--data-urlencode "$x"); done; curl -sS --max-time 120 -H "$AUTH" "https://$H:2083/execute/$fn" "${a[@]}"; }
+          z=$(uapi DNS/parse_zone "zone=$DOM")
+          [ "$(jq -r '.status' <<<"$z")" = 1 ] || { echo "::error::zona $DOM non gestita da questo cPanel: $(jq -c '.errors' <<<"$z")"; exit 1; }
+          # I record della zona hanno i dati in base64.
+          if jq -r '.data[] | select(.record_type=="TXT") | .data_b64[]? ' <<<"$z" | while read -r b; do printf '%s\n' "$(printf '%s' "$b" | base64 -d)"; done | grep -qxF "$VAL"; then
+            echo "✓ Il record TXT è già presente nella zona di cPanel."; exit 0
+          fi
+          serial=$(jq -r '.data[] | select(.record_type=="SOA") | .data_b64[2]' <<<"$z" | base64 -d)
+          add=$(jq -cn --arg d "$DOM." --arg v "$VAL" '{dname:$d, ttl:3600, record_type:"TXT", data:[$v]}')
+          r=$(uapi DNS/mass_edit_zone "zone=$DOM" "serial=$serial" "add=$add")
+          [ "$(jq -r '.status' <<<"$r")" = 1 ] || { echo "::error::aggiunta non riuscita: $(jq -c '.errors' <<<"$r")"; exit 1; }
+          echo "✓ Record TXT aggiunto alla zona $DOM di cPanel (nuovo seriale $(jq -r '.data.new_serial // ""' <<<"$r"))."
+      - name: Verifica pubblica
+        env:
+          DOM: ${{ inputs.dominio }}
+          VAL: ${{ inputs.valore }}
+        run: |
+          for i in 1 2 3 4 5 6; do dig +short TXT "$DOM" @"$(dig +short NS "$DOM" | head -1)" | tr -d '"' | grep -qxF "$VAL" && { echo "✓ Visibile sul nameserver autorevole"; exit 0; }; sleep 20; done
+          echo "::warning::Non ancora visibile sul nameserver autorevole: riprovare tra qualche minuto (o il DNS non è su cPanel)."

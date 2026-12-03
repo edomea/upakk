@@ -18,12 +18,15 @@ Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-co
   - sync dei punti dalla Location API con `locationType` (blocco estivo solo per i locker all'aperto);
   - risposte di InPost su `pointId`, `HUB` e tratta IT→PL.
 
+## SEO (chat "Contenuti e auto-SEO") — 03/12/2026
+Claude è SEO manager di uPakk (decisione del titolare). Search Console `sc-domain:upakk.com` collegata a OpenSEO (progetto `4c14c25b-8332-4679-8e80-ca3d688f1715`), ancora senza dati. Attività programmata **"uPakk – SEO Autopilot settimanale"** il lunedì alle 14:17 (skill `upakk-seo-autopilot`: solo `seo`/`observe`/`rollback` tramite editor). Stato completo nel documento di progetto claude.ai "Stato SEO". PR #52: traduzioni EN/PL mancanti (7 articoli, 4 ricette) e guide `/calabria/piatti-tipici-calabresi/` e `/calabria/prodotti-tipici-calabresi/` in IT/EN/PL.
+
 ## Ruolo nell'ecosistema TPS
 
 **uPakk è il Developer Master di TPS** (regole v1.1, §14): priorità sui componenti comuni e approvazione tecnica obbligatoria delle modifiche condivise degli altri Template. Il gate automatico (TPS Master Validator) **non è implementato**: oggi nessuna modifica condivisa può essere approvata in automatico.
 
 - Ultimo codice verificato su `main`: `40be4f0` (PR #19, CI verde, pubblicato su www.upakk.com il 02/12/2026).
-- PR aperte di altre chat da non sovrascrivere: #3 naming, #4/#5/#7 Lead Hunter, #6 Matomo, #16 SEO guide.
+- PR aperte di altre chat da non sovrascrivere: #4/#5/#7 Lead Hunter, #6 Matomo. (#3 naming e #16 SEO guide chiuse il 03/12/2026 dalla chat SEO: superate.)
 - **Sorgente ufficiale**: per decisione del titolare (02/12/2026) il TPS Core originale e i plugin ufficiali sono custoditi in `edomea/upakk`; struttura proposta in ROADMAP, nessun file ancora spostato.
 - **Newsletter e social** (chat dedicata, 03/12/2026): plugin `tps/plugins/tps-newsletter-social` 0.1.0, stato e prossimi passi in [HANDOVER-NEWSLETTER](HANDOVER-NEWSLETTER.md) §6.
 - **Prossimo punto di ripartenza**: ROADMAP #1, inventario del Core in `backend/` contro `Trasys-it/fotovoltaico-pro` (serve accesso in lettura e autorizzazione del titolare).
@@ -78,6 +81,8 @@ Attività residue TPS: confronto commit per commit con `Trasys-it/fotovoltaico-p
 
 | Data | Tipo | Slug | PR |
 |---|---|---|---|
+| 03/12/2026 | calabria (guida SEO) | piatti-tipici-calabresi | #52 |
+| 03/12/2026 | calabria (guida SEO) | prodotti-tipici-calabresi | #52 |
 
 ## Newsletter
 
@@ -120,3 +125,12 @@ Responsabilità, stato e cose aperte in [HANDOVER-NEWSLETTER.md](HANDOVER-NEWSLE
 
 ## TPS Content Editor: passato alla chat dedicata (03/12/2026)
 Stato, decisioni, piano e domande aperte in [HANDOVER-CONTENT-EDITOR.md](HANDOVER-CONTENT-EDITOR.md).
+
+## TPS Content Editor 1.0 (03/12/2026)
+- Redazione nel **pannello operativo** (Post, Pagine, Media) per Amministratore operativo, Responsabile editoriale, Editor, Autore; guida: [GUIDA.md](../tps/plugins/tps-content-editor/GUIDA.md).
+- Core: Runtime 1.1 (`opSection`, `opAction`, `?plugin_asset=`), `operationalSectionAllowed()`, backup con `<sito>/media`.
+- Tema 0.5.0, contratto 1.1.0: pagine libere (`pages`), blocchi, script. uPakk: rotta `/<slug>/` per le pagine, blocchi in racconti e articoli Calabria.
+- Pubblicazione: workflow **Contenuti - pubblicazione dal pannello** (ogni 10 minuti legge `publish-request.json`); i deploy escludono `/media/`; lo staging legge i media da www (`PUBLIC_MEDIA_ORIGIN`).
+
+## Editor 2.0 e pubblicazione senza GitHub: passato a una nuova chat (03/12/2026 sera)
+Il titolare ha bocciato il Content Editor 1.0 (poco intuitivo, nessuna anteprima, pubblicazione legata a GitHub). Decisioni, fatti verificati (nessun Node.js sull'hosting), architettura «Astro disegna il guscio, il Core genera le pagine» e piano in [HANDOVER-EDITOR-2.md](HANDOVER-EDITOR-2.md).

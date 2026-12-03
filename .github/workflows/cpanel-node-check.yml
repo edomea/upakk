@@ -1,0 +1,42 @@
+name: cPanel - controllo Node.js (sola lettura)
+# Verifica se l'hosting può costruire il sito Astro sul server (Node.js disponibile, versione, risorse).
+# Nessuna modifica: un'operazione programmata temporanea stampa le informazioni in un file e viene subito rimossa.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Funzioni del piano e Node.js sul server
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -uo pipefail
+          H=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##'); echo "::add-mask::$H"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"; BASE="https://$H:2083"
+          u() { curl -sS --max-time 60 -H "$AUTH" "$BASE/execute/$1" "${@:2}"; }
+          home=$(u Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          echo "== Funzioni del piano (applicazioni) =="
+          for f in passengerapps nodejs cloudlinux_nodejs_selector lveversion; do printf '%s: ' "$f"; u Features/has_feature --data-urlencode "name=$f" | jq -c '{status, data, errors}'; done
+          echo "== Applicazioni registrate =="; u PassengerApps/list_applications | jq -c '{status, errors, n: (.data|length? // 0)}'
+          run=$(openssl rand -hex 6); log="node-check-$run.log"
+          cmd="( echo RUN-$run; echo '--- binari'; ls -d /opt/alt/alt-nodejs*/root/usr/bin/node /opt/cpanel/ea-nodejs*/bin/node /usr/bin/node /usr/local/bin/node 2>&1; for n in /opt/alt/alt-nodejs*/root/usr/bin/node /opt/cpanel/ea-nodejs*/bin/node; do [ -x \"\$n\" ] && echo \"\$n \$(\$n -v)\"; done; echo '--- risorse'; nproc; free -m; ulimit -a; df -h \$HOME | tail -1; echo FINE ) > $home/$log 2>&1"
+          r=$(curl -sS --max-time 60 -H "$AUTH" "$BASE/json-api/cpanel" --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 --data-urlencode cpanel_jsonapi_module=Cron --data-urlencode cpanel_jsonapi_func=add_line \
+              --data-urlencode "command=$cmd" --data-urlencode minute='*' --data-urlencode hour='*' --data-urlencode day='*' --data-urlencode month='*' --data-urlencode weekday='*')
+          [ "$(jq -r '.cpanelresult.data[0].status // 0' <<<"$r")" = 1 ] || { echo "::error::operazione temporanea non creata"; exit 1; }
+          out=""
+          for i in $(seq 1 30); do sleep 10; out=$(u Fileman/get_file_content --data-urlencode "dir=$home" --data-urlencode "file=$log" | jq -r '.data.content // empty'); grep -q FINE <<<"$out" && break; done
+          bash scripts/cpanel-cron-remove.sh "RUN-$run" || true
+          curl -sS --max-time 60 -H "$AUTH" "$BASE/json-api/cpanel" --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop --data-urlencode op=unlink --data-urlencode "sourcefiles=$home/$log" >/dev/null || true
+          echo "== Server =="; printf '%s\n' "$out" | sed "s#$home#~#g"
+          { echo '### Node.js sul server'; echo '```'; printf '%s\n' "$out" | sed "s#$home#~#g"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

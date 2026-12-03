@@ -31,7 +31,10 @@ Dopo la prima modifica fatta nell'editor, la pubblicazione non chiede più pagin
 ## Trasferimento dei contenuti del sito
 Ogni pubblicazione aggiunge `backend/content-schemas/content-export.json` (contenuti Markdown e traduzioni). In **Contenuti** il pannello mostra quanti sono nuovi o modificati rispetto al database. **Importa i contenuti del sito** (password + codice) li porta nel database: prima controlla tutto, è ripetibile e registra la revisione "import". Le pagine non cambiano finché il sito non passa alla lettura dal database (fase D).
 
-## Stato — 0.2.0 (fase A completa: archivio multilingua e import)
+## Redazione nel pannello (1.0.0)
+Guida per chi scrive: **[GUIDA.md](GUIDA.md)**. Sezioni del pannello operativo **Post**, **Pagine**, **Media** (Runtime 1.1 del Core: `opSection`, `opAction`, file statici `assets/`), codice in `src/Editor.php`, interfaccia dei blocchi in `assets/editor.js` (senza JavaScript resta il campo JSON). Ogni salvataggio scrive `<privato>/plugin-data/tps-content-editor/publish-request.json` (`{"at","by","live"}`): il workflow del progetto la legge, la cancella e pubblica.
+
+## Stato — 1.0.0
 | Parte | Stato |
 |---|---|
 | Archivio: contenuti, traduzioni, revisioni append-only, media, redirect 301, archivio SEO | ✅ |
@@ -40,13 +43,17 @@ Ogni pubblicazione aggiunge `backend/content-schemas/content-export.json` (conte
 | Contenuti programmati: pubblicati dal cron orario del Core | ✅ |
 | Firme delle revisioni: persona, `claude` (redazione), `autopilot` (SEO Autopilot, solo campi SEO), `import`; rollback | ✅ |
 | Sezione Contenuti: copertura delle traduzioni per lingua, import dei contenuti del sito | ✅ |
-| Redazione nel pannello operativo, permessi `content.*`, endpoint di export con token, API per Claude/autopilot | fase B (richiede Runtime 1.1 nel Core) |
-| Moduli generati dagli schemi, anteprima → Pubblica, pannello SEO per contenuto, media e foto proprie | fase B |
-| Pubblicazione (workflow GitHub) e trasferimento dei contenuti di oggi | fasi C–D |
+| Richieste di Claude e SEO Autopilot (`content-requests/`) | ✅ 0.4.0 |
+| Sito pubblicato dal database, ponte dai Markdown | ✅ 0.3.0 |
+| Redazione nel pannello operativo con ruoli del Core, moduli dagli schemi, traduzioni, versioni, cambio indirizzo | ✅ 1.0.0 |
+| Pagine libere multilingua, blocchi foto/galleria/YouTube/Vimeo/video, script aggiuntivi | ✅ 1.0.0 |
+| Media caricati (foto ripulite e ridotte, video), pubblicazione automatica dopo ogni salvataggio | ✅ 1.0.0 |
+| Pannello SEO per contenuto (anteprima Google), anteprima immediata senza staging | prossimi passi |
 
 ## Formato di scambio `tps-content-export` v1
 ```json
 { "format": "tps-content-export", "version": 1, "source": "markdown|tps-content-editor",
+  "media": [{ "id", "kind": "image|video", "src": "/media/...", "alt", "width", "height", "author", "license" }],  // facoltativo, fuori dal checksum
   "collections": { "<tipo>": [{ "id": "<slug>", "data": { ... }, "body": "<markdown>" }],
                    "translations": [{ "id": "<tipo>/<lingua>/<slug>", "data": { "kind", "lang", "source", ... }, "body": "..." }] },
   "checksum": "<sha256 della forma canonica di collections>" }
