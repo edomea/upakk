@@ -1,6 +1,6 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 02/12/2026. Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+Ultimo aggiornamento: 03/12/2026 (newsletter e social). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
 ## Ruolo nell'ecosistema TPS
 
@@ -9,6 +9,7 @@ Ultimo aggiornamento: 02/12/2026. Regole: [AGENTS.md](../AGENTS.md) e [TPS Core 
 - Ultimo codice verificato su `main`: `40be4f0` (PR #19, CI verde, pubblicato su www.upakk.com il 02/12/2026).
 - PR aperte di altre chat da non sovrascrivere: #3 naming, #4/#5/#7 Lead Hunter, #6 Matomo, #16 SEO guide.
 - **Sorgente ufficiale**: per decisione del titolare (02/12/2026) il TPS Core originale e i plugin ufficiali sono custoditi in `edomea/upakk`; struttura proposta in ROADMAP, nessun file ancora spostato.
+- **Newsletter e social** (chat dedicata, 03/12/2026): plugin `tps/plugins/tps-newsletter-social` 0.1.0, stato e prossimi passi in [HANDOVER-NEWSLETTER](HANDOVER-NEWSLETTER.md) §6.
 - **Prossimo punto di ripartenza**: ROADMAP #1, inventario del Core in `backend/` contro `Trasys-it/fotovoltaico-pro` (serve accesso in lettura e autorizzazione del titolare).
 
 ## Allineamento con le regole v1.1 (conflitti segnalati)
@@ -20,7 +21,7 @@ Ultimo aggiornamento: 02/12/2026. Regole: [AGENTS.md](../AGENTS.md) e [TPS Core 
 | §15: DEVELOPMENT-LOG append-only, ROADMAP | Non esistevano | Creati il 02/12/2026. |
 | §14: il sito uPakk non ospita servizi di approvazione | — | Il validator andrà su GitHub (Actions/App), mai su upakk.com. |
 | §5 e §14: sorgente del Core in un repository dedicato (`Trasys-it/tps-core`), "indipendente da uPakk" | — | **Superata dalla decisione del titolare**: Core e plugin ufficiali in `edomea/upakk`, cartella `tps/` separata dal Template. Da recepire in una v1.2 delle regole. |
-| §7: plugin via Plugin Manager, niente loader paralleli | Newsletter come `public/api/newsletter.php` (fuori dal backend) | Accettabile come personalizzazione locale; se diventa plugin comune va riportata nel contratto `twc-plugin.json`. |
+| §7: plugin via Plugin Manager, niente loader paralleli | Newsletter come `public/api/newsletter.php` (fuori dal backend) | **Risolto il 03/12/2026**: logica nel plugin `tps-newsletter-social` (contratto `twc-plugin.json`); `public/api/newsletter.php` resta solo come adattatore pubblico del Template. |
 
 ## Stato
 
@@ -46,7 +47,7 @@ Classificazione fatta dai nomi dei file e dalla documentazione, **senza confront
 | Anagrafica prodotti, lotti, scadenze, ricette | `backend/catalog` | candidato **TPS Product Plugin** |
 | Configuratore del pacco | `backend/commerce` (calcoli volume/peso) | candidato **TPS Product Configurator Plugin** |
 | Punti di ritiro InPost | `backend/pudo` | candidato **TPS Shipping Plugin** |
-| Social Studio | `backend/social`, `src/social` | candidato **TPS Social Plugin** |
+| Newsletter e Social Studio | `tps/plugins/tps-newsletter-social`, `public/api/newsletter.php` (adattatore), `src/social` | plugin **TPS Newsletter e Social** 0.1.0 (03/12/2026) |
 | Newsletter con doppio consenso | `public/api/newsletter.php`, `scripts/newsletter-digest.mjs` | personalizzazione locale oggi; candidato plugin (es. TPS Newsletter) da valutare con il Core (SMTP, RBAC) |
 | Frontend Astro, contenuti, brand, ricette, portale Calabria | `src/` | **personalizzazione del Template** |
 

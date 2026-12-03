@@ -1,0 +1,59 @@
+# TPS Newsletter e Social (`tps-newsletter-social`)
+
+Plugin comune TPS per la **newsletter con doppio consenso** e l'**integrazione con i canali social** (Instagram, Facebook, TikTok, WhatsApp).
+Versione 0.1.0 (03/12/2026), API `twc-plugin-api-1`. Sorgente master: `edomea/upakk` → `tps/plugins/tps-newsletter-social/`.
+
+## Cosa contiene
+
+| File | Ruolo |
+|---|---|
+| `src/Newsletter.php` | Classe `TpsNewsletter`: iscrizione "pending", email di conferma, conferma (scade dopo 7 giorni), cancellazione (link e one-click RFC 8058), limite di 5 tentativi l'ora per impronta IP, invio a blocchi con `List-Unsubscribe`, statistiche, storico invii. SQLite in cartella privata; IP mai in chiaro (impronta con sale locale). |
+| `src/http.php` | API pubblica `tpsNewsletterHandle()` (funzione pura, testata) e `tpsNewsletterEmit()`. Contratto del modulo del tema: `subscribe`, `confirm`, `unsubscribe`, `send`, `health`/`stats`, `antispam`. |
+| `src/Social.php` | Connettore social: validazione del pacchetto `upakk.social-package/1` del Social Studio, impronta di revisione, chiavi idempotenti, piano di richieste **in dry-run** (nessuna rete, nessun token). |
+| `channels.json` | Regole dei canali condivise con il Social Studio (Astro): limiti tecnici e consigliati, formati, parole vietate. |
+| `src/plugin.php`, `src/panel.php` | Entrypoint del TPS Plugin Runtime: sezioni *Newsletter* e *Social* del pannello, azioni, servizio `newsletter.stats`. |
+
+## Pannello (dopo *Attiva* nella pagina Plugin)
+
+- **Newsletter** (`newsletter.manage`): confermati / in attesa / cancellati, confermati per lingua, ultimi invii (prove comprese), **cancellazione su richiesta** di un indirizzo (password + TOTP). Nessun indirizzo viene elencato.
+- **Social** (`social.manage`): regole dei canali e **verifica in dry-run** di un pacchetto esportato dal Social Studio, con le richieste che verrebbero inviate.
+- Servizio `newsletter.stats` per altri plugin (es. dashboard SEO): solo conteggi.
+
+I permessi `newsletter.manage` e `social.manage` non sono ancora nel catalogo RBAC del Core: finché non vengono aggiunti valgono solo per l'Amministratore Tecnico (regola del runtime v1).
+
+## Come lo usa un Template
+
+L'API pubblica non passa dal runtime (che carica i plugin solo nel pannello): il Template ha un **adattatore** con la sola configurazione del progetto, che include `src/http.php`. Per uPakk è `public/api/newsletter.php`:
+
+```php
+require_once $pluginSrc . '/http.php';
+$nl = new TpsNewsletter(['dir' => …, 'base' => 'https://www.example.com', 'env' => 'www', 'from' => 'info@…', 'from_name' => …,
+  'brand' => …, 'accent' => '#b3261e', 'consent_version' => 'AAAA-MM-GG', 'langs' => ['it', …], 'pages' => ['it' => '/newsletter/', …],
+  'texts' => ['it' => ['subject','hello','body','button','ignore','footer','unsub'], …], 'batch' => 40]);
+tpsNewsletterEmit(tpsNewsletterHandle($nl, $request, ['site_key' => fn() => …, 'verify' => fn($response, $ip) => …]));
+```
+
+Il pannello trova l'archivio in `<privato>/newsletter.sqlite`, oppure, se il Core gira come `production`, nella cartella sorella `www` (layout uPakk).
+
+## Sicurezza e rimozione d'emergenza
+
+- Cartella non raggiungibile dal web (`.htaccess`); chiave di invio solo in cartella privata 0600; nessun indirizzo, chiave o backup nel repository.
+- **Rimozione**: cancellare o rinominare `backend/plugins/tps-newsletter-social/` via FTP o File Manager di cPanel. Il pannello e gli altri plugin continuano a funzionare; l'API pubblica risponde `{"state":"errore"}` (503) e il modulo del sito mostra l'errore; i dati restano nella cartella privata. Alla pubblicazione successiva il plugin torna.
+- Social: la pubblicazione reale è **bloccata** (`socialDispatch(..., live: true)` fallisce sempre) finché non ci sono app Meta/TikTok approvate, token cifrati nella configurazione privata, coda idempotente con audit e autorizzazione del titolare (vedi `docs/social-tool.md`).
+
+## Fuori dal plugin (parti del Template)
+
+- Modulo e pagina: tema TPS, `tps/themes/tps-base/components/NewsletterForm.astro` e `views/Newsletter.astro`.
+- Riepilogo delle novità e invio: `scripts/newsletter-digest.mjs`, workflow `.github/workflows/newsletter.yml`, `newsletter/ultimo-invio.json` (dipendono dai contenuti di uPakk).
+- Social Studio e campagne: `src/pages/studio/`, `src/social/`, `src/content/campagne/`.
+
+## Test
+
+`tests/NewsletterTest.php` (logica e contratto HTTP), `tests/PluginTest.php` (attivazione nel runtime, sezioni, azioni, servizio, doppia esecuzione), `tests/SocialTest.php` (connettore). Eseguiti da `scripts/test-php.sh` nella CI.
+
+## Prossimi passi
+
+1. SMTP cifrato del Core al posto di `mail()` quando il runtime offrirà `mail()` ai plugin.
+2. Sezioni nel pannello operativo (marketing) quando il runtime le supporterà; permessi nel catalogo RBAC.
+3. Invio della newsletter dal pannello (oggi dal workflow GitHub).
+4. Pubblicazione social reale, canale per canale, dopo le app approvate.

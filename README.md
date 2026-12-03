@@ -15,7 +15,7 @@ Costruito sul **Trasys Web Core** (implementazione di riferimento: Fotovoltaico 
 | Anagrafica prodotti, lotti e scadenze, ricette (dashboard) | PHP | `backend/catalog/` |
 | Shop su misura `/shop`: ricette INT'UPAKK + prodotti singoli nello stesso pacco, capienza, ordine da carrello | Astro + PHP | `src/views/Shop.astro`, `src/lib/shop-quote.js`, `backend/commerce/shop.json`, `backend/commerce/shop-core.php` |
 | Social Studio (campagne redazione) e landing campagne | Astro | `src/pages/studio/`, `src/pages/campagne/`, `src/social/` |
-| Connettore social (validazione + piano in dry-run) | PHP | `backend/social/` |
+| Newsletter e connettore social (validazione + piano in dry-run) | Plugin TPS | `tps/plugins/tps-newsletter-social/` |
 | Componenti del configuratore (FillMeter, scelta misura) | Astro/JS | `src/components/`, `src/lib/fillmeter.js` |
 | Marchio e token condivisi | SVG master, CSS | `brand/`, `public/brand/`, `src/styles/tokens.css` |
 

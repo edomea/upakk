@@ -1,5 +1,5 @@
 // Logica condivisa del Social Studio (build Astro e browser). Nessun segreto, nessuna chiamata di rete.
-import rules from '../../backend/social/channels.json';
+import rules from '../../tps/plugins/tps-newsletter-social/channels.json';
 
 export type ChannelId = 'instagram' | 'facebook' | 'tiktok' | 'whatsapp';
 export const CHANNELS: ChannelId[] = ['instagram', 'facebook', 'tiktok', 'whatsapp'];
