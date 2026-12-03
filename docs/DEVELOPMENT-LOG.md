@@ -301,3 +301,8 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 
 - La prima pubblicazione del Content Editor 1.0 (run 47185878921) si è fermata in build, prima di toccare il sito: l'export prodotto sul server dal codice precedente non conteneva ancora la collezione `pages`. Il sito è rimasto alla versione precedente.
 - Correzione: `tpsSource` legge dai Markdown una collezione assente dall'export, con avviso. Prova locale con export senza `pages`: build riuscita; HTML identico a `main`.
+
+## 2026-12-03 — Claude (chat UPAKK) — Verifica Node.js sull'hosting e handover Editor 2.0
+
+- Workflow di sola lettura `cpanel-node-check.yml` (PR #56): nessun Node.js sul server; funzione «Applicazioni» assente dal piano; risorse ampie.
+- Decisione del titolare: editor nel Core, open source, contenuti indipendenti da GitHub; il plugin Content Editor sarà eliminato. Handover in `docs/HANDOVER-EDITOR-2.md` per una nuova chat.

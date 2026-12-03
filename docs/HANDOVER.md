@@ -118,3 +118,6 @@ Stato, decisioni, piano e domande aperte in [HANDOVER-CONTENT-EDITOR.md](HANDOVE
 - Core: Runtime 1.1 (`opSection`, `opAction`, `?plugin_asset=`), `operationalSectionAllowed()`, backup con `<sito>/media`.
 - Tema 0.5.0, contratto 1.1.0: pagine libere (`pages`), blocchi, script. uPakk: rotta `/<slug>/` per le pagine, blocchi in racconti e articoli Calabria.
 - Pubblicazione: workflow **Contenuti - pubblicazione dal pannello** (ogni 10 minuti legge `publish-request.json`); i deploy escludono `/media/`; lo staging legge i media da www (`PUBLIC_MEDIA_ORIGIN`).
+
+## Editor 2.0 e pubblicazione senza GitHub: passato a una nuova chat (03/12/2026 sera)
+Il titolare ha bocciato il Content Editor 1.0 (poco intuitivo, nessuna anteprima, pubblicazione legata a GitHub). Decisioni, fatti verificati (nessun Node.js sull'hosting), architettura «Astro disegna il guscio, il Core genera le pagine» e piano in [HANDOVER-EDITOR-2.md](HANDOVER-EDITOR-2.md).
