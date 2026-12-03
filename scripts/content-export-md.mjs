@@ -17,7 +17,7 @@ import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { slug as githubSlug } from 'github-slugger';
 
 /** Collezioni gestite dal TPS Content Editor (le campagne restano Markdown nel progetto e-commerce). */
-export const MANAGED = ['blog', 'calabria', 'dispensa', 'ricette'];
+export const MANAGED = ['blog', 'calabria', 'dispensa', 'pages', 'ricette'];
 /** Tipi di traduzione gestiti: le traduzioni delle campagne restano Markdown. */
 export const MANAGED_TRANSLATIONS = MANAGED;
 export const FORMAT = 'tps-content-export';

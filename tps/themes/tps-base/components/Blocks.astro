@@ -1,0 +1,25 @@
+---
+// Blocchi di contenuto (contratto 1.1: text, photo, gallery, youtube, vimeo, video). Solo dati dall'editor, aspetto del tema.
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import Photo from './Photo.astro';
+import Video from './Video.astro';
+import blocksCss from '../styles/blocks.css?raw';
+interface Props { blocks?: any[]; lang?: string }
+const { blocks = [], lang = 'it' } = Astro.props;
+const g = globalThis as any;
+const md = await (g.__tpsMd ??= createMarkdownProcessor());
+const html = await Promise.all(blocks.map(async (b) => (b.type === 'text' ? (await md.render(b.md)).code : '')));
+---
+{blocks.length > 0 && (
+  <div class="tps-blocks">
+    <style is:inline set:html={blocksCss}></style>
+    {blocks.map((b, i) => (
+      b.type === 'text' ? <div class="tps-block-text" set:html={html[i]} />
+      : b.type === 'photo' ? <div class:list={['tps-block-photo', { 'tps-wide': b.wide }]}><Photo id={b.photo} ratio="auto" />{b.caption && <p class="tps-caption">{b.caption}</p>}</div>
+      : b.type === 'gallery' ? <div class="tps-gallery">{b.photos.map((p: string) => <Photo id={p} ratio="4 / 3" />)}{b.caption && <p class="tps-caption">{b.caption}</p>}</div>
+      : b.type === 'youtube' || b.type === 'vimeo' ? <Video kind={b.type} id={b.id} title={b.title} caption={b.caption} start={b.start} lang={lang} />
+      : b.type === 'video' ? <Video kind="video" src={b.src} title={b.title} caption={b.caption} poster={b.poster} lang={lang} />
+      : null
+    ))}
+  </div>
+)}

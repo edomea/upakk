@@ -59,6 +59,7 @@ const switcher = (LANGS as Lang[]).map((l) => ({ l, url: alternates[l] ?? href(l
 <link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${iconV}`} />
 <link rel="manifest" href="/site.webmanifest" />
 <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
+<slot name="head" />
 </head>
 <body>
 <a class="up-skip" href="#contenuto">{t.chrome.skip}</a>

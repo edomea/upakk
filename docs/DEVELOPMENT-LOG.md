@@ -275,3 +275,15 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Nuovo `scripts/check-content-requests.php`: prova ogni richiesta su una copia del database con le regole del server e, con `--out`, produce l'export per un'anteprima locale della build. Va in CI (job backend).
 - `docs/contenuti-programmati.md`: dal 03/12 gli articoli di mercoledì, venerdì e domenica si scrivono come richieste all'editor (firma `claude`), non più in Markdown. Merge → applicazione sul server → pubblicazione automatica.
 - Prova locale completa: richiesta con ricetta + EN + PL → anteprima → build vetrina con le tre pagine nuove → `check-seo` OK.
+
+## 2026-12-03 — Claude (chat UPAKK) — TPS Content Editor 1.0: redazione per tutti i provider
+
+- Base: `main` @ `7e9583e`, branch `feat/content-editor-1.0`.
+- Perché, dal titolare: concludere il Content Editor per pagine multilingua con foto, video e script aggiuntivi; tutti i provider devono poter inserire articoli; guida d'uso nella cartella del plugin.
+- Cosa:
+  - Core, Runtime 1.1: sezioni e azioni dei plugin nel pannello operativo, file statici dei plugin, sezioni per ruolo editoriale, media nel backup;
+  - tema 0.5.0 / contratto 1.1.0: `pages`, blocchi (testo, foto, galleria, YouTube, Vimeo, video), script, `Page`, `Blocks`, `Video`, `Scripts`, slot `head`; stili dei blocchi solo nelle pagine che li usano;
+  - plugin 1.0.0: `Editor.php` (moduli dagli schemi, ruoli, traduzioni, versioni, rinomina, media con foto ripulite e ridotte), `assets/editor.js|css`, `GUIDA.md`; nessuna migrazione del database;
+  - uPakk: collezione `pages`, rotta `/<slug>/` con controllo dei conflitti, blocchi e script in racconti e articoli Calabria, sitemap; starter con pagina d'esempio;
+  - workflow `contenuti-pubblica.yml` (ogni 10 minuti, richiesta del pannello → pubblicazione), deploy con `/media/` preservata.
+- Test: `EditorTest` (nuovo), `content-editor-runtime` esteso, suite PHP verde; HTML identico (vetrina 170, staging 215); prova dal vivo in locale dell'export con pagina IT/EN, foto caricata, YouTube, Vimeo, script; `pages-kept` 0 mancanti; screenshot desktop e mobile.

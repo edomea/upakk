@@ -107,3 +107,9 @@ Responsabilità, stato e cose aperte in [HANDOVER-NEWSLETTER.md](HANDOVER-NEWSLE
 
 ## TPS Content Editor: passato alla chat dedicata (03/12/2026)
 Stato, decisioni, piano e domande aperte in [HANDOVER-CONTENT-EDITOR.md](HANDOVER-CONTENT-EDITOR.md).
+
+## TPS Content Editor 1.0 (03/12/2026)
+- Redazione nel **pannello operativo** (Post, Pagine, Media) per Amministratore operativo, Responsabile editoriale, Editor, Autore; guida: [GUIDA.md](../tps/plugins/tps-content-editor/GUIDA.md).
+- Core: Runtime 1.1 (`opSection`, `opAction`, `?plugin_asset=`), `operationalSectionAllowed()`, backup con `<sito>/media`.
+- Tema 0.5.0, contratto 1.1.0: pagine libere (`pages`), blocchi, script. uPakk: rotta `/<slug>/` per le pagine, blocchi in racconti e articoli Calabria.
+- Pubblicazione: workflow **Contenuti - pubblicazione dal pannello** (ogni 10 minuti legge `publish-request.json`); i deploy escludono `/media/`; lo staging legge i media da www (`PUBLIC_MEDIA_ORIGIN`).

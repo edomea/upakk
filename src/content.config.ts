@@ -1,7 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { tpsSource } from '@edomea/tps-theme/lib/content-source';
-import { blogSchema, translationSchema, tpsType } from '@edomea/tps-theme/contract';
+import { blogSchema, pageSchema, translationSchema, translatedExtras, extras, tpsType } from '@edomea/tps-theme/contract';
 import rules from '../tps/plugins/tps-newsletter-social/channels.json';
 import catalog from '../backend/commerce/catalog.json';
 
@@ -59,7 +59,9 @@ const campagne = defineCollection({
 const translations = defineCollection({
   // Le traduzioni delle campagne restano Markdown anche quando la sorgente è il TPS Content Editor.
   loader: tpsSource('translations', { keepMarkdown: 'campagne/**/*.md' }),
-  schema: translationSchema(['blog', 'campagne', 'ricette', 'dispensa', 'calabria'], ['en', 'es', 'fr', 'pl'], {
+  schema: translationSchema(['blog', 'campagne', 'ricette', 'dispensa', 'calabria', 'pages'], ['en', 'es', 'fr', 'pl'], {
+    // Pagine e articoli con blocchi (contratto 1.1): titolo in pagina e blocchi tradotti.
+    ...translatedExtras,
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
@@ -135,8 +137,16 @@ const calabria = defineCollection({
     draft: z.boolean().default(false),
     // Articoli con informazioni che cambiano nel tempo (norme, procedure): data di verifica mostrata in pagina.
     verificato: z.coerce.date().optional(),
-    correlate: z.array(z.string()).default([])
-  }), { label: 'Articolo Calabria', titleField: 'title', translatable: ['title', 'description'] })
+    correlate: z.array(z.string()).default([]),
+    // Foto, gallerie, video e script aggiuntivi inseriti dal TPS Content Editor (contratto 1.1).
+    ...extras
+  }), { label: 'Articolo Calabria', titleField: 'title', translatable: ['title', 'description', 'blocks'] })
 });
 
-export const collections = { blog, campagne, translations, ricette, dispensa, calabria };
+/** Pagine libere multilingua create nel TPS Content Editor (indirizzo /<slug>/ in ogni lingua). */
+const pages = defineCollection({
+  loader: tpsSource('pages'),
+  schema: tpsType('pages', pageSchema, { label: 'Pagina', titleField: 'title', translatable: ['title', 'description', 'h1', 'blocks'] })
+});
+
+export const collections = { blog, campagne, translations, ricette, dispensa, calabria, pages };

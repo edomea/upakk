@@ -8,6 +8,16 @@ type Tr = CollectionEntry<'translations'>;
 export interface PostView {
   id: string; lang: string; title: string; description: string; published: Date; updated?: Date; draft: boolean; author: string;
   entry: CollectionEntry<'blog'> | Tr; machine: boolean;
+  /** Blocchi (foto, video, testo) della lingua mostrata, altrimenti dell'originale; script sempre dell'originale. */
+  blocks: any[]; scripts: any[];
+}
+
+/** Pagina libera (collezione "pages") nella lingua richiesta. */
+export interface PageView {
+  id: string; lang: string; title: string; description: string; h1: string; published: Date; updated?: Date; draft: boolean; noindex: boolean;
+  photo?: string; blocks: any[]; scripts: any[]; entry: any; machine: boolean;
+  /** Lingue in cui la pagina esiste (originale + traduzioni): solo queste vengono pubblicate. */
+  langs: string[];
 }
 
 /** Traduzione di un contenuto: chiave "<collezione>/<lingua>/<id sorgente>". */
@@ -25,7 +35,24 @@ export async function postsFor(lang: string): Promise<PostView[]> {
       return {
         id: p.id, lang: t ? lang : i18n.DEFAULT_LANG, title: t?.data.title ?? p.data.title, description: t?.data.description ?? p.data.description,
         published: p.data.published, updated: p.data.updated, draft: p.data.draft, author: p.data.author,
-        entry: t ?? p, machine: !!t && !t.data.reviewed
+        entry: t ?? p, machine: !!t && !t.data.reviewed,
+        blocks: (t?.data as any)?.blocks ?? (p.data as any).blocks ?? [], scripts: (p.data as any).scripts ?? []
       };
     });
+}
+
+/** Pagine libere: in produzione solo le pubblicate. Senza traduzione nella lingua si mostra l'originale. */
+export async function pagesFor(lang: string): Promise<PageView[]> {
+  const tr = await translationsByKey();
+  const all = (await getCollection('pages' as any, ({ data }: any) => config.env !== 'production' || !data.draft).catch(() => [])) as any[];
+  return all.sort((a, b) => (a.id < b.id ? -1 : 1)).map((p) => {
+    const t: any = lang === i18n.DEFAULT_LANG ? undefined : tr.get(`pages/${lang}/${p.id}`);
+    const langs = (i18n.LANGS as string[]).filter((l) => l === i18n.DEFAULT_LANG || tr.has(`pages/${l}/${p.id}`));
+    return {
+      id: p.id, lang: t ? lang : i18n.DEFAULT_LANG, title: t?.data.title ?? p.data.title, description: t?.data.description ?? p.data.description,
+      h1: t?.data.h1 ?? (t ? t.data.title : p.data.h1 ?? p.data.title), published: p.data.published, updated: p.data.updated, draft: p.data.draft,
+      noindex: !!p.data.noindex, photo: p.data.photo, blocks: t?.data.blocks ?? p.data.blocks ?? [], scripts: p.data.scripts ?? [],
+      entry: t ?? p, machine: !!t && !t.data.reviewed, langs
+    };
+  });
 }

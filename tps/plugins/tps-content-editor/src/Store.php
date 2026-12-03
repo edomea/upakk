@@ -158,11 +158,29 @@ final class TpsCeStore
         return $e;
     }
 
+    /**
+     * Blocchi e script (contratto 1.1) oltre lo schema: il testo dei blocchi segue le regole del corpo (niente HTML);
+     * il codice degli script non può chiudere il tag <script>; video e script solo da indirizzi https o da /media/.
+     */
+    public static function extrasErrors(array $data): array
+    {
+        $e = [];
+        foreach ((array)($data['blocks'] ?? []) as $i => $b) {
+            if (!is_array($b)) continue;
+            if (($b['type'] ?? '') === 'text') foreach (self::bodyErrors((string)($b['md'] ?? '')) as $w) $e[] = "blocks/$i: " . str_replace('corpo: ', '', $w);
+            if (in_array($b['type'] ?? '', ['photo', 'gallery', 'youtube', 'vimeo', 'video'], true) && isset($b['caption']) && is_string($b['caption']) && preg_match('/[<>]/', $b['caption'])) $e[] = "blocks/$i: didascalia con < o >";
+        }
+        foreach ((array)($data['scripts'] ?? []) as $i => $sc) {
+            if (is_array($sc) && ($sc['kind'] ?? '') === 'inline' && preg_match('~</script~i', (string)($sc['code'] ?? ''))) $e[] = "scripts/$i: il codice non può contenere </script>";
+        }
+        return $e;
+    }
+
     private function check(string $type, string $slug, array $data, string $body, string $author): void
     {
         if (!preg_match(self::SLUG, $slug) || strlen($slug) > 190) throw new TpsCeInvalid(['slug: solo lettere minuscole, numeri e trattini']);
         if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
-        $errors = array_merge($this->schema($type)->validate($data), self::bodyErrors($body));
+        $errors = array_merge($this->schema($type)->validate($data), self::bodyErrors($body), self::extrasErrors($data));
         if ($errors) throw new TpsCeInvalid($errors);
     }
 
@@ -170,7 +188,7 @@ final class TpsCeStore
 
     public function get(string $type, string $slug): ?array
     {
-        $q = $this->db->prepare('SELECT * FROM ' . $this->t('content') . ' WHERE type=? AND slug=?');
+        $q = $this->db->prepare('SELECT c.*, ' . $this->creatorSql() . ' FROM ' . $this->t('content') . ' c WHERE c.type=? AND c.slug=?');
         $q->execute([$type, $slug]);
         $row = $q->fetch(PDO::FETCH_ASSOC);
         return $row ? $this->row($row) : null;
@@ -180,14 +198,94 @@ final class TpsCeStore
     {
         return ['id' => (int)$r['id'], 'type' => $r['type'], 'slug' => $r['slug'], 'status' => $r['status'], 'publish_at' => $r['publish_at'],
             'data' => json_decode($r['data_json'], true, 64, JSON_THROW_ON_ERROR), 'body' => $r['body'], 'hash' => $r['hash'], 'revision' => (int)$r['revision'], 'source_hash' => (string)($r['source_hash'] ?? ''),
-            'updated_at' => $r['updated_at'], 'updated_by' => $r['updated_by']];
+            'updated_at' => $r['updated_at'], 'updated_by' => $r['updated_by'], 'created_by' => (string)($r['created_by'] ?? '')];
+    }
+    /** Autore della prima versione (per il ruolo Autore, che modifica solo i propri contenuti). */
+    private function creatorSql(): string
+    {
+        return "(SELECT r.author FROM " . $this->t('revisions') . " r WHERE r.content_id = c.id AND r.lang = '' AND r.revision = 1) AS created_by";
+    }
+
+    private string $mediaRoot = ''; private string $mediaUrl = '/media';
+    /** Cartella pubblica dei file caricati e suo indirizzo: servono per dimensioni e peso dei file nell'elenco e nell'export. */
+    public function setMediaRoot(string $dir, string $url = '/media'): void { $this->mediaRoot = rtrim($dir, '/'); $this->mediaUrl = rtrim($url, '/'); }
+    private function mediaFile(string $src): ?string
+    {
+        if ($this->mediaRoot === '' || !str_starts_with($src, $this->mediaUrl . '/') || str_contains($src, '..')) return null;
+        $p = $this->mediaRoot . substr($src, strlen($this->mediaUrl));
+        return is_file($p) ? $p : null;
+    }
+
+    // ------------------------------------------------------------ media (foto e video caricati nel pannello)
+
+    public const MEDIA_ID = '/^[a-z0-9][a-z0-9-]{1,80}$/D';
+
+    /** Registra un file già salvato in /media/ (il file lo scrive l'editor). */
+    public function addMedia(string $id, string $kind, string $src, string $alt, string $author, string $license, string $by): void
+    {
+        $e = [];
+        if (!preg_match(self::MEDIA_ID, $id)) $e[] = 'id: solo lettere minuscole, numeri e trattini (2-81 caratteri)';
+        if (!in_array($kind, ['image', 'video'], true)) $e[] = 'tipo non valido';
+        if (!preg_match('~^/media/[a-z0-9][a-z0-9/_.-]{1,180}$~D', $src) || str_contains($src, '..')) $e[] = 'file non valido';
+        if ($kind === 'image' && (mb_strlen(trim($alt)) < 3 || mb_strlen($alt) > 200)) $e[] = 'testo alternativo: da 3 a 200 caratteri (descrive la foto a chi non la vede)';
+        if (mb_strlen($author) > 300 || mb_strlen($license) > 120 || preg_match('/[<>]/', $alt . $author . $license)) $e[] = 'autore o licenza non validi';
+        if (!preg_match(self::AUTHOR, $by)) $e[] = 'utente non valido';
+        if ($e) throw new TpsCeInvalid($e);
+        $q = $this->db->prepare('SELECT 1 FROM ' . $this->t('media') . ' WHERE photo_id=?'); $q->execute([$id]);
+        if ($q->fetchColumn()) throw new TpsCeInvalid(["id: \"$id\" è già usato da un altro file"]);
+        $this->db->prepare('INSERT INTO ' . $this->t('media') . ' (photo_id,kind,file,source_url,title,author,license,license_url,alt,created_at,created_by) VALUES (?,?,?,NULL,?,?,?,NULL,?,?,?)')
+            ->execute([$id, $kind, $src, $id, $author, $license, $alt, $this->now(), $by]);
+    }
+
+    /** @return list<array{id:string,kind:string,src:string,alt:string,width:int,height:int,mime:string,bytes:int,author:string,license:string,created_at:string,created_by:string}> */
+    public function listMedia(): array
+    {
+        $rows = $this->db->query('SELECT * FROM ' . $this->t('media') . " WHERE file IS NOT NULL AND file<>'' ORDER BY created_at DESC, photo_id")->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(function ($r) {
+            $p = $this->mediaFile((string)$r['file']);
+            $img = $p && $r['kind'] === 'image' ? @getimagesize($p) : false;
+            $ext = strtolower(pathinfo((string)$r['file'], PATHINFO_EXTENSION));
+            return ['id' => $r['photo_id'], 'kind' => $r['kind'], 'src' => $r['file'], 'alt' => $r['alt'], 'width' => $img ? (int)$img[0] : 0, 'height' => $img ? (int)$img[1] : 0,
+                'mime' => ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'webm' => 'video/webm'][$ext] ?? '', 'bytes' => $p ? (int)filesize($p) : 0,
+                'author' => $r['author'], 'license' => $r['license'], 'created_at' => $r['created_at'], 'created_by' => $r['created_by']];
+        }, $rows);
+    }
+
+    /** Contenuti e traduzioni che usano un file (per id o indirizzo). @return list<string> */
+    public function mediaUsage(string $id, string $src): array
+    {
+        $out = [];
+        foreach ($this->db->query('SELECT type,slug,data_json FROM ' . $this->t('content'))->fetchAll(PDO::FETCH_ASSOC) as $r)
+            if (preg_match('/"' . preg_quote($id, '/') . '"|' . preg_quote(json_encode($src, JSON_UNESCAPED_SLASHES), '/') . '/', $r['data_json'])) $out[] = "{$r['type']}/{$r['slug']}";
+        foreach ($this->db->query('SELECT c.type,c.slug,i.lang,i.data_json FROM ' . $this->t('i18n') . ' i JOIN ' . $this->t('content') . ' c ON c.id=i.content_id')->fetchAll(PDO::FETCH_ASSOC) as $r)
+            if (preg_match('/"' . preg_quote($id, '/') . '"|' . preg_quote(json_encode($src, JSON_UNESCAPED_SLASHES), '/') . '/', $r['data_json'])) $out[] = "{$r['type']}/{$r['slug']} [{$r['lang']}]";
+        return $out;
+    }
+
+    /** Elimina la registrazione di un file non usato; restituisce l'indirizzo del file da cancellare. */
+    public function deleteMedia(string $id): string
+    {
+        $q = $this->db->prepare('SELECT file FROM ' . $this->t('media') . ' WHERE photo_id=?'); $q->execute([$id]);
+        $src = $q->fetchColumn();
+        if (!is_string($src) || $src === '') throw new InvalidArgumentException('file inesistente');
+        if ($used = $this->mediaUsage($id, $src)) throw new TpsCeInvalid(['file usato in: ' . implode(', ', array_slice($used, 0, 5))]);
+        $this->db->prepare('DELETE FROM ' . $this->t('media') . ' WHERE photo_id=?')->execute([$id]);
+        return $src;
+    }
+
+    /** Media per l'export (ordinati per id): letti dal tema per mostrare le foto e i video caricati. */
+    public function mediaExport(): array
+    {
+        $m = array_map(fn($x) => ['id' => $x['id'], 'kind' => $x['kind'], 'src' => $x['src'], 'alt' => $x['alt']] + ($x['width'] ? ['width' => $x['width'], 'height' => $x['height']] : []) + ['author' => $x['author'], 'license' => $x['license']], $this->listMedia());
+        usort($m, fn($a, $b) => strcmp($a['id'], $b['id']));
+        return $m;
     }
 
     /** @return list<array> contenuti di un tipo, per slug */
     public function list(string $type): array
     {
         $this->schema($type);
-        $q = $this->db->prepare('SELECT * FROM ' . $this->t('content') . ' WHERE type=? ORDER BY slug');
+        $q = $this->db->prepare('SELECT c.*, ' . $this->creatorSql() . ' FROM ' . $this->t('content') . ' c WHERE c.type=? ORDER BY c.slug');
         $q->execute([$type]);
         return array_map(fn($r) => $this->row($r), $q->fetchAll(PDO::FETCH_ASSOC));
     }
@@ -268,7 +366,7 @@ final class TpsCeStore
     {
         if (!preg_match(self::LANG, $lang)) throw new InvalidArgumentException('lingua non valida');
         if (($data['kind'] ?? null) !== $type || ($data['lang'] ?? null) !== $lang || ($data['source'] ?? null) !== $slug) throw new TpsCeInvalid(['kind/lang/source: non corrispondono al contenuto']);
-        $errors = array_merge($this->schema('translations')->validate($data), self::bodyErrors($body));
+        $errors = array_merge($this->schema('translations')->validate($data), self::bodyErrors($body), self::extrasErrors($data));
         if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
         if ($errors) throw new TpsCeInvalid($errors);
         $hash = self::hash($data, $body);
@@ -524,8 +622,12 @@ final class TpsCeStore
         // "edited": contenuti e traduzioni la cui ultima modifica viene dall'editor (non dall'import dei Markdown). Fuori dal checksum.
         $edited = (int)$this->db->query('SELECT COUNT(*) FROM ' . $this->t('content') . " WHERE updated_by<>'import'")->fetchColumn()
             + (int)$this->db->query('SELECT COUNT(*) FROM ' . $this->t('i18n') . " WHERE updated_by<>'import'")->fetchColumn();
-        return ['format' => self::FORMAT, 'version' => self::FORMAT_VERSION, 'source' => 'tps-content-editor', 'collections' => $collections,
+        $out = ['format' => self::FORMAT, 'version' => self::FORMAT_VERSION, 'source' => 'tps-content-editor', 'collections' => $collections,
             'checksum' => hash('sha256', self::canonical($collections)), 'edited' => $edited];
+        // Media caricati (foto e video in /media/): fuori dal checksum, che resta confrontabile con l'export dei Markdown.
+        try { $media = $this->mediaExport(); } catch (Throwable) { $media = []; }
+        if ($media) $out['media'] = $media;
+        return $out;
     }
 
     /** @return list<array{type:string,from:string,to:string}> */
