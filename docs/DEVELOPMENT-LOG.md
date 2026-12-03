@@ -146,3 +146,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Nuovo pacchetto `tps/themes/tps-base` (`@trasys/tps-theme` 0.1.0, workspace npm): contratto dei contenuti 1.0.0 (mattoni comuni, blog, traduzioni, `tpsType()` per i tipi del progetto). `src/content.config.ts` lo usa: pagine identiche (verificato, 170 file vetrina; build ripetute deterministiche anche per la versione completa, 215 file).
 - Architettura: i tipi ricetta/dispensa/Calabria restano di uPakk (dichiarati con `tpsType`); il tema base contiene i tipi comuni e i mattoni. Le descrizioni JSON dei tipi per l'editor le genera Astro in `.astro/collections/`.
 - Prossimo passo: layout, componenti generici e motore lingue nel tema con alias `@project/...`, sempre con prova "HTML identico".
+
+## 2026-12-03 — Claude (chat UPAKK) — Tema base TPS 0.2.0 riutilizzabile
+
+- Base: `main` @ `14ca857`, branch `feat/tps-theme-riutilizzabile`.
+- Perché: richiesta del titolare — tema riutilizzabile da tutti i progetti, che devono modificare solo stile e contenuti.
+- Cosa: pacchetto rinominato `@edomea/tps-theme` (scope = proprietario del repository, richiesto da GitHub Packages); integrazione Astro con alias `@project/...`; `defineTheme()`; motore lingue `createI18n()`; spostati nel tema layout, componenti generici, stili di base, viste comuni; nuove viste `Landing`, `TextPage`, `NotFound`; `lib/content`, `lib/seo`; `TOKENS.md`; progetto di partenza `tps/themes/tps-starter`; workflow `tps-theme.yml` (build del progetto di partenza, controllo di indipendenza da uPakk, pubblicazione da tag con `GITHUB_TOKEN`, costo zero).
+- Scelte per mantenere le pagine identiche: link del piè di pagina a gruppi (riproducono la spaziatura esistente), nomi delle classi `up-*` e degli id dell'avviso cookie invariati, nomi dei token invariati (documentati come ruoli).
+- Test eseguiti: prova "HTML identico" a ogni passo, vetrina 170 file e staging 215 file identici; `check-seo`, `check-brand`, `i18n check`, `test-fillmeter`, `test-shop`, scansione segreti; build del progetto di partenza in produzione e staging, schermate desktop e mobile controllate.
+- Segnalato: difetto preesistente nel testo del consenso newsletter ("l'.informativa"), da correggere a parte con `cambia-html`.

@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { type Lang, dict, href, alternates, dateIn } from '../i18n/config';
-import { postsFor } from '../i18n/content';
+import { i18n } from '@project/i18n/config';
+const { dict, href, alternates, dateIn } = i18n as any;
+type Lang = string;
+import { postsFor } from '../lib/content';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = dict(lang).blog;

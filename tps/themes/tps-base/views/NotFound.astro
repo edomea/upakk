@@ -1,0 +1,22 @@
+---
+// Pagina 404 del tema TPS: testi notFound.h1/lead del dizionario principale e un pulsante per ogni lingua attiva.
+import Base from '../layouts/Base.astro';
+import config from '@project/tps.config';
+import { i18n } from '@project/i18n/config';
+const { LANGS, DEFAULT_LANG, dict, localeInfo } = i18n as any;
+interface Props { /** Destinazione del pulsante per ogni lingua. */ cta: (lang: string) => { href: string; label: string } }
+const { cta } = Astro.props;
+const t = dict(DEFAULT_LANG).notFound;
+---
+<Base title={`404 | ${config.site.name}`} description="404" noindex lang={DEFAULT_LANG}>
+  <section class="section wrap">
+    <h1>{t.h1}</h1>
+    <p class="lead">{t.lead}</p>
+    <ul class="nf">
+      {(LANGS as string[]).map((l) => (
+        <li lang={l}><a class="up-btn" href={cta(l).href}>{cta(l).label}</a> <span class="meta">{localeInfo[l].label}</span></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>.nf { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); } .nf li { display: flex; align-items: center; gap: var(--space-2); }</style>

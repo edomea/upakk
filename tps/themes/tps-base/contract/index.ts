@@ -3,7 +3,7 @@
  *
  * - L'editor e i plugin salvano solo DATI conformi a questi schemi (mai HTML del tema).
  * - Un tema TPS mostra questi dati; dichiara la versione del contratto che supporta (CONTRACT_VERSION).
- * - Ogni progetto aggiunge i propri tipi (es. uPakk: ricetta, ingrediente, articolo Calabria) con tpsType():
+ * - Ogni progetto aggiunge i propri tipi (es. ricetta, scheda prodotto, articolo) con tpsType():
  *   stessi mattoni comuni (seo, published/draft, foto, correlate), così editor e plugin li gestiscono senza codice dedicato.
  * - Astro genera a ogni build la descrizione JSON di ogni tipo (.astro/collections/<nome>.schema.json): l'editor usa quella.
  *

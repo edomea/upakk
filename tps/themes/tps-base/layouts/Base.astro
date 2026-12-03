@@ -1,18 +1,21 @@
 ---
+// Layout del tema TPS: <head> SEO completo (canonical, hreflang, Open Graph, JSON-LD), intestazione, menu, piè di pagina, avviso cookie.
+// I dati arrivano dal progetto: src/tps.config.ts (marchio, menu, piè di pagina) e src/i18n/config.ts (lingue e testi "chrome").
 import '../styles/global.css';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { site, env, whatsappLink, vetrina } from '../site';
-import { visibleCampaigns } from '../social/visibility';
-import { getCollection } from 'astro:content';
-import { type Lang, LANGS, DEFAULT_LANG, localeInfo, dict, fmt, href, isMachine, ogLocale, langFromPath } from '../i18n/config';
+import config from '@project/tps.config';
+import { i18n } from '@project/i18n/config';
+type Lang = string;
 interface Props {
   title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean;
   ogImage?: string; ogType?: 'website' | 'article'; bare?: boolean; lang?: Lang;
   /** URL della stessa pagina nelle altre lingue (hreflang e selettore). */
   alternates?: Partial<Record<Lang, string>>;
 }
-const { title, description, path = Astro.url.pathname, jsonLd, noindex = false, ogImage = '/og-upakk.png', ogType = 'website', bare = false, alternates = {} } = Astro.props;
+const { site, env, brand } = config;
+const { LANGS, DEFAULT_LANG, localeInfo, dict, fmt, href, isMachine, ogLocale, langFromPath } = i18n as any;
+const { title, description, path = Astro.url.pathname, jsonLd, noindex = false, ogImage = brand.ogImage, ogType = 'website', bare = false, alternates = {} } = Astro.props;
 // Versione delle icone = impronta dell'icona master: cambia solo se cambia il marchio, e forza il refresh della cache.
 const iconV = createHash('sha256').update(readFileSync('public/favicon.svg')).digest('hex').slice(0, 8);
 const lang: Lang = Astro.props.lang ?? langFromPath(path);
@@ -20,18 +23,14 @@ const t = dict(lang);
 const canonical = new URL(path, Astro.site).href;
 const robots = env === 'production' && !noindex ? 'index,follow,max-image-preview:large' : 'noindex,nofollow';
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: new URL('/', Astro.site).href,
-  logo: new URL('/brand/upakk-logo.svg', Astro.site).href,
+  logo: new URL(brand.logo, Astro.site).href,
   email: site.email, parentOrganization: { '@type': 'Organization', name: site.owner } };
 const ld = [org, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
-const hasCampaigns = (await visibleCampaigns()).length > 0;
-// I racconti compaiono nel menu solo se ce n'è almeno uno pubblicato (in produzione le bozze non esistono).
-const hasStories = (await getCollection('blog', ({ data }) => env !== 'production' || !data.draft)).length > 0;
-// Fase di divulgazione (01/12/2026): menu su ricette, dispensa, progetto e racconti; pacchi, shop e ritiro restano nel footer.
-const nav = [[href(lang, 'recipes'), t.chrome.nav.recipes], [href(lang, 'pantry'), t.chrome.nav.pantry], [href(lang, 'calabria'), t.chrome.nav.calabria], [href(lang, 'project'), t.chrome.nav.project], ...(hasStories ? [[href(lang, 'blog'), t.chrome.nav.blog]] : []),
-  ...(hasCampaigns && !vetrina ? [[href(lang, 'campaigns'), t.chrome.nav.campaigns]] : [])];
-const wa = whatsappLink(fmt(t.home.waText, { brand: site.name }));
-const alt = LANGS.filter((l) => alternates[l]);
-const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), current: l === lang }));
+const nav = await config.nav(lang);
+const wa = config.whatsapp?.(lang) ?? null;
+const footerLinks = config.footerLinks(lang);
+const alt = (LANGS as Lang[]).filter((l) => alternates[l]);
+const switcher = (LANGS as Lang[]).map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), current: l === lang }));
 ---
 <!doctype html>
 <html lang={lang}>
@@ -53,7 +52,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={new URL(ogImage, Astro.site).href} />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#FAF6EF" />
+<meta name="theme-color" content={brand.themeColor} />
 <link rel="icon" href={`/favicon.ico?v=${iconV}`} sizes="48x48" />
 <link rel="icon" type="image/svg+xml" href={`/favicon.svg?v=${iconV}`} />
 <link rel="icon" type="image/png" sizes="32x32" href={`/favicon-32.png?v=${iconV}`} />
@@ -68,7 +67,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
 <header class="up-header">
   <div class="wrap up-header-row">
     <a class="up-logo" href={href(lang, 'home')} aria-label={`${site.name}, ${t.chrome.home}`}>
-      <img src="/brand/upakk-logo.svg" alt={site.name} width="150" height="50" />
+      <img src={brand.logo} alt={site.name} width={brand.logoHeader.width} height={brand.logoHeader.height} />
     </a>
     <button class="up-menu-btn" type="button" aria-expanded="false" aria-controls="menu-principale" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -78,7 +77,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
       <ul>
         {nav.map(([href, label]) => <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}
       </ul>
-      {wa && !vetrina && (
+      {wa && (
         <a class="up-btn up-btn-sm up-nav-wa" href={wa} rel="noopener" aria-label={t.chrome.whatsappOrder} title={t.chrome.whatsappOrder}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10.5H10L5.5 19.5v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
           WhatsApp
@@ -98,26 +97,13 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
 <footer class="up-footer">
   <div class="wrap up-footer-grid">
     <div>
-      <img src="/brand/upakk-logo.svg" alt={site.name} width="168" height="56" />
+      <img src={brand.logo} alt={site.name} width={brand.logoFooter.width} height={brand.logoFooter.height} />
       <p>{fmt(t.chrome.footerAbout, { origin: site.origin })}</p>
       {isMachine(lang) && t.chrome.machineNote && <p class="up-machine">{t.chrome.machineNote}</p>}
     </div>
     <nav aria-label={t.chrome.navInfo}>
       <ul>
-        <li><a href={href(lang, 'recipes')}>{t.chrome.footer.recipes}</a></li>
-        <li><a href={href(lang, 'pantry')}>{t.chrome.footer.pantry}</a></li>
-        <li><a href={href(lang, 'calabria')}>{t.chrome.footer.calabria}</a></li>
-        <li><a href={href(lang, 'project')}>{t.chrome.footer.project}</a></li>
-        <li><a href={href(lang, 'newsletter')}>{t.chrome.footer.newsletter}</a></li>
-        {!vetrina && <>
-        <li><a href={href(lang, 'shop')}>{t.chrome.footer.shop} <small>({t.chrome.footer.soon})</small></a></li>
-        <li><a href={href(lang, 'packs')}>{t.chrome.footer.packs}</a></li>
-        <li><a href={href(lang, 'pickup')}>{t.chrome.nav.pickup}</a></li>
-        <li><a href={href(lang, 'how')}>{t.chrome.footer.shipping}</a></li>
-        <li><a href={href(lang, 'terms')}>{t.chrome.footer.terms}</a></li>
-        </>}
-        <li><a href={href(lang, 'privacy')}>{t.chrome.footer.privacy}</a></li>
-        <li><a href={href(lang, 'credits')}>{t.chrome.footer.credits}</a></li>
+        {footerLinks.filter((g) => g.length).map((g, gi) => <>{gi > 0 && '  '}{g.map((l, i) => <>{i > 0 && ' '}<li><a href={l.href}>{l.label}{l.note && <> <small>{l.note}</small></>}</a></li></>)}</>)}
         <li><button type="button" data-cookie-reopen class="upk-info-footer">{t.chrome.footer.cookieReopen}</button></li>
       </ul>
     </nav>
@@ -140,7 +126,7 @@ const switcher = LANGS.map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), c
   <p><a href={href(lang, 'privacy')}>{t.chrome.cookie.link}</a></p>
   <button type="button" id="upk-info-ok" class="up-btn up-btn-primary">{t.chrome.cookie.ack}</button>
 </aside>
-<script is:inline src="/upk-avviso-v3.js" defer></script>
+<script is:inline src={config.cookieScript} defer></script>
 <script>
   // Menu mobile: senza JavaScript la navigazione resta visibile (nessun contenuto nascosto).
   const btn = document.querySelector<HTMLButtonElement>('.up-menu-btn');

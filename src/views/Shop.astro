@@ -2,12 +2,12 @@
 // Shop su misura (upakk.com/shop): ricette (INT'U-PAKK) e prodotti singoli nello stesso pacco uPakk (docs/upakk-modello-funzionale.md).
 // Il browser stima spazio e prezzo con src/lib/shop-quote.js; il backend (action=quote / action=cart) è l'autorità
 // e rivalida tutto prima di PayPal. Nessuna divisione implicita in più colli: se non entra, il cliente corregge.
-import Base from '../layouts/Base.astro';
+import Base from '@edomea/tps-theme/layouts/Base.astro';
 import PackCard from '../components/PackCard.astro';
 import FillMeter from '../components/FillMeter.astro';
 import PickupMap from '../components/PickupMap.astro';
 import ShopGlyph from '../components/ShopGlyph.astro';
-import Icon from '../components/Icon.astro';
+import Icon from '@edomea/tps-theme/components/Icon.astro';
 import { env, site, packs, shipTo } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, intl } from '../i18n/config';
 import shop from '../../backend/commerce/shop.json';

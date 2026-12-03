@@ -90,3 +90,10 @@ Doppio consenso, dati in `~/upakk-private/www/newsletter.sqlite`, invio con il w
 ## TPS Plugin Runtime v1 (02/12/2026)
 - Attivo nel pannello tecnico: pagina Plugin → "Plugin eseguiti dal Core". Nessun plugin attivabile oggi in produzione oltre a quelli futuri (TPS Security è integrato nel Core).
 - Prossimo: v1.1 (sezioni nel pannello operativo, impostazioni cifrate, http/mail/audit) insieme al TPS Content Editor.
+
+## Tema base TPS 0.2.0 (03/12/2026)
+
+- Pacchetto `@edomea/tps-theme` in `tps/themes/tps-base/` (README, [TOKENS.md](../tps/themes/tps-base/TOKENS.md), CHANGELOG). Un nuovo sito copia `tps/themes/tps-starter/` e cambia solo `src/styles/`, `public/`, `src/site.ts`, `src/tps.config.ts`, `src/i18n/locales/`, `src/content/`.
+- uPakk usa il tema: layout, `Photo`, `Icon`, `NewsletterForm`, viste Blog/Post/Newsletter/Credits/TextPage/404, robots e sitemap vengono dal pacchetto; configurazione in `src/tps.config.ts`, stile in `src/styles/theme.css` + `tokens.css`. Restano in uPakk le pagine proprie (ricette, dispensa, Calabria, home, negozio, pacchi, campagne).
+- Regola: ogni modifica al tema passa la prova "HTML identico" su uPakk e il workflow `tps-theme.yml` (build del progetto di partenza, nessuna dipendenza da uPakk). Pubblicazione: tag `tps-theme-vX.Y.Z`.
+- Difetto preesistente segnalato, non corretto in questa modifica: nel consenso della newsletter compare "Ho letto l'.informativa privacy." (il testo del dizionario ripete la parola del link). Correzione = cambio di HTML voluto, da fare in una PR con etichetta `cambia-html`.

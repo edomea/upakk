@@ -1,8 +1,5 @@
-/* uPakk — stili globali della vetrina Astro. Solo token da tokens.css, classi condivise up-*. */
-@import '@fontsource-variable/plus-jakarta-sans/index.css';
-@import '@fontsource-variable/fraunces/index.css';
-@import '@fontsource-variable/roboto/wght.css';
-@import './tokens.css';
+/* Tema TPS — stili di base. Usano solo i design token del progetto (src/styles/theme.css → tokens.css) e le classi up-*. */
+@import '@project/styles/theme.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }

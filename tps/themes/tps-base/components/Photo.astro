@@ -2,10 +2,11 @@
 // Foto con credito (autore, licenza, fonte) obbligatorio per le immagini di Wikimedia Commons.
 // Senza foto disponibile mostra un segnaposto illustrato, così la pagina non si rompe mai.
 import { photo } from '../lib/photos';
+import config from '@project/tps.config';
 interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; credit?: boolean; class?: string; sizes?: string }
 const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '' } = Astro.props;
 const p = photo(id);
-const fallback = '/illustrations/pacco-ricette.svg';
+const fallback = config.brand.photoFallback;
 ---
 <figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`}>
   {p ? (

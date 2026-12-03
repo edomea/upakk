@@ -1,10 +1,10 @@
 ---
-import Base from '../layouts/Base.astro';
-import Photo from '../components/Photo.astro';
+import Base from '@edomea/tps-theme/layouts/Base.astro';
+import Photo from '@edomea/tps-theme/components/Photo.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import { render } from 'astro:content';
 import { site } from '../site';
-import { photo } from '../lib/photos';
+import { photo } from '@edomea/tps-theme/lib/photos';
 import { type Ingredient, pantry, recipesUsing, ingredientText, langsOf } from '../lib/kitchen';
 import { type Lang, dict, href, alternates } from '../i18n/config';
 interface Props { lang: Lang; item: Ingredient }
