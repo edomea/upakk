@@ -1,5 +1,8 @@
 # Changelog — Tema base TPS
 
+## 0.2.1 — 2026-12-03
+- `NewsletterForm`: il link all'informativa sostituisce la parola nel testo del consenso, senza punto in più ("Ho letto l'informativa privacy."; prima "l'.informativa"). Cambia l'HTML delle pagine con il modulo (voluto).
+
 ## 0.2.0 — 2026-12-03
 Tema riutilizzabile: un nuovo progetto cambia solo stile e contenuti.
 - Nome del pacchetto `@edomea/tps-theme` (lo scope coincide con il proprietario del repository, richiesto da GitHub Packages).

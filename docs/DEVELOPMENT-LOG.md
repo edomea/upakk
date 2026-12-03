@@ -155,3 +155,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Scelte per mantenere le pagine identiche: link del piè di pagina a gruppi (riproducono la spaziatura esistente), nomi delle classi `up-*` e degli id dell'avviso cookie invariati, nomi dei token invariati (documentati come ruoli).
 - Test eseguiti: prova "HTML identico" a ogni passo, vetrina 170 file e staging 215 file identici; `check-seo`, `check-brand`, `i18n check`, `test-fillmeter`, `test-shop`, scansione segreti; build del progetto di partenza in produzione e staging, schermate desktop e mobile controllate.
 - Segnalato: difetto preesistente nel testo del consenso newsletter ("l'.informativa"), da correggere a parte con `cambia-html`.
+
+## 2026-12-03 — Claude (chat UPAKK) — Consenso newsletter corretto, handover newsletter
+
+- Base: `main` @ `9524a10`, branch `fix/newsletter-consenso`. Etichetta `cambia-html` (cambio voluto).
+- Perché: difetto preesistente segnalato dal controllo del tema ("Ho letto l'.informativa privacy.", anche in en/pl); richiesta del titolare di correggerlo e di passare la newsletter alla chat "Newsletter e social".
+- Cosa: `NewsletterForm` divide il testo del consenso prima/dopo la parola del link; tema 0.2.1; nuovo `docs/HANDOVER-NEWSLETTER.md`.
+- Test: build vetrina; confronto con la build precedente corretta a mano nel solo testo del consenso → identico (170 file): l'unica differenza è il punto rimosso, in 30 pagine con il modulo. `NL_CONSENT_VERSION` invariata (solo punteggiatura).
