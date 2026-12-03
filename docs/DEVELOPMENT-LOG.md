@@ -275,3 +275,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Nuovo `scripts/check-content-requests.php`: prova ogni richiesta su una copia del database con le regole del server e, con `--out`, produce l'export per un'anteprima locale della build. Va in CI (job backend).
 - `docs/contenuti-programmati.md`: dal 03/12 gli articoli di mercoledì, venerdì e domenica si scrivono come richieste all'editor (firma `claude`), non più in Markdown. Merge → applicazione sul server → pubblicazione automatica.
 - Prova locale completa: richiesta con ricetta + EN + PL → anteprima → build vetrina con le tre pagine nuove → `check-seo` OK.
+
+## 2026-12-03 — Claude (chat Contenuti e auto-SEO) — Traduzioni mancanti, guide SEO, autopilot programmato
+
+- Base: `main` @ `a2f7599`. PR #52 (solo `content-requests/`), CI verde, merge @ `a65909a`; workflow "Contenuti - richieste all'editor" OK; "Pubblica sito vetrina" fallito per timeout cPanel, rilanciato con successo.
+- Perché, dal titolare: importare il lavoro SEO delle altre chat e procedere con i 4 punti (chiusura PR superate, autopilot settimanale, pagine guida, traduzioni).
+- Contenuti: EN/PL di 4 ricette e 7 articoli Calabria; nuove guide `piatti-tipici-calabresi` e `prodotti-tipici-calabresi` (IT/EN/PL). Nessuna pagina nuova sulla 'nduja: `/dispensa/nduja/` copre già "nduja cos'è".
+- Chiuse le PR #3 (naming) e #16 (guide SEO in file, redirect verso il dominio senza www): superate.
+- Attività programmata "uPakk – SEO Autopilot settimanale" (lunedì 14:17 Europe/Rome).
+- Test: `check-content-requests` (3 richieste), build staging e vetrina dall'anteprima, `check-seo` OK, controllo link interni (0 rotti). Pagine verificate online.
+- Prossimo passo: primo ciclo autopilot quando Search Console ha dati; revisione madrelingua EN/PL.
