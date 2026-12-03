@@ -1,0 +1,70 @@
+name: Tema TPS
+# 1) Ogni PR o push che tocca il tema: compila il progetto di partenza (tps/themes/tps-starter) in produzione e staging
+#    e controlla che non contenga riferimenti a uPakk: prova che un nuovo sito funziona cambiando solo stile e contenuti.
+# 2) Tag "tps-theme-vX.Y.Z" (o avvio manuale): pubblica @edomea/tps-theme su GitHub Packages con il GITHUB_TOKEN
+#    (gratuito per repository pubblici; nessun segreto aggiuntivo).
+on:
+  pull_request:
+    paths: ['tps/themes/**', '.github/workflows/tps-theme.yml', 'package.json']
+  push:
+    branches: [main]
+    paths: ['tps/themes/**', '.github/workflows/tps-theme.yml']
+    tags: ['tps-theme-v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Pubblica la versione indicata in tps/themes/tps-base/package.json'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  starter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Build del progetto di partenza (produzione e staging)
+        working-directory: tps/themes/tps-starter
+        run: |
+          set -eu
+          PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_URL=https://www.example.com npx astro build
+          test -f dist/index.html -a -f dist/en/index.html -a -f dist/404.html -a -f dist/sitemap.xml
+          grep -q 'hreflang="en"' dist/index.html
+          grep -q 'index,follow' dist/index.html
+          ! grep -rnIi 'upakk' dist
+          PUBLIC_DEPLOY_ENV=staging PUBLIC_SITE_URL=https://staging.example.com npx astro build
+          grep -q 'noindex,nofollow' dist/index.html
+      - name: Il tema non dipende da uPakk
+        run: |
+          # Il tema legge il progetto solo tramite @project/...: nessun percorso verso src/ di uPakk, nessun testo di uPakk.
+          ! grep -rnE "from '\.\./\.\./\.\./src|backend/commerce" tps/themes/tps-base
+          ! grep -rnIi 'upakk' tps/themes/tps-base --include=*.astro --include=*.ts --include=*.mjs --include=*.css
+  publish:
+    needs: starter
+    if: startsWith(github.ref, 'refs/tags/tps-theme-v') || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@edomea'
+      - name: Versione del tag = versione del pacchetto
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v=$(node -p "require('./tps/themes/tps-base/package.json').version")
+          test "tps-theme-v$v" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} diverso dalla versione $v"; exit 1; }
+      - name: Pubblica
+        working-directory: tps/themes/tps-base
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish

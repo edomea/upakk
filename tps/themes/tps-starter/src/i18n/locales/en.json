@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "lang": "en",
+    "machine": false,
+    "reviewed": true
+  },
+  "chrome": {
+    "skip": "Skip to content",
+    "envBanner": "Test environment: this site is not indexed.",
+    "home": "home page",
+    "menu": "Menu",
+    "navMain": "Main",
+    "navInfo": "Information",
+    "nav": {
+      "blog": "Stories",
+      "newsletter": "Newsletter"
+    },
+    "whatsappOrder": "Message us on WhatsApp",
+    "language": "Language",
+    "footerAbout": "Built with the TPS theme. From {origin}.",
+    "footer": {
+      "blog": "Stories",
+      "newsletter": "Newsletter",
+      "privacy": "Privacy and cookies",
+      "credits": "Photo credits",
+      "cookieReopen": "Reopen cookie notice",
+      "developedBy": "Website by"
+    },
+    "cookie": {
+      "title": "Cookies and privacy",
+      "close": "Close cookie notice",
+      "text": "We only use strictly necessary technical tools, including remembering that you closed this notice. No advertising or analytics cookies are active.",
+      "link": "Read the privacy and cookie policy",
+      "ack": "Continue with necessary only"
+    }
+  },
+  "landing": {
+    "title": "TPS project",
+    "description": "Example website built with the TPS base theme.",
+    "h1": "Your new website",
+    "lead": "Edit texts in src/i18n/locales, colours in src/styles/tokens.css and branding in src/tps.config.ts.",
+    "latest": "Latest stories",
+    "cta": [
+      {
+        "label": "Read the stories",
+        "route": "blog"
+      },
+      {
+        "label": "Newsletter",
+        "route": "newsletter"
+      }
+    ]
+  },
+  "blog": {
+    "title": "Stories | TPS project",
+    "description": "All stories.",
+    "h1": "Stories",
+    "lead": "News and stories.",
+    "empty": "The first stories are on their way.",
+    "all": "All stories",
+    "draft": "Draft",
+    "author": "Editorial team"
+  },
+  "newsletter": {
+    "title": "Newsletter | TPS project",
+    "description": "Subscribe to the newsletter.",
+    "h1": "Newsletter",
+    "lead": "An email when we publish something new. Unsubscribe with one click.",
+    "boxTitle": "Get the news",
+    "boxText": "A couple of times a month at most.",
+    "email": "Your email",
+    "submit": "Subscribe",
+    "consent": "I agree to receive the newsletter. I have read the privacy policy.",
+    "privacy": "privacy policy",
+    "sending": "Sending…"
+  },
+  "credits": {
+    "title": "Photo credits | TPS project",
+    "description": "Authors and licences of the photos.",
+    "h1": "Photo credits",
+    "lead": "Authors and licences of third-party photos used on this site.",
+    "author": "Author",
+    "license": "Licence",
+    "source": "Original"
+  },
+  "privacy": {
+    "title": "Privacy and cookies | TPS project",
+    "description": "Privacy and cookie policy of {owner}.",
+    "h1": "Privacy and cookies",
+    "draft": "Example text: replace with the owner's policy.",
+    "sections": [
+      {
+        "h": "Controller",
+        "p": [
+          "{owner}, {address}. Contact: {email}."
+        ]
+      },
+      {
+        "h": "Cookies",
+        "p": [
+          "This site only uses strictly necessary technical tools."
+        ]
+      }
+    ]
+  },
+  "notFound": {
+    "cta": "Back to the home page"
+  }
+}

@@ -1,0 +1,43 @@
+---
+// Pagina iniziale generica del tema TPS: presentazione (titolo, testo, foto, pulsanti), ultimi racconti, newsletter.
+// Testi dalla sezione "landing" del dizionario: { title, description, h1, lead, latest, cta: [{ label, route }] }.
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { postsFor } from '../lib/content';
+import { i18n } from '@project/i18n/config';
+const { dict, href, alternates, dateIn } = i18n as any;
+interface Props { lang: string; photo?: string; newsletter?: boolean }
+const { lang, photo, newsletter = true } = Astro.props;
+const t = dict(lang).landing as { title: string; description: string; h1: string; lead: string; latest: string; cta: { label: string; route: string }[] };
+const posts = (await postsFor(lang)).filter((p) => !p.draft).slice(0, 3);
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('home')}>
+  <section class="section wrap tps-hero">
+    <div>
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <p class="tps-cta">{t.cta.map((c, i) => <a class:list={['up-btn', { 'up-btn-primary': i === 0 }]} href={href(lang, c.route)}>{c.label}</a>)}</p>
+    </div>
+    {photo && <Photo id={photo} eager ratio="4 / 3" />}
+  </section>
+  {posts.length > 0 && (
+    <section class="section wrap">
+      <h2>{t.latest}</h2>
+      <ul class="tps-posts">
+        {posts.map((p) => (
+          <li class="up-panel"><h3><a href={href(lang, 'post', p.id)} lang={p.lang}>{p.title}</a></h3><p lang={p.lang}>{p.description}</p>
+          <p class="tps-meta"><time datetime={p.published.toISOString()}>{dateIn(lang, p.published)}</time></p></li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {newsletter && <section class="section wrap"><div class="up-panel"><NewsletterForm lang={lang} source="home" /></div></section>}
+</Base>
+<style>
+  .tps-hero { display: grid; gap: var(--space-8); align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+  .tps-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .tps-posts { list-style: none; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .tps-posts h3 { font-size: var(--h4); }
+  .tps-meta { font-size: var(--text-sm); color: var(--ink-muted); margin: 0; }
+</style>

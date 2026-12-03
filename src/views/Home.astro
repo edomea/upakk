@@ -1,14 +1,14 @@
 ---
 // Home di divulgazione: ricette, dispensa, progetto e partecipazione. I pacchi e lo shop restano raggiungibili dal footer.
-import Base from '../layouts/Base.astro';
-import Photo from '../components/Photo.astro';
+import Base from '@edomea/tps-theme/layouts/Base.astro';
+import Photo from '@edomea/tps-theme/components/Photo.astro';
 import RecipeCard from '../components/RecipeCard.astro';
-import Icon from '../components/Icon.astro';
+import Icon from '@edomea/tps-theme/components/Icon.astro';
 import ArticleCard from '../components/ArticleCard.astro';
-import NewsletterForm from '../components/NewsletterForm.astro';
+import NewsletterForm from '@edomea/tps-theme/components/NewsletterForm.astro';
 import { site, whatsappLink } from '../site';
 import { recipes, pantry, ingredientText, articles, SECTIONS } from '../lib/kitchen';
-import { photo } from '../lib/photos';
+import { photo } from '@edomea/tps-theme/lib/photos';
 import { type Lang, dict, fmt, href, alternates, dateIn } from '../i18n/config';
 import { postsFor } from '../i18n/content';
 interface Props { lang: Lang }

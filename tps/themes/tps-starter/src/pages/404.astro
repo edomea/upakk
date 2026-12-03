@@ -1,0 +1,5 @@
+---
+import NotFound from '@edomea/tps-theme/views/NotFound.astro';
+import { type Lang, dict, href } from '../i18n/config';
+---
+<NotFound cta={(l: Lang) => ({ href: href(l, 'home'), label: dict(l).notFound.cta })} />

@@ -1,0 +1,124 @@
+{
+  "_meta": {
+    "lang": "it",
+    "source": true,
+    "reviewed": true
+  },
+  "chrome": {
+    "skip": "Vai al contenuto",
+    "envBanner": "Ambiente di prova: il sito non è indicizzato.",
+    "home": "pagina iniziale",
+    "menu": "Menu",
+    "navMain": "Principale",
+    "navInfo": "Informazioni",
+    "nav": {
+      "blog": "Racconti",
+      "newsletter": "Newsletter"
+    },
+    "whatsappOrder": "Scrivici su WhatsApp",
+    "language": "Lingua",
+    "footerAbout": "Sito realizzato con il tema TPS. Da {origin}.",
+    "footer": {
+      "blog": "Racconti",
+      "newsletter": "Newsletter",
+      "privacy": "Privacy e cookie",
+      "credits": "Crediti foto",
+      "cookieReopen": "Riapri informativa cookie",
+      "developedBy": "Sito sviluppato da"
+    },
+    "machineNote": "",
+    "cookie": {
+      "title": "Cookie e privacy",
+      "close": "Chiudi informativa cookie",
+      "text": "Usiamo solo strumenti tecnici necessari, compresa la memorizzazione della chiusura di questo avviso. Nessun cookie pubblicitario o di analisi è attivo.",
+      "link": "Leggi l'informativa privacy e cookie",
+      "ack": "Continua con i soli necessari"
+    }
+  },
+  "landing": {
+    "title": "Progetto TPS",
+    "description": "Sito di esempio realizzato con il tema base TPS.",
+    "h1": "Il tuo nuovo sito",
+    "lead": "Cambia testi in src/i18n/locales, colori in src/styles/tokens.css e marchio in src/tps.config.ts.",
+    "latest": "Ultimi racconti",
+    "cta": [
+      {
+        "label": "Leggi i racconti",
+        "route": "blog"
+      },
+      {
+        "label": "Newsletter",
+        "route": "newsletter"
+      }
+    ]
+  },
+  "blog": {
+    "title": "Racconti | Progetto TPS",
+    "description": "Tutti i racconti del sito.",
+    "h1": "Racconti",
+    "lead": "Notizie e storie.",
+    "empty": "I primi racconti sono in preparazione.",
+    "all": "Tutti i racconti",
+    "draft": "Bozza",
+    "author": "Redazione"
+  },
+  "newsletter": {
+    "title": "Newsletter | Progetto TPS",
+    "description": "Iscriviti alla newsletter.",
+    "h1": "Newsletter",
+    "lead": "Una mail quando pubblichiamo qualcosa di nuovo. Cancellazione con un clic.",
+    "boxTitle": "Ricevi le novità",
+    "boxText": "Al massimo un paio di volte al mese.",
+    "email": "La tua email",
+    "submit": "Iscriviti",
+    "consent": "Acconsento a ricevere la newsletter. Ho letto l'informativa privacy.",
+    "privacy": "informativa privacy",
+    "sending": "Invio in corso…",
+    "states": {
+      "inviata": "Quasi fatto: controlla la posta e conferma l'iscrizione.",
+      "confermata": "Iscrizione confermata. Grazie!",
+      "cancellata": "Ti sei cancellato dalla newsletter.",
+      "scaduto": "Il link non è più valido. Iscriviti di nuovo.",
+      "errore": "Qualcosa non ha funzionato. Riprova tra qualche minuto.",
+      "email": "Controlla l'indirizzo email.",
+      "consenso": "Per iscriverti serve il consenso.",
+      "troppe": "Troppi tentativi: riprova più tardi.",
+      "antispam": "Completa la verifica anti-spam e riprova."
+    }
+  },
+  "credits": {
+    "title": "Crediti fotografici | Progetto TPS",
+    "description": "Autori e licenze delle fotografie.",
+    "h1": "Crediti fotografici",
+    "lead": "Autori e licenze delle foto di terzi usate sul sito.",
+    "author": "Autore",
+    "license": "Licenza",
+    "source": "Originale",
+    "empty": "Nessuna foto esterna in uso."
+  },
+  "privacy": {
+    "title": "Privacy e cookie | Progetto TPS",
+    "description": "Informativa privacy e cookie di {owner}.",
+    "h1": "Privacy e cookie",
+    "draft": "Testo di esempio: da sostituire con l'informativa del titolare.",
+    "sections": [
+      {
+        "h": "Titolare",
+        "p": [
+          "{owner}, {address}. Contatto: {email}."
+        ]
+      },
+      {
+        "h": "Cookie",
+        "p": [
+          "Il sito usa solo strumenti tecnici necessari."
+        ]
+      }
+    ]
+  },
+  "notFound": {
+    "h1": "Pagina non trovata",
+    "lead": "La pagina che cerchi non esiste o è stata spostata.",
+    "cta": "Torna alla pagina iniziale"
+  }
+}

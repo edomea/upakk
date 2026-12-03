@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { render } from 'astro:content';
-import { site } from '../site';
-import { type Lang, dict, href, alternates, dateIn, intl } from '../i18n/config';
-import type { PostView } from '../i18n/content';
+import config from '@project/tps.config';
+const { site } = config;
+import { i18n } from '@project/i18n/config';
+const { dict, href, alternates, dateIn, intl } = i18n as any;
+type Lang = string;
+import type { PostView } from '../lib/content';
 interface Props { lang: Lang; post: PostView }
 const { lang, post } = Astro.props;
 const t = dict(lang).blog;
@@ -13,11 +16,11 @@ const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: pos
   datePublished: post.published.toISOString(), dateModified: (post.updated ?? post.published).toISOString(),
   author: { '@type': 'Organization', name: post.author }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: url };
 ---
-<Base lang={lang} title={`${post.title} | uPakk`} description={post.description} jsonLd={ld} noindex={post.draft} alternates={alternates('post', post.id)} ogType="article">
+<Base lang={lang} title={`${post.title} | ${site.name}`} description={post.description} jsonLd={ld} noindex={post.draft} alternates={alternates('post', post.id)} ogType="article">
   <article class="section wrap prose" lang={post.lang}>
     <p><a href={href(lang, 'blog')} lang={lang}>{t.all}</a></p>
     <h1>{post.title}</h1>
-    <p class="meta">{post.lang === 'it' ? post.author : t.author} · <time datetime={post.published.toISOString()}>{dateIn(lang, post.published)}</time></p>
+    <p class="meta">{post.lang === i18n.DEFAULT_LANG ? post.author : t.author} · <time datetime={post.published.toISOString()}>{dateIn(lang, post.published)}</time></p>
     {post.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
     <Content />
   </article>

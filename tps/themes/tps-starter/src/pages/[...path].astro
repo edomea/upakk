@@ -1,0 +1,31 @@
+---
+// Pagine del sito per ogni lingua. Per un nuovo tipo di pagina: chiave in src/i18n/config.ts + riga qui.
+import Landing from '@edomea/tps-theme/views/Landing.astro';
+import Blog from '@edomea/tps-theme/views/Blog.astro';
+import Post from '@edomea/tps-theme/views/Post.astro';
+import Newsletter from '@edomea/tps-theme/views/Newsletter.astro';
+import Credits from '@edomea/tps-theme/views/Credits.astro';
+import TextPage from '@edomea/tps-theme/views/TextPage.astro';
+import { postsFor } from '@edomea/tps-theme/lib/content';
+import { LANGS, routePath, dict, type Lang, type RouteKey } from '../i18n/config';
+import { site } from '../site';
+
+export async function getStaticPaths() {
+  const out: { params: { path: string | undefined }; props: Record<string, unknown> }[] = [];
+  const add = (lang: Lang, view: RouteKey, param?: string, extra: Record<string, unknown> = {}) =>
+    out.push({ params: { path: routePath(lang, view, param) }, props: { lang, view, ...extra } });
+  for (const lang of LANGS) {
+    for (const v of ['home', 'blog', 'newsletter', 'privacy', 'credits'] as RouteKey[]) add(lang, v);
+    for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
+  }
+  return out;
+}
+const { lang, view, post } = Astro.props as any;
+const vars = { owner: site.owner, address: site.ownerAddress, email: site.email };
+---
+{view === 'home' && <Landing lang={lang} />}
+{view === 'blog' && <Blog lang={lang} />}
+{view === 'post' && <Post lang={lang} post={post} />}
+{view === 'newsletter' && <Newsletter lang={lang} />}
+{view === 'credits' && <Credits lang={lang} />}
+{view === 'privacy' && <TextPage lang={lang} route="privacy" text={dict(lang).privacy} vars={vars} />}

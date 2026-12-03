@@ -2,7 +2,9 @@
 // Pagina della newsletter: iscrizione e messaggi di ritorno dai link delle email (?stato=confermata|cancellata|scaduto|errore).
 import Base from '../layouts/Base.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
-import { type Lang, dict, alternates } from '../i18n/config';
+import { i18n } from '@project/i18n/config';
+const { dict, alternates } = i18n as any;
+type Lang = string;
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = dict(lang).newsletter;

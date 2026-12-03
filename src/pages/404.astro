@@ -1,17 +1,8 @@
 ---
-import Base from '../layouts/Base.astro';
-import { LANGS, dict, href, localeInfo } from '../i18n/config';
+// 404 di uPakk: pagina del tema TPS; il pulsante porta alle ricette (vetrina) o ai pacchi (sito completo).
+import NotFound from '@edomea/tps-theme/views/NotFound.astro';
+import { type Lang, dict, href } from '../i18n/config';
 import { vetrina } from '../site';
+const cta = (l: Lang) => ({ href: href(l, vetrina ? 'recipes' : 'packs'), label: vetrina ? dict(l).recipes.h1 : dict(l).notFound.cta });
 ---
-<Base title="404 | uPakk" description="404" noindex lang="it">
-  <section class="section wrap">
-    <h1>{dict('it').notFound.h1}</h1>
-    <p class="lead">{dict('it').notFound.lead}</p>
-    <ul class="nf">
-      {LANGS.map((l) => (
-        <li lang={l}><a class="up-btn" href={href(l, vetrina ? 'recipes' : 'packs')}>{vetrina ? dict(l).recipes.h1 : dict(l).notFound.cta}</a> <span class="meta">{localeInfo[l].label}</span></li>
-      ))}
-    </ul>
-  </section>
-</Base>
-<style>.nf { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); } .nf li { display: flex; align-items: center; gap: var(--space-2); }</style>
+<NotFound cta={cta} />

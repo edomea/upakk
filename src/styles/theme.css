@@ -1,0 +1,5 @@
+/* uPakk — stile del progetto per il tema TPS: caratteri e design token. Il tema importa questo file per primo. */
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/roboto/wght.css';
+@import './tokens.css';

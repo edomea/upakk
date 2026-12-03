@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { blogSchema, translationSchema, tpsType } from '@trasys/tps-theme/contract';
+import { blogSchema, translationSchema, tpsType } from '@edomea/tps-theme/contract';
 import rules from '../backend/social/channels.json';
 import catalog from '../backend/commerce/catalog.json';
 

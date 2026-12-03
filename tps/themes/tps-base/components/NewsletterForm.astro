@@ -1,7 +1,9 @@
 ---
 import { createHash } from 'node:crypto';
 // Iscrizione alla newsletter con doppio consenso: casella non spuntata, conferma via email (api/newsletter.php).
-import { type Lang, dict, href } from '../i18n/config';
+import { i18n } from '@project/i18n/config';
+const { dict, href } = i18n as any;
+type Lang = string;
 interface Props { lang: Lang; compact?: boolean; source?: string }
 const { lang, compact = false, source = 'sito' } = Astro.props;
 const t = dict(lang).newsletter;

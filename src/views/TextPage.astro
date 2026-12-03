@@ -1,28 +1,15 @@
 ---
-// Pagine testuali (come funziona, privacy, condizioni) da sezioni del dizionario con segnaposto.
-import Base from '../layouts/Base.astro';
+// Pagine testuali di uPakk (come funziona, privacy, condizioni): la pagina è quella del tema TPS, qui solo testi e segnaposto.
+import TextPage, { type TextSection } from '@edomea/tps-theme/views/TextPage.astro';
 import InPostBadge from '../components/InPostBadge.astro';
 import { site, shipTo, vetrina } from '../site';
-import { type Lang, type RouteKey, DEFAULT_LANG, dict, fmt, alternates, countryName, listIn, isMachine } from '../i18n/config';
+import { type Lang, dict, countryName, listIn } from '../i18n/config';
 interface Props { lang: Lang; page: 'how' | 'privacy' | 'terms' }
 const { lang, page } = Astro.props;
 const d = dict(lang);
-const t = (page === 'privacy' && vetrina ? d.privacyVetrina : d[page]) as { title: string; description: string; h1: string; lead?: string; draft?: string; legalNote?: string; sections: { h: string; p: string[] }[] };
+const t = (page === 'privacy' && vetrina ? d.privacyVetrina : d[page]) as TextSection;
 const vars = { owner: site.owner, address: site.ownerAddress, email: site.email, countries: listIn(lang, shipTo.map((c) => countryName(lang, c))) };
-const key: RouteKey = page;
 ---
-<Base lang={lang} title={t.title} description={fmt(t.description, vars)} alternates={alternates(key)} noindex={page === 'terms'}>
-  <article class="section wrap prose">
-    <h1>{t.h1}</h1>
-    {page === 'how' && <InPostBadge lang={lang} />}
-    {t.lead && <p class="lead">{t.lead}</p>}
-    {t.draft && <p class="up-badge up-badge-warn">{t.draft}</p>}
-    {page !== 'how' && lang !== DEFAULT_LANG && isMachine(lang) && t.legalNote && <p class="legal-note">{t.legalNote}</p>}
-    {t.sections.map((s) => (<><h2>{s.h}</h2>{s.p.map((p) => <p>{fmt(p, vars)}</p>)}</>))}
-  </article>
-</Base>
-<style>
-  .prose { max-width: calc(760px + 2 * var(--gutter)); }
-  .prose h2 { font-size: var(--h3); margin-top: var(--space-8); }
-  .legal-note { background: var(--mare-soft); color: var(--ink); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); }
-</style>
+<TextPage lang={lang} route={page} text={t} vars={vars} noindex={page === 'terms'} legalNote={page !== 'how'}>
+  {page === 'how' && <InPostBadge slot="intro" lang={lang} />}
+</TextPage>
