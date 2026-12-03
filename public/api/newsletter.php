@@ -8,6 +8,10 @@
  *
  * Dati: ~/upakk-private/<www|staging>/newsletter.sqlite (fuori dalla cartella pubblica), come prima del 03/12/2026.
  * Se la cartella del plugin viene rimossa (FTP / cPanel) l'API risponde {"state":"errore"}: il sito resta online.
+ *
+ * Interruttore (decisione del titolare, 03/12/2026): con il plugin spento nel pannello del Core il servizio è SILENTE.
+ * action=status → {"enabled":false}: il modulo del tema non compare su nessuna pagina; iscrizioni, conferme e invii
+ * rispondono {"state":"disattivo"}. La cancellazione resta sempre possibile (diritto dell'iscritto).
  */
 declare(strict_types=1);
 
@@ -16,6 +20,28 @@ const NL_CONSENT_VERSION = '2026-12-03'; // storico dei testi in newsletter/regi
 $host = strtolower((string) preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
 $envName = str_starts_with($host, 'staging.') ? 'staging' : 'www';
 $home = dirname(__DIR__, 2);
+
+/** Il plugin è acceso nel pannello del Core di questo ambiente? (stato del TPS Plugin Runtime; Core assente = spento) */
+function newsletterEnabled(): bool {
+  $core = dirname(__DIR__) . '/backend';
+  try {
+    if (!is_file($core . '/site-config.php') || !is_file($core . '/plugin-runtime.php')) return false;
+    require_once $core . '/site-config.php';
+    require_once $core . '/plugin-runtime.php';
+    $env = webCoreEnvironmentFor($_SERVER);
+    return $env !== null && TwcRuntime::isEnabled(webCorePrivateDir($env), 'tps-newsletter-social');
+  } catch (Throwable $e) { error_log('newsletter: stato del plugin non leggibile ' . get_class($e)); return false; }
+}
+
+function newsletterReply(int $code, array $json): never {
+  http_response_code($code); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
+  echo json_encode($json); exit;
+}
+
+$nlAction = $_POST['action'] ?? $_GET['action'] ?? '';
+$nlOn = newsletterEnabled();
+if ($nlAction === 'status') newsletterReply(200, ['enabled' => $nlOn]);
+if (!$nlOn && $nlAction !== 'unsubscribe') newsletterReply(503, ['state' => 'disattivo', 'enabled' => false]);
 
 $plugin = null;
 foreach ([dirname(__DIR__) . '/backend/plugins/tps-newsletter-social/src', dirname(__DIR__, 2) . '/tps/plugins/tps-newsletter-social/src'] as $d) {

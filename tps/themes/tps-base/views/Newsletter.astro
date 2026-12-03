@@ -14,7 +14,7 @@ const t = dict(lang).newsletter;
     <h1>{t.h1}</h1>
     <p class="lead">{t.lead}</p>
     <p class="state up-panel" role="status" hidden data-state-box></p>
-    <div class="up-panel"><NewsletterForm lang={lang} source="pagina-newsletter" compact /></div>
+    <div class="up-panel" data-nl-box hidden><NewsletterForm lang={lang} source="pagina-newsletter" compact /></div>
     <script type="application/json" data-page-states set:html={JSON.stringify(t.states)} />
   </section>
 </Base>

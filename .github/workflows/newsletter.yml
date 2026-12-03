@@ -53,6 +53,12 @@ jobs:
           set -euo pipefail
           key=$(printf 'upakk-newsletter|%s' "$CPANEL_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$key"
           api="$SITE_URL/api/newsletter.php?action=send"
+          # Plugin spento nel pannello del Core: servizio silente, nessun invio e nessun errore.
+          if [ "$(curl -fsS --max-time 30 "$SITE_URL/api/newsletter.php?action=status" | jq -r '.enabled')" != "true" ]; then
+            echo "Newsletter spenta nel pannello (tps-newsletter-social): nessun invio."
+            echo "### Newsletter spenta nel pannello: nessun invio" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           curl -fsS --max-time 30 -H "X-Newsletter-Token: $key" "$SITE_URL/api/newsletter.php?action=stats" | jq -c '{counts, confirmed_by_lang, last_send}'
           if [ "$MODO" = "PROVA" ]; then
             for l in it en pl; do

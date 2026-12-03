@@ -1,6 +1,9 @@
 ---
 import { createHash } from 'node:crypto';
 // Iscrizione alla newsletter con doppio consenso: casella non spuntata, conferma via email (api/newsletter.php).
+// Silente se il servizio non è attivo: il modulo (e il riquadro che lo contiene, marcato data-nl-box hidden) nasce nascosto
+// e compare solo se /api/newsletter.php?action=status risponde {"enabled":true}. Plugin spento o sito senza newsletter:
+// nessun modulo su nessuna pagina, senza ripubblicare.
 import { i18n } from '@project/i18n/config';
 const { dict, href } = i18n as any;
 type Lang = string;
@@ -13,7 +16,7 @@ const id = `nl-${createHash('sha256').update(`${lang}|${source}`).digest('hex').
 const at = t.consent.indexOf(t.privacy);
 const [before, after] = at >= 0 ? [t.consent.slice(0, at), t.consent.slice(at + t.privacy.length)] : [`${t.consent} `, ''];
 ---
-<form class:list={['nl', { compact }]} action="/api/newsletter.php" method="post" data-newsletter novalidate>
+<form class:list={['nl', { compact }]} action="/api/newsletter.php" method="post" data-newsletter novalidate hidden>
   {!compact && <p class="nl-title">{t.boxTitle}</p>}
   {!compact && <p class="nl-text">{t.boxText}</p>}
   <input type="hidden" name="action" value="subscribe" />
@@ -32,6 +35,7 @@ const [before, after] = at >= 0 ? [t.consent.slice(0, at), t.consent.slice(at + 
 </form>
 <style>
   .nl { display: grid; gap: var(--space-3); max-width: 560px; }
+  .nl[hidden], :global([data-nl-box][hidden]) { display: none !important; }
   .nl-title { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; margin: 0; }
   .nl-text { margin: 0; }
   .nl-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
@@ -56,6 +60,14 @@ const [before, after] = at >= 0 ? [t.consent.slice(0, at), t.consent.slice(at + 
     s.onload = () => ok((window as unknown as { turnstile: TS }).turnstile); s.onerror = ko;
     document.head.appendChild(s);
   }));
+  // Il servizio è attivo? Solo allora i moduli e i loro riquadri compaiono.
+  fetch('/api/newsletter.php?action=status', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : { enabled: false }))
+    .then((j) => {
+      if (j?.enabled !== true) return;
+      for (const el of document.querySelectorAll<HTMLElement>('form[data-newsletter], [data-nl-box]')) el.hidden = false;
+    })
+    .catch(() => { /* servizio non raggiungibile: resta nascosto */ });
   for (const f of document.querySelectorAll<HTMLFormElement>('form[data-newsletter]')) {
     const box = f.querySelector<HTMLElement>('[data-turnstile]')!;
     let widget: string | null = null;
