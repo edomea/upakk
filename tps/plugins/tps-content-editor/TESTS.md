@@ -1,4 +1,4 @@
-# Test eseguiti — TPS Content Editor 0.2.0
+# Test eseguiti — TPS Content Editor 1.0.0
 
 Data: 2026-12-03. Ambiente locale: PHP 8.3 (pdo_sqlite, pdo_mysql), Node 22, MariaDB 10 (al posto di MySQL 8.4, che gira in CI). CI GitHub: PHP 8.4 + MySQL 8.4 (vedi la PR).
 
@@ -26,3 +26,19 @@ Data: 2026-12-03. Ambiente locale: PHP 8.3 (pdo_sqlite, pdo_mysql), Node 22, Mar
 | traduzione nuova con `sourceHash()` → "aggiornata" | ✅ |
 | runtime: sezione con import proposto (password + codice), import dal pannello 85 nuovi, ripetuto 85 invariati, database = contenuti del sito | ✅ |
 | MySQL: migrazioni 1 e 2 ripetibili, import, export identico | ✅ (MariaDB locale; MySQL 8.4 in CI) |
+
+## 1.0.0 (2026-12-03)
+| Test | Esito locale |
+|---|---|
+| `tests/EditorTest.php` — moduli generati dagli schemi (racconto, pagina, traduzione); Editor senza script né pubblicazione | ✅ |
+| ruoli: Editor salva solo bozze e non modifica i pubblicati; Autore solo le proprie bozze; Responsabile editoriale pubblica; pagine solo con `pages.manage`; script inviati da chi non è amministratore ignorati | ✅ |
+| apri e salva senza modifiche → nessuna revisione; revisione superata → rifiutato | ✅ |
+| blocchi non validi rifiutati: HTML nel testo, codice YouTube errato, JSON rotto, script con `</script>`, script non https | ✅ |
+| media: foto 3000×2000 ridotta a 2400×1600 e ricodificata, senza testo alternativo rifiutata, id doppione rifiutato, video MP4 accettato, file PHP rifiutato, `.htaccess` senza esecuzione, file in uso non eliminabile, file libero eliminato | ✅ |
+| pagina multilingua con foto, galleria, video, testo e script; traduzione EN con blocchi tradotti "aggiornata"; media nell'export con dimensioni; checksum invariato nella forma | ✅ |
+| richieste di pubblicazione: bozza → solo anteprima, pubblicazione → sito; cambio di indirizzo con redirect; versioni | ✅ |
+| Runtime 1.1: sezioni e azioni operative (capacità, nomi `p_*`), file statici solo da plugin acceso, percorso valido e impronta pubblicata | ✅ |
+| `tests/content-editor-runtime.php` — sezioni Post/Pagine/Media e azioni registrate dal runtime, permessi, sezione Post del pannello operativo; sezioni per ruolo nel Core | ✅ |
+| Prova "HTML identico": la build della PR (Markdown) è identica a `main`, vetrina 170 file e staging 215 | ✅ |
+| Prova dal vivo in locale: export dal database con pagina `chi-siamo` (IT + EN, foto caricata, YouTube, script) e video Vimeo aggiunto a un articolo Calabria → build: `/chi-siamo/` e `/en/chi-siamo/` (nessuna `/pl/` senza traduzione), hreflang corretti, sitemap; lettore YouTube solo al clic; `pages-kept`: 0 pagine mancanti | ✅ |
+| Progetto di partenza `tps-starter` con pagina d'esempio: build riuscita | ✅ |

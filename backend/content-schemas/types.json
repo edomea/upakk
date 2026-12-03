@@ -3,6 +3,7 @@
     "blog",
     "calabria",
     "dispensa",
+    "pages",
     "ricette"
   ],
   "languages": {
@@ -11,5 +12,12 @@
       "en",
       "pl"
     ]
+  },
+  "labels": {
+    "blog": "Racconti",
+    "calabria": "Articoli Calabria",
+    "dispensa": "Dispensa",
+    "pages": "Pagine",
+    "ricette": "Ricette"
   }
 }

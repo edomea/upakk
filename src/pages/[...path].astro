@@ -21,10 +21,12 @@ import Credits from '@edomea/tps-theme/views/Credits.astro';
 import CalabriaHub from '../views/CalabriaHub.astro';
 import ArticlePage from '../views/ArticlePage.astro';
 import Newsletter from '@edomea/tps-theme/views/Newsletter.astro';
+import PageView from '@edomea/tps-theme/views/Page.astro';
 import { recipes, pantry, articles } from '../lib/kitchen';
 import { packs, vetrina } from '../site';
 import { LANGS, routePath, type Lang, type RouteKey } from '../i18n/config';
 import { postsFor, campaignsFor } from '../i18n/content';
+import { pagesFor } from '@edomea/tps-theme/lib/content';
 
 export async function getStaticPaths() {
   const out: { params: { path: string | undefined }; props: Record<string, unknown> }[] = [];
@@ -41,10 +43,16 @@ export async function getStaticPaths() {
     for (const article of await articles()) add(lang, 'article', article.id, { article });
     for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
     if (!vetrina) for (const c of await campaignsFor(lang)) add(lang, 'campaign', c.id, { c });
+    // Pagine libere del TPS Content Editor: /<slug>/ e /<lingua>/<slug>/ solo dove esiste la traduzione. Un indirizzo già usato ferma la build.
+    for (const page of (await pagesFor(lang)).filter((p) => p.langs.includes(lang))) {
+      const path = routePath(lang, 'page', page.id);
+      if (out.some((o) => o.params.path === path)) throw new Error(`Pagina "${page.id}": l'indirizzo /${path}/ è già usato da un'altra pagina del sito`);
+      add(lang, 'page', page.id, { page });
+    }
   }
   return out;
 }
-const { lang, view, pack, post, c, recipe, item, article } = Astro.props as any;
+const { lang, view, pack, post, c, recipe, item, article, page } = Astro.props as any;
 ---
 {view === 'home' && <Home lang={lang} />}
 {view === 'recipes' && <Recipes lang={lang} />}
@@ -63,6 +71,7 @@ const { lang, view, pack, post, c, recipe, item, article } = Astro.props as any;
 {(view === 'how' || view === 'privacy' || view === 'terms') && <TextPage lang={lang} page={view} />}
 {view === 'blog' && <Blog lang={lang} />}
 {view === 'post' && <Post lang={lang} post={post} />}
+{view === 'page' && <PageView lang={lang} page={page} />}
 {view === 'campaigns' && <Campaigns lang={lang} />}
 {view === 'campaign' && <Campaign lang={lang} c={c} />}
 {(view === 'thanks' || view === 'cancelled') && <OrderResult lang={lang} kind={view} />}

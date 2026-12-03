@@ -21,7 +21,8 @@ export const EXPORT_FORMAT = 'tps-content-export';
 export const EXPORT_VERSION = 1;
 
 interface ExportEntry { id: string; data: Record<string, unknown>; body?: string }
-interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string }
+export interface ExportMedia { id: string; kind: 'image' | 'video'; src: string; alt: string; width?: number; height?: number; author?: string; license?: string }
+interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string; media?: ExportMedia[] }
 
 export interface TpsSourceOptions {
   /** Cartella dei Markdown (predefinita ./src/content/<collezione>). */
@@ -42,6 +43,13 @@ function readExport(): ExportFile {
   if (!file.collections || typeof file.collections !== 'object') throw new Error('TPS: export senza collezioni');
   cache = { path, file };
   return file;
+}
+
+/** Media caricati nell'editor (foto e video), per id. Vuoto con la sorgente Markdown. */
+export function exportMedia(): Record<string, ExportMedia> {
+  if (contentSource() !== 'export') return {};
+  const list = readExport().media ?? [];
+  return Object.fromEntries(list.filter((m) => m && typeof m.id === 'string' && typeof m.src === 'string' && m.src.startsWith('/media/')).map((m) => [m.id, m]));
 }
 
 export function tpsSource(collection: string, options: TpsSourceOptions = {}): Loader {

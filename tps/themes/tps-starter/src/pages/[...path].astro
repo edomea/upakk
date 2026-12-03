@@ -6,7 +6,8 @@ import Post from '@edomea/tps-theme/views/Post.astro';
 import Newsletter from '@edomea/tps-theme/views/Newsletter.astro';
 import Credits from '@edomea/tps-theme/views/Credits.astro';
 import TextPage from '@edomea/tps-theme/views/TextPage.astro';
-import { postsFor } from '@edomea/tps-theme/lib/content';
+import PageView from '@edomea/tps-theme/views/Page.astro';
+import { postsFor, pagesFor } from '@edomea/tps-theme/lib/content';
 import { LANGS, routePath, dict, type Lang, type RouteKey } from '../i18n/config';
 import { site } from '../site';
 
@@ -17,15 +18,22 @@ export async function getStaticPaths() {
   for (const lang of LANGS) {
     for (const v of ['home', 'blog', 'newsletter', 'privacy', 'credits'] as RouteKey[]) add(lang, v);
     for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
+    // Pagine libere del Content Editor, solo nelle lingue in cui esistono. Un indirizzo già usato ferma la build.
+    for (const page of (await pagesFor(lang)).filter((p) => p.langs.includes(lang))) {
+      const path = routePath(lang, 'page', page.id);
+      if (out.some((o) => o.params.path === path)) throw new Error(`Pagina "${page.id}": l'indirizzo /${path}/ è già usato`);
+      add(lang, 'page', page.id, { page });
+    }
   }
   return out;
 }
-const { lang, view, post } = Astro.props as any;
+const { lang, view, post, page } = Astro.props as any;
 const vars = { owner: site.owner, address: site.ownerAddress, email: site.email };
 ---
 {view === 'home' && <Landing lang={lang} />}
 {view === 'blog' && <Blog lang={lang} />}
 {view === 'post' && <Post lang={lang} post={post} />}
+{view === 'page' && <PageView lang={lang} page={page} />}
 {view === 'newsletter' && <Newsletter lang={lang} />}
 {view === 'credits' && <Credits lang={lang} />}
 {view === 'privacy' && <TextPage lang={lang} route="privacy" text={dict(lang).privacy} vars={vars} />}

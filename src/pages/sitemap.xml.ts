@@ -17,5 +17,9 @@ export const GET: APIRoute = async ({ site }) => {
     ...(await Promise.all((await recipes()).map(async (r) => ['recipe', r.id, await langsOf('ricette', r.id)] as [RouteKey, string, typeof LANGS]))),
     ...(await Promise.all((await pantry()).map(async (p) => ['ingredient', p.id, await langsOf('dispensa', p.id)] as [RouteKey, string, typeof LANGS]))),
     ...(await Promise.all((await articles()).map(async (a) => ['article', a.id, await langsOf('calabria', a.id)] as [RouteKey, string, typeof LANGS])))];
+  // Pagine libere del TPS Content Editor (non bozze, non escluse dalla ricerca), nelle lingue in cui esistono.
+  const trs = await getCollection('translations', ({ data }) => data.kind === 'pages');
+  for (const pg of await getCollection('pages', ({ data }) => !data.draft && !data.noindex))
+    content.push(['page', pg.id, LANGS.filter((l) => l === 'it' || trs.some((t) => t.data.source === pg.id && t.data.lang === l))]);
   return sitemapXml(site, multi, content);
 };

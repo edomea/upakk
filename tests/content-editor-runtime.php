@@ -4,6 +4,7 @@ declare(strict_types=1);
 // .twc-files.json (come il workflow di pubblicazione), schemi in backend/content-schemas. Attivazione, migrazione,
 // servizio "content.store", sezione del pannello, cron dei programmati.
 require __DIR__ . '/../backend/plugin-runtime.php';
+require_once __DIR__ . '/../backend/rbac-core.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 function rmtree(string $d): void { if (!is_dir($d)) return; foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($d, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname()); rmdir($d); }
@@ -43,6 +44,14 @@ try {
     ok(str_contains($html, 'Database allineato') && str_contains($html, '<th>EN</th><th>PL</th>') && str_contains($html, '<td>dispensa</td><td>14</td><td>14 aggiornate</td>') && str_contains($html, '7 mancanti') && str_contains($html, 'ES, FR (lingue non attive)'), 'sezione: copertura delle lingue e traduzioni conservate');
     $exp = json_decode((string)file_get_contents($base . '/backend/content-schemas/content-export.json'), true);
     ok($store->export()['checksum'] === $exp['checksum'], 'database = contenuti del sito');
+    // Runtime 1.1: redazione nel pannello operativo (Post, Pagine, Media) e azioni p_ce_*
+    ok(isset($r->opSections['posts'], $r->opSections['pages'], $r->opSections['media']) && $r->opSections['posts']['plugin'] === 'tps-content-editor', 'sezioni operative registrate');
+    foreach (['p_ce_save', 'p_ce_translation', 'p_ce_rename', 'p_ce_rollback', 'p_ce_media_upload', 'p_ce_media_delete'] as $a) ok(isset($r->opActions[$a]), "azione operativa $a");
+    ok(in_array('posts.own.draft', $r->opActions['p_ce_save']['permissions'], true) && $r->opActions['p_ce_media_delete']['permissions'] === ['media.manage'], 'permessi delle azioni operative');
+    $u = ['id' => 2, 'username' => 'redazione', 'role' => 'operational_admin', 'csrf' => 'x', 'can' => static fn(string $p): bool => roleAllows('operational_admin', $p)];
+    $html = (string)$r->run('tps-content-editor', $r->opSections['posts']['render'], ['type' => 'calabria'], $u);
+    ok(str_contains($html, 'Articoli Calabria') && str_contains($html, '+ Nuovo') && str_contains($html, 'plugin_asset=tps-content-editor/editor.js'), 'sezione Post del pannello operativo');
+    ok(operationalSectionAllowed('editor', 'posts') && operationalSectionAllowed('author', 'posts') && operationalSectionAllowed('editor', 'media') && !operationalSectionAllowed('author', 'media') && !operationalSectionAllowed('editor', 'pages') && operationalSectionAllowed('operational_admin', 'pages'), 'sezioni operative per ruolo');
     $art = ['title' => 'Prova', 'description' => 'Articolo di prova del runtime.', 'sezione' => 'luoghi', 'published' => '2026-12-06', 'draft' => true, 'correlate' => []];
     $store->save('calabria', 'prova-runtime', $art, 'Testo.', 'claude', 'scheduled', '2000-01-01 00:00');
     $html = (string)$r->run('tps-content-editor', $r->sections['p-tps-content-editor-contenuti']['render']);

@@ -1,0 +1,21 @@
+/* TPS Content Editor — pannello operativo (usa le classi del Core: panel, profile-forms, audit-scroll). */
+.ce-tabs { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: .5rem 0 1rem; border-bottom: 1px solid currentColor; padding-bottom: .5rem; }
+.ce-tabs a[aria-current="page"] { font-weight: 700; text-decoration: none; }
+.ce-note { background: rgba(127, 127, 127, .12); padding: .5rem .75rem; border-radius: .4rem; }
+.ce-lang { display: inline-block; font-size: .75rem; padding: 0 .35rem; margin-right: .2rem; border-radius: .3rem; border: 1px solid currentColor; }
+.ce-ok { background: #d7f0dc; color: #145a26; } .ce-old { background: #fbecc4; color: #6b4a00; } .ce-no { opacity: .55; }
+.ce-form textarea.ce-md, .ce-form textarea.ce-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9rem; width: 100%; }
+.ce-form fieldset { margin: 1rem 0; }
+.ce-form label small, .ce-form fieldset > small { display: block; opacity: .75; font-weight: 400; }
+.ce-count { font-size: .75rem; opacity: .7; }
+.ce-count.over { color: #b00020; opacity: 1; font-weight: 700; }
+.ce-thumb { border-radius: .3rem; object-fit: cover; height: 64px; }
+.ce-blocks { display: grid; gap: .75rem; }
+.ce-block { border: 1px solid rgba(127, 127, 127, .45); border-radius: .5rem; padding: .75rem; display: grid; gap: .5rem; }
+.ce-block-head { display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+.ce-block-head strong { text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; }
+.ce-block-head span { display: flex; gap: .25rem; }
+.ce-add { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.ce-block label { display: grid; gap: .2rem; }
+.ce-block textarea { width: 100%; min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ce-raw-toggle { font-size: .8rem; }

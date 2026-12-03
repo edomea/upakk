@@ -1,5 +1,17 @@
 # Changelog — TPS Content Editor
 
+## 1.0.0 — 2026-12-03
+Redazione completa nel pannello operativo per tutti i provider TPS. Guida d'uso: [GUIDA.md](GUIDA.md).
+- **Pannello operativo** (Runtime 1.1 del Core): sezioni **Post**, **Pagine**, **Media**; moduli generati dagli schemi del progetto (testo, numeri, date, elenchi, scelte, foto, JSON); slug dal titolo, contatori dei caratteri; stato bozza / pubblicato / programmato; versioni con ripristino; cambio di indirizzo con redirect 301; protezione dalle sovrascritture (revisione).
+- **Ruoli** del Core: Amministratore operativo (tutto), Responsabile editoriale (scrive, traduce, pubblica gli articoli, versioni), Editor (bozze, carica media), Autore (solo le proprie bozze). Gli script solo agli amministratori.
+- **Pagine libere multilingua** (tipo `pages`, contratto 1.1): `/<slug>/` e `/<lingua>/<slug>/` solo dove esiste la traduzione.
+- **Blocchi** testo, foto, galleria, YouTube, Vimeo, video caricato e **script aggiuntivi** (https o codice, head/body) per pagine, racconti e articoli; validazione oltre lo schema (niente HTML nei testi, niente `</script>`).
+- **Traduzioni** dal pannello: campi traducibili ricavati dagli schemi, testo originale come base, automatica / rivista, impronta dell'originale.
+- **Media**: caricamento di foto (JPG, PNG, WebP; ridotte a 2400 px e ricodificate senza EXIF/GPS) e video (MP4, WebM) in `<sito>/media/AAAA/MM/`, cartella senza esecuzione di script; testo alternativo obbligatorio; eliminazione solo se non usati; media nell'export (`media`, fuori dal checksum) e nel backup del Core.
+- **Pubblicazione automatica**: ogni salvataggio scrive `publish-request.json` nella cartella privata del plugin; il workflow del progetto la legge ogni 10 minuti e pubblica (bozze → solo staging). Anche i programmati, alla scadenza.
+- Nessuna migrazione del database: autore della prima versione e dimensioni dei file ricavati dai dati esistenti.
+- `TpsCeSchema`: riferimenti JSON locali (`#/definitions/.../properties/...`) e espressioni con `/`.
+
 ## 0.4.0 — 2026-12-03
 Accesso dell'editor per Claude e SEO Autopilot.
 - `TpsCeCli::apply()` (comando `apply`): richieste JSON con operazioni `save`, `translation` (impronta dell'originale completata dall'editor), `seo`, `observe`, `rename` e `rollback`.

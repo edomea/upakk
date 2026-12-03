@@ -14,7 +14,8 @@ const DEST = 'backend/content-schemas';
 const loc = JSON.parse(readFileSync('backend/commerce/locales.json', 'utf8'));
 const languages = { source: loc.default, targets: Object.entries(loc.locales).filter(([l, v]) => v.enabled && l !== loc.default).map(([l]) => l).sort() };
 const files = {
-  'types.json': JSON.stringify({ types: MANAGED, languages }, null, 2) + '\n',
+  // Etichette dei tipi nel pannello del TPS Content Editor (sezioni Post e Pagine).
+  'types.json': JSON.stringify({ types: MANAGED, languages, labels: { blog: 'Racconti', calabria: 'Articoli Calabria', dispensa: 'Dispensa', pages: 'Pagine', ricette: 'Ricette' } }, null, 2) + '\n',
   '.htaccess': '# Schemi dei contenuti letti dal TPS Content Editor: mai raggiungibili dal web.\nRequire all denied\n'
 };
 for (const name of [...MANAGED, 'translations']) {
