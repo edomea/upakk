@@ -1,9 +1,22 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 03/12/2026 (newsletter e social). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+Ultimo aggiornamento: 03/12/2026 (spedizioni InPost con API). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
 ## TPS Content Editor (chat dedicata) — 03/12/2026
 Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-content-editor` 0.1.0 (disattivo finché non lo si attiva), formato `tps-content-export` v1, tema 0.3.0 con `tpsSource()`. La CI prova che la build dall'export è identica a quella dai Markdown. Stato, decisioni e prossimo passo (Runtime 1.1) in [HANDOVER-CONTENT-EDITOR](HANDOVER-CONTENT-EDITOR.md).
+
+## Spedizioni InPost con l'API Global (chat Logistica) — 03/12/2026
+- Il robot InPost Direct non c'è più nel piano. Le spedizioni si creano dalla dashboard **Logistica → Spedizioni InPost** con l'API Global: vedi [spedizioni-inpost.md](spedizioni-inpost.md).
+- **Fase di test**: codice Authenticator obbligatorio per ogni spedizione (interruttore in Impostazioni InPost; anche per spegnerlo serve il codice). L'account InPost è solo di produzione: ogni spedizione creata è reale.
+- Per partire (titolare):
+  1. secret `INPOST_GLOBAL_ID` / `INPOST_GLOBAL_KEY` nell'ambiente `cpanel-upakk` e nuovo deploy di staging;
+  2. in Impostazioni InPost: dati del mittente e salvataggio;
+  3. "Prova collegamento", che salva l'ID organizzazione;
+  4. prima spedizione reale su un ordine pagato.
+- Prossimo punto di ripartenza:
+  - tracking e webhook, con il promemoria del giorno 2;
+  - sync dei punti dalla Location API con `locationType` (blocco estivo solo per i locker all'aperto);
+  - risposte di InPost su `pointId`, `HUB` e tratta IT→PL.
 
 ## Ruolo nell'ecosistema TPS
 

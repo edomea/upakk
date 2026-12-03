@@ -33,10 +33,12 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   $a=operationalFind($pdo,(int)$_SESSION['operational_id']);
   if(!$a||!operationalSessionValid($a,$_SESSION)||!staffSessionCheck($pdo,$a,$_SESSION['staff_session']??null)){$reset();$safe();}
   if($method==='POST'){
-   if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update'],true)){http_response_code(403);exit('Operazione non autorizzata.');}
+   if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update','ship_create','ship_label','ship_settings_save','ship_test'],true)){http_response_code(403);exit('Operazione non autorizzata.');}
    if(is_string($act)&&str_starts_with($act,'catalog_')){require_once __DIR__.'/catalog/catalog-actions.php';catalogDispatch($pdo,$dir,$a,$act);}
    if(in_array($act,['staff_create','staff_resend','staff_state','staff_revoke','staff_edit','staff_delete','staff_cancel_invite'],true))staffManage($pdo,$dir,$a,$admin);
-   if(is_string($act)&&($act==='pudo_season_save'||str_starts_with($act,'catalog_'))&&!webCoreSectionEnabled('commerce')){http_response_code(403);exit('Operazione non disponibile in questo ambiente.');}
+   if(is_string($act)&&($act==='pudo_season_save'||str_starts_with($act,'catalog_')||str_starts_with($act,'ship_'))&&!webCoreSectionEnabled('commerce')){http_response_code(403);exit('Operazione non disponibile in questo ambiente.');}
+   // Spedizioni InPost (Logistica): modulo locale uPakk, vedi docs/spedizioni-inpost.md.
+   if(is_string($act)&&str_starts_with($act,'ship_')){require_once __DIR__.'/shipping/shipping-actions.php';shipDispatch($pdo,$dir,$a,$act);}
    if($act==='pudo_season_save'){
     // Blocco estivo locker (Logistica): solo chi gestisce e-commerce o logistica; ogni modifica va nel registro.
     $back=in_array($_POST['back']??'',['commerce','logistics'],true)?$_POST['back']:'commerce';
@@ -99,6 +101,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   if($section==='users'&&$staffReady){$id=filter_var($_GET['manage']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($id){$target=operationalFind($pdo,$id);if($target&&ordinaryRole($target['role_id']))$targetSessions=staffSessionList($pdo,$target);$q=$pdo->prepare('SELECT h.*,p.username actor_name FROM twc_staff_history h JOIN twc_pending_accounts p ON p.id=h.actor_id WHERE h.target_id=? ORDER BY h.id DESC LIMIT 50');$q->execute([$id]);$staffHistory=$q->fetchAll(PDO::FETCH_ASSOC);$q=$pdo->prepare('SELECT h.changed_at,p.username actor_name FROM twc_staff_session_audit h JOIN twc_pending_accounts p ON p.id=h.actor_id WHERE h.target_id=? ORDER BY h.id DESC LIMIT 50');$q->execute([$id]);$revokeHistory=$q->fetchAll(PDO::FETCH_ASSOC);}}
   $lockerSeason=[];if($section==='commerce'||$section==='logistics'){require_once __DIR__.'/pudo/pudo-core.php';$lockerSeason=pudoSeasonView(WEB_CORE_ENVIRONMENT);}
   $catalogView=null;if($section==='products'||$section==='stock'){require_once __DIR__.'/catalog/catalog-actions.php';$catalogView=catalogViewData($pdo,$dir,$section,$_GET,$a);}
+  $shippingView=null;if($section==='logistics'){require_once __DIR__.'/shipping/shipping-actions.php';$shippingView=shipViewData($pdo,$dir);}
   $commerceOrders=[];if($section==='commerce'){require_once __DIR__.'/commerce/commerce-core.php';commerceSchema($pdo);$commerceOrders=commerceOrderList($pdo,keyRead($dir));}
   $a['nickname']=nicknameRead($pdo,'operational',(int)$a['id']);require __DIR__.'/operational-view.php';exit;
  }
