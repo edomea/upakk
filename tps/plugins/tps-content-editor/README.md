@@ -23,6 +23,11 @@ A ogni pubblicazione (staging automatica, vetrina con `PUBBLICA`) il job **conte
 
 **Se il plugin non è pronto** (spento o database da aggiornare) si pubblica dai Markdown e il riepilogo del workflow lo segnala. Lo staging legge lo stesso database di produzione: le bozze compaiono lì (anteprima), mai su www.
 
+## Claude e SEO Autopilot (0.4.0)
+Scrivono nell'editor tramite `content-requests/*.json` (formato nel [README della cartella](../../../content-requests/README.md)). Il workflow le applica sul server in un'unica transazione, firma le revisioni (`claude` / `autopilot`) e, se richiesto, pubblica il sito. SEO Autopilot può modificare solo i campi SEO e registrare i dati di visibilità nell'archivio per la dashboard SEO.
+
+Dopo la prima modifica fatta nell'editor, la pubblicazione non chiede più pagine identiche ai Markdown. Controlla invece che **nessuna pagina indicizzata sparisca** ed elenca le pagine nuove e cambiate.
+
 ## Trasferimento dei contenuti del sito
 Ogni pubblicazione aggiunge `backend/content-schemas/content-export.json` (contenuti Markdown e traduzioni). In **Contenuti** il pannello mostra quanti sono nuovi o modificati rispetto al database. **Importa i contenuti del sito** (password + codice) li porta nel database: prima controlla tutto, è ripetibile e registra la revisione "import". Le pagine non cambiano finché il sito non passa alla lettura dal database (fase D).
 

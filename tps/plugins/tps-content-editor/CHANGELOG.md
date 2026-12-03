@@ -1,5 +1,19 @@
 # Changelog — TPS Content Editor
 
+## 0.4.0 — 2026-12-03
+Accesso dell'editor per Claude e SEO Autopilot.
+- `TpsCeCli::apply()` (comando `apply`): richieste JSON con operazioni `save`, `translation` (impronta dell'originale completata dall'editor), `seo`, `observe`, `rename` e `rollback`.
+  - Un'unica transazione: un errore = nessuna modifica.
+  - Firma `claude` o `autopilot`; SEO Autopilot può usare solo `seo`, `observe` e `rollback`.
+- Canale `content-requests/*.json` con il workflow "Contenuti - richieste all'editor":
+  - esecuzione sul server via cPanel;
+  - registro in `content-requests/registro.log`;
+  - pubblicazione con `publish: true`.
+- L'export riporta `edited`, cioè quante voci sono state modificate nell'editor. Non entra nel checksum.
+- Pubblicazione:
+  - senza modifiche dell'editor, sito dal database identico ai Markdown;
+  - con modifiche, `scripts/pages-kept.mjs`: nessuna pagina indicizzata può sparire, quelle nuove o cambiate vengono elencate nel riepilogo.
+
 ## 0.3.0 — 2026-12-03
 Il sito si pubblica dal database.
 - `TpsCeCli` (`sync`, `export`), eseguito sul server da `backend/tools/content-run.php` tramite cPanel. Non ci sono indirizzi pubblici né token aggiuntivi. Scrive `<privato>/content-export.json` (0600).
