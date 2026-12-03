@@ -11,6 +11,8 @@ header("Content-Security-Policy: default-src 'none'; style-src 'self'; script-sr
 require __DIR__.'/site-config.php';require_once __DIR__.'/username-policy.php';
 $webCoreEnv=webCoreRequireEnvironment();
 $dir=webCorePrivateDir($webCoreEnv);
+// Runtime 1.1: file statici dei plugin accesi (script e stili del pannello), prima di sessione e pagina.
+if(isset($_GET['plugin_asset'])&&is_string($_GET['plugin_asset'])){require_once __DIR__.'/plugin-runtime.php';header_remove('Content-Security-Policy');TwcRuntime::serveAsset($dir,__DIR__.'/plugins',$_GET['plugin_asset']);exit;}
 require __DIR__.'/i18n.php';
 header('Content-Language: '.webCoreLanguage());
 require __DIR__.'/smtp-core.php';

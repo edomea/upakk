@@ -1,18 +1,19 @@
 <?php
 declare(strict_types=1);
 /**
- * TPS Content Editor 0.2.0 — archivio multilingua dei contenuti, validazione con gli schemi del progetto, import idempotente
+ * TPS Content Editor 1.0.0 — archivio multilingua dei contenuti, validazione con gli schemi del progetto, import idempotente
  * ed export deterministico per la build Astro, pubblicazione dei programmati (cron), copertura delle traduzioni.
- * L'interfaccia di redazione (moduli, anteprima, pannello SEO, media) arriva con il Runtime 1.1 (fase B).
+ * Redazione nel pannello operativo (Runtime 1.1): Post, Pagine, Media — vedi src/Editor.php e GUIDA.md.
  *
  * Configurazione del progetto (fuori dal plugin, pubblicata con il Core): backend/content-schemas/
- *   types.json             {"types": [...], "languages": {"source": "it", "targets": ["en", "pl"]}}
+ *   types.json             {"types": [...], "languages": {"source": "it", "targets": ["en", "pl"]}, "labels": {"<tipo>": "Etichetta"}}
  *   <tipo>.schema.json     schemi generati da Astro (scripts/content-schemas.mjs)
  *   content-export.json    contenuti del sito al momento della pubblicazione (scripts/content-export-md.mjs, dal workflow):
  *                          sorgente dell'import "Importa i contenuti del sito"
  */
 require_once __DIR__ . '/Schema.php';
 require_once __DIR__ . '/Store.php';
+require_once __DIR__ . '/Editor.php';
 
 return static function (TwcPluginApi $tps): void {
     $schemaDir = dirname(__DIR__, 3) . '/content-schemas';
@@ -26,6 +27,7 @@ return static function (TwcPluginApi $tps): void {
         $s = new TpsCeStore($tps->db(), $table, $schemaDir, array_values(array_filter($cfg['types'], 'is_string')));
         $l = $cfg['languages'] ?? ['source' => 'it', 'targets' => []];
         $s->setLanguages((string)($l['source'] ?? 'it'), array_values(array_filter((array)($l['targets'] ?? []), 'is_string')));
+        $s->setMediaRoot(dirname(__DIR__, 4) . '/media');
         return $s;
     };
     $readBundle = static function () use ($bundle): ?array {
@@ -36,8 +38,29 @@ return static function (TwcPluginApi $tps): void {
 
     $tps->migrate(1, static fn(PDO $db) => TpsCeStore::migrate1($db, $table));
     $tps->migrate(2, static fn(PDO $db) => TpsCeStore::migrate2($db, $table));
+
+    // Redazione nel pannello operativo (Runtime 1.1). File caricati nella cartella pubblica del sito: <sito>/media/.
+    $editor = static function () use ($store, $schemaDir, $tps): TpsCeEditor {
+        static $e = null;
+        if ($e) return $e;
+        $cfg = json_decode((string)@file_get_contents($schemaDir . '/types.json'), true) ?: [];
+        $types = array_values(array_filter((array)($cfg['types'] ?? []), 'is_string'));
+        return $e = new TpsCeEditor($store(), $types, array_filter((array)($cfg['labels'] ?? []), 'is_string'), dirname(__DIR__, 4) . '/media', '/media', $tps->dataDir());
+    };
+    // Contenuti programmati: pubblicati dal cron orario del Core; se ne esce almeno uno si chiede la ripubblicazione del sito.
+    $tps->cron('publish-due', 'hourly', static function () use ($store, $editor): void {
+        if ($store()->publishDue()) $editor()->requestPublish(['id' => 0, 'username' => 'programmazione'], true);
+    });
+    foreach (['posts' => 'Post', 'pages' => 'Pagine', 'media' => 'Media'] as $sec => $label)
+        $tps->opSection($sec, $label, static fn(array $q, array $u): string => $editor()->render($sec, $q, $u));
+    $write = ['posts.manage', 'posts.publish', 'posts.review', 'posts.draft', 'posts.own.draft', 'pages.manage'];
+    $tps->opAction('p_ce_save', $write, static fn(array $p, array $f, array $u): array => $editor()->save($p, $u));
+    $tps->opAction('p_ce_translation', $write, static fn(array $p, array $f, array $u): array => $editor()->saveTranslation($p, $u));
+    $tps->opAction('p_ce_rename', ['posts.manage', 'posts.publish', 'posts.review', 'pages.manage'], static fn(array $p, array $f, array $u): array => $editor()->rename($p, $u));
+    $tps->opAction('p_ce_rollback', ['posts.manage', 'posts.publish', 'posts.review', 'pages.manage'], static fn(array $p, array $f, array $u): array => $editor()->rollback($p, $u));
+    $tps->opAction('p_ce_media_upload', ['media.manage', 'media.upload', 'posts.manage', 'pages.manage'], static fn(array $p, array $f, array $u): array => $editor()->upload($p, $f, $u));
+    $tps->opAction('p_ce_media_delete', ['media.manage'], static fn(array $p, array $f, array $u): array => $editor()->deleteMedia($p, $u));
     $tps->service('content.store', static fn() => $store());
-    $tps->cron('publish-due', 'hourly', static function () use ($store): void { $store()->publishDue(); });
 
     // Trasferimento: importa nel database i contenuti del sito (Markdown al momento della pubblicazione). Ripetibile: solo novità.
     $tps->action('content_import', 'plugins.manage', static function (array $post) use ($store, $readBundle): string {

@@ -35,8 +35,16 @@ final class TpsCeSchema
 
     private static function resolve(array $root, string $ref): array
     {
-        if (!preg_match('~^#/definitions/([A-Za-z0-9_-]+)$~D', $ref, $m) || !is_array($root['definitions'][$m[1]] ?? null)) throw new RuntimeException('riferimento non supportato: ' . $ref);
-        return $root['definitions'][$m[1]];
+        // Puntatori JSON locali (#/definitions/<tipo>/properties/...): Astro li genera per i campi riusati (es. foto nei blocchi).
+        if (!preg_match('{^#/definitions/[A-Za-z0-9_~/-]+$}D', $ref)) throw new RuntimeException('riferimento non supportato: ' . $ref);
+        $node = $root;
+        foreach (explode('/', substr($ref, 2)) as $part) {
+            $part = str_replace(['~1', '~0'], ['/', '~'], $part);
+            if (!is_array($node) || !array_key_exists($part, $node)) throw new RuntimeException('riferimento non risolto: ' . $ref);
+            $node = $node[$part];
+        }
+        if (!is_array($node)) throw new RuntimeException('riferimento non valido: ' . $ref);
+        return $node;
     }
 
     private static function check(mixed $node): void
@@ -53,6 +61,15 @@ final class TpsCeSchema
     /** Proprietà di primo livello (per i moduli dell'editor). */
     public function properties(): array { return $this->schema['properties'] ?? []; }
     public function has(string $property): bool { return isset($this->schema['properties'][$property]); }
+    /** Schema di una proprietà con i riferimenti risolti (per i moduli dell'editor). */
+    public function prop(string $name): array { return $this->deref($this->schema['properties'][$name] ?? []); }
+    public function deref(array $node): array
+    {
+        for ($i = 0; isset($node['$ref']) && $i < 8; $i++) $node = self::resolve($this->root, (string)$node['$ref']) + array_diff_key($node, ['$ref' => 1]);
+        return $node;
+    }
+    /** @return list<string> */
+    public function required(): array { return array_values((array)($this->schema['required'] ?? [])); }
 
     /** @return list<string> errori ("campo: motivo"); vuoto = valido */
     public function validate(mixed $data): array
@@ -126,7 +143,8 @@ final class TpsCeSchema
 
     private static function matches(string $pattern, string $v): bool
     {
-        $re = '/' . str_replace('/', '\/', $pattern) . '/u';
+        // Delimitatore ~ (le espressioni di Zod contengono spesso \/): si proteggono solo le ~ non già precedute da \.
+        $re = '~' . preg_replace('/(?<!\\\\)~/', '\\~', $pattern) . '~u';
         $r = @preg_match($re, $v);
         if ($r === false) throw new RuntimeException('espressione dello schema non supportata');
         return $r === 1;
