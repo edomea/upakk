@@ -279,6 +279,19 @@ final class TwcRuntime
         return is_array($s) && !empty($s['plugins'][$id]['suspended']);
     }
 
+    /**
+     * Lettura rapida, senza istanziare il runtime: il plugin è acceso (attivato, non spento, non in quarantena)?
+     * Usata dalle parti pubbliche di un Template (es. api/newsletter.php) per restare silenti quando il plugin è spento.
+     */
+    public static function isEnabled(string $privateDir, string $id): bool
+    {
+        $p = $privateDir . '/plugin-runtime.json';
+        if (!is_file($p) || is_link($p)) return false;
+        $s = json_decode((string)@file_get_contents($p), true);
+        $st = is_array($s) ? ($s['plugins'][$id] ?? null) : null;
+        return is_array($st) && !empty($st['enabled']) && empty($st['quarantined']);
+    }
+
     public function deactivate(string $id): void
     {
         $this->state['plugins'][$id]['enabled'] = false;
