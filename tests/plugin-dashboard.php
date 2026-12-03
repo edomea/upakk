@@ -10,8 +10,16 @@ session_start();$_SESSION=['auth'=>true,'csrf'=>'fixture'];
 $view='dashboard';$admin=['id'=>1,'username'=>'admin-fixture','email'=>'admin@example.test'];$backendRole=legacyBackendRole($admin);
 $_GET['section']='plugins';$pluginRows=['example-plugin'=>['manifest'=>['name'=>'Example','id'=>'example-plugin','version'=>'1.0.0'],'state'=>'disabled','digest'=>'fake']];
 $pluginNotice='';$pluginStorageReady=true;$pluginSigningReady=true;
+require_once __DIR__.'/../backend/plugin-session.php';
+// Sezione chiusa: solo l'ingresso con password + codice, nessuna operazione visibile.
 ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
-foreach(['<h2>Plugin TWC</h2>','twc-backend','example-plugin','value="plugin_remove"','value="plugin_install"','enctype="multipart/form-data"','name="csrf"','</html>'] as $text)if(!str_contains($html,$text))throw new RuntimeException('render lacks '.$text);
+foreach(['value="plugin_unlock"','Entra nella gestione plugin','name="current_password"','name="otp"','</html>'] as $text)if(!str_contains($html,$text))throw new RuntimeException('gate lacks '.$text);
+foreach(['example-plugin','value="plugin_remove"','value="plugin_install"','value="plugin_toggle"','Sblocca gli interruttori'] as $text)if(str_contains($html,$text))throw new RuntimeException('gate shows '.$text);
+// Sessione aperta: operazioni senza credenziali ripetute.
+twcPluginSessionTouch();
+ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
+foreach(['example-plugin','value="plugin_remove"','value="plugin_install"','enctype="multipart/form-data"','name="csrf"','</html>'] as $text)if(!str_contains($html,$text))throw new RuntimeException('render lacks '.$text);
+if(str_contains($html,'name="current_password"')||str_contains($html,'value="plugin_unlock"'))throw new RuntimeException('credentials asked inside the session');
 // TPS Plugin Runtime nel pannello: tabella per stato, menu e sezione di un plugin attivo
 require_once __DIR__.'/../backend/plugin-runtime.php';
 function rtCopy(string $src,string $dst):void{mkdir($dst,0700,true);foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::SELF_FIRST) as $f){$t=$dst.'/'.substr($f->getPathname(),strlen($src)+1);$f->isDir()?mkdir($t,0700):copy($f->getPathname(),$t);}}
@@ -22,11 +30,15 @@ $rtPdo=new PDO('sqlite::memory:');$rtPdo->setAttribute(PDO::ATTR_ERRMODE,PDO::ER
 $twcRuntime=new TwcRuntime($rtPriv,$rtCore,$rtPdo,'0.1.0',['login']);$twcRuntime->activate('tps-hello');
 $twcRuntime=new TwcRuntime($rtPriv,$rtCore,$rtPdo,'0.1.0',['login']);$twcRuntime->boot();
 ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
-foreach(['Plugin eseguiti dal Core','tps-hello','value="plugin_deactivate"','value="plugin_activate"','name="approve_capabilities"','Integrato nel Core','Configura in Sicurezza','Plugin attivi','?section=p-tps-hello-saluti'] as $t)if(!str_contains($html,$t))throw new RuntimeException('runtime panel lacks '.$t);
-if(!str_contains($html,'value="plugin_unlock"')||!str_contains($html,'value="plugin_toggle"')||!preg_match('/aria-pressed="true" disabled/',$html))throw new RuntimeException('locked switches');
-$_SESSION['plugin_unlock_until']=time()+600;ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
-if(str_contains($html,'value="plugin_unlock"')||preg_match('/value="plugin_toggle" aria-pressed="(true|false)" disabled/',$html)||!str_contains($html,'Gestione plugin sbloccata'))throw new RuntimeException('unlocked switches');
-unset($_SESSION['plugin_unlock_until']);
+foreach(['Plugin eseguiti dal Core','tps-hello','value="plugin_toggle"','value="plugin_activate"','name="approve_capabilities"','Integrato nel Core','Configura in Sicurezza','Plugin attivi','?section=p-tps-hello-saluti','Sessione di gestione attiva'] as $t)if(!str_contains($html,$t))throw new RuntimeException('runtime panel lacks '.$t);
+if(str_contains($html,'value="plugin_deactivate"')||str_contains($html,'name="current_password"')||preg_match('/value="plugin_toggle"[^>]*disabled/',$html))throw new RuntimeException('runtime panel not simplified');
+// 15 minuti senza attività: la sezione si richiude.
+$_SESSION['plugin_mgmt_seen']=time()-TWC_PLUGIN_SESSION_IDLE-1;
+if(twcPluginSessionOpen())throw new RuntimeException('idle session still open');
+ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
+if(!str_contains($html,'Entra nella gestione plugin')||str_contains($html,'value="plugin_toggle"'))throw new RuntimeException('expired session not closed');
+twcPluginSessionTouch();if(!twcPluginSessionOpen(time()+TWC_PLUGIN_SESSION_IDLE-1)||twcPluginSessionOpen(time()+TWC_PLUGIN_SESSION_IDLE))throw new RuntimeException('idle window');
+twcPluginSessionClose();if(twcPluginSessionOpen())throw new RuntimeException('close');
 $_GET['section']='p-tps-hello-saluti';ob_start();require __DIR__.'/../backend/dashboard-view.php';$html=ob_get_clean();
 if(!str_contains($html,'Saluti salvati: 0'))throw new RuntimeException('plugin section not rendered');
 unset($_GET['section']);
