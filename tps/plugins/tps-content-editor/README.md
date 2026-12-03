@@ -13,6 +13,16 @@ Lingua originale e lingue attive vengono da `backend/commerce/locales.json`; per
 
 Le traduzioni future si scrivono con `saveTranslation()` usando `sourceHash()` dell'originale. Le traduzioni in lingue non attive sono conservate.
 
+## Pubblicazione dal database (0.3.0)
+A ogni pubblicazione (staging automatica, vetrina con `PUBBLICA`) il job **contenuti** del workflow:
+1. produce l'export dei Markdown del commit e lo carica nella cartella privata di produzione;
+2. esegue sul server `backend/tools/content-run.php sync` (cPanel). Il ponte aggiunge i contenuti nuovi e aggiorna solo quelli mai modificati nell'editor; poi scrive l'export del database;
+3. scarica l'export, ne controlla il checksum e lo passa alla build (`TPS_CONTENT_SOURCE=export`).
+
+**Garanzia durante il passaggio:** finché i Markdown restano nel repository, la build dal database deve essere identica a quella dai Markdown, altrimenti la pubblicazione si ferma. Si toglie quando i Markdown vengono ritirati e l'editor diventa l'unica fonte.
+
+**Se il plugin non è pronto** (spento o database da aggiornare) si pubblica dai Markdown e il riepilogo del workflow lo segnala. Lo staging legge lo stesso database di produzione: le bozze compaiono lì (anteprima), mai su www.
+
 ## Trasferimento dei contenuti del sito
 Ogni pubblicazione aggiunge `backend/content-schemas/content-export.json` (contenuti Markdown e traduzioni). In **Contenuti** il pannello mostra quanti sono nuovi o modificati rispetto al database. **Importa i contenuti del sito** (password + codice) li porta nel database: prima controlla tutto, è ripetibile e registra la revisione "import". Le pagine non cambiano finché il sito non passa alla lettura dal database (fase D).
 

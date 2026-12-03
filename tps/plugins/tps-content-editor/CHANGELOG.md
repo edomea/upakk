@@ -1,5 +1,15 @@
 # Changelog — TPS Content Editor
 
+## 0.3.0 — 2026-12-03
+Il sito si pubblica dal database.
+- `TpsCeCli` (`sync`, `export`), eseguito sul server da `backend/tools/content-run.php` tramite cPanel. Non ci sono indirizzi pubblici né token aggiuntivi. Scrive `<privato>/content-export.json` (0600).
+- `importBridge()`, il ponte dai Markdown durante il passaggio:
+  - aggiunge i contenuti e le traduzioni nuovi;
+  - aggiorna solo quelli mai modificati nell'editor (ultima modifica = import);
+  - non sovrascrive mai ciò che è stato modificato nell'editor e lo segnala come "protetto";
+  - valida tutto prima di scrivere.
+- Workflow di pubblicazione (staging e vetrina): il job `contenuti` carica l'export dei Markdown del commit, esegue `sync` sul server e scarica l'export. La build usa `TPS_CONTENT_SOURCE=export`. Finché i Markdown esistono, la build dal database deve essere identica a quella dai Markdown, altrimenti la pubblicazione si ferma. Con il plugin spento o il database da aggiornare si pubblica dai Markdown, con avviso.
+
 ## 0.2.0 — 2026-12-03
 Multilingua e trasferimento dei contenuti del sito.
 - Migrazione 2: `source_hash` in `content` e `revisions`. È l'impronta dell'originale a cui puntano le traduzioni (`data.source_hash`). Per i contenuti importati vale lo SHA-256 del file Markdown, come `scripts/i18n.mjs`, così tutte le traduzioni di oggi restano "aggiornate". Dopo una modifica nell'editor l'impronta si ricalcola; pubblicare o cambiare la bozza non la cambia; il rollback la ripristina.

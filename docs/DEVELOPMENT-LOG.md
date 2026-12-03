@@ -242,3 +242,17 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Verifica dei dati reali: 50 traduzioni su 50 risultano aggiornate. Mancanti per le lingue attive: 7 articoli Calabria × EN/PL e 4 ricette × EN/PL. ES/FR del blog conservate.
 - Test: `ContentEditorTest` (anteprima, copertura, modifica → da aggiornare, rollback → aggiornata, traduzione nuova, pubblicazione senza cambio d'impronta), `content-editor-runtime` (import dal pannello ripetibile, sezione), `content-editor-mysql`; suite PHP verde.
 - Dopo la pubblicazione, a cura del titolare nel pannello: Plugin → "Aggiorna database" per tps-content-editor, poi Contenuti → "Importa i contenuti del sito".
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Il sito si pubblica dal database (Content Editor 0.3.0)
+
+- Base: `main` @ `fa8d2d6` (dopo la PR #45), branch `feat/sito-dal-database`.
+- Perché, dal titolare: spostare la lettura al database con tutte le modifiche necessarie; definire l'editor prima di partire con indicizzazione e SEO, senza dover tornare indietro.
+- Cosa:
+  - `TpsCeCli` e `backend/tools/content-run.php` (sync/export eseguiti sul server tramite cPanel);
+  - ponte `importBridge()`: i Markdown aggiungono e aggiornano solo ciò che non è stato toccato nell'editor;
+  - `scripts/content-from-server.sh`;
+  - nei workflow di staging e vetrina: job `contenuti`, build dall'export e controllo "pagine identiche ai Markdown" finché i Markdown esistono.
+- Sicurezza: nessun endpoint pubblico e nessun token nuovo; l'export resta nella cartella privata (0600) e passa alla build come artefatto del workflow, conservato 1 giorno. Il repository è pubblico: l'artefatto contiene solo i contenuti del sito, cioè pagine già pubbliche più eventuali bozze; nessun dato personale.
+- Avvio: la prima pubblicazione dopo il merge non trova ancora lo strumento sul server e pubblica dai Markdown. Dalla seconda in poi i contenuti arrivano dal database, se il plugin è acceso e il database aggiornato (Plugin → Aggiorna database). Il primo `sync` importa da solo tutti i contenuti, quindi non serve il pulsante d'import.
+- Test: `CliTest` (plugin non pronto, primo allineamento 85 nuovi, ripetizione, modifica dell'editor protetta, nuovo articolo dai Markdown, aggiornamento di contenuto mai modificato, Markdown non valido → nessuna modifica); prova manuale degli esiti di `content-run.php`; suite PHP verde.
+- Le attività programmate (mercoledì, venerdì, domenica) continuano a scrivere Markdown: il ponte li porta nel database. Il passaggio all'API dell'editor è il prossimo passo.
