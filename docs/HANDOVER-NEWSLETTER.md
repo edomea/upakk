@@ -1,6 +1,6 @@
 # Handover — Newsletter uPakk → chat "Newsletter e social"
 
-Data: 03/12/2026. Da: chat UPAKK (portale, TPS Core, tema). A: chat **Newsletter e social**, che da ora è responsabile della newsletter.
+Data: 03/12/2026 (aggiornato lo stesso giorno: plugin TPS Newsletter e Social). Da: chat UPAKK (portale, TPS Core, tema). A: chat **Newsletter e social**, che da ora è responsabile della newsletter.
 Repository: `edomea/upakk` (pubblico). Regole: [AGENTS.md](../AGENTS.md), [TPS rules](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md); registro in [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md).
 
 ## 1. Stato in una riga
@@ -12,7 +12,8 @@ In produzione su www.upakk.com dal 02/12/2026: iscrizione con doppio consenso in
 | Modulo di iscrizione | `tps/themes/tps-base/components/NewsletterForm.astro` | **componente del tema TPS** (comune a tutti i progetti): `<NewsletterForm lang source compact? />` |
 | Pagina newsletter | `tps/themes/tps-base/views/Newsletter.astro` | gestisce `?stato=confermata|cancellata|scaduto|errore` dai link delle email |
 | Testi del sito | `src/i18n/locales/<lingua>.json` → sezione `newsletter` (titoli, consenso, stati) | `consent` deve contenere la parola di `privacy`: diventa il link all'informativa |
-| Servizio (API PHP) | `public/api/newsletter.php` → online in `/api/newsletter.php` | unico PHP fuori da `backend/` (il deploy lo verifica) |
+| **Plugin TPS Newsletter e Social** | `tps/plugins/tps-newsletter-social/` → online in `backend/plugins/tps-newsletter-social/` | dal 03/12/2026: logica della newsletter (`src/Newsletter.php`, `src/http.php`), connettore social (`src/Social.php`, `channels.json`), sezioni *Newsletter* e *Social* del pannello. README del plugin |
+| Servizio (API PHP) | `public/api/newsletter.php` → online in `/api/newsletter.php` | **adattatore** uPakk (configurazione e testi delle email, `NL_TEXT`, `NL_CONSENT_VERSION`) verso il plugin; unico PHP fuori da `backend/` (il deploy lo verifica) |
 | Dati | `~/upakk-private/www/newsletter.sqlite` (staging: `~/upakk-private/staging/`) | fuori dalla cartella pubblica; mai nel repository |
 | Chiave per invio/statistiche | `~/upakk-private/www/newsletter.key` (0600) | scritta dal workflow "Pubblica sito vetrina"; derivata da `CPANEL_TOKEN` (`sha256("upakk-newsletter|"+token)`) |
 | Sale per impronta IP | `~/upakk-private/www/newsletter.salt` | creato al primo uso |
@@ -33,8 +34,9 @@ In produzione su www.upakk.com dal 02/12/2026: iscrizione con doppio consenso in
 Tabelle SQLite: `subscribers` (email, lang, status pending/confirmed/unsubscribed, token, source, `consent_version`, `consent_at`, `consent_ip_hash`, date), `attempts` (limite tentativi per impronta IP), `sends` (storico invii, prove comprese).
 
 ## 4. Consenso (prova GDPR)
-- Doppio opt-in; casella **non** spuntata; versione del testo `NL_CONSENT_VERSION = '2026-12-02'` registrata con data e impronta IP (sale locale, IP in chiaro mai salvato).
+- Doppio opt-in; casella **non** spuntata; versione del testo `NL_CONSENT_VERSION` (oggi `2026-12-03`, testi di tutte le versioni in [`newsletter/registro-consensi.md`](../newsletter/registro-consensi.md)) registrata con data e impronta IP (sale locale, IP in chiaro mai salvato).
 - 03/12/2026: corretto il testo mostrato ("Ho letto l'.informativa privacy." → "Ho letto l'informativa privacy.", stesso difetto in en/pl). Solo punteggiatura, significato invariato: **versione del consenso non cambiata**. Se in futuro cambia il contenuto del consenso, aggiornare `NL_CONSENT_VERSION` e conservare il testo precedente nel registro.
+- 03/12/2026 (decisione del titolare): il consenso indica "la newsletter di uPakk.com" al posto di "uPakk – Aloisio sas"; contenuto cambiato → nuova versione `2026-12-03`. Chi si è iscritto prima resta con la versione `2026-12-02`.
 - Titolare del trattamento: uPakk – Aloisio sas (Trasys S.r.l. solo sviluppatore).
 
 ## 5. Invio: come si usa oggi
@@ -49,7 +51,7 @@ Invio con `mail()` di PHP da `info@upakk.com` (niente SMTP del Core, nessun forn
 3. **Lingue es/fr** disattivate: i testi delle email (`NL_TEXT`) esistono solo per it/en/pl; prima di attivare es/fr aggiungerli e tradurre il digest.
 4. **Invio automatico**: deciderlo col titolare (variabile `NEWSLETTER_AUTO=si`).
 5. **Social**: il riepilogo può alimentare anche i post (`social` nei racconti, Studio campagne in `src/pages/studio/` e `src/social/`).
-6. **Futuro plugin "TPS Newsletter"** (comune a tutti i progetti): spostare l'API nel runtime plugin del Core (`backend/plugins/<id>/`, removibile via FTP), con SMTP cifrato del Core, permessi RBAC, pannello iscritti/invii, TPS Security. Il modulo del tema resta lo stesso (contratto: `action=subscribe`, `action=antispam`, stati sopra). Fino ad allora resta personalizzazione locale.
+6. **Plugin "TPS Newsletter e Social" 0.1.0** (03/12/2026, chat Newsletter e social): fatto il primo passo, logica nel plugin comune `tps-newsletter-social` (removibile via FTP), pannello iscritti/invii/social, permessi `newsletter.manage`/`social.manage`. Da fare: attivarlo nel pannello di www.upakk.com (pagina Plugin → Attiva), SMTP cifrato del Core al posto di `mail()` (serve `mail()` nel runtime), permessi nel catalogo RBAC, invio dal pannello, pubblicazione social reale.
 
 ## 7. Regole da rispettare
 - Prima di cambiare codice: dichiarare repository, branch, SHA, piano e impatti (§15); dopo, aggiornare DEVELOPMENT-LOG e HANDOVER.

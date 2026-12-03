@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
 /**
- * uPakk — connettore social, primo passo: validazione del pacchetto e piano di pubblicazione in DRY-RUN.
+ * TPS Newsletter e Social — connettore social: validazione del pacchetto e piano di pubblicazione in DRY-RUN.
+ * (Spostato da backend/social/social-core.php il 03/12/2026, contenuto invariato salvo il percorso delle regole.)
  *
  * Contratto in ingresso: "upakk.social-package/1", prodotto dal Social Studio (src/social/campaign.ts → toPackage).
  * Questo file NON effettua chiamate di rete e NON contiene token: restituisce le richieste che verrebbero inviate
  * (con segnaposto {token:...}) perché l'amministratore possa verificarle. La pubblicazione reale resta bloccata
  * finché non ci sono: credenziali in config privata, app Meta/TikTok approvate, approvazione per revisione,
- * coda idempotente con audit (vedi docs/social-tool.md).
+ * coda idempotente con audit (vedi docs/social-tool.md e README del plugin).
  */
 
 const SOCIAL_SCHEMA = 'upakk.social-package/1';
@@ -15,7 +16,7 @@ const SOCIAL_SCHEMA = 'upakk.social-package/1';
 /** @return array<string,mixed> */
 function socialRules(?string $path = null): array
 {
-    $path ??= __DIR__ . '/channels.json';
+    $path ??= dirname(__DIR__) . '/channels.json';
     $raw = file_get_contents($path);
     if ($raw === false) throw new RuntimeException('Regole canali non leggibili');
     $rules = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
