@@ -77,6 +77,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: PHP lint and unit tests
         run: sh scripts/test-php.sh
+      - name: Richieste al TPS Content Editor (prova su una copia del database)
+        run: php scripts/check-content-requests.php
       - name: MySQL tests
         run: |
           php tests/staff-mysql.php
