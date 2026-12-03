@@ -181,3 +181,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Test eseguiti: `scripts/test-php.sh` completo (verde, inclusi i nuovi `NewsletterTest`, `PluginTest`, `SocialTest`); prova end-to-end dell'adattatore con il server PHP locale (antispam, email, consenso, trappola, conferma con redirect, stats con e senza chiave, one-click, plugin rimosso → 503); `npm run build` staging e vetrina, `check-seo` (staging e vetrina), `i18n check`, unico PHP in `dist` = `api/newsletter.php`. Non eseguiti qui: invio reale con `mail()` (manca sendmail nel container) e rsync del workflow → da verificare dopo la pubblicazione con `action=health` e una PROVA.
 - Gate Master: plugin nato in uPakk (Developer Master), validator non implementato; merge sotto l'autorizzazione permanente del titolare con CI verde.
 - Prossimo punto di ripartenza: pubblicare, verificare `health` e un'iscrizione reale, attivare il plugin nel pannello di www.upakk.com; poi SPF/DKIM e Turnstile (HANDOVER-NEWSLETTER §6).
+
+## 2026-12-03 — Claude (chat Newsletter e social) — Testo del consenso: "newsletter di uPakk.com"
+
+- Base: branch `feat/tps-newsletter-social` (PR #39) ribasato su `main` @ `be6f552`.
+- Perché: richiesta del titolare: "Acconsento a ricevere la newsletter di uPakk.com" al posto di "di uPakk – Aloisio sas".
+- Cosa: `newsletter.consent` in it/en/pl (traduzioni scritte a mano e marcate come aggiornate solo per questa chiave); il contenuto del consenso cambia, quindi `NL_CONSENT_VERSION` passa da `2026-12-02` a `2026-12-03`; nuovo `newsletter/registro-consensi.md` con i testi di entrambe le versioni. Il titolare del trattamento resta indicato nell'informativa.
+- Cambio voluto delle pagine con il modulo: serve l'etichetta `cambia-html` sulla PR.

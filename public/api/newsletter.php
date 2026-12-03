@@ -11,7 +11,7 @@
  */
 declare(strict_types=1);
 
-const NL_CONSENT_VERSION = '2026-12-02'; // cambia solo se cambia il contenuto del consenso (conservare il testo precedente)
+const NL_CONSENT_VERSION = '2026-12-03'; // storico dei testi in newsletter/registro-consensi.md; cambia solo se cambia il contenuto del consenso (conservare il testo precedente)
 
 $host = strtolower((string) preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
 $envName = str_starts_with($host, 'staging.') ? 'staging' : 'www';

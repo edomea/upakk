@@ -34,8 +34,9 @@ In produzione su www.upakk.com dal 02/12/2026: iscrizione con doppio consenso in
 Tabelle SQLite: `subscribers` (email, lang, status pending/confirmed/unsubscribed, token, source, `consent_version`, `consent_at`, `consent_ip_hash`, date), `attempts` (limite tentativi per impronta IP), `sends` (storico invii, prove comprese).
 
 ## 4. Consenso (prova GDPR)
-- Doppio opt-in; casella **non** spuntata; versione del testo `NL_CONSENT_VERSION = '2026-12-02'` registrata con data e impronta IP (sale locale, IP in chiaro mai salvato).
+- Doppio opt-in; casella **non** spuntata; versione del testo `NL_CONSENT_VERSION` (oggi `2026-12-03`, testi di tutte le versioni in [`newsletter/registro-consensi.md`](../newsletter/registro-consensi.md)) registrata con data e impronta IP (sale locale, IP in chiaro mai salvato).
 - 03/12/2026: corretto il testo mostrato ("Ho letto l'.informativa privacy." → "Ho letto l'informativa privacy.", stesso difetto in en/pl). Solo punteggiatura, significato invariato: **versione del consenso non cambiata**. Se in futuro cambia il contenuto del consenso, aggiornare `NL_CONSENT_VERSION` e conservare il testo precedente nel registro.
+- 03/12/2026 (decisione del titolare): il consenso indica "la newsletter di uPakk.com" al posto di "uPakk – Aloisio sas"; contenuto cambiato → nuova versione `2026-12-03`. Chi si è iscritto prima resta con la versione `2026-12-02`.
 - Titolare del trattamento: uPakk – Aloisio sas (Trasys S.r.l. solo sviluppatore).
 
 ## 5. Invio: come si usa oggi
