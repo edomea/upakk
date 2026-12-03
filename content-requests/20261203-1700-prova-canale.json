@@ -1,0 +1,8 @@
+{
+  "author": "autopilot",
+  "note": "Prova del canale: titolo SEO uguale all'attuale, nessuna modifica attesa",
+  "publish": false,
+  "ops": [
+    {"op": "seo", "type": "dispensa", "slug": "nduja", "fields": {"title": "'Nduja di Spilinga: cos'è e come si usa"}}
+  ]
+}
