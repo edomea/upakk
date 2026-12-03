@@ -204,3 +204,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Decisioni del titolare registrate nell'handover del Content Editor: redazione con editor futuri, Anteprima → Pubblica, foto proprie, Claude pubblica in autonomia (anche programmati), sezione SEO per contenuto modificabile da SEO Autopilot, risultati di visibilità per la dashboard SEO.
 - Scelta non esplicitamente autorizzata: il meccanismo dietro "Pubblica" resta aperto (ipotesi: token GitHub Actions).
 - Prossimo punto di ripartenza: Runtime 1.1 nel Core (redazione nel pannello operativo, permessi `content.*`, `settings()`, `audit()`, endpoint export con token) e API dell'editor per Claude e SEO Autopilot.
+
+## 2026-12-03 — Claude (chat TPS Content Editor) — Deploy: dipendenze Node prima dei test PHP
+
+- Base: `main` @ `9ff6fd2` (dopo il merge della PR #40).
+- Perché: il "Deploy staging" partito dal merge si è fermato al passo "Test PHP". Il test del TPS Content Editor genera l'export dai Markdown con Node, ma nei workflow di pubblicazione `npm install` veniva dopo i test. Lo staging non è stato toccato: il workflow si è fermato prima della build.
+- Cosa: in `deploy-staging.yml` e `deploy-vetrina.yml`, `npm install` spostato prima di "Test PHP" (come già in `ci.yml`).
+- Test: CI della PR; poi nuovo deploy staging e pubblicazione del sito vetrina con backup obbligatorio.
