@@ -2,6 +2,9 @@
 
 Ultimo aggiornamento: 03/12/2026 (newsletter e social). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
+## TPS Content Editor (chat dedicata) — 03/12/2026
+Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-content-editor` 0.1.0 (disattivo finché non lo si attiva), formato `tps-content-export` v1, tema 0.3.0 con `tpsSource()`. La CI prova che la build dall'export è identica a quella dai Markdown. Stato, decisioni e prossimo passo (Runtime 1.1) in [HANDOVER-CONTENT-EDITOR](HANDOVER-CONTENT-EDITOR.md).
+
 ## Ruolo nell'ecosistema TPS
 
 **uPakk è il Developer Master di TPS** (regole v1.1, §14): priorità sui componenti comuni e approvazione tecnica obbligatoria delle modifiche condivise degli altri Template. Il gate automatico (TPS Master Validator) **non è implementato**: oggi nessuna modifica condivisa può essere approvata in automatico.

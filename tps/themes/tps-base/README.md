@@ -1,4 +1,4 @@
-# Tema base TPS (`@edomea/tps-theme`) — v0.2.0
+# Tema base TPS (`@edomea/tps-theme`) — v0.3.0
 
 Tema Astro comune a tutti i siti TPS. Sorgente master: `edomea/upakk`, cartella `tps/themes/tps-base/`. Distribuzione: pacchetto con versione su GitHub Packages.
 
@@ -26,7 +26,7 @@ Nient'altro va toccato. Pagine particolari del progetto (es. ricette, negozio) s
 | `layouts/Base.astro` | `<head>` SEO (canonical, hreflang, Open Graph, JSON-LD Organization, robots per ambiente), intestazione con menu responsive e selettore lingua, piè di pagina, avviso cookie |
 | `components/` | `Photo` (con crediti Wikimedia e segnaposto), `Icon`, `NewsletterForm` (doppio consenso + TPS Security Turnstile) |
 | `views/` | `Landing`, `Blog`, `Post`, `Newsletter`, `Credits`, `TextPage` (privacy, condizioni…), `NotFound` |
-| `lib/` | `content` (racconti tradotti), `photos` (manifesto foto), `seo` (robots.txt, sitemap multilingua) |
+| `lib/` | `content` (racconti tradotti), `photos` (manifesto foto), `seo` (robots.txt, sitemap multilingua), `content-source` (`tpsSource()`: contenuti da Markdown o dall'export del TPS Content Editor, scelti con `TPS_CONTENT_SOURCE`) |
 | `styles/global.css` | stili di base e classi comuni `up-*` (pulsanti, badge, pannelli, griglie); importa `src/styles/theme.css` del progetto |
 
 ## Cosa il progetto deve fornire

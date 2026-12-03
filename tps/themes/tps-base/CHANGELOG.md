@@ -1,5 +1,9 @@
 # Changelog — Tema base TPS
 
+## 0.3.0 — 2026-12-03
+- Nuovo `lib/content-source`: `tpsSource(collezione, { keepMarkdown })` legge i contenuti dai Markdown (predefinito, loader `glob`) oppure, con `TPS_CONTENT_SOURCE=export`, dall'export `tps-content-export` v1 del TPS Content Editor (file in `TPS_CONTENT_EXPORT`). Stessa validazione e stessa resa del corpo Markdown: le pagine non cambiano.
+- uPakk: blog, ricette, dispensa, Calabria e traduzioni usano `tpsSource`; build dai Markdown e build dall'export identiche (vetrina 170 file, staging 215 file).
+
 ## 0.2.1 — 2026-12-03
 - `NewsletterForm`: il link all'informativa sostituisce la parola nel testo del consenso, senza punto in più ("Ho letto l'informativa privacy."; prima "l'.informativa"). Cambia l'HTML delle pagine con il modulo (voluto).
 

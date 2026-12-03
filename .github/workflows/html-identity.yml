@@ -12,6 +12,8 @@ on:
       - 'astro.config.mjs'
       - 'package.json'
       - 'scripts/html-identity.mjs'
+      - 'scripts/content-export-md.mjs'
+      - 'tps/plugins/tps-content-editor/**'
       - '.github/workflows/html-identity.yml'
 permissions:
   contents: read
@@ -35,6 +37,14 @@ jobs:
           mv dist /tmp/new-vetrina
           PUBLIC_DEPLOY_ENV=staging PUBLIC_SITE_URL=https://staging.upakk.com npm run build >/dev/null
           mv dist /tmp/new-staging
+      - name: Build dall'export del TPS Content Editor (stessi contenuti, sorgente database)
+        run: |
+          set -eu
+          node scripts/content-export-md.mjs --out /tmp/content-export.json
+          TPS_CONTENT_SOURCE=export TPS_CONTENT_EXPORT=/tmp/content-export.json PUBLIC_DEPLOY_ENV=production PUBLIC_SITE_MODE=vetrina PUBLIC_SITE_URL=https://www.upakk.com npm run build >/dev/null
+          mv dist /tmp/export-vetrina
+          TPS_CONTENT_SOURCE=export TPS_CONTENT_EXPORT=/tmp/content-export.json PUBLIC_DEPLOY_ENV=staging PUBLIC_SITE_URL=https://staging.upakk.com npm run build >/dev/null
+          mv dist /tmp/export-staging
       - name: Build della base (${{ github.event.pull_request.base.sha }})
         run: |
           set -eu
@@ -57,6 +67,11 @@ jobs:
           rc=0
           echo "== vetrina (www.upakk.com)"; node scripts/html-identity.mjs /tmp/ref-vetrina /tmp/new-vetrina || rc=1
           echo "== completa (staging)";     node scripts/html-identity.mjs /tmp/ref-staging /tmp/new-staging || rc=1
+          # Il cambio di sorgente (Markdown → export del Content Editor) non deve mai cambiare le pagine: nessuna etichetta lo sblocca.
+          ex=0
+          echo "== export Content Editor, vetrina"; node scripts/html-identity.mjs /tmp/new-vetrina /tmp/export-vetrina || ex=1
+          echo "== export Content Editor, staging"; node scripts/html-identity.mjs /tmp/new-staging /tmp/export-staging || ex=1
+          if [ "$ex" -ne 0 ]; then echo "::error::La build dall'export del TPS Content Editor è diversa da quella dai Markdown."; exit 1; fi
           if [ "$rc" -ne 0 ]; then
             if [ "$CAMBIA_HTML" = "true" ]; then echo "::warning::Pagine diverse, ma la PR è etichettata 'cambia-html' (modifica voluta)."; exit 0; fi
             echo "::error::Le pagine sono cambiate. Se è voluto, aggiungi l'etichetta 'cambia-html' alla PR."; exit 1

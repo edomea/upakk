@@ -190,3 +190,17 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Cambio voluto delle pagine con il modulo: serve l'etichetta `cambia-html` sulla PR.
 - Nota di trasparenza: per ribasare il branch della PR #39 su `main` è stato fatto un `push --force-with-lease` sul solo branch di lavoro (mai unito), contro la regola "niente force-push" di AGENTS.md §2. Nessun commit di altri perso. Da ora: aggiornare i branch con merge di `main`, non con rebase.
 - Etichetta `cambia-html` aggiunta dal titolare il 03/12/2026 (31 file diversi: `api/newsletter.php` e le pagine con il modulo di iscrizione, solo testo del consenso).
+## 2026-12-03 — Claude (chat TPS Content Editor) — Content Editor fase A: plugin 0.1.0 e prova Markdown = export
+
+- Base: `main` @ `be6f552`, branch `feature/content-editor-fase-a`.
+- Perché: richiesta del titolare. Realizzare il plugin e poi spostare al suo interno tutti i contenuti del sito vetrina, senza variare l'indicizzazione ([handover](HANDOVER-CONTENT-EDITOR.md)).
+- Cosa:
+  - nuovo plugin `tps/plugins/tps-content-editor` 0.1.0: archivio con revisioni firmate (persona, `claude`, `autopilot`, `import`), validazione con gli schemi di Astro, import idempotente e atomico, export deterministico con checksum, programmazione con cron, redirect 301, archivio SEO per pagina destinato alla dashboard SEO;
+  - formato `tps-content-export` v1 e `scripts/content-export-md.mjs`; `scripts/content-schemas.mjs` con copia degli schemi in `backend/content-schemas/` (non raggiungibile dal web);
+  - tema 0.3.0 con `lib/content-source` (`tpsSource()`); `src/content.config.ts` lo usa per blog, ricette, dispensa, Calabria e traduzioni (le traduzioni delle campagne restano Markdown);
+  - CI: confronto build dai Markdown vs build dall'export nel workflow "Prova HTML identico" (senza etichetta che lo sblocchi), controllo degli schemi, test MySQL.
+- Nessuna modifica al Core. Il plugin viene pubblicato con il sito ma resta **disattivo** finché non lo si attiva dal pannello (password + TOTP, backup).
+- Test eseguiti (locale): suite `scripts/test-php.sh` verde; `ContentEditorTest`, `content-editor-runtime`, `content-editor-mysql` (su MariaDB locale; MySQL 8.4 in CI); vetrina e staging **identici** tra Markdown ed export (170 e 215 file) e identici a `main`. I test locali `staff-mysql` e `identity-copy-mysql` falliscono su MariaDB: non sono stati toccati, in CI girano su MySQL.
+- Decisioni del titolare registrate nell'handover del Content Editor: redazione con editor futuri, Anteprima → Pubblica, foto proprie, Claude pubblica in autonomia (anche programmati), sezione SEO per contenuto modificabile da SEO Autopilot, risultati di visibilità per la dashboard SEO.
+- Scelta non esplicitamente autorizzata: il meccanismo dietro "Pubblica" resta aperto (ipotesi: token GitHub Actions).
+- Prossimo punto di ripartenza: Runtime 1.1 nel Core (redazione nel pannello operativo, permessi `content.*`, `settings()`, `audit()`, endpoint export con token) e API dell'editor per Claude e SEO Autopilot.

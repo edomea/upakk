@@ -1,11 +1,12 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { tpsSource } from '@edomea/tps-theme/lib/content-source';
 import { blogSchema, translationSchema, tpsType } from '@edomea/tps-theme/contract';
 import rules from '../tps/plugins/tps-newsletter-social/channels.json';
 import catalog from '../backend/commerce/catalog.json';
 
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: tpsSource('blog'),
   // Tipo comune del contratto TPS; per uPakk l'autore predefinito è la redazione.
   schema: blogSchema.extend({ author: z.string().default('Redazione uPakk') })
 });
@@ -56,7 +57,8 @@ const campagne = defineCollection({
  * machine = traduzione automatica; reviewed = rivista da una persona.
  */
 const translations = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/translations' }),
+  // Le traduzioni delle campagne restano Markdown anche quando la sorgente è il TPS Content Editor.
+  loader: tpsSource('translations', { keepMarkdown: 'campagne/**/*.md' }),
   schema: translationSchema(['blog', 'campagne', 'ricette', 'dispensa', 'calabria'], ['en', 'es', 'fr', 'pl'], {
     summary: z.string().max(200).optional(),
     payoff: z.string().max(80).optional(),
@@ -78,7 +80,7 @@ const translations = defineCollection({
  * a casa al massimo quanto elencato in "da_casa". Il corpo markdown racconta storia, consigli e varianti.
  */
 const ricette = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/ricette' }),
+  loader: tpsSource('ricette'),
   schema: tpsType('ricette', z.object({
     title: z.string().max(70),
     description: z.string().max(160),
@@ -104,7 +106,7 @@ const ricette = defineCollection({
 
 /** La dispensa: schede dei prodotti a lunga conservazione che entrano nelle ricette. */
 const dispensa = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/dispensa' }),
+  loader: tpsSource('dispensa'),
   schema: tpsType('dispensa', z.object({
     title: z.string().max(70),
     nome: z.string(),
@@ -122,7 +124,7 @@ const dispensa = defineCollection({
  * Fatti verificabili; per norme e procedure (fisco, cittadinanza) solo il quadro generale con rimando alle fonti ufficiali.
  */
 const calabria = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/calabria' }),
+  loader: tpsSource('calabria'),
   schema: tpsType('calabria', z.object({
     title: z.string().max(80),
     description: z.string().max(160),

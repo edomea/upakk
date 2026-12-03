@@ -1,0 +1,57 @@
+{
+  "$ref": "#/definitions/dispensa",
+  "definitions": {
+    "dispensa": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "nome": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "categoria": {
+          "type": "string",
+          "enum": [
+            "Legumi secchi",
+            "Spezie ed erbe",
+            "Forno e pasta secca",
+            "Conserve",
+            "Frutta secca e dolci"
+          ]
+        },
+        "foto": {
+          "type": "string"
+        },
+        "zona": {
+          "type": "string"
+        },
+        "conservazione": {
+          "type": "string"
+        },
+        "ordine": {
+          "type": "number",
+          "default": 50
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "nome",
+        "description",
+        "categoria",
+        "zona",
+        "conservazione"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
