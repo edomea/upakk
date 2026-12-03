@@ -1,0 +1,123 @@
+{
+  "$ref": "#/definitions/translations",
+  "definitions": {
+    "translations": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "blog",
+            "campagne",
+            "ricette",
+            "dispensa",
+            "calabria"
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "pl"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "machine": {
+          "type": "boolean",
+          "default": true
+        },
+        "reviewed": {
+          "type": "boolean",
+          "default": false
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 90
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "payoff": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "cover_alt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "social": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "nome": {
+          "type": "string"
+        },
+        "zona": {
+          "type": "string"
+        },
+        "stagione": {
+          "type": "string"
+        },
+        "conservazione": {
+          "type": "string"
+        },
+        "ingredienti": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string"
+              },
+              "qta": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nome",
+              "qta"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "da_casa": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "passi": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "lang",
+        "source",
+        "source_hash",
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

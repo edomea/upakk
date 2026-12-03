@@ -1,0 +1,150 @@
+{
+  "$ref": "#/definitions/ricette",
+  "definitions": {
+    "ricette": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "published": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "integer",
+              "format": "unix-time"
+            }
+          ]
+        },
+        "draft": {
+          "type": "boolean",
+          "default": false
+        },
+        "foto": {
+          "type": "string"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "primo",
+            "zuppa",
+            "piatto unico",
+            "senza cottura",
+            "pane e forno",
+            "dolce"
+          ]
+        },
+        "zona": {
+          "type": "string"
+        },
+        "stagione": {
+          "type": "string"
+        },
+        "persone": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "difficolta": {
+          "type": "string",
+          "enum": [
+            "facile",
+            "media",
+            "impegnativa"
+          ]
+        },
+        "ammollo_ore": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "preparazione_min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cottura_min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ingredienti": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nome": {
+                "type": "string"
+              },
+              "qta": {
+                "type": "string"
+              },
+              "dispensa": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nome",
+              "qta"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2
+        },
+        "da_casa": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "passi": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "correlate": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "chef": {
+          "type": "string"
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "published",
+        "tipo",
+        "zona",
+        "stagione",
+        "persone",
+        "difficolta",
+        "preparazione_min",
+        "cottura_min",
+        "ingredienti",
+        "passi"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
