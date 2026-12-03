@@ -24,9 +24,10 @@ jobs:
         with:
           php-version: '8.4'
           extensions: sodium, zip, curl, mbstring
+      # Prima le dipendenze Node: i test del TPS Content Editor usano l'export dei Markdown (scripts/content-export-md.mjs).
+      - run: npm install --no-audit --no-fund
       - name: Test PHP
         run: sh scripts/test-php.sh
-      - run: npm install --no-audit --no-fund
       - name: Foto da Wikimedia Commons
         run: node scripts/fetch-photos.mjs
       - name: Build Astro (staging)
