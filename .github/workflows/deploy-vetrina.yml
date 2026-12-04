@@ -16,6 +16,15 @@ on:
         type: choice
         options: [obbligatorio, salta-questa-volta]
         default: obbligatorio
+  # Chiamato dal workflow comune della pubblicazione (tps-release.yml, avviato dal pannello tecnico dello staging)
+  workflow_call:
+    inputs:
+      conferma:
+        type: string
+        required: true
+      backup:
+        type: string
+        default: obbligatorio
 permissions:
   contents: write
 concurrency:
@@ -29,7 +38,7 @@ env:
 jobs:
   contenuti:
     # Contenuti del Core: il sito si costruisce dai contenuti del database di produzione (ponte dai Markdown durante il passaggio).
-    if: github.event.inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
+    if: inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     environment: cpanel-upakk
@@ -63,7 +72,7 @@ jobs:
           retention-days: 1
   build:
     needs: contenuti
-    if: github.event.inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
+    if: inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
