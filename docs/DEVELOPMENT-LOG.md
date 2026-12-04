@@ -417,6 +417,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Tema: barra in testata, `views/Search.astro`, `lib/search.ts`. Progetto di partenza e uPakk: pagina `search` (`/cerca/`, `/en/search/`, `/es/buscar/`, `/fr/recherche/`, `/pl/szukaj/`).
 - Prove: `tests/content-search.php`; sul sito vero di uPakk 123 pagine indicizzate in 0,1 s, ricerche in 8–15 ms; schermate desktop e telefono controllate.
 
+## 2026-12-04 — Claude (chat UPAKK) — SMTP: diagnosi sul server e percorso locale
+
+- Base `main` @ `2353c20`, branch `fix/smtp`. Segnalazione del titolare: la configurazione SMTPS non va con credenziali giuste.
+- Core `backend/smtp-core.php`: se la connessione diretta è rifiutata o scade e il server di posta è lo stesso host del sito (caso cPanel con SMTP in uscita bloccato), nuovo tentativo sul server locale 127.0.0.1 mantenendo il nome host per TLS e certificato; EHLO con il dominio del mittente; trascrizione SMTP senza credenziali né indirizzi; il pannello mostra la risposta vera del server (righe 4xx/5xx) accanto al messaggio.
+- Nuovo `backend/tools/smtp-check.php` (solo CLI) e workflow `cPanel - diagnosi SMTP`: DNS, porte 465/587 dirette e locali, certificato, accesso AUTH + NOOP senza inviare email; registro senza password, utenti, email né IP.
+- Prove: `tests/smtp.php` (redazione delle credenziali, risposta del server).
+
 ## 2026-12-04 — Claude (chat UPAKK) — Editor: eliminazione, pulsanti, anteprima nel sito; Staging → Live via API
 
 - Base `main` @ `2353c20` (+ `fix/smtp` unito), branch `feat/editor-anteprima`. Richieste del titolare: eliminare una pagina (solo amministratori); togliere "Salva e duplica" e "Duplica"; anteprima che mostri la pagina dentro il sito; migrazione Staging → Live via API, senza conferme, con chiave generata sullo staging e incollata su www e indirizzo di produzione qualsiasi.
