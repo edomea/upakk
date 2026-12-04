@@ -6,6 +6,7 @@ declare(strict_types=1);
 //   php content-run.php apply    applica <privato>/content-request.json (Claude, SEO Autopilot) e scrive l'export
 //   php content-run.php seed --env=staging   copia i contenuti di produzione nel database dello staging (editor di prova)
 //   php content-run.php pages [--env=staging]  riscrive le pagine dei tipi pubblicati dal Core (fase 2), dopo ogni deploy
+//   php content-run.php search [--env=staging] ricostruisce l'indice della ricerca da tutte le pagine del sito, dopo ogni deploy
 // Ambiente production salvo --env=staging (seed e pages): i contenuti del portale vivono in produzione.
 // Dal 04/12/2026 l'archivio fa parte del Core (backend/content/): il plugin tps-content-editor è ritirato.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -14,10 +15,15 @@ echo gmdate('c') . ' contenuti ' . ($argv[1] ?? '') . "\n";
 try {
     require __DIR__ . '/../content/content-core.php';
     $env = in_array('--env=staging', $argv, true) ? 'staging' : 'production';
-    if ($env === 'staging' && !in_array($argv[1] ?? '', ['seed', 'pages'], true)) { echo "ESITO: ERRORE sullo staging sono ammessi solo seed e pages\n"; exit(1); }
+    if ($env === 'staging' && !in_array($argv[1] ?? '', ['seed', 'pages', 'search'], true)) { echo "ESITO: ERRORE sullo staging sono ammessi solo seed, pages e search\n"; exit(1); }
     $dir = webCorePrivateDir($env);
     if (!is_file($dir . '/config.php')) { echo "ESITO: NON CONFIGURATO configurazione privata mancante\n"; exit(3); }
     $pdo = webCorePdo(webCoreDatabaseConfig(require $dir . '/config.php', $env));
+    if (($argv[1] ?? '') === 'search') {
+        $n = (new TpsSearch($pdo))->reindex(contentSiteRoot(), $env === 'production');
+        echo "ESITO: OK indice della ricerca: $n pagine\n";
+        exit(0);
+    }
     if (($argv[1] ?? '') === 'pages') {
         // Dopo il deploy: il sito appena copiato può non avere le pagine salvate durante la build, né il blocco dei redirect.
         $pages = contentPagePublisher(contentStore($pdo));

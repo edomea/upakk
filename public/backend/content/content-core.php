@@ -19,6 +19,7 @@ require_once __DIR__ . '/content-store.php';
 require_once __DIR__ . '/content-cli.php';
 require_once __DIR__ . '/content-publish.php';
 require_once __DIR__ . '/content-promote.php';
+require_once __DIR__ . '/content-search.php';
 
 const TPS_CONTENT_TABLE_PREFIX = 'twc_p_tps_content_editor_';
 
