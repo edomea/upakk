@@ -84,6 +84,8 @@ jobs:
           node scripts/markdown-fixtures.mjs --check
           node scripts/markdown-fixtures.mjs --corpus /tmp/md-corpus.json
           TPS_MD_CORPUS=/tmp/md-corpus.json php tests/content-markdown.php
+      - name: Pagine generate dal Core identiche ad Astro (modelli del tema, progetto di partenza)
+        run: node tests/e2e/pages-identity.mjs
       - name: Editor del Core nel browser (Decap CMS con la CSP vera)
         run: |
           sh scripts/build-editor.sh backend/editor/vendor

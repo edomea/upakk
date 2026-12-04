@@ -1,5 +1,12 @@
 # Changelog — Tema base TPS
 
+## In lavorazione (fase 2 dell'editor del Core) — 2026-12-04
+**Modelli di pagina per il generatore del TPS Core** ("Astro disegna, il Core riempie", docs/tps/EDITOR-FASE2.md). Le build normali restano identiche byte per byte; i modelli escono solo con `TPS_MODELS=1`.
+- `lib/model.ts`: segnaposto `__tps_nome__`, zone `<!--tps:zona-->`, date finte (`dateIn` restituisce il segnaposto), forme di foto finte (`photo()` riconosce `__tps_photo_<forma>__`).
+- Viste `Page` e `Post` con `model`/`path`; componenti `Blocks`, `Photo` (`zone`), `Scripts` con le zone; `ZoneBody` al posto del testo Markdown.
+- `models/paths.ts` (`modelPaths()`) e `models/Model.astro`: varianti di Pagina e Post e catalogo dei frammenti (foto, blocchi, video), resi **dalla rotta del progetto** per avere gli stessi stili delle pagine vere. `/_tps/modelli/index.json`: indirizzi per tipo e lingua, date, foto del sito, origine dei media.
+- Progetto di partenza: rotta con `modelPaths()`. Prova: `tests/e2e/pages-identity.mjs` (pagine del Core identiche ad Astro).
+
 ## 0.5.1 — 2026-12-03
 - `tpsSource`: una collezione assente dall'export (introdotta dalla stessa pubblicazione, prima che il server la conosca) si legge dai Markdown con un avviso, invece di fermare la build.
 

@@ -9,22 +9,24 @@ type Lang = string;
 import type { PostView } from '../lib/content';
 import Blocks from '../components/Blocks.astro';
 import Scripts from '../components/Scripts.astro';
-interface Props { lang: Lang; post: PostView }
-const { lang, post } = Astro.props;
+import ZoneBody from '../components/ZoneBody.astro';
+/** model/path: solo per i modelli del generatore del Core (lib/model.ts, docs/tps/EDITOR-FASE2.md). */
+interface Props { lang: Lang; post: PostView; model?: boolean; path?: string }
+const { lang, post, model = false, path } = Astro.props;
 const t = dict(lang).blog;
-const { Content } = await render(post.entry);
+const { Content } = model ? { Content: ZoneBody } : await render(post.entry);
 const url = new URL(href(lang, 'post', post.id), Astro.site).href;
 const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.description, inLanguage: intl(post.lang),
   datePublished: post.published.toISOString(), dateModified: (post.updated ?? post.published).toISOString(),
   author: { '@type': 'Organization', name: post.author }, publisher: { '@type': 'Organization', name: site.name }, mainEntityOfPage: url };
 ---
-<Base lang={lang} title={`${post.title} | ${site.name}`} description={post.description} jsonLd={ld} noindex={post.draft} alternates={alternates('post', post.id)} ogType="article"><Scripts slot="head" list={post.scripts} placement="head" />
+<Base lang={lang} title={`${post.title} | ${site.name}`} description={post.description} jsonLd={ld} noindex={post.draft} alternates={alternates('post', post.id)} ogType="article" path={path}><Scripts slot="head" list={post.scripts} placement="head" model={model} />
   <article class="section wrap prose" lang={post.lang}>
     <p><a href={href(lang, 'blog')} lang={lang}>{t.all}</a></p>
     <h1>{post.title}</h1>
     <p class="meta">{post.lang === i18n.DEFAULT_LANG ? post.author : t.author} · <time datetime={post.published.toISOString()}>{dateIn(lang, post.published)}</time></p>
     {post.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
-    <Content />{post.blocks.length > 0 && <Blocks blocks={post.blocks} lang={lang} />}{post.scripts.length > 0 && <Scripts list={post.scripts} />}
+    <Content />{(model || post.blocks.length > 0) && <Blocks blocks={post.blocks} lang={lang} model={model} />}{(model || post.scripts.length > 0) && <Scripts list={post.scripts} model={model} />}
   </article>
 </Base>
 <style>.prose { max-width: calc(720px + 2 * var(--gutter)); } .prose :global(h2) { font-size: var(--h3); margin-top: 2rem; } .meta { color: var(--ink-muted); font-size: var(--text-sm); }</style>

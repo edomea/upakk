@@ -3,12 +3,14 @@
 // Senza foto disponibile mostra un segnaposto illustrato, così la pagina non si rompe mai.
 import { photo } from '../lib/photos';
 import config from '@project/tps.config';
-interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; credit?: boolean; class?: string; sizes?: string }
-const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '' } = Astro.props;
+import { open, close } from '../lib/model';
+/** zone: nei modelli del Core la foto sta in una zona che il Core riempie con il frammento giusto (lib/model.ts). */
+interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; credit?: boolean; class?: string; sizes?: string; zone?: string }
+const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '', zone } = Astro.props;
 const p = photo(id);
 const fallback = config.brand.photoFallback;
 ---
-<figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`}>
+{zone && <Fragment set:html={open(zone)} />}<figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`}>
   {p ? (
     <img src={p.src} alt={alt ?? p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
   ) : (
@@ -19,7 +21,7 @@ const fallback = config.brand.photoFallback;
       Foto: <a href={p.source} rel="noopener nofollow" target="_blank">{p.author}</a>{p.license && <>, {p.licenseUrl ? <a href={p.licenseUrl} rel="noopener nofollow license" target="_blank">{p.license}</a> : p.license}</>} · Wikimedia Commons
     </figcaption>
   )}
-</figure>
+</figure>{zone && <Fragment set:html={close(zone)} />}
 <style>
   .up-photo { margin: 0; position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--kraft-soft); aspect-ratio: var(--ratio); }
   .up-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
