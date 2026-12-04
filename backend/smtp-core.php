@@ -72,9 +72,9 @@ function smtpCurl(array $cfg,string $to,string $subject,string $message,string $
  $body=smtpFromHeader($cfg)."\r\nTo: <".$to.">\r\n".($cfg['reply']!==''?"Reply-To: <".$cfg['reply'].">\r\n":"")."Subject: ".$subject."\r\nDate: ".gmdate('D, d M Y H:i:s +0000')."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n".str_replace("\n","\r\n",str_replace("\r","",$message))."\r\n";
  $stream=fopen('php://memory','w+');fwrite($stream,$body);rewind($stream);
  $err=fopen('php://temp','w+');
- // EHLO con il dominio del mittente (alcuni server rifiutano "localhost")
- $ehlo=strtolower(substr(strrchr($cfg['from'],'@')?:'@localhost',1));
- $ch=curl_init($scheme.'://'.$cfg['host'].':'.$cfg['port'].'/'.rawurlencode($ehlo));
+ // EHLO: nome del server (scelta di cURL senza percorso, come prima del 04/12). Con il dominio del sito (EHLO upakk.com)
+ // l'Exim di cPanel tratta il mittente come locale e rifiuta i destinatari ("550 No Such User Here").
+ $ch=curl_init($scheme.'://'.$cfg['host'].':'.$cfg['port']);
  try{
   $opts=[CURLOPT_PROTOCOLS=>CURLPROTO_SMTP|CURLPROTO_SMTPS,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_PROXY=>'',CURLOPT_RESOLVE=>[$cfg['host'].':'.$cfg['port'].':'.$ip],CURLOPT_IPRESOLVE=>CURL_IPRESOLVE_V4,CURLOPT_USE_SSL=>CURLUSESSL_ALL,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_SSLVERSION=>CURL_SSLVERSION_TLSv1_2,CURLOPT_USERNAME=>$cfg['username'],CURLOPT_PASSWORD=>$cfg['password'],CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>20,CURLOPT_VERBOSE=>true,CURLOPT_STDERR=>$err];
   if($noop)$opts+=[CURLOPT_CUSTOMREQUEST=>'NOOP',CURLOPT_NOBODY=>false];

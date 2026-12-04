@@ -11,7 +11,7 @@ on:
         options: [staging, production]
         default: staging
       invio:
-        description: Invia anche un'email di prova alla casella del mittente
+        description: Invia anche un'email di prova all'amministratore tecnico
         type: choice
         options: ['no', 'si']
         default: 'no'
