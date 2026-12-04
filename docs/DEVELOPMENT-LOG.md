@@ -364,3 +364,8 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Fatto: ogni HowToStep ha `name` (prima frase o prima parte della frase) e `url` con ancora `#passo-N`; i passi in pagina hanno `id="passo-N"`. `video`, `nutrition` e `aggregateRating` restano esclusi di proposito: si aggiungono solo con dati reali.
 - Test: build staging e vetrina, `check-seo.mjs` (nuovo controllo: ogni passo ha name, text, url e ancora esistente).
 - Prossimo passo: in Search Console, "Convalida correzione" sul report Ricette dopo la pubblicazione.
+
+## 2026-12-04 — Claude (chat Contenuti e auto-SEO) — Criteri dati strutturati per tutti i contenuti
+
+- Base: `main` @ `1350477`. Solo documentazione: `docs/contenuti-programmati.md` (criteri comuni, vincolanti per le attività programmate).
+- Perché: il titolare chiede di mantenere per tutti gli articoli futuri i criteri adottati con la PR #59 (HowToStep con name/url; niente rating, nutrition o video inventati).
