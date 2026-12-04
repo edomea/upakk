@@ -164,7 +164,7 @@ final class TpsContentEditor
      * salvataggio con i redirect 301 dal vecchio indirizzo. Comando: content-run.php slugs [--apply].
      * @return list<array{type:string,slug:string,lang:string,title:string,proposed:string}>
      */
-    public function fillTranslatedSlugs(bool $apply): array
+    public function fillTranslatedSlugs(bool $apply, array $overrides = []): array
     {
         $out = [];
         foreach ($this->cfg['types'] as $type) {
@@ -173,7 +173,10 @@ final class TpsContentEditor
                 $tr = $this->store->translation($type, $c['slug'], $lang);
                 if (!$tr || (is_string($tr['data']['slug'] ?? null) && $tr['data']['slug'] !== '')) continue;
                 $data = array_diff_key($tr['data'], array_flip(self::TR_FIXED));
-                [$new, $from] = $this->translationSlug($type, $c['slug'], $lang, $data, $data);
+                // correzione scritta dal titolare ("tipo/slug/lingua=indirizzo"): vale come indirizzo scritto a mano
+                $in = $data;
+                if (isset($overrides["$type/{$c['slug']}/$lang"])) $in['slug'] = $overrides["$type/{$c['slug']}/$lang"];
+                [$new, $from] = $this->translationSlug($type, $c['slug'], $lang, $in, $data);
                 $proposed = (string)($new['slug'] ?? $c['slug']);
                 $out[] = ['type' => $type, 'slug' => $c['slug'], 'lang' => $lang, 'title' => (string)($tr['data']['title'] ?? ''), 'proposed' => $proposed];
                 if (!$apply || $proposed === $c['slug']) continue;

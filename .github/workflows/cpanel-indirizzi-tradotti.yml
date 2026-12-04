@@ -10,6 +10,10 @@ on:
         type: choice
         options: ['no', 'si']
         default: 'no'
+      correzioni:
+        description: 'Indirizzi corretti a mano, separati da spazi: tipo/slug/lingua=indirizzo (es. calabria/storia-della-calabria/en=history-of-calabria)'
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -30,8 +34,13 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
           APPLICA: ${{ inputs.applica }}
+          CORREZIONI: ${{ inputs.correzioni }}
         run: |
           set -euo pipefail
           set -- slugs
           [ "$APPLICA" = si ] && set -- slugs --apply
+          for c in $CORREZIONI; do
+            printf '%s' "$c" | grep -Eq '^[a-z]+/[a-z0-9-]+/[a-z]{2}=[a-z0-9-]+$' || { echo "::error::correzione non valida: $c"; exit 1; }
+            set -- "$@" "--set=$c"
+          done
           bash scripts/cpanel-run-once.sh www.upakk.com/backend/tools/content-run.php upakk-private/production/content-slugs.log "$@"
