@@ -1,5 +1,6 @@
 // Redirect 301 dei contenuti nel .htaccess del sito costruito: legge dist/tps-redirects.json (src/pages/tps-redirects.json.ts),
-// aggiunge un blocco "TPS redirect (build)" in fondo a dist/.htaccess e toglie il file JSON dal sito. I collegamenti interni
+// aggiunge un blocco "TPS redirect (build)" in fondo a dist/.htaccess (per i controlli della pubblicazione), scrive lo stesso
+// blocco in dist/tps-redirects-block.txt (il pacchetto lo sposta in backend/content-schemas/redirects-build.txt) e toglie il JSON. I collegamenti interni
 // scritti a mano nei testi verso un indirizzo vecchio puntano direttamente a quello nuovo (niente passaggio dal 301).
 //   node scripts/redirects-htaccess.mjs <dist>
 import { existsSync, readFileSync, writeFileSync, rmSync, appendFileSync, readdirSync, statSync } from 'node:fs';
@@ -15,6 +16,9 @@ const lines = list.filter((r) => ok(r.from) && ok(r.to)).map((r) => `RewriteRule
 const block = ['', '# BEGIN TPS redirect (build: indirizzi cambiati, tradotti o uniti; non modificare a mano)', '<IfModule mod_rewrite.c>', 'RewriteEngine On', ...lines, '</IfModule>', '# END TPS redirect (build)', ''].join('\n');
 const ht = join(dist, '.htaccess');
 if (existsSync(ht)) appendFileSync(ht, block); else writeFileSync(ht, block);
+// il deploy non sovrascrive il .htaccess del sito (regole di dominio, blocco del Core): il blocco viaggia a parte e sul server
+// lo inserisce content-run.php htaccess (backend/content-schemas/redirects-build.txt)
+writeFileSync(join(dist, 'tps-redirects-block.txt'), block.trim() + '\n');
 // collegamenti interni verso indirizzi vecchi
 const map = new Map(list.filter((r) => ok(r.from) && ok(r.to)).map((r) => [r.from, r.to]));
 let fixed = 0;

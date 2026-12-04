@@ -154,6 +154,8 @@ jobs:
           node scripts/editor-photos.mjs --out release/public/backend/content-schemas/photos.json
           # Anteprima vera dell'editor: indice delle pagine pubblicate per tipo, slug e lingua.
           node scripts/editor-pages.mjs dist --out release/public/backend/content-schemas/pages-index.json
+          # redirect 301 della build: il blocco va nel .htaccess del sito sul server (content-run.php htaccess), non nel pacchetto pubblico
+          if [ -f release/public/tps-redirects-block.txt ]; then mv release/public/tps-redirects-block.txt release/public/backend/content-schemas/redirects-build.txt; else rm -f release/public/backend/content-schemas/redirects-build.txt; fi
           test -f release/public/backend/editor/vendor/decap-cms.js
           test -f release/public/backend/content-schemas/.htaccess
           # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.
@@ -175,6 +177,7 @@ jobs:
               - /usr/bin/rsync -a public/backend/plugins/.htaccess \$DEPLOYPATH/backend/plugins/.htaccess
               - /opt/cpanel/ea-php84/root/usr/bin/php \$DEPLOYPATH/backend/tools/content-run.php pages >> \$HOME/upakk-private/production/pages.log 2>&1 || true
               - /opt/cpanel/ea-php84/root/usr/bin/php \$DEPLOYPATH/backend/tools/content-run.php search >> \$HOME/upakk-private/production/search.log 2>&1 || true
+              - /opt/cpanel/ea-php84/root/usr/bin/php \$DEPLOYPATH/backend/tools/content-run.php htaccess >> \$HOME/upakk-private/production/htaccess.log 2>&1 || true
           YML
           sed -i 's/^          //' release/.cpanel.yml
           # Una riga per ogni plugin del repository: si aggiornano solo questi; i plugin installati dal pannello restano.
@@ -292,7 +295,7 @@ jobs:
           echo "/shop/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/shop/" || echo errore)"
           for d in https://upakk.com/ https://upakk.it/; do echo "$d -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$d" || echo errore)"; done
           # Redirect 301 dei contenuti (indirizzi cambiati, tradotti, uniti): fino a 5 regole del blocco della build, dal pacchetto pubblicato
-          git fetch -q --depth 1 origin deploy-www && git show FETCH_HEAD:public/.htaccess | sed -n '/BEGIN TPS redirect (build/,/END TPS redirect (build/p' | grep '^RewriteRule' | shuf -n 5 --random-source=/dev/zero | while read -r _ re to _; do
+          git fetch -q --depth 1 origin deploy-www && git show FETCH_HEAD:public/backend/content-schemas/redirects-build.txt | grep '^RewriteRule' | shuf -n 5 --random-source=/dev/zero | while read -r _ re to _; do
             from="/$(printf '%s' "$re" | sed -E 's#^\^##; s#/\?\$$#/#')"
             got=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$SITE_URL$from" || echo errore)
             echo "301 $from -> $got"
