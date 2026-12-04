@@ -28,7 +28,8 @@ L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**,
 Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di produzione (`content-run.php seed --env=staging`), così l'editor dello staging mostra gli articoli veri. Serve **per provare**: le modifiche fatte lì non vanno su www.upakk.com e vengono sovrascritte alla pubblicazione successiva. I contenuti veri si scrivono nel pannello di www.upakk.com.
 
 ### Indirizzo e eliminazione
-- **Indirizzo della pagina**: per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente è **sospeso** fino alla pubblicazione dal Core (fase 2), che applicherà il redirect 301 dal vecchio indirizzo.
+- **Indirizzo della pagina**: per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente è possibile solo per i tipi le cui pagine le scrive il Core (fase 2): il vecchio indirizzo diventa un redirect 301. Per gli altri tipi è sospeso.
+- **Pagine scritte dal Core** (tipi accesi in `core_pages`): al salvataggio la pagina è già aggiornata sul sito dell'ambiente in cui stai lavorando, senza attendere la pubblicazione. Dettagli in [EDITOR-FASE2.md](EDITOR-FASE2.md).
 - I contenuti **non si eliminano** dall'editor: nessuna pagina indicizzata deve sparire. Per toglierla dal sito, mettila in *Bozza*.
 
 ### Traduzioni

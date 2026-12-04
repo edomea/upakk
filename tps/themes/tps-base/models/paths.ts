@@ -25,6 +25,8 @@ export function modelPaths(): { params: { path: string }; props: Record<string, 
       for (const langs of subsets(lang)) add(`page/${lang}/foto-${photo}.video-${video}.auto-${machine}.noindex-${noindex}.lingue-${langs.join('+')}`, { kind: 'page', lang, photo, video, machine, noindex, langs });
     for (const shown of lang === DEFAULT_LANG ? [DEFAULT_LANG] : [DEFAULT_LANG, lang]) for (const machine of shown !== DEFAULT_LANG ? [0, 1] : [0])
       for (const video of [0, 1]) for (const noindex of [0, 1]) add(`post/${lang}/mostra-${shown}.video-${video}.auto-${machine}.noindex-${noindex}`, { kind: 'post', lang, shown, video, machine, noindex });
+    // elenco del blog: vuoto o con i racconti (zona "posts", frammenti blog:item:draft-0/1)
+    for (const empty of [0, 1]) add(`blog/${lang}/vuoto-${empty}`, { kind: 'blog', lang, empty });
     add(`frammenti/${lang}`, { kind: 'fragments', lang });
   }
   return out;

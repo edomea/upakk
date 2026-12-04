@@ -390,3 +390,14 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Core: `backend/content/content-pages.php` (`TpsPageModels`, `TpsPageGenerator`): viste come `lib/content.ts`, varianti, segnaposto con l'escape di Astro (testo, attributo, JSON-LD), foto/blocchi/video dai frammenti, date lunghe come Intl.
 - Prova `tests/e2e/pages-identity.mjs` (in CI): 12 pagine generate identiche ad Astro, 6 assenze corrette, con foto proprie/Wikimedia/mancanti, gallerie, YouTube/Vimeo/video, script, traduzioni, bozze, noindex, caratteri speciali.
 - Da fare (tappa 4): scrittura dei file sul server, elenco del blog, sitemap, redirect, interruttore per tipo; poi le viste di uPakk.
+
+## 2026-12-04 — Claude (chat UPAKK) — Fase 2 dell'editor, tappa 4: il Core scrive le pagine sul sito
+
+- Base `main` @ `09bcae7`, branch `feat/fase2-scrittura`. Decisione del titolare: si edita in Live (le pagine vanno subito su www) o in Staging (pagine sullo staging, poi "Metti in produzione" dal pannello di www con il codice Authenticator, contenuto per contenuto); selettore Staging/Live nel pannello.
+- Core: `backend/content/content-publish.php` (`TpsPagePublisher`): pagine di un contenuto in ogni lingua, elenco del blog, sitemap (produzione), redirect 301 in un blocco del `.htaccess`, pagine tolte, scrittura atomica, indirizzi occupati rifiutati (`paths.txt`). Interruttore `core_pages` per tipo e ambiente in `types.json`.
+- Editor: al salvataggio i tipi accesi vanno online subito (se la scrittura fallisce resta la pubblicazione via GitHub); cambio di indirizzo riattivato per quei tipi. Cron: contenuti programmati scritti alla scadenza. `content-run.php pages` dopo ogni deploy (www e staging).
+- Tema: modello dell'elenco del blog; sitemap del progetto di partenza con le pagine libere. Build normali identiche byte per byte.
+- Deploy: `scripts/content-models.sh` sposta i modelli in `backend/content-models/` (protetto) e verifica che `_tps` non arrivi mai nella parte pubblica.
+- uPakk: nessun tipo acceso (la home mostra gli ultimi racconti e non è ancora un modello): il sito pubblico non cambia.
+- Prova `tests/e2e/pages-identity.mjs`: 12 pagine identiche; il Core riscrive tutto il sito (37 file identici, sitemap compresa); cambio di indirizzo con redirect, bozze tolte, blog vuoto; dall'editor pagina nuova online al salvataggio e indirizzo occupato rifiutato.
+- Prossimo: correzione della copia www → staging (non deve sovrascrivere il lavoro sullo staging), "Metti in produzione", selettore Staging/Live.

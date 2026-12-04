@@ -17,13 +17,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/content-schema.php';
 require_once __DIR__ . '/content-store.php';
 require_once __DIR__ . '/content-cli.php';
+require_once __DIR__ . '/content-publish.php';
 
 const TPS_CONTENT_TABLE_PREFIX = 'twc_p_tps_content_editor_';
 
 function contentSchemaDir(): string { return dirname(__DIR__) . '/content-schemas'; }
 function contentMediaDir(): string { return dirname(__DIR__, 2) . '/media'; }
 
-/** @return array{types:list<string>,languages:array{source:string,targets:list<string>},labels:array<string,string>} */
+/** @return array{types:list<string>,languages:array{source:string,targets:list<string>},labels:array<string,string>,core_pages:array<string,list<string>>} */
 function contentConfig(?string $schemaDir = null): array
 {
     $schemaDir ??= contentSchemaDir();
@@ -34,6 +35,8 @@ function contentConfig(?string $schemaDir = null): array
         'types' => array_values(array_filter($cfg['types'], 'is_string')),
         'languages' => ['source' => (string)($l['source'] ?? 'it'), 'targets' => array_values(array_filter((array)($l['targets'] ?? []), 'is_string'))],
         'labels' => array_filter((array)($cfg['labels'] ?? []), 'is_string'),
+        // tipi le cui pagine le scrive il Core (fase 2), per ambiente: {"staging": [...], "production": [...]}
+        'core_pages' => array_map(fn($l) => array_values(array_filter((array)$l, 'is_string')), array_intersect_key(is_array($cfg['core_pages'] ?? null) ? $cfg['core_pages'] : [], ['staging' => 1, 'production' => 1])),
     ];
 }
 
@@ -91,10 +94,29 @@ function contentPublishRequest(string $privateDir): ?array
     return is_array($r) ? $r : null;
 }
 
-/** Cron orario del Core: pubblica i contenuti programmati scaduti e, se ce ne sono, chiede la ripubblicazione. */
+/** Scrittore delle pagine del Core, o null (nessun modello, tipi spenti o modelli illeggibili: resta GitHub). */
+function contentPagesOrNull(TpsContentStore $store): ?TpsPagePublisher
+{
+    try { return contentPagePublisher($store); }
+    catch (Throwable $e) { error_log('TPS pagine: modelli non utilizzabili: ' . $e->getMessage()); return null; }
+}
+
+/**
+ * Cron orario del Core: pubblica i contenuti programmati scaduti. Le pagine dei tipi gestiti dal Core si scrivono subito;
+ * per gli altri (o se la scrittura fallisce) si chiede la ripubblicazione via GitHub.
+ */
 function contentCron(PDO $pdo, string $privateDir): string
 {
-    $due = contentStore($pdo)->publishDue();
-    if ($due) contentRequestPublish($privateDir, 'programmazione', true);
+    $store = contentStore($pdo);
+    $due = $store->publishDue();
+    $pages = $due ? contentPagesOrNull($store) : null;
+    $github = false;
+    foreach ($due as $key) {
+        [$type, $slug] = explode('/', $key, 2);
+        if (!$pages?->handles($type)) { $github = true; continue; }
+        try { $pages->publish($type, $slug); }
+        catch (Throwable $e) { error_log("TPS pagine $key: " . $e->getMessage()); $github = true; }
+    }
+    if ($github) contentRequestPublish($privateDir, 'programmazione', true);
     return $due ? 'contenuti programmati pubblicati: ' . implode(', ', array_slice($due, 0, 10)) : 'nessun contenuto programmato in scadenza';
 }
