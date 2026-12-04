@@ -67,16 +67,14 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   if(!$a||!operationalSessionValid($a,$_SESSION)||!staffSessionCheck($pdo,$a,$_SESSION['staff_session']??null)){if(isset($_GET['editor_api'])){http_response_code(401);header('Content-Type: application/json');exit('{"error":"sessione scaduta: accedi di nuovo"}');}$reset();$safe();}
   // Editor dei contenuti del Core (Decap CMS): API JSON con CSRF in header. Vedi backend/content/editor-http.php.
   if(isset($_GET['editor_api'])){if(!webCoreSectionEnabled('posts')&&!webCoreSectionEnabled('pages')){http_response_code(404);exit;}require_once __DIR__.'/content/editor-http.php';contentEditorApi($pdo,$dir,$a);}
+  if(isset($_GET['editor_preview'])&&is_string($_GET['editor_preview'])){if(!webCoreSectionEnabled('posts')&&!webCoreSectionEnabled('pages')){http_response_code(404);exit;}require_once __DIR__.'/content/editor-http.php';contentEditorPreviewPage($dir,$a,$_GET['editor_preview']);}
   if($method==='POST'){
    // Runtime 1.1: azioni operative dei plugin (p_*), con CSRF e permessi del ruolo.
    // Migrazione Staging → Live (backend/content/promote-http.php), con CSRF e permesso content.promote.
-   if(is_string($act)&&in_array($act,['promote_prepare','promote_cancel','promote_apply'],true)){
+   if(is_string($act)&&$act==='promote_push'){
     if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!roleAllows($a['role_id'],'content.promote')){http_response_code(403);exit('Operazione non autorizzata.');}
     require_once __DIR__.'/content/promote-http.php';
-    $verify=function()use($pdo,$dir,$a):bool{limitAttempt($dir);$pw=$_POST['current_password']??null;$otp=$_POST['otp']??null;
-     $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$a['password_hash'])?otpStep(unseal($a['totp_cipher'],keyRead($dir)),$otp,(int)$a['last_step']):null;
-     if($step===null)return false;$q=$pdo->prepare('UPDATE twc_operational_auth SET last_step=? WHERE account_id=? AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$a['id'],$step,$a['password_hash'],$a['totp_cipher']]);return $q->rowCount()===1;};
-    $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$a['username'],(int)$a['id']),$act,$verify);header('Location: ./?section=promote',true,303);exit;
+    $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$a['username'],(int)$a['id']),$act,false);header('Location: ./?section=promote',true,303);exit;
    }
    if(is_string($act)&&str_starts_with($act,'p_')){if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Operazione non autorizzata.');}twcOperationalAction($pdo,$dir,$a,$act);}
    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update','ship_create','ship_label','ship_settings_save','ship_test'],true)){http_response_code(403);exit('Operazione non autorizzata.');}

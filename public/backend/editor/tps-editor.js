@@ -2,8 +2,10 @@
  * TPS Core — editor dei contenuti con Decap CMS (MIT). Nessun GitHub: un backend "tps" che parla con il Core
  * (./?editor_api=1, sessione del pannello operativo, token CSRF in header). Vedi backend/content/content-editor.php.
  *
- * - Contenuti: un file JSON per contenuto con tutte le lingue (i18n single_file). Eliminazione disattivata: nessuna
- *   pagina indicizzata può sparire; per cambiare indirizzo c'è il campo "Indirizzo" (redirect 301).
+ * - Contenuti: un file JSON per contenuto con tutte le lingue (i18n single_file). Eliminazione solo per gli amministratori
+ *   (decisione del titolare del 04/12/2026); per cambiare indirizzo c'è il campo "Indirizzo" (redirect 301).
+ * - Pulsanti: "Salva" e "Salva e crea nuovo"; "Duplica" e "Salva e duplica" sono tolti.
+ * - Anteprima: la pagina vera del sito con i dati del modulo (backend/content/content-preview.php), in ogni lingua.
  * - Revisione: il Core rifiuta un salvataggio fatto su una versione vecchia; qui si tiene la revisione di ogni contenuto.
  * - Foto: widget "tps-photo" (foto del sito + foto caricate, con anteprima e caricamento con testo alternativo).
  */
@@ -105,8 +107,8 @@
     },
     deleteFiles: function (paths) {
       return Promise.all(paths.map(function (p) {
-        if (!/^media\//.test(p)) return Promise.reject(new Error('Eliminazione dei contenuti non disponibile: metti il contenuto in bozza o cambia indirizzo.'));
-        return api('media_delete', { path: p });
+        if (/^media\//.test(p)) return api('media_delete', { path: p });
+        return api('delete', { path: p }).then(function (r) { delete revs[p]; return r; });
       }));
     },
     getMedia: function () { return api('media').then(function (r) { return r.media.map(asMedia); }); },
@@ -177,6 +179,66 @@
     render: function () { return this.props.value ? h('p', null, 'Foto: ' + this.props.value) : null; },
   });
 
+  // ---------------------------------------------------------------- anteprima vera
+
+  function entryRaw(entry) {
+    var doc = {};
+    var data = entry.get('data');
+    doc[defaultLocale] = data && data.toJS ? data.toJS() : {};
+    var i18n = entry.get('i18n');
+    if (i18n && i18n.forEach) i18n.forEach(function (v, l) { if (l !== defaultLocale) { var d = v && v.get && v.get('data'); doc[l] = d && d.toJS ? d.toJS() : {}; } });
+    return JSON.stringify(doc);
+  }
+  var SitePreview = window.createClass({
+    getInitialState: function () { return { url: '', lang: defaultLocale, langs: [defaultLocale], err: '', busy: false }; },
+    componentDidMount: function () { this.load(); },
+    componentDidUpdate: function (prev) { if (prev.entry !== this.props.entry) this.schedule(); },
+    componentWillUnmount: function () { clearTimeout(this.timer); this.gone = true; },
+    schedule: function () { var self = this; clearTimeout(this.timer); this.timer = setTimeout(function () { self.load(); }, 700); },
+    load: function (lang) {
+      var self = this, e = this.props.entry;
+      var want = lang || this.state.lang;
+      var raw = entryRaw(e);
+      if (raw === this.lastRaw && want === this.lastLang) return;
+      this.lastRaw = raw; this.lastLang = want;
+      this.setState({ busy: true });
+      api('preview', { type: this.props.collection.get('name'), slug: e.get('slug') || '', raw: raw, lang: want })
+        .then(function (r) { if (!self.gone) self.setState({ url: new URL(r.url, window.location.href).href, lang: r.lang, langs: r.langs, err: '', busy: false }); })
+        .catch(function (err) { if (!self.gone) self.setState({ err: err.message, busy: false }); });
+    },
+    render: function () {
+      var self = this;
+      return h('div', { style: { display: 'flex', flexDirection: 'column', height: '100vh', margin: '-8px', font: '13px/1.3 system-ui,sans-serif' } },
+        h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', padding: '6px 8px', background: '#f3f4f6', borderBottom: '1px solid #ddd' } },
+          h('strong', null, 'Anteprima nel sito'),
+          this.state.langs.map(function (l) {
+            return h('button', { key: l, type: 'button', onClick: function () { self.setState({ lang: l }); self.load(l); },
+              style: { padding: '3px 9px', borderRadius: '4px', border: '1px solid #c7c7cf', cursor: 'pointer', background: l === self.state.lang ? '#1f2937' : '#fff', color: l === self.state.lang ? '#fff' : '#111' } }, l.toUpperCase());
+          }),
+          this.state.busy ? h('span', { style: { color: '#6b7280' } }, 'aggiornamento…') : null,
+          this.state.url ? h('a', { href: this.state.url, target: '_blank', rel: 'noopener', style: { marginLeft: 'auto' } }, 'Apri in una scheda ↗') : null),
+        this.state.err ? h('p', { role: 'alert', style: { color: '#b91c1c', padding: '12px' } }, 'Anteprima non disponibile: ' + this.state.err) : null,
+        this.state.url ? h('iframe', { src: this.state.url, title: 'Anteprima della pagina nel sito', style: { flex: '1', width: '100%', border: '0', background: '#fff' } }) : null);
+    },
+  });
+
+  // Pulsanti del menu "Salva": restano "Salva ora" e "Salva e crea nuovo"; "Duplica" e "Salva e duplica" si tolgono.
+  var HIDE_XPATH = "//*[normalize-space(text())='Salva e duplica' or normalize-space(text())='Duplica']";
+  var hideQueued = false;
+  function hideDuplicate() {
+    if (hideQueued) return;
+    hideQueued = true;
+    window.requestAnimationFrame(function () {
+      hideQueued = false;
+      var r = document.evaluate(HIDE_XPATH, document.body, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+      for (var i = 0; i < r.snapshotLength; i++) {
+        var el = r.snapshotItem(i);
+        var item = (el.closest && el.closest('[role="menuitem"]')) || el;
+        if (item.style.display !== 'none') item.style.display = 'none';
+      }
+    });
+  }
+
   // ---------------------------------------------------------------- avvio
 
   // Nel pannello "pubblicare" lo decide il campo Stato: i pulsanti di Decap salvano e basta.
@@ -185,7 +247,8 @@
     if (!it || !it.editor || !it.editor.editorToolbar) return;
     var t = it.editor.editorToolbar;
     Object.assign(t, { publishing: 'Salvataggio in corso…', publish: 'Salva', published: 'Salvato', publishNow: 'Salva ora',
-      publishAndCreateNew: 'Salva e crea nuovo', publishAndDuplicate: 'Salva e duplica', deleteEntry: 'Elimina' });
+      publishAndCreateNew: 'Salva e crea nuovo', publishAndDuplicate: 'Salva e duplica', duplicate: 'Duplica', deleteEntry: 'Elimina', deletePublishedEntry: 'Elimina' });
+    if (it.editor.editorInterface) it.editor.editorInterface.togglePreview = 'Anteprima nel sito';
     window.CMS.registerLocale('it', it);
   }
   // Sezione Media del pannello: si apre la libreria dei media di Decap (pulsante "Media" in alto).
@@ -203,6 +266,8 @@
   api('config').then(function (r) {
     defaultLocale = (r.config.i18n && r.config.i18n.default_locale) || 'it';
     window.CMS.init({ config: r.config });
+    r.config.collections.forEach(function (c) { window.CMS.registerPreviewTemplate(c.name, SitePreview); });
+    new MutationObserver(hideDuplicate).observe(document.body, { childList: true, subtree: true });
     if (media) openMediaWhenReady(40);
   })
     .catch(function (e) { document.body.insertAdjacentHTML('beforeend', '<p class="tps-editor-error" role="alert"></p>'); document.querySelector('.tps-editor-error').textContent = 'Editor non disponibile: ' + e.message; });

@@ -52,6 +52,7 @@ function contentMigrate(PDO $pdo): void
     if (isset($done[$k])) return;
     TpsContentStore::migrate1($pdo, 'contentTable');
     TpsContentStore::migrate2($pdo, 'contentTable');
+    TpsContentStore::migrate3($pdo, 'contentTable');
     $done[$k] = true;
 }
 
