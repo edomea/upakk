@@ -43,3 +43,14 @@ jobs:
           rc=0; bash scripts/cpanel-run-once.sh "$root/backend/tools/smtp-check.php" "upakk-private/$AMBIENTE/smtp-check.log" "$@" || rc=$?
           echo "uscita: $rc"
           [ $rc -eq 0 ] || [ $rc -eq 3 ] || exit 1
+      - name: Instradamento della posta per dominio (sola lettura)
+        if: always()
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -uo pipefail
+          H=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##'); echo "::add-mask::$H"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          curl -sS --max-time 60 -H "$AUTH" "https://$H:2083/execute/Email/list_mxs" | jq -r '.data[]? | "\(.domain): instradamento \(.mxcheck) (rilevato: \(.detected // "?")) · MX: \([.entries[]?.mx] | join(", "))"'
