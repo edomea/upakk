@@ -33,3 +33,7 @@
   - op 3 save calabria/prodotti-tipici-calabresi: created
   - op 4 translation calabria/prodotti-tipici-calabresi [en]: created
   - op 5 translation calabria/prodotti-tipici-calabresi [pl]: created
+- 2026-12-04T06:54:14Z · `20261204-0750-turdilli-calabresi.json` · claude — Venerdì 04/12/2026: nuova ricetta, turdilli calabresi al miele di fichi (dolce di Natale, PAT), IT/EN/PL
+  - op 0 save ricette/turdilli-calabresi: created
+  - op 1 translation ricette/turdilli-calabresi [en]: created
+  - op 2 translation ricette/turdilli-calabresi [pl]: created
