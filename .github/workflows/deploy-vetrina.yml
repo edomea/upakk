@@ -109,6 +109,8 @@ jobs:
         run: |
           set -euo pipefail
           mv dist /tmp/dist-db
+          # Contenuti eliminati nell'editor: tolti anche dai Markdown della build di riferimento (solo in questa copia).
+          node scripts/content-removed.mjs /tmp/content/content-export.json
           TPS_CONTENT_SOURCE=markdown npm run build >/dev/null
           mv dist /tmp/dist-md && mv /tmp/dist-db dist
           edited=$(jq -r '.edited // 0' /tmp/content/content-export.json)
@@ -149,6 +151,8 @@ jobs:
           # Editor del Core: Decap CMS (versione fissata) e foto del sito per il selettore delle foto.
           sh scripts/build-editor.sh release/public/backend/editor/vendor
           node scripts/editor-photos.mjs --out release/public/backend/content-schemas/photos.json
+          # Anteprima vera dell'editor: indice delle pagine pubblicate per tipo, slug e lingua.
+          node scripts/editor-pages.mjs dist --out release/public/backend/content-schemas/pages-index.json
           test -f release/public/backend/editor/vendor/decap-cms.js
           test -f release/public/backend/content-schemas/.htaccess
           # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.

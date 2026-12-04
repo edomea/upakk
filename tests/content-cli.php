@@ -16,7 +16,7 @@ $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
 try {
     // Database senza tabelle: le prepara il Core (nessuno stato "NON CONFIGURATO" come col plugin).
     $first = TpsContentCli::run($pdo, $priv, $schemas, 'export');
-    ok(end($first) === 'ESITO: OK' && $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name LIKE 'twc_p_tps_content_editor_%'")->fetchColumn() == 6, 'tabelle create dal Core: ' . implode(' | ', $first));
+    ok(end($first) === 'ESITO: OK' && $pdo->query("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name LIKE 'twc_p_tps_content_editor_%'")->fetchColumn() == 7, 'tabelle create dal Core: ' . implode(' | ', $first));
     $pdo->exec('DELETE FROM twc_p_tps_content_editor_content');
     ok(TpsContentCli::run($pdo, $priv, $schemas, 'boh') === ['ESITO: ERRORE comando sconosciuto'], 'comando sconosciuto');
 

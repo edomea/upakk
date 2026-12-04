@@ -32,6 +32,8 @@ TpsContentStore::migrate1($pdo, $table);
 TpsContentStore::migrate1($pdo, $table); // idempotente
 TpsContentStore::migrate2($pdo, $table);
 TpsContentStore::migrate2($pdo, $table); // idempotente
+TpsContentStore::migrate3($pdo, $table);
+TpsContentStore::migrate3($pdo, $table);
 $s = new TpsContentStore($pdo, $table, $schemas, $types, $clock);
 $cfg = json_decode((string)file_get_contents($schemas . '/types.json'), true);
 $s->setLanguages($cfg['languages']['source'], $cfg['languages']['targets']);

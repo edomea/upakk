@@ -7,6 +7,7 @@ const TPS_CONTENT_TEST = true;
 require __DIR__ . '/../backend/content/content-core.php';
 require __DIR__ . '/../backend/content/content-media.php';
 require __DIR__ . '/../backend/content/content-editor.php';
+require __DIR__ . '/../backend/content/content-preview.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 function fails(callable $f, string $why, string $contains = ''): void {
@@ -56,7 +57,8 @@ try {
     $ef = array_column(array_column($ce['collections'], null, 'name')['blog']['fields'], null, 'name');
     ok(!in_array('pages', array_column($ce['collections'], 'name'), true) && !isset($ef['scripts']) && array_column($ef['_stato']['options'], 'value') === ['draft'] && !isset($ef['_pubblica_il']), 'Editor: niente pagine, script né pubblicazione');
     ok(array_column($col['pages']['fields'], null, 'name')['h1']['i18n'] === true, 'pagine: H1 traducibile');
-    foreach ($c['collections'] as $cc) ok($cc['delete'] === false && $cc['format'] === 'json' && $cc['folder'] === $cc['name'], 'nessuna eliminazione: ' . $cc['name']);
+    foreach ($c['collections'] as $cc) ok($cc['delete'] === true && $cc['format'] === 'json' && $cc['folder'] === $cc['name'], 'l\'amministratore elimina: ' . $cc['name']);
+    foreach (array_merge($ce['collections'], $resp->handle(['op' => 'config'])['config']['collections']) as $cc) ok($cc['delete'] === false, 'solo gli amministratori eliminano: ' . $cc['name']);
 
     // 2. l'Editor crea una bozza (anche se chiede di pubblicare): campi vuoti dell'interfaccia tolti, numeri convertiti
     $it = ['title' => 'La festa del paese', 'description' => 'Racconto della festa', 'published' => '2026-12-04', 'author' => 'Marco', 'social' => '', 'updated' => null,
@@ -158,6 +160,54 @@ try {
 
     ok(TpsContentEditor::videoIds([['type' => 'youtube', 'id' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3'], ['type' => 'youtube', 'id' => 'https://youtu.be/dQw4w9WgXcQ'], ['type' => 'vimeo', 'id' => 'https://vimeo.com/76979871']])
         === [['type' => 'youtube', 'id' => 'dQw4w9WgXcQ'], ['type' => 'youtube', 'id' => 'dQw4w9WgXcQ'], ['type' => 'vimeo', 'id' => '76979871']], 'indirizzi YouTube e Vimeo → codice');
+
+    // 7b. eliminazione (solo amministratori): contenuto e traduzioni tolti, registrata, il ponte dai Markdown non la ripesca
+    fails(fn() => $resp->handle(['op' => 'delete', 'path' => 'blog/da-eliminare.json']), 'la responsabile non elimina', 'amministratori');
+    fails(fn() => $editor->handle(['op' => 'delete', 'path' => 'blog/da-eliminare.json']), 'l\'editor non elimina', 'amministratori');
+    $src = $s->get('blog', 'festa-paese');
+    $s->save('blog', 'da-eliminare', $src['data'], $src['body'], 'antonio');
+    $gone = $s->get('blog', 'da-eliminare');
+    $r = $admin->handle(['op' => 'delete', 'path' => 'blog/da-eliminare.json']);
+    ok($r['ok'] && $s->get('blog', 'da-eliminare') === null && str_contains($r['notice'], 'Eliminato'), 'eliminato');
+    ok($s->removed()[0]['type'] === 'blog' && $s->removed()[0]['slug'] === 'da-eliminare' && $s->removed()[0]['removed_by'] === 'antonio', 'eliminazione registrata');
+    ok(($s->export()['removed'] ?? null) === [['type' => 'blog', 'slug' => 'da-eliminare']], 'export con l\'elenco degli eliminati');
+    $bridge = ['format' => 'tps-content-export', 'version' => 1, 'collections' => ['blog' => [['id' => 'da-eliminare', 'data' => $gone['data'], 'body' => $gone['body']]], 'translations' => []]];
+    $bridge['checksum'] = hash('sha256', TpsContentStore::canonical($bridge['collections']));
+    $s->importBridge($bridge);
+    ok($s->get('blog', 'da-eliminare') === null, 'il ponte dai Markdown non ripesca un contenuto eliminato');
+    fails(fn() => $admin->handle(['op' => 'delete', 'path' => 'blog/da-eliminare.json']), 'già eliminato', 'inesistente');
+    $s->save('blog', 'da-eliminare', $gone['data'], $gone['body'], 'antonio');
+    ok($s->removed() === [] && !isset($s->export()['removed']), 'ricreato con lo stesso indirizzo: non più eliminato');
+
+    // 7c. anteprima vera: pagina pubblicata dello stesso tipo, riempita con i dati del modulo (anche non salvati)
+    fails(fn() => $admin->handle(['op' => 'preview', 'type' => 'ricette', 'raw' => '{}']), 'anteprima senza indice delle pagine', 'pubblicazione');
+    mkdir($tmp . '/site/ricette/pasta-e-fagioli', 0755, true);
+    file_put_contents($tmp . '/site/ricette/pasta-e-fagioli/index.html', '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Pasta e fagioli | Sito</title></head><body><header>Menu del sito</header>'
+        . '<article data-tps-content="ricette/pasta-e-fagioli"><h1 data-tps-f="title">Pasta e fagioli</h1><p data-tps-f="persone" data-tps-fmt="pattern" data-tps-pattern="Per {n} persone">Per 4 persone</p>'
+        . '<dd data-tps-f="preparazione_min" data-tps-fmt="min" data-tps-pattern="{n} min">20 min</dd><span data-tps-f="difficolta" data-tps-fmt="map" data-tps-map=\'{"facile":"Facile","media":"Media"}\'>Media</span>'
+        . '<ul data-tps-list="ingredienti"><li><b data-tps-f="qta">200 g</b> <span data-tps-f="nome">pasta</span><span data-tps-if="dispensa"> · <a href="/x/">scheda</a></span></li><li><b data-tps-f="qta">1</b> <span data-tps-f="nome">x</span></li></ul>'
+        . '<ol data-tps-list="passi"><li id="passo-1" data-tps-f=".">Vecchio</li></ol><p data-tps-f="da_casa" data-tps-empty="Niente">sale</p>'
+        . '<figure data-tps-photo="foto"><img src="/foto/vecchia.jpg" srcset="/a 1x" alt="vecchia"><figcaption>Credito vecchio</figcaption></figure><section data-tps-md="body"><p>Vecchio testo</p></section></article><footer>Piede</footer></body></html>');
+    file_put_contents($tmp . '/index.json', json_encode(['pages' => ['ricette' => ['pasta-e-fagioli' => ['it' => '/ricette/pasta-e-fagioli/']]]]));
+    $pv = new TpsPreview($tmp . '/site', ['ricette' => ['pasta-e-fagioli' => ['it' => '/ricette/pasta-e-fagioli/', 'en' => '/en/recipes/assente/']]], ['tropea-spiaggia' => ['src' => '/foto/tropea-spiaggia.jpg', 'alt' => 'Il mare di Tropea']], 'it');
+    $edp = new TpsContentEditor($s, $cfg, $media, ['id' => 9, 'username' => 'antonio', 'can' => static fn(string $p): bool => in_array($p, $perms['admin'], true)], $tmp . '/private', $photos, $clock, null, $pv);
+    $form = ['it' => ['title' => 'Zuppa <nuova>', 'persone' => '6', 'preparazione_min' => 75, 'difficolta' => 'facile', 'foto' => 'tropea-spiaggia', 'da_casa' => [],
+        'ingredienti' => [['nome' => 'ceci', 'qta' => '300 g'], ['nome' => 'cipolla', 'qta' => '1', 'dispensa' => 'cipolla-rossa-di-tropea']], 'passi' => ['Ammolla.', 'Cuoci.'], 'body' => "## Storia\n\nTesto **nuovo**."],
+        'en' => ['title' => 'New soup', 'ingredienti' => [['nome' => 'chickpeas'], ['nome' => 'onion']], 'body' => ''], 'pl' => []];
+    $r = $edp->handle(['op' => 'preview', 'type' => 'ricette', 'slug' => '', 'raw' => json_encode($form), 'lang' => 'it']);
+    ok(preg_match('/^\.\/\?editor_preview=(u9-[a-f0-9]{24})$/D', $r['url'], $mm) === 1 && $r['langs'] === ['it', 'en', 'pl'], 'indirizzo dell\'anteprima');
+    $html = TpsContentEditor::previewFile($tmp . '/private', 9, $mm[1]);
+    ok(TpsContentEditor::previewFile($tmp . '/private', 7, $mm[1]) === null && TpsContentEditor::previewFile($tmp . '/private', 9, '../x') === null, 'anteprima solo del proprio utente');
+    ok(str_contains($html, '<header>Menu del sito</header>') && str_contains($html, '<footer>Piede</footer>') && str_contains($html, '<title>Zuppa &lt;nuova&gt; | Sito</title>'), 'pagina vera del sito, titolo aggiornato');
+    ok(str_contains($html, '>Zuppa &lt;nuova&gt;</h1>') && str_contains($html, '>Per 6 persone<') && str_contains($html, '>1 h 15 min<') && str_contains($html, '>Facile<'), 'campi, formati ed etichette');
+    ok(substr_count($html, '<li') === 4 && str_contains($html, '300 g</b> <span>ceci</span></li>') && str_contains($html, 'cipolla</span><span> · <a href="/x/">scheda</a></span>'), 'lista degli ingredienti dal modello, collegamento solo se c\'è la dispensa');
+    ok(str_contains($html, '<li id="passo-1">Ammolla.</li><li id="passo-2">Cuoci.</li>') && str_contains($html, '>Niente<'), 'passi numerati e testo per la lista vuota');
+    ok(str_contains($html, 'src="/foto/tropea-spiaggia.jpg" alt="Il mare di Tropea"') && !str_contains($html, 'srcset') && !str_contains($html, 'Credito vecchio'), 'foto scelta, senza il credito della foto di prima');
+    ok(str_contains($html, '<h2 id="storia">Storia</h2>') && str_contains($html, '<strong>nuovo</strong>') && !str_contains($html, 'Vecchio') && str_contains($html, 'noindex'), 'testo Markdown, niente del contenuto di prima, noindex');
+    $r = $edp->handle(['op' => 'preview', 'type' => 'ricette', 'slug' => 'zuppa', 'raw' => json_encode($form), 'lang' => 'en']);
+    $html = TpsContentEditor::previewFile($tmp . '/private', 9, substr($r['url'], strlen('./?editor_preview=')));
+    ok($r['lang'] === 'en' && str_contains($html, '>New soup</h1>') && str_contains($html, '<span>chickpeas</span>') && str_contains($html, '300 g') && str_contains($html, 'Testo <strong>nuovo</strong>'), 'inglese: campi tradotti, il resto dall\'originale');
+    ok(count(glob($tmp . '/private/content/preview/*.html')) === 1, 'una sola anteprima per utente');
 
     // 8. storico e operazioni sconosciute
     ok(count($admin->handle(['op' => 'history', 'path' => 'blog/festa-paese.json'])['history']) >= 3, 'storico delle versioni');
