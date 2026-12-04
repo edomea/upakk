@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import manifest from '@project/data/foto.json';
 import { exportMedia } from './content-source';
+import { T } from './model';
 
 export interface Photo { id: string; src: string; alt: string; width?: number; height?: number; author?: string; license?: string; licenseUrl?: string; source?: string; own?: boolean }
 
@@ -16,8 +17,25 @@ const credits: Record<string, Omit<Photo, 'id' | 'alt'>> = existsSync('src/data/
  */
 export const mediaUrl = (src: string) => (src.startsWith('/media/') ? (process.env.PUBLIC_MEDIA_ORIGIN ?? '') + src : src);
 
+/** Dati finti per i modelli del Core: una forma di foto con segnaposto (lib/model.ts). */
+function modelPhoto(form: string): Photo | null {
+  const base = { id: T('photo_id'), src: T('photo_src'), alt: T('photo_alt') };
+  const dim = { width: T('photo_w') as unknown as number, height: T('photo_h') as unknown as number };
+  const wiki = { author: T('photo_author'), source: T('photo_source'), own: false };
+  switch (form) {
+    case 'own': return { ...base, ...dim, own: true };
+    case 'own-nodim': return { ...base, own: true };
+    case 'wiki': return { ...base, ...dim, ...wiki, license: T('photo_license'), licenseUrl: T('photo_license_url') };
+    case 'wiki-nourl': return { ...base, ...dim, ...wiki, license: T('photo_license') };
+    case 'wiki-nolic': return { ...base, ...dim, ...wiki };
+    default: return null;
+  }
+}
+
 export function photo(id?: string): Photo | null {
   if (!id) return null;
+  const model = /^__tps_photo_([a-z-]+)__$/.exec(id);
+  if (model) return modelPhoto(model[1]);
   // Foto caricate nel TPS Content Editor (arrivano con l'export): proprie del sito, file sul server in /media/.
   const up = exportMedia()[id];
   if (up && up.kind === 'image') return { id, src: mediaUrl(up.src), alt: up.alt, width: up.width, height: up.height, author: up.author, license: up.license, own: true };

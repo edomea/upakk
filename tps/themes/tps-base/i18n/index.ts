@@ -53,7 +53,8 @@ export function createI18n<L extends string, K extends string, D extends Record<
     new Intl.NumberFormat(intl(lang), { style: 'currency', currency: 'EUR', maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
   const countryName = (lang: L, code: string) => new Intl.DisplayNames([intl(lang)], { type: 'region' }).of(code) ?? code;
   const listIn = (lang: L, items: string[]) => new Intl.ListFormat(intl(lang), { style: 'long', type: 'conjunction' }).format(items);
-  const dateIn = (lang: L, d: Date) => new Intl.DateTimeFormat(intl(lang), { dateStyle: 'long' }).format(d);
+  // Data finta dei modelli del Core (lib/model.ts): segnaposto, il Core la formatta come Intl.
+  const dateIn = (lang: L, d: Date) => ((d as any)?.__tps ? `__tps_${(d as any).__tps}_long__` : new Intl.DateTimeFormat(intl(lang), { dateStyle: 'long' }).format(d));
   const ogLocale = (lang: L) => intl(lang).replace('-', '_');
   /** Lingua dalla URL corrente (/en/... → en). */
   const langFromPath = (path: string): L => {

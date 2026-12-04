@@ -382,3 +382,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Base `main` @ `a77f213`, branch `feat/fase2-markdown`. Nuovo `backend/content/content-markdown.php` (`TpsMarkdown`): sottoinsieme "Markdown TPS" con GFM, smartypants e id dei titoli come Astro.
 - Prova: `scripts/markdown-fixtures.mjs` (riferimenti prodotti da `@astrojs/markdown-remark`) + `tests/content-markdown.php`: 35 casi di prova e 85 testi reali identici. In CI: controllo dei riferimenti e confronto su tutti i testi del momento.
 - Trovato un difetto esistente: l'archivio registrava i redirect 301 dei cambi di indirizzo ma il sito non li applicava (la vecchia pagina sarebbe sparita). Cambio di indirizzo **sospeso** nell'editor e nelle richieste di Claude fino al generatore del Core (tappa 4).
+
+## 2026-12-04 — Claude (chat UPAKK) — Fase 2 dell'editor, tappe 2–5: modelli del tema e generatore del Core
+
+- Base `main` @ `f49aa5b`, branch `feat/fase2-modelli`. Tema: `lib/model.ts`, `models/paths.ts`, `models/Model.astro`, endpoint `/_tps/modelli/index.json`; viste Page/Post e componenti Blocks/Photo/Scripts con le zone (solo con `TPS_MODELS=1`). Build normali identiche byte per byte (progetto di partenza verificato; uPakk con la prova HTML identico in CI).
+- Scoperta: Astro include gli stili di tutti i componenti importati dalla rotta → i modelli escono dalla rotta del progetto (`modelPaths()`); lo script del video è scritto una volta dopo il primo uso → il Core fa lo stesso.
+- Core: `backend/content/content-pages.php` (`TpsPageModels`, `TpsPageGenerator`): viste come `lib/content.ts`, varianti, segnaposto con l'escape di Astro (testo, attributo, JSON-LD), foto/blocchi/video dai frammenti, date lunghe come Intl.
+- Prova `tests/e2e/pages-identity.mjs` (in CI): 12 pagine generate identiche ad Astro, 6 assenze corrette, con foto proprie/Wikimedia/mancanti, gallerie, YouTube/Vimeo/video, script, traduzioni, bozze, noindex, caratteri speciali.
+- Da fare (tappa 4): scrittura dei file sul server, elenco del blog, sitemap, redirect, interruttore per tipo; poi le viste di uPakk.

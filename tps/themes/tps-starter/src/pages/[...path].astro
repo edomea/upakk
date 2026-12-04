@@ -8,6 +8,8 @@ import Credits from '@edomea/tps-theme/views/Credits.astro';
 import TextPage from '@edomea/tps-theme/views/TextPage.astro';
 import PageView from '@edomea/tps-theme/views/Page.astro';
 import { postsFor, pagesFor } from '@edomea/tps-theme/lib/content';
+import Model from '@edomea/tps-theme/models/Model.astro';
+import { modelPaths } from '@edomea/tps-theme/models/paths';
 import { LANGS, routePath, dict, type Lang, type RouteKey } from '../i18n/config';
 import { site } from '../site';
 
@@ -25,11 +27,14 @@ export async function getStaticPaths() {
       add(lang, 'page', page.id, { page });
     }
   }
+  // Modelli per il generatore del TPS Core (solo con TPS_MODELS=1, pubblicazione): stessa rotta, stessi stili.
+  for (const m of modelPaths()) out.push(m as any);
   return out;
 }
 const { lang, view, post, page } = Astro.props as any;
 const vars = { owner: site.owner, address: site.ownerAddress, email: site.email };
 ---
+{view === 'tps-model' && <Model {...Astro.props} />}
 {view === 'home' && <Landing lang={lang} />}
 {view === 'blog' && <Blog lang={lang} />}
 {view === 'post' && <Post lang={lang} post={post} />}

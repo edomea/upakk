@@ -1,0 +1,45 @@
+---
+// Modello di pagina o catalogo dei frammenti per il generatore del TPS Core (fase 2, docs/tps/EDITOR-FASE2.md).
+// Reso dalla rotta del progetto con i percorsi di modelPaths() (models/paths.ts).
+import Page from '../views/Page.astro';
+import Post from '../views/Post.astro';
+import Blocks from '../components/Blocks.astro';
+import Photo from '../components/Photo.astro';
+import { i18n } from '@project/i18n/config';
+import { T, modelDate, photoModelId, PHOTO_FORMS } from '../lib/model';
+
+const p = Astro.props as any;
+const { href } = i18n as any;
+// blocchi di esempio: servono solo a far includere ad Astro gli stili e gli script dei componenti usati (foto, video)
+const sample = (video: boolean) => (video ? [{ type: 'youtube', id: T('video_id'), title: T('video_title') }] : []);
+const page = p.kind === 'page' && {
+  id: T('slug'), lang: p.lang, title: T('title'), description: T('description'), h1: T('h1'), published: modelDate('published'), updated: modelDate('modified'),
+  draft: false, noindex: !!p.noindex, photo: p.photo ? photoModelId('own') : undefined, blocks: sample(!!p.video), scripts: [],
+  entry: null, machine: !!p.machine, langs: p.langs
+};
+const post = p.kind === 'post' && {
+  id: T('slug'), lang: p.shown, title: T('title'), description: T('description'), published: modelDate('published'), updated: modelDate('modified'),
+  draft: !!p.noindex, author: T('author'), entry: null, machine: !!p.machine, blocks: sample(!!p.video), scripts: []
+};
+// catalogo dei frammenti (una lingua): foto, blocchi, video, involucro dei blocchi
+const f = (name: string) => `<!--tps:fragment ${name}-->`;
+const end = '<!--tps:/fragment-->';
+const frag: [string, any][] = [];
+if (p.kind === 'fragments') {
+  for (const form of PHOTO_FORMS) for (const eager of [false, true]) frag.push([`photo:${form}:eager-${eager ? 1 : 0}`, { photo: photoModelId(form), eager }]);
+  frag.push(['block:text', { blocks: [{ type: 'text', md: T('md') }] }]);
+  for (const form of PHOTO_FORMS) for (const wide of [0, 1]) for (const caption of [0, 1])
+    frag.push([`block:photo:${form}:wide-${wide}:caption-${caption}`, { blocks: [{ type: 'photo', photo: photoModelId(form), wide: !!wide, ...(caption ? { caption: T('caption') } : {}) }] }]);
+  for (const caption of [0, 1]) frag.push([`block:gallery:caption-${caption}`, { blocks: [{ type: 'gallery', photos: [photoModelId('own')], ...(caption ? { caption: T('caption') } : {}) }] }]);
+  for (const caption of [0, 1]) for (const start of [0, 1])
+    frag.push([`block:youtube:caption-${caption}:start-${start}`, { blocks: [{ type: 'youtube', id: T('video_id'), title: T('video_title'), ...(caption ? { caption: T('caption') } : {}), ...(start ? { start: T('video_start') } : {}) }] }]);
+  for (const caption of [0, 1]) frag.push([`block:vimeo:caption-${caption}`, { blocks: [{ type: 'vimeo', id: T('video_id'), title: T('video_title'), ...(caption ? { caption: T('caption') } : {}) }] }]);
+  for (const caption of [0, 1]) for (const poster of [0, 1])
+    frag.push([`block:video:caption-${caption}:poster-${poster}`, { blocks: [{ type: 'video', src: T('video_src'), title: T('video_title'), ...(caption ? { caption: T('caption') } : {}), ...(poster ? { poster: photoModelId('own') } : {}) }] }]);
+}
+---
+{page && <Page lang={p.lang} page={page as any} model path={href(p.lang, 'page', T('slug'))} />}
+{post && <Post lang={p.lang} post={post as any} model path={href(p.lang, 'post', T('slug'))} />}
+{p.kind === 'fragments' && frag.map(([name, x]) => (
+  <><Fragment set:html={f(name)} />{x.blocks ? <Blocks blocks={x.blocks} lang={p.lang} model /> : <Photo id={x.photo} ratio={T('ratio')} eager={x.eager} />}<Fragment set:html={end} /></>
+))}

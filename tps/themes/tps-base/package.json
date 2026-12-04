@@ -19,7 +19,8 @@
     "./layouts/*": "./layouts/*",
     "./views/*": "./views/*",
     "./styles/*": "./styles/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./models/*": "./models/*"
   },
   "files": [
     "contract",
@@ -34,7 +35,8 @@
     "starter",
     "README.md",
     "CHANGELOG.md",
-    "TOKENS.md"
+    "TOKENS.md",
+    "models"
   ],
   "peerDependencies": {
     "astro": "^5.16.0"

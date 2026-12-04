@@ -9,18 +9,19 @@ Stato: in corso dal 4 dicembre 2026 (regole TPS v1.2 §9). Decisione del titolar
 | # | Tappa | Stato |
 |---|---|---|
 | 1 | Markdown → HTML nel Core identico ad Astro (`backend/content/content-markdown.php`); prova su casi di prova e su tutti i testi dei contenuti, in CI | **fatto** (35 casi + 85 testi identici) |
-| 2 | Modelli dal tema: rotta iniettata dall'integrazione TPS (`/_tps/modelli/…`), viste in "modo modello" con segnaposto; varianti per i componenti presenti (foto, video, blocchi), perché Astro include nella pagina solo gli stili e gli script dei componenti usati | da fare |
-| 3 | Mappa degli indirizzi esportata dal tema (tipo × lingua → percorso, prefissi di lingua, hreflang): serve al Core per scrivere i file, la sitemap e i **redirect 301** | da fare |
-| 4 | Generatore nel Core: riempie il modello, scrive i file in modo atomico, aggiorna le pagine collegate (traduzioni, elenco, sitemap), applica i redirect in un blocco dedicato del `.htaccess`, toglie le pagine in bozza | da fare |
-| 5 | Prova "HTML identico" per vista: per ogni contenuto il Core genera la pagina e la confronta con quella di Astro; in CI a ogni PR | da fare |
+| 2 | Modelli dal tema (`TPS_MODELS=1`): viste in "modo modello" con segnaposto e zone, resi **dalla rotta del progetto** (`modelPaths()` + `Model.astro`: Astro include gli stili di tutti i componenti importati dalla rotta, non solo di quelli usati); varianti solo dove cambia il markup fuori dalle zone (foto in testata, script del video, avviso di traduzione automatica, robots, lingue presenti); catalogo dei frammenti | **fatto** per Pagina e Post (progetto di partenza) |
+| 3 | Mappa degli indirizzi esportata dal tema (`/_tps/modelli/index.json`: tipo × lingua → percorso, date, foto, origine dei media) | **fatto** per Pagina, Post, elenco del blog |
+| 4 | Generatore nel Core (`backend/content/content-pages.php`): riempie il modello con l'escape di Astro per ogni punto, compone foto, blocchi e video dai frammenti (script del video dopo il primo uso). Da fare: scrittura dei file sul server, elenco del blog, sitemap, redirect nel `.htaccess`, rimozione delle pagine in bozza | **in corso**: rendering fatto |
+| 5 | Prova "HTML identico" (`tests/e2e/pages-identity.mjs`, in CI): contenuti di prova ricchi sul progetto di partenza, ogni Pagina e Post del Core confrontati byte per byte con Astro | **fatto**: 12 pagine identiche, 6 assenze corrette. Da estendere a uPakk |
 | 6 | Interruttore per tipo: un tipo passa al Core solo con la prova verde; prima sullo staging, poi su www. I tipi passati non hanno più bisogno della pubblicazione via GitHub | da fare |
 | 7 | Anteprima vera nell'editor (pagina generata in una cartella privata) | da fare |
 
-## Segnaposto (proposta per la tappa 2)
+## Segnaposto (in uso)
 - `⟦t:campo⟧` testo (il Core applica l'escape HTML), `⟦a:campo⟧` valore di attributo, `⟦h:campo⟧` HTML già pronto (corpo Markdown, blocchi, JSON-LD).
 - Parti facoltative: `<!--tps:if campo-->…<!--tps:/if-->`; ripetizioni: `<!--tps:each lista-->…<!--tps:/each-->`.
 - Componenti con più forme (foto con credito Wikimedia, foto propria, segnaposto; YouTube, Vimeo, video caricato): il modello contiene un **catalogo di frammenti**, uno per forma, prodotti da Astro con i loro attributi di stile; il Core sceglie il frammento e lo riempie.
-- Varianti della pagina per l'insieme di componenti usati (stili e script inclusi da Astro): il Core sceglie la variante che corrisponde al contenuto.
+- Stili: Astro include quelli di tutti i componenti importati dalla rotta, quindi i modelli escono dalla rotta del progetto. Script dei componenti (es. video): Astro li scrive una volta, dopo il primo uso; il Core fa lo stesso.
+- Varianti della pagina solo per ciò che cambia fuori dalle zone: il Core sceglie la variante che corrisponde al contenuto.
 
 ## Regole
 - Nessuna pagina indicizzata può sparire; un cambio di indirizzo vale solo quando il Core applica il redirect 301. Fino alla tappa 4 il **cambio di indirizzo è sospeso** (editor e richieste di Claude): l'archivio registrava i redirect ma il sito non li applicava.

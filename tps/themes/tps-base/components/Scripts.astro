@@ -2,10 +2,13 @@
 // Script aggiuntivi di una pagina o di un articolo (contratto: `scripts`). Mostra solo quelli della posizione richiesta.
 // Uso: <Scripts list={data.scripts} placement="head" slot="head" /> dentro <Base>, e <Scripts list={data.scripts} /> in fondo al contenuto.
 interface Script { kind: 'src' | 'inline'; src?: string; code?: string; placement?: 'head' | 'body'; async?: boolean; defer?: boolean; module?: boolean }
-interface Props { list?: Script[]; placement?: 'head' | 'body' }
-const { list = [], placement = 'body' } = Astro.props;
+import { open, close } from '../lib/model';
+/** model: zona vuota "scripts-<posizione>" per il generatore del Core (lib/model.ts). */
+interface Props { list?: Script[]; placement?: 'head' | 'body'; model?: boolean }
+const { list = [], placement = 'body', model = false } = Astro.props;
 const mine = list.filter((s) => (s.placement ?? 'body') === placement);
 ---
+{model && <Fragment set:html={open(`scripts-${placement}`) + close(`scripts-${placement}`)} />}
 {mine.map((s) => s.kind === 'src'
   ? <script is:inline src={s.src} async={s.async || undefined} defer={s.defer || undefined} type={s.module ? 'module' : undefined}></script>
   : <script is:inline type={s.module ? 'module' : undefined} set:html={s.code}></script>)}
