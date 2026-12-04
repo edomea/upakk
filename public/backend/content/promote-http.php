@@ -30,6 +30,15 @@ function promoteClient(string $dir, ?Closure $transport = null): TpsPromoteClien
     return new TpsPromoteClient((string)$link['url'], (string)$link['key'], $transport);
 }
 
+/** Se www rimandava a un altro indirizzo, il collegamento salva quello vero (la chiave resta). @return ?string nuovo indirizzo */
+function promoteRemember(string $dir, TpsPromoteClient $client): ?string
+{
+    $link = TpsPromoteLink::load($dir);
+    if (!$client->movedTo || !$link || $link['url'] === $client->movedTo) return null;
+    TpsPromoteLink::save($dir, ['url' => $client->movedTo] + $link);
+    return $client->movedTo;
+}
+
 /** Esegue un'azione e torna l'avviso da mostrare. $tech: Amministratore Tecnico (collegamento). */
 function promoteAction(PDO $pdo, string $dir, string $author, string $act, bool $tech, ?Closure $transport = null): string
 {
@@ -55,14 +64,18 @@ function promoteAction(PDO $pdo, string $dir, string $author, string $act, bool 
             return "Indirizzo di produzione aggiornato: $url (chiave invariata).";
         }
         if ($act === 'promote_link_test') {
-            $r = promoteClient($dir, $transport)->call('ping');
-            return 'Collegamento riuscito: www risponde (' . (string)($r['site'] ?? '') . ', ' . (($r['environment'] ?? '') === 'production' ? 'produzione' : (string)($r['environment'] ?? '')) . ').';
+            $client = promoteClient($dir, $transport);
+            $r = $client->call('ping');
+            $moved = promoteRemember($dir, $client);
+            return ($moved ? "Indirizzo di produzione corretto in $moved (quello scritto rimandava lì). " : '') . 'Collegamento riuscito: www risponde (' . (string)($r['site'] ?? '') . ', ' . (($r['environment'] ?? '') === 'production' ? 'produzione' : (string)($r['environment'] ?? '')) . ').';
         }
         if ($act !== 'promote_push') return 'Operazione non disponibile.';
         $p = contentPromotion($pdo, $dir);
         $keys = array_values(array_filter((array)($_POST['keys'] ?? []), 'is_string'));
         if (($_POST['all'] ?? '') === '1') $keys = array_column($p->candidates(), 'key');
-        $r = promoteClient($dir, $transport)->push($p, $keys, $author, ($_POST['force'] ?? '') === '1');
+        $client = promoteClient($dir, $transport);
+        $r = $client->push($p, $keys, $author, ($_POST['force'] ?? '') === '1');
+        promoteRemember($dir, $client);
         auditEvent($pdo, 'content_promote_push', 'success');
         $msg = 'Su www: ' . count((array)$r['applied']) . ' contenuti' . (!empty($r['media']) ? ', ' . (int)$r['media'] . ' file' : '') . '. '
             . (count((array)$r['applied']) ? (!empty($r['github']) ? 'Il sito si aggiorna entro pochi minuti.' : 'Le pagine sono già aggiornate.') : '');
