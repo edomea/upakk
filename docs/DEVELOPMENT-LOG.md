@@ -416,3 +416,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Core: `backend/content/content-search.php` (`TpsSearch`): indice dalle pagine finite; tutte le parole, inizio di parola e vocale finale, accenti e maiuscole indifferenti, parole corte intere, ordine titolo > descrizione > testo, estratto con escape ed evidenziazione. Aggiornato da `TpsPagePublisher` (pagine scritte/tolte) e dopo ogni deploy (`content-run.php search`, www e staging). `backend/search.php`: risposta JSON pubblica, solo lettura, 60 ricerche al minuto per indirizzo, nessun dato registrato.
 - Tema: barra in testata, `views/Search.astro`, `lib/search.ts`. Progetto di partenza e uPakk: pagina `search` (`/cerca/`, `/en/search/`, `/es/buscar/`, `/fr/recherche/`, `/pl/szukaj/`).
 - Prove: `tests/content-search.php`; sul sito vero di uPakk 123 pagine indicizzate in 0,1 s, ricerche in 8–15 ms; schermate desktop e telefono controllate.
+
+## 2026-12-04 — Claude (chat UPAKK) — SMTP: diagnosi sul server e percorso locale
+
+- Base `main` @ `2353c20`, branch `fix/smtp`. Segnalazione del titolare: la configurazione SMTPS non va con credenziali giuste.
+- Core `backend/smtp-core.php`: se la connessione diretta è rifiutata o scade e il server di posta è lo stesso host del sito (caso cPanel con SMTP in uscita bloccato), nuovo tentativo sul server locale 127.0.0.1 mantenendo il nome host per TLS e certificato; EHLO con il dominio del mittente; trascrizione SMTP senza credenziali né indirizzi; il pannello mostra la risposta vera del server (righe 4xx/5xx) accanto al messaggio.
+- Nuovo `backend/tools/smtp-check.php` (solo CLI) e workflow `cPanel - diagnosi SMTP`: DNS, porte 465/587 dirette e locali, certificato, accesso AUTH + NOOP senza inviare email; registro senza password, utenti, email né IP.
+- Prove: `tests/smtp.php` (redazione delle credenziali, risposta del server).
