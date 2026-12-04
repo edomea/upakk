@@ -12,6 +12,9 @@ return [
  // Nome della directory privata sotto la home dell'hosting: <home>/<private_dir>/<ambiente>
  // Sovrascrivibile con la variabile d'ambiente TWC_PRIVATE_DIR (percorso assoluto completo).
  'private_dir' => 'upakk-private',
+ // Pubblicazione in produzione dal pannello tecnico dello staging (backend/release/, .github/workflows/tps-release.yml):
+ // repository e branch collaudato sullo staging; il workflow comune legge da qui anche i domini degli ambienti.
+ 'release' => ['repository' => 'edomea/upakk', 'branch' => 'main', 'workflow' => 'tps-release.yml'],
  'environments' => [
   'staging' => [
    'host' => 'staging.upakk.com',
