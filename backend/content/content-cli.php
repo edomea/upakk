@@ -80,15 +80,16 @@ final class TpsContentCli
                 catch (InvalidArgumentException | JsonException $e) { return ['ESITO: ERRORE richiesta non valida: ' . mb_substr($e->getMessage(), 0, 200) . ' (nessuna modifica)']; }
             }
             // seed (solo staging): copia nel database dello staging i contenuti di produzione (<privato>/content-seed.json,
-            // export di produzione portato dal workflow), così l'editor dello staging ha i contenuti veri su cui provare.
-            // Sovrascrive le prove fatte sullo staging; non cancella contenuti. Nessun export scritto: lo staging non lo usa.
+            // export di produzione portato dal workflow). Le parti modificate sullo staging e non ancora messe in produzione
+            // restano intatte (TpsPromotion::seed); non cancella contenuti. Nessun export scritto: lo staging non lo usa.
             if ($cmd === 'seed') {
                 $seed = $privateDir . '/content-seed.json';
                 if (!is_file($seed) || is_link($seed)) return ['ESITO: ERRORE nessun contenuto da copiare'];
-                $r = $store->import(json_decode((string)file_get_contents($seed), true, 64, JSON_THROW_ON_ERROR), 'import');
+                $promo = new TpsPromotion($pdo, $store, dirname(rtrim($privateDir, '/')) . '/transfer', dirname(realpath($schemaDir) ?: $schemaDir, 2) . '/media', $privateDir);
+                $r = $promo->seed(json_decode((string)file_get_contents($seed), true, 64, JSON_THROW_ON_ERROR));
                 @unlink($seed);
                 if ($r['errors']) return [...array_slice($r['errors'], 0, 10), 'ESITO: ERRORE contenuti di produzione non validi: nessuna modifica'];
-                return ["contenuti di produzione nello staging: {$r['created']} nuovi, {$r['updated']} aggiornati, {$r['unchanged']} invariati", 'ESITO: OK'];
+                return ["contenuti di produzione nello staging: {$r['created']} nuovi, {$r['updated']} aggiornati, {$r['unchanged']} invariati, " . count($r['kept']) . ' lasciati come sono (modificati sullo staging, da mettere in produzione)', 'ESITO: OK'];
             }
             $sync = $privateDir . '/content-sync.json';
             if ($cmd === 'sync' && is_file($sync) && !is_link($sync)) {

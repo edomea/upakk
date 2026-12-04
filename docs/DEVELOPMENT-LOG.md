@@ -401,3 +401,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - uPakk: nessun tipo acceso (la home mostra gli ultimi racconti e non è ancora un modello): il sito pubblico non cambia.
 - Prova `tests/e2e/pages-identity.mjs`: 12 pagine identiche; il Core riscrive tutto il sito (37 file identici, sitemap compresa); cambio di indirizzo con redirect, bozze tolte, blog vuoto; dall'editor pagina nuova online al salvataggio e indirizzo occupato rifiutato.
 - Prossimo: correzione della copia www → staging (non deve sovrascrivere il lavoro sullo staging), "Metti in produzione", selettore Staging/Live.
+
+## 2026-12-04 — Claude (chat UPAKK) — Migrazione Staging → Live nel Core
+
+- Base `main` @ `9f3b311`, branch `feat/staging-live`. Richiesta del titolare: migrazione dei soli contenuti non migrati o modificati, senza che lo staging tocchi il database di produzione; operativa per entrambi gli amministratori; selettore Live/Staging solo per l'Amministratore Tecnico.
+- Core: `backend/content/content-promote.php` (`TpsPromotion`): proposte parte per parte (contenuto principale e traduzioni) dai dati dello staging e dalla tabella delle parti migrate; pacchetto con foto e video nella cartella privata condivisa `transfer/`; su www controllo (nuovo, aggiorna, identico, modificato anche su www dopo la copia, non applicabile), conferma con password e codice Authenticator, scrittura in una transazione delle sole parti scelte, file copiati e verificati (SHA-256), pagine scritte dal Core o pubblicazione via GitHub, ricevuta allo staging. Seed corretto: le parti modificate sullo staging e non migrate restano.
+- Pannelli: sezione "Staging" del pannello tecnico e "Metti in produzione"/"Da staging" del pannello operativo (permesso `content.promote` ai due amministratori); selettore Staging | Live in testata del pannello tecnico; `backend/promote-v1.css`.
+- Prove: `tests/content-promote.php` (due database, conflitti, conferma parziale, solo traduzione senza toccare il contenuto di www, ricevuta, seed che conserva il lavoro, file alterato rifiutato), `tests/content-promote-http.php` (pannelli dei due ambienti, autenticazione), `tests/content-mysql.php` (tabella su MySQL).
+- Limite noto: lo staging mostra le foto da www, quindi le foto caricate sullo staging si vedono sul sito dello staging solo dopo la migrazione.
