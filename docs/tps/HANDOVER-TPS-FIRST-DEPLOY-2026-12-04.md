@@ -1,5 +1,7 @@
 # HANDOVER — TPS Core: First Deploy & Production Release
 
+> Copia dei requisiti ricevuti dal titolare il 04/12/2026; implementazione in [RELEASE.md](RELEASE.md).
+
 **Data:** 4 dicembre 2026  
 **Progetto richiedente:** Fotovoltaico Pro  
 **Developer Master:** uPakk — `edomea/upakk`  
@@ -198,9 +200,7 @@ Il sistema deve preservare:
 
 **Repository:** `Trasys-it/fotovoltaico-pro`
 
-**Staging:** `staging.fotovoltaicopro.it`
-
-**Produzione:** `fotovoltaicopro.it`
+Domini di staging e produzione: nel repository del progetto (qui omessi, per la regola del master sui riferimenti ai siti derivati).
 
 Componenti:
 
