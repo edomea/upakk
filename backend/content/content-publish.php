@@ -29,7 +29,7 @@ function contentPagePublisher(TpsContentStore $store, ?string $schemaDir = null,
     if (!$types) return null;
     $media = [];
     foreach ($store->listMedia() as $m) $media[$m['id']] = $m;
-    return new TpsPagePublisher($models, new TpsPageGenerator($models, $store, $media), $store, $root ?? contentSiteRoot(), $types);
+    return new TpsPagePublisher($models, new TpsPageGenerator($models, $store, $media), $store, $root ?? contentSiteRoot(), $types, new TpsSearch($store->pdo()));
 }
 
 final class TpsPagePublisher
@@ -41,7 +41,15 @@ final class TpsPagePublisher
 
     /** @param list<string> $types tipi pubblicati dal Core in questo ambiente */
     public function __construct(private readonly TpsPageModels $models, private readonly TpsPageGenerator $gen, private readonly TpsContentStore $store,
-        private readonly string $root, private readonly array $types) {}
+        private readonly string $root, private readonly array $types, private readonly ?TpsSearch $search = null) {}
+
+    /** Indice della ricerca: ogni pagina scritta o tolta dal Core si aggiorna subito (un errore non ferma la pubblicazione). */
+    private function searchIndex(string $path, ?string $html): void
+    {
+        if (!$this->search) return;
+        try { $html === null ? $this->search->remove($path) : $this->search->index($path, $html, $this->models->index['env'] === 'production'); }
+        catch (Throwable $e) { error_log("TPS ricerca $path: " . $e->getMessage()); }
+    }
 
     /** @return list<string> tipi accesi per l'ambiente, solo fra quelli che il generatore sa disegnare */
     public static function enabledTypes(array $corePages, string $env): array
@@ -139,6 +147,7 @@ final class TpsPagePublisher
         $dir = $this->root . rtrim($path, '/');
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) throw new RuntimeException("cartella non creata: $path");
         $file = $dir . '/index.html';
+        $this->searchIndex($path, $html);
         if (is_file($file) && file_get_contents($file) === $html) return;
         self::atomic($file, $html);
         $log['written'][] = $path;
@@ -149,6 +158,7 @@ final class TpsPagePublisher
         $dir = $this->root . rtrim($path, '/');
         if (!is_file($dir . '/index.html')) return;
         @unlink($dir . '/index.html');
+        $this->searchIndex($path, null);
         $log['removed'][] = $path;
         // la cartella si toglie solo se è rimasta vuota (mai cartelle con altri file)
         if (is_dir($dir) && count(scandir($dir)) === 2) @rmdir($dir);

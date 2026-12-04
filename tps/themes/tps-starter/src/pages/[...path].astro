@@ -7,6 +7,7 @@ import Newsletter from '@edomea/tps-theme/views/Newsletter.astro';
 import Credits from '@edomea/tps-theme/views/Credits.astro';
 import TextPage from '@edomea/tps-theme/views/TextPage.astro';
 import PageView from '@edomea/tps-theme/views/Page.astro';
+import Search from '@edomea/tps-theme/views/Search.astro';
 import { postsFor, pagesFor } from '@edomea/tps-theme/lib/content';
 import Model from '@edomea/tps-theme/models/Model.astro';
 import { modelPaths } from '@edomea/tps-theme/models/paths';
@@ -18,7 +19,7 @@ export async function getStaticPaths() {
   const add = (lang: Lang, view: RouteKey, param?: string, extra: Record<string, unknown> = {}) =>
     out.push({ params: { path: routePath(lang, view, param) }, props: { lang, view, ...extra } });
   for (const lang of LANGS) {
-    for (const v of ['home', 'blog', 'newsletter', 'privacy', 'credits'] as RouteKey[]) add(lang, v);
+    for (const v of ['home', 'blog', 'newsletter', 'privacy', 'credits', 'search'] as RouteKey[]) add(lang, v);
     for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
     // Pagine libere del Content Editor, solo nelle lingue in cui esistono. Un indirizzo già usato ferma la build.
     for (const page of (await pagesFor(lang)).filter((p) => p.langs.includes(lang))) {
@@ -41,4 +42,5 @@ const vars = { owner: site.owner, address: site.ownerAddress, email: site.email 
 {view === 'page' && <PageView lang={lang} page={page} />}
 {view === 'newsletter' && <Newsletter lang={lang} />}
 {view === 'credits' && <Credits lang={lang} />}
+{view === 'search' && <Search lang={lang} />}
 {view === 'privacy' && <TextPage lang={lang} route="privacy" text={dict(lang).privacy} vars={vars} />}

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import config from '@project/tps.config';
 import { i18n } from '@project/i18n/config';
+import { searchHref, searchTexts } from '../lib/search';
 type Lang = string;
 interface Props {
   title: string; description: string; path?: string; jsonLd?: object | object[]; noindex?: boolean;
@@ -30,6 +31,9 @@ const nav = await config.nav(lang);
 const wa = config.whatsapp?.(lang) ?? null;
 const footerLinks = config.footerLinks(lang);
 const alt = (LANGS as Lang[]).filter((l) => alternates[l]);
+// Ricerca nel sito: solo se il progetto ha la pagina "search" (lib/search.ts)
+const searchAt = searchHref(lang);
+const st = searchAt ? searchTexts(lang) : null;
 const switcher = (LANGS as Lang[]).map((l) => ({ l, url: alternates[l] ?? href(l, 'home'), current: l === lang }));
 ---
 <!doctype html>
@@ -70,6 +74,13 @@ const switcher = (LANGS as Lang[]).map((l) => ({ l, url: alternates[l] ?? href(l
     <a class="up-logo" href={href(lang, 'home')} aria-label={`${site.name}, ${t.chrome.home}`}>
       <img src={brand.logo} alt={site.name} width={brand.logoHeader.width} height={brand.logoHeader.height} />
     </a>
+    {searchAt && st && (
+      <form class="up-search" role="search" action={searchAt} method="get">
+        <label class="visually-hidden" for="up-search-q">{st.label}</label>
+        <input id="up-search-q" name="q" type="search" maxlength="100" placeholder={st.placeholder} autocomplete="off" />
+        <button type="submit" aria-label={st.submit} title={st.submit}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg></button>
+      </form>
+    )}
     <button class="up-menu-btn" type="button" aria-expanded="false" aria-controls="menu-principale" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       <span>{t.chrome.menu}</span>
@@ -167,10 +178,18 @@ const switcher = (LANGS as Lang[]).map((l) => ({ l, url: alternates[l] ?? href(l
   .up-machine { font-size: 13px; color: var(--ink-muted); }
   .up-menu-btn { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; min-width: 44px; padding: 0 var(--space-3); font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); cursor: pointer; }
   .up-menu-btn svg { width: 22px; height: 22px; }
+  .up-search { order: 3; display: flex; align-items: center; min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
+  .up-search input { width: 170px; min-width: 0; min-height: 42px; padding: 0 var(--space-3); font: inherit; font-size: 15px; color: var(--ink); background: transparent; border: 0; border-radius: var(--radius-md) 0 0 var(--radius-md); }
+  .up-search input:focus { outline: none; }
+  .up-search:focus-within { outline: 2px solid var(--mare); outline-offset: 2px; }
+  .up-search button { display: inline-grid; place-items: center; min-width: 44px; min-height: 42px; padding: 0; color: var(--ink); background: transparent; border: 0; cursor: pointer; }
+  .up-search svg { width: 20px; height: 20px; }
   .up-menu-btn[hidden] { display: none; }
   @media (max-width: 1179px) {
     .up-header-row { min-height: 64px; gap: var(--space-3); }
     .up-logo img { height: 38px; }
+    .up-search { order: 0; flex: 1 1 120px; }
+    .up-search input { width: 100%; }
     .up-nav { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: var(--space-2); padding-bottom: var(--space-4); }
     .up-nav[data-open='false'] { display: none; }
     .up-nav ul { flex-direction: column; gap: 0; }

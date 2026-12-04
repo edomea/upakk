@@ -169,6 +169,7 @@ jobs:
               - /bin/rm -rf \$DEPLOYPATH/backend/plugins/tps-content-editor
               - /usr/bin/rsync -a public/backend/plugins/.htaccess \$DEPLOYPATH/backend/plugins/.htaccess
               - /opt/cpanel/ea-php84/root/usr/bin/php \$DEPLOYPATH/backend/tools/content-run.php pages >> \$HOME/upakk-private/production/pages.log 2>&1 || true
+              - /opt/cpanel/ea-php84/root/usr/bin/php \$DEPLOYPATH/backend/tools/content-run.php search >> \$HOME/upakk-private/production/search.log 2>&1 || true
           YML
           sed -i 's/^          //' release/.cpanel.yml
           # Una riga per ogni plugin del repository: si aggiornano solo questi; i plugin installati dal pannello restano.

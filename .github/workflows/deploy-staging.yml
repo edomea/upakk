@@ -141,6 +141,7 @@ jobs:
               - /bin/rm -rf $DEPLOYPATH/backend/plugins/tps-content-editor
               - /usr/bin/rsync -a public/backend/plugins/.htaccess $DEPLOYPATH/backend/plugins/.htaccess
               - /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/backend/tools/content-run.php pages --env=staging >> $HOME/upakk-private/staging/pages.log 2>&1 || true
+              - /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/backend/tools/content-run.php search --env=staging >> $HOME/upakk-private/staging/search.log 2>&1 || true
           YML
           # Una riga per ogni plugin del repository: si aggiornano solo questi; i plugin installati dal pannello restano.
           for d in release/public/backend/plugins/*/; do id=$(basename "$d"); printf '    - /usr/bin/rsync -a --delete public/backend/plugins/%s/ $DEPLOYPATH/backend/plugins/%s/\n' "$id" "$id" >> release/.cpanel.yml; done

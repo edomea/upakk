@@ -119,6 +119,8 @@ final class TpsContentStore
     public function languages(): array { return $this->languages; }
     /** Tipi di contenuto del progetto (content-schemas/types.json). @return list<string> */
     public function types(): array { return $this->types; }
+    /** Connessione al database (indice della ricerca, che vive nello stesso database). */
+    public function pdo(): PDO { return $this->db; }
 
     /**
      * Copertura delle traduzioni: per ogni contenuto e lingua attiva "aggiornata", "da aggiornare" (originale cambiato dopo

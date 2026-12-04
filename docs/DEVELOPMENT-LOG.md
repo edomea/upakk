@@ -409,3 +409,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Pannelli: sezione "Staging" del pannello tecnico e "Metti in produzione"/"Da staging" del pannello operativo (permesso `content.promote` ai due amministratori); selettore Staging | Live in testata del pannello tecnico; `backend/promote-v1.css`.
 - Prove: `tests/content-promote.php` (due database, conflitti, conferma parziale, solo traduzione senza toccare il contenuto di www, ricevuta, seed che conserva il lavoro, file alterato rifiutato), `tests/content-promote-http.php` (pannelli dei due ambienti, autenticazione), `tests/content-mysql.php` (tabella su MySQL).
 - Limite noto: lo staging mostra le foto da www, quindi le foto caricate sullo staging si vedono sul sito dello staging solo dopo la migrazione.
+
+## 2026-12-04 — Claude (chat UPAKK) — Ricerca nel sito (Core + tema)
+
+- Base `main` @ `5e3ad67`, branch `feat/ricerca`. Richiesta del titolare: barra di ricerca funzionale su tutto il sito, più parole; in seguito una ricerca dei soli prodotti nell'e-commerce.
+- Core: `backend/content/content-search.php` (`TpsSearch`): indice dalle pagine finite; tutte le parole, inizio di parola e vocale finale, accenti e maiuscole indifferenti, parole corte intere, ordine titolo > descrizione > testo, estratto con escape ed evidenziazione. Aggiornato da `TpsPagePublisher` (pagine scritte/tolte) e dopo ogni deploy (`content-run.php search`, www e staging). `backend/search.php`: risposta JSON pubblica, solo lettura, 60 ricerche al minuto per indirizzo, nessun dato registrato.
+- Tema: barra in testata, `views/Search.astro`, `lib/search.ts`. Progetto di partenza e uPakk: pagina `search` (`/cerca/`, `/en/search/`, `/es/buscar/`, `/fr/recherche/`, `/pl/szukaj/`).
+- Prove: `tests/content-search.php`; sul sito vero di uPakk 123 pagine indicizzate in 0,1 s, ricerche in 8–15 ms; schermate desktop e telefono controllate.
