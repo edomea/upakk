@@ -64,7 +64,7 @@ Classificazione fatta dai nomi dei file e dalla documentazione, **senza confront
 |---|---|---|
 | Accessi, MFA, sessioni, RBAC, staff, recupero account | `backend/*auth*`, `rbac-core.php`, `staff-*.php`, `account-*.php`, `activation-*.php` | **TPS Core** (copia derivata da Fotovoltaico Pro) |
 | Backup e ripristino | `backend/backup-*.php` | **TPS Core** |
-| SMTP | `backend/smtp-core.php` | **TPS Core** |
+| SMTP | `backend/smtp-core.php` (diagnosi: workflow `cPanel - diagnosi SMTP`, `backend/tools/smtp-check.php`) | **TPS Core** |
 | Plugin Manager | `backend/plugin-manager.php` | **TPS Core** |
 | Configurazione installazione | `backend/site.php`, `site-config.php` | Core (contratto) + valori locali UPAKK |
 | Shop, carrello, ordini, PayPal | `backend/shop`, `backend/commerce` | candidati **TPS E-commerce / Payment Plugin** |
