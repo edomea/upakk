@@ -26,7 +26,7 @@ const TPS_CONTENT_TABLE_PREFIX = 'twc_p_tps_content_editor_';
 function contentSchemaDir(): string { return dirname(__DIR__) . '/content-schemas'; }
 function contentMediaDir(): string { return dirname(__DIR__, 2) . '/media'; }
 
-/** @return array{types:list<string>,languages:array{source:string,targets:list<string>},labels:array<string,string>,core_pages:array<string,list<string>>} */
+/** @return array{types:list<string>,languages:array{source:string,targets:list<string>},labels:array<string,string>,translated_slugs:list<string>,build_redirects:list<string>,core_pages:array<string,list<string>>} */
 function contentConfig(?string $schemaDir = null): array
 {
     $schemaDir ??= contentSchemaDir();
@@ -37,6 +37,9 @@ function contentConfig(?string $schemaDir = null): array
         'types' => array_values(array_filter($cfg['types'], 'is_string')),
         'languages' => ['source' => (string)($l['source'] ?? 'it'), 'targets' => array_values(array_filter((array)($l['targets'] ?? []), 'is_string'))],
         'labels' => array_filter((array)($cfg['labels'] ?? []), 'is_string'),
+        // tipi con indirizzo tradotto per lingua; tipi i cui 301 li scrive la build del sito
+        'translated_slugs' => array_values(array_filter((array)($cfg['translated_slugs'] ?? []), 'is_string')),
+        'build_redirects' => array_values(array_filter((array)($cfg['build_redirects'] ?? []), 'is_string')),
         // tipi le cui pagine le scrive il Core (fase 2), per ambiente: {"staging": [...], "production": [...]}
         'core_pages' => array_map(fn($l) => array_values(array_filter((array)$l, 'is_string')), array_intersect_key(is_array($cfg['core_pages'] ?? null) ? $cfg['core_pages'] : [], ['staging' => 1, 'production' => 1])),
     ];
@@ -53,6 +56,7 @@ function contentMigrate(PDO $pdo): void
     TpsContentStore::migrate1($pdo, 'contentTable');
     TpsContentStore::migrate2($pdo, 'contentTable');
     TpsContentStore::migrate3($pdo, 'contentTable');
+    TpsContentStore::migrate4($pdo, 'contentTable');
     $done[$k] = true;
 }
 

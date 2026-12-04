@@ -246,6 +246,7 @@ final class TpsPagePublisher
         $out = [];
         foreach ($this->store->redirects() as $r) {
             if (!$this->handles($r['type'])) continue;
+            if (($r['lang'] ?? '') !== '') continue; // redirect per lingua: indirizzi tradotti, solo per i tipi costruiti da Astro (per ora)
             foreach ($this->langs() as $l) {
                 try { $from = $this->path($r['type'], $r['from'], $l); $to = $this->path($r['type'], $r['to'], $l); } catch (Throwable) { continue; }
                 // solo se la destinazione esiste in quella lingua (pagina libera senza traduzione: niente redirect verso un 404)
