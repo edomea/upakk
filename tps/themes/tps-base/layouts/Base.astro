@@ -131,7 +131,7 @@ const switcher = (LANGS as Lang[]).map((l) => ({ l, url: alternates[l] ?? href(l
   </div>
 </footer>
 )}
-<aside id="upk-info" hidden aria-labelledby="upk-info-title">
+<aside id="upk-info" hidden aria-labelledby="upk-info-title" data-tps-preview="hide">
   <button type="button" id="upk-info-close" aria-label={t.chrome.cookie.close}>×</button>
   <h2 id="upk-info-title">{t.chrome.cookie.title}</h2>
   <p>{t.chrome.cookie.text}</p>

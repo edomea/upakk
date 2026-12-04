@@ -21,4 +21,4 @@
 
 .tps-page { max-width: calc(820px + 2 * var(--gutter)); }
 .tps-page h2 { font-size: var(--h3); margin-top: 2rem; }
-.tps-page > .up-photo { margin-block: var(--space-6); }
+.tps-page > .up-photo, .tps-page > [data-tps-photo] > .up-photo { margin-block: var(--space-6); }

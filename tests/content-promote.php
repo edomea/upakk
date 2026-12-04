@@ -1,19 +1,22 @@
 <?php
 declare(strict_types=1);
-// Migrazione Staging → Live del Core: due database separati (staging e produzione), cartella privata condivisa.
-// Lo staging propone solo ciò che ha creato o modificato e non ha ancora migrato; www confronta, segnala i conflitti,
-// scrive solo le parti scelte (mai altri contenuti), copia i file; la ricevuta chiude il giro; la copia www → staging
-// non sovrascrive il lavoro dello staging.
+// Migrazione Staging → Live del Core via API firmata: due database separati (staging e produzione), cartelle private separate.
+// Lo staging propone solo ciò che ha creato, modificato o eliminato e non ha ancora migrato; www riceve file e pacchetto,
+// scrive solo le parti ricevute, non sovrascrive i contenuti modificati anche su www (salvo "sovrascrivi"); la ricevuta chiude
+// il giro; la copia www → staging non sovrascrive il lavoro dello staging. Firma, anti-ripetizione, orologio, chiave sbagliata.
 const TPS_CONTENT_TEST = true;
+require __DIR__ . '/../backend/site-config.php';
 require __DIR__ . '/../backend/content/content-core.php';
+require __DIR__ . '/../backend/content/content-promote-api.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 function fails(callable $f, string $why, string $contains = ''): void {
     try { $f(); } catch (Throwable $e) { if ($contains === '' || str_contains($e->getMessage(), $contains)) return; throw new RuntimeException("FAIL: $why (motivo diverso: {$e->getMessage()})"); }
     throw new RuntimeException('FAIL (accettato): ' . $why);
 }
-$tmp = sys_get_temp_dir() . '/tps-promo-' . bin2hex(random_bytes(4));
+$tmp = realpath(sys_get_temp_dir()) . '/tps-promo-' . bin2hex(random_bytes(4));
 foreach (['private/staging', 'private/production', 'stage/media', 'www/media'] as $d) mkdir("$tmp/$d", 0700, true);
+foreach (['staging', 'production'] as $e) { file_put_contents("$tmp/private/$e/app.key", base64_encode(random_bytes(32))); chmod("$tmp/private/$e/app.key", 0600); }
 $now = strtotime('2026-12-04 09:00:00 UTC');
 $clock = function () use (&$now) { return $now; };
 $db = fn() => new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -25,18 +28,50 @@ $mk = function (PDO $pdo, string $media) use ($clock) {
     return $s;
 };
 $prod = $mk($pProd, "$tmp/www/media"); $stage = $mk($pStage, "$tmp/stage/media");
-$P = new TpsPromotion($pProd, $prod, "$tmp/private/transfer", "$tmp/www/media", "$tmp/private/production", $clock);
-$S = new TpsPromotion($pStage, $stage, "$tmp/private/transfer", "$tmp/stage/media", "$tmp/private/staging", $clock);
-$post = fn(string $title, string $body = 'Testo.') => ['title' => $title, 'description' => "Descrizione di $title per la prova.", 'published' => '2026-12-01', 'author' => 'Redazione', 'draft' => false];
+$P = new TpsPromotion($pProd, $prod, "$tmp/www/media", "$tmp/private/production", $clock);
+$S = new TpsPromotion($pStage, $stage, "$tmp/stage/media", "$tmp/private/staging", $clock);
+$post = fn(string $title) => ['title' => $title, 'description' => "Descrizione di $title per la prova.", 'published' => '2026-12-01', 'author' => 'Redazione', 'draft' => false];
 $tr = fn(string $slug, string $title) => ['kind' => 'blog', 'lang' => 'en', 'source' => $slug, 'source_hash' => $stage->sourceHash('blog', $slug), 'title' => $title, 'description' => "English description of $title.", 'reviewed' => true];
 $jpeg = function (int $w): string { $i = imagecreatetruecolor($w, 10); ob_start(); imagejpeg($i); return (string)ob_get_clean(); };
 $J1 = $jpeg(20); $J2 = $jpeg(30);
 try {
+    // 0. chiave e collegamento: generata sullo staging, conservata cifrata, incollata su www
+    $key = TpsPromoteLink::generate();
+    ok(TpsPromoteLink::valid($key) && !TpsPromoteLink::valid('tpsk1_corta') && TpsPromoteLink::generate() !== $key, 'chiave casuale nel formato tpsk1_');
+    TpsPromoteLink::save("$tmp/private/staging", ['url' => TpsPromoteLink::normalizeUrl('www.esempio.it/'), 'key' => $key, 'created_at' => '2026-12-04 09:00:00']);
+    TpsPromoteLink::save("$tmp/private/production", ['key' => $key, 'created_at' => '2026-12-04 09:01:00']);
+    ok(TpsPromoteLink::load("$tmp/private/staging")['url'] === 'https://www.esempio.it' && TpsPromoteLink::load("$tmp/private/production")['key'] === $key, 'collegamento salvato e riletto');
+    ok(!str_contains((string)file_get_contents("$tmp/private/staging/content/promote-link.enc"), $key) && (fileperms("$tmp/private/staging/content/promote-link.enc") & 0777) === 0600, 'chiave cifrata, file privato');
+    ok(TpsPromoteLink::normalizeUrl('https://Prod.Esempio.com/backend/') === 'https://prod.esempio.com', 'indirizzo di produzione: dominio qualsiasi');
+    foreach (['http://www.esempio.it', 'https://utente@www.esempio.it', 'https://www.esempio.it/x', 'ftp://x.it', 'https://intranet'] as $bad) fails(fn() => TpsPromoteLink::normalizeUrl($bad), "indirizzo rifiutato: $bad", 'non valido');
+
+    // trasporto delle prove: richiesta firmata, verificata da www come fa backend/promote-api.php
+    $receiver = new TpsPromoteReceiver($P, $prod, "$tmp/www/media", "$tmp/private/production", null, 'Sito di prova');
+    $nonces = "$tmp/private/production/content/promote-nonces";
+    $sent = [];
+    $transport = function (string $op, array $payload) use ($key, $receiver, $nonces, &$now, &$sent): array {
+        $body = json_encode(['op' => $op] + $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $why = TpsPromoteLink::verify($key, array_change_key_case(TpsPromoteLink::headers($key, $body, $now)), $body, $nonces, $now);
+        if ($why !== null) throw new RuntimeException("www: $why");
+        $sent[] = $op;
+        return $receiver->handle(json_decode($body, true));
+    };
+    $client = new TpsPromoteClient('https://www.esempio.it', $key, $transport);
+    ok($client->call('ping')['site'] === 'Sito di prova', 'ping');
+
+    // firma: chiave sbagliata, corpo cambiato, ripetizione, orologio
+    $body = '{"op":"ping"}';
+    $h = array_change_key_case(TpsPromoteLink::headers($key, $body, $now));
+    ok(TpsPromoteLink::verify(TpsPromoteLink::generate(), $h, $body, $nonces, $now) !== null, 'chiave sbagliata rifiutata');
+    ok(str_contains((string)TpsPromoteLink::verify($key, $h, '{"op":"apply"}', $nonces, $now), 'firma'), 'corpo cambiato rifiutato');
+    ok(TpsPromoteLink::verify($key, $h, $body, $nonces, $now) === null && str_contains((string)TpsPromoteLink::verify($key, $h, $body, $nonces, $now), 'ripetizione'), 'stessa richiesta due volte: la seconda rifiutata');
+    ok(str_contains((string)TpsPromoteLink::verify($key, array_change_key_case(TpsPromoteLink::headers($key, $body, $now - 400)), $body, $nonces, $now), 'orologio'), 'richiesta vecchia rifiutata');
+    ok(str_contains((string)TpsPromoteLink::verify($key, ['x-tps-key' => TpsPromoteLink::fingerprint($key)], $body, $nonces, $now), 'non firmata'), 'senza firma');
+
     // 1. produzione con tre racconti; copia nello staging: niente da migrare
     foreach (['alfa' => 'Alfa', 'beta' => 'Beta', 'gamma' => 'Gamma'] as $slug => $t) $prod->save('blog', $slug, $post($t), "Testo di $t.", 'antonio');
     $r = $S->seed($prod->export());
     ok(!$r['errors'] && $r['created'] === 3 && $S->candidates() === [], 'copia da www: nessun contenuto da migrare');
-    ok(is_file("$tmp/private/staging/content/seeded-at.json"), 'ora della copia registrata');
 
     // 2. lavoro sullo staging: alfa modificato, traduzione EN di beta, pagina nuova con una foto caricata sullo staging
     $now += 3600;
@@ -47,62 +82,65 @@ try {
     $stage->addMedia('pannelli', 'image', '/media/2026/12/pannelli.jpg', 'Pannelli sul tetto', '', '', 'marco');
     $stage->save('pages', 'impianti', ['title' => 'Impianti', 'description' => 'Pagina nuova creata sullo staging.', 'published' => '2026-12-04', 'draft' => false, 'photo' => 'pannelli'], 'Testo.', 'marco');
     $c = array_column($S->candidates(), null, 'key');
-    ok(array_keys($c) === array_keys(array_column(array_map(fn($k) => ['key' => $k], ['pages/impianti', 'blog/alfa', 'blog/beta']), null, 'key')) || count($c) === 3, 'tre contenuti da migrare: ' . implode(', ', array_keys($c)));
-    ok(isset($c['blog/alfa'], $c['blog/beta'], $c['pages/impianti']) && !isset($c['blog/gamma']), 'gamma (solo copiato) non si propone');
+    ok(count($c) === 3 && isset($c['blog/alfa'], $c['blog/beta'], $c['pages/impianti']) && !isset($c['blog/gamma']), 'tre contenuti da migrare, gamma (solo copiato) no');
     ok(array_column($c['blog/beta']['parts'], 'lang') === ['en'] && $c['pages/impianti']['new'] && !$c['blog/alfa']['new'], 'parti: solo la traduzione di beta; impianti nuovo');
+    fails(fn() => $S->package(['blog/gamma', '../x'], 'marco'), 'contenuto non modificato rifiutato', 'nessun contenuto');
 
-    // 3. pacchetto: solo le parti da migrare, con la foto
-    $pkg = $S->prepare(['blog/alfa', 'blog/beta', 'pages/impianti', 'blog/gamma', '../x'], 'marco');
-    ok(count($pkg['items']) === 3 && $S->pending()['id'] === $pkg['id'], 'pacchetto con i tre contenuti (gamma e chiavi non valide ignorati)');
-    $items = array_column($pkg['items'], null, 'slug');
-    ok($items['beta']['main'] === null && count($items['beta']['translations']) === 1 && $items['impianti']['media'] === ['pannelli'] && count($pkg['media']) === 1, 'beta senza contenuto principale; foto nel pacchetto');
-    fails(fn() => $S->prepare(['blog/gamma'], 'marco'), 'contenuto non modificato rifiutato', 'nessun contenuto');
-
-    // 4. intanto su www qualcuno modifica alfa: conflitto
+    // 3. intanto su www qualcuno modifica alfa: conflitto
     $now += 600;
-    $before = $prod->export()['checksum'];
     $prod->save('blog', 'alfa', $post('Alfa da www'), 'Modificato in produzione.', 'antonio');
     $betaMain = $prod->get('blog', 'beta')['hash'];
-    $rev = array_column($P->review()['items'], null, 'key');
-    ok($rev['blog/alfa']['state'] === 'conflict' && $rev['blog/beta']['state'] === 'update' && $rev['pages/impianti']['state'] === 'new', 'stati: conflitto, aggiorna, nuovo');
-    ok($prod->get('pages', 'impianti') === null, 'il controllo non scrive nulla in produzione');
 
-    // 5. conferma solo di beta e impianti
-    $res = $P->apply(['blog/beta', 'pages/impianti'], 'antonio', null);
-    ok($res['count'] === 2 && $res['media'] === 1 && $res['github'] && $res['skipped'] === 1, 'due contenuti messi in produzione, una foto, pubblicazione richiesta');
+    // 4. "Pubblica su www" di tutto: foto spedita, alfa NON sovrascritto (conflitto), il resto scritto subito
+    $sent = [];
+    $res = $client->push($S, array_column($S->candidates(), 'key'), 'marco');
+    ok($sent === ['media_need', 'media_put', 'apply'], 'sequenza: file mancanti, file, pacchetto: ' . implode(',', $sent));
+    ok(count($res['applied']) === 2 && $res['media'] === 1 && $res['github'] && $res['skipped'][0]['key'] === 'blog/alfa' && $res['skipped'][0]['state'] === 'conflict', 'due contenuti scritti, alfa in conflitto');
     ok($prod->get('blog', 'beta')['hash'] === $betaMain && $prod->translation('blog', 'beta', 'en')['body'] === 'English text.', 'beta: solo la traduzione, contenuto principale di www intatto');
-    ok($prod->get('pages', 'impianti')['data']['photo'] === 'pannelli' && file_get_contents("$tmp/www/media/2026/12/pannelli.jpg") === $J1, 'pagina nuova e file copiato');
-    ok(array_column($prod->listMedia(), 'id') === ['pannelli'], 'foto registrata su www');
-    ok($prod->get('blog', 'alfa')['data']['title'] === 'Alfa da www' && $prod->get('blog', 'gamma')['revision'] === 1, 'alfa (non scelto) e gamma non toccati');
-    ok($S->pending() === null && $P->review() === null, 'pacchetto chiuso');
+    ok($prod->get('pages', 'impianti')['data']['photo'] === 'pannelli' && file_get_contents("$tmp/www/media/2026/12/pannelli.jpg") === $J1 && array_column($prod->listMedia(), 'id') === ['pannelli'], 'pagina nuova, file copiato e registrato');
+    ok($prod->get('blog', 'alfa')['data']['title'] === 'Alfa da www' && $prod->get('blog', 'gamma')['revision'] === 1, 'alfa e gamma non toccati');
+    ok($prod->get('pages', 'impianti')['updated_by'] === 'staging.marco', 'autore su www: staging.<utente>');
+    ok(glob("$tmp/private/production/content/promote-incoming/*") === [], 'file in arrivo puliti');
+    ok(TpsPromoteReceiver::readLog("$tmp/private/production")[0]['applied'] === 2, 'registro degli arrivi su www');
     ok(is_file("$tmp/private/production/content/publish-request.json"), 'pubblicazione richiesta su www');
+    ok(array_column($S->candidates(), 'key') === ['blog/alfa'] && $S->lastPromotion()['count'] === 2, 'sullo staging resta solo alfa');
 
-    // 6. lo staging legge la ricevuta: resta solo alfa
-    ok(array_column($S->candidates(), 'key') === ['blog/alfa'] && $S->lastPromotion()['count'] === 2, 'dopo la ricevuta resta solo alfa');
+    // 5. "sovrascrivi": alfa scritto anche se modificato su www
+    $res = $client->push($S, ['blog/alfa'], 'marco', true);
+    ok($res['applied'] === ['blog/alfa'] && $prod->get('blog', 'alfa')['data']['title'] === 'Alfa rivisto' && $S->candidates() === [], 'sovrascrivi: alfa pubblicato, staging allineato');
+
+    // 6. modificato di nuovo dopo la migrazione: si ripropone, non più "nuovo"; la foto c'è già: non si rispedisce
     $stage->save('pages', 'impianti', ['title' => 'Impianti fotovoltaici', 'description' => 'Pagina nuova creata sullo staging.', 'published' => '2026-12-04', 'draft' => false, 'photo' => 'pannelli'], 'Testo.', 'marco');
-    ok(in_array('pages/impianti', array_column($S->candidates(), 'key'), true), 'modificato di nuovo dopo la migrazione: si ripropone');
     $c = array_column($S->candidates(), null, 'key');
-    ok(!$c['pages/impianti']['new'], 'già migrato una volta: non più "nuovo"');
+    ok(isset($c['pages/impianti']) && !$c['pages/impianti']['new'], 'ripropone, non più nuovo');
+    $sent = [];
+    $client->push($S, ['pages/impianti'], 'marco');
+    ok($sent === ['media_need', 'apply'] && $prod->get('pages', 'impianti')['data']['title'] === 'Impianti fotovoltaici', 'foto già su www: solo il pacchetto');
 
-    // 7. copia www → staging: il lavoro dello staging resta, il resto si aggiorna
-    $prod->save('blog', 'gamma', $post('Gamma da www'), 'Aggiornato.', 'antonio');
+    // 7. eliminazione sullo staging: si propone e su www sparisce
+    $stage->delete('blog', 'gamma', 'marco');
+    $c = array_column($S->candidates(), null, 'key');
+    ok(isset($c['blog/gamma']) && $c['blog/gamma']['delete'], 'eliminazione proposta');
+    // la copia www → staging non la ripesca
     $r = $S->seed($prod->export());
-    ok(!$r['errors'] && in_array('blog/alfa', $r['kept'], true) && in_array('pages/impianti', $r['kept'], true), 'alfa e impianti lasciati come sono');
-    ok($stage->get('blog', 'alfa')['data']['title'] === 'Alfa rivisto' && $stage->get('blog', 'gamma')['data']['title'] === 'Gamma da www', 'staging: lavoro conservato, gamma aggiornato');
-    ok($stage->translation('blog', 'beta', 'en')['body'] === 'English text.' && !in_array('blog/beta', array_column($S->candidates(), 'key'), true), 'beta migrato: resta allineato e non si ripropone');
+    ok(!$r['errors'] && $stage->get('blog', 'gamma') === null && in_array('blog/gamma', $r['kept'], true), 'copia da www: l\'eliminazione resta');
+    $res = $client->push($S, ['blog/gamma'], 'marco');
+    ok($res['applied'] === ['blog/gamma'] && $prod->get('blog', 'gamma') === null && $prod->removed()[0]['slug'] === 'gamma' && $S->candidates() === [], 'eliminato su www, staging allineato');
 
-    // 8. pacchetto alterato: file diverso rifiutato
-    $pkg = $S->prepare(['pages/impianti'], 'marco');
-    ok($P->review()['items'][0]['state'] === 'update', 'impianti: aggiornamento');
+    // 8. file alterato in arrivo: rifiutato, nessun dato scritto
     $now += 60;
-    $S->cancel();
-    ok($P->review() === null, 'pacchetto annullato dallo staging');
     file_put_contents("$tmp/stage/media/2026/12/altro.jpg", $J2);
     $stage->addMedia('altra-foto', 'image', '/media/2026/12/altro.jpg', 'Un\'altra foto', '', '', 'marco');
-    $stage->save('blog', 'alfa', ['blocks' => [['type' => 'photo', 'photo' => 'altra-foto']]] + $post('Alfa rivisto'), 'Testo nuovo di Alfa.', 'marco');
-    $pkg = $S->prepare(['blog/alfa'], 'marco');
-    file_put_contents("$tmp/private/transfer/staging-to-production/" . $pkg['media'][0]['file'], 'MANOMESSO');
-    fails(fn() => $P->apply(['blog/alfa'], 'antonio', null), 'file alterato', 'alterato');
-    ok($prod->get('blog', 'alfa')['data']['title'] === 'Alfa da www', 'file alterato: nessun dato scritto');
-    echo "Migrazione Staging → Live: proposte, pacchetto, conflitti, conferma parziale, ricevuta, copia www → staging — OK\n";
+    $stage->save('blog', 'alfa', ['blocks' => [['type' => 'photo', 'photo' => 'altra-foto']]] + $post('Alfa con foto'), 'Testo.', 'marco');
+    $sha = hash('sha256', $J2);
+    fails(fn() => $client->call('media_put', ['sha256' => $sha, 'ext' => 'jpg', 'total' => strlen($J2), 'offset' => 5, 'data' => base64_encode('x')]), 'pezzo fuori sequenza', 'sequenza');
+    fails(fn() => $client->call('media_put', ['sha256' => $sha, 'ext' => 'jpg', 'total' => 9, 'offset' => 0, 'data' => base64_encode('MANOMESSO')]), 'file alterato in arrivo', 'alterato');
+    fails(fn() => $client->call('media_put', ['sha256' => $sha, 'ext' => 'php', 'total' => 9, 'offset' => 0, 'data' => base64_encode('MANOMESSO')]), 'estensione non ammessa', 'non valido');
+    $bad = new TpsPromoteClient('https://www.esempio.it', $key, function (string $op, array $p) use ($transport) { if ($op === 'media_put') return ['ok' => true]; return $transport($op, $p); });
+    fails(fn() => $bad->push($S, ['blog/alfa'], 'marco'), 'file mai arrivato', 'non ricevuto');
+    ok($prod->get('blog', 'alfa')['data']['title'] === 'Alfa rivisto' && in_array('blog/alfa', array_column($S->candidates(), 'key'), true), 'nessun dato scritto, resta da migrare');
+    $client->push($S, ['blog/alfa'], 'marco');
+    ok($prod->get('blog', 'alfa')['data']['title'] === 'Alfa con foto' && is_file("$tmp/www/media/2026/12/altro.jpg"), 'al nuovo tentativo arriva tutto');
+
+    echo "Migrazione Staging → Live via API: chiave, firma, proposte, file, conflitti, sovrascrivi, eliminazioni, ricevuta, copia www → staging — OK\n";
 } finally { exec('rm -rf ' . escapeshellarg($tmp)); }

@@ -48,39 +48,39 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
 const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : fmt(t.minutes, { n: m }));
 ---
 <Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={[ld, crumbs]} ogType="article" ogImage={img?.src}>
-  <article class="recipe" lang={x.lang}>
+  <article class="recipe" lang={x.lang} data-tps-content={`ricette/${r.id}`}>
     <header class="wrap head">
       <p class="back" lang={lang}><a href={href(lang, 'recipes')}>{t.all}</a></p>
       <div class="head-grid">
         <div>
-          <p class="up-eyebrow" lang={lang}>{types[d.tipo]} · <span lang={x.lang}>{x.zona}</span></p>
-          <h1>{x.title}</h1>
-          <p class="lead">{x.description}</p>
+          <p class="up-eyebrow" lang={lang}><span data-tps-f="tipo" data-tps-fmt="map" data-tps-map={JSON.stringify(types)}>{types[d.tipo]}</span> · <span lang={x.lang} data-tps-f="zona">{x.zona}</span></p>
+          <h1 data-tps-f="title">{x.title}</h1>
+          <p class="lead" data-tps-f="description">{x.description}</p>
           {x.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
-          {d.chef ? <p class="chef" lang={lang}>{fmt(t.chef, { chef: d.chef })}</p> : <p class="chef soon" lang={lang}>{t.chefSoon}</p>}
+          {d.chef ? <p class="chef" lang={lang} data-tps-f="chef" data-tps-fmt="pattern" data-tps-pattern={t.chef.replace('{chef}', '{n}')} data-tps-empty={t.chefSoon}>{fmt(t.chef, { chef: d.chef })}</p> : <p class="chef soon" lang={lang} data-tps-f="chef" data-tps-fmt="pattern" data-tps-pattern={t.chef.replace('{chef}', '{n}')} data-tps-empty={t.chefSoon}>{t.chefSoon}</p>}
           <dl class="facts" lang={lang}>
-            <div><dt>{t.prep}</dt><dd>{fmtMin(d.preparazione_min)}</dd></div>
-            <div><dt>{t.cook}</dt><dd>{d.cottura_min ? fmtMin(d.cottura_min) : t.noCook}</dd></div>
-            {d.ammollo_ore > 0 && <div><dt>{t.soak}</dt><dd>{fmt(t.hours, { n: d.ammollo_ore })}</dd></div>}
-            <div><dt>{t.difficulty}</dt><dd>{levels[d.difficolta]}</dd></div>
-            <div><dt>{t.season}</dt><dd lang={x.lang}>{x.stagione}</dd></div>
+            <div><dt>{t.prep}</dt><dd data-tps-f="preparazione_min" data-tps-fmt="min" data-tps-pattern={t.minutes}>{fmtMin(d.preparazione_min)}</dd></div>
+            <div><dt>{t.cook}</dt><dd data-tps-f="cottura_min" data-tps-fmt="min" data-tps-pattern={t.minutes} data-tps-empty={t.noCook}>{d.cottura_min ? fmtMin(d.cottura_min) : t.noCook}</dd></div>
+            {d.ammollo_ore > 0 && <div data-tps-if="ammollo_ore"><dt>{t.soak}</dt><dd data-tps-f="ammollo_ore" data-tps-fmt="pattern" data-tps-pattern={t.hours}>{fmt(t.hours, { n: d.ammollo_ore })}</dd></div>}
+            <div><dt>{t.difficulty}</dt><dd data-tps-f="difficolta" data-tps-fmt="map" data-tps-map={JSON.stringify(levels)}>{levels[d.difficolta]}</dd></div>
+            <div><dt>{t.season}</dt><dd lang={x.lang} data-tps-f="stagione">{x.stagione}</dd></div>
           </dl>
         </div>
-        <Photo id={d.foto} ratio="4 / 3" eager />
+        <Photo id={d.foto} ratio="4 / 3" eager field="foto" />
       </div>
     </header>
 
     <div class="wrap body">
       <aside class="ing up-panel" aria-labelledby="ing-h">
         <h2 id="ing-h" lang={lang}>{t.ingredients}</h2>
-        <p class="serves" lang={lang}>{fmt(t.serves, { n: d.persone })}</p>
-        <ul>
+        <p class="serves" lang={lang} data-tps-f="persone" data-tps-fmt="pattern" data-tps-pattern={t.serves}>{fmt(t.serves, { n: d.persone })}</p>
+        <ul data-tps-list="ingredienti">
           {x.ingredienti.map((i) => (
-            <li><span class="q">{i.qta}</span> <span>{i.nome}{i.dispensa && ing.has(i.dispensa) && <> · <a href={href(lang, 'ingredient', i.dispensa)} lang={lang}>{t.pantryLink}</a></>}</span></li>
+            <li><span class="q" data-tps-f="qta">{i.qta}</span> <span><span data-tps-f="nome">{i.nome}</span>{i.dispensa && ing.has(i.dispensa) && <span data-tps-if="dispensa"> · <a href={href(lang, 'ingredient', i.dispensa)} lang={lang}>{t.pantryLink}</a></span>}</span></li>
           ))}
         </ul>
         <h3 lang={lang}>{t.fromHome}</h3>
-        <p class="home">{x.da_casa.length ? x.da_casa.join(', ') : <span lang={lang}>{t.nothingFromHome}</span>}</p>
+        <p class="home" data-tps-f="da_casa" data-tps-empty={t.nothingFromHome}>{x.da_casa.length ? x.da_casa.join(', ') : <span lang={lang}>{t.nothingFromHome}</span>}</p>
         <div class="teaser" lang={lang}>
           <p>{t.packTeaser}</p>
           <a href={href(lang, 'project')}>{t.packTeaserLink} →</a>
@@ -90,10 +90,10 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' 
       <div class="main">
         <section aria-labelledby="steps-h">
           <h2 id="steps-h" lang={lang}>{t.method}</h2>
-          <ol class="steps">{x.passi.map((p, i) => <li id={`passo-${i + 1}`}>{p}</li>)}</ol>
+          <ol class="steps" data-tps-list="passi">{x.passi.map((p, i) => <li id={`passo-${i + 1}`} data-tps-f=".">{p}</li>)}</ol>
           <p class="tools" lang={lang}><button type="button" class="up-btn up-btn-sm" data-print>{t.print}</button> <button type="button" class="up-btn up-btn-sm" data-share data-title={x.title}>{t.share}</button></p>
         </section>
-        <section class="prose" aria-label={t.story}>
+        <section class="prose" aria-label={t.story} data-tps-md="body">
           <Content />
         </section>
       </div>

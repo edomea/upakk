@@ -4,13 +4,14 @@
 import { photo } from '../lib/photos';
 import config from '@project/tps.config';
 import { open, close } from '../lib/model';
-/** zone: nei modelli del Core la foto sta in una zona che il Core riempie con il frammento giusto (lib/model.ts). */
-interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; credit?: boolean; class?: string; sizes?: string; zone?: string }
-const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '', zone } = Astro.props;
+/** zone: nei modelli del Core la foto sta in una zona che il Core riempie con il frammento giusto (lib/model.ts).
+ *  field: campo del contenuto, per l'anteprima dell'editor del Core (data-tps-photo, backend/content/content-preview.php). */
+interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; credit?: boolean; class?: string; sizes?: string; zone?: string; field?: string }
+const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '', zone, field } = Astro.props;
 const p = photo(id);
 const fallback = config.brand.photoFallback;
 ---
-{zone && <Fragment set:html={open(zone)} />}<figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`}>
+{zone && <Fragment set:html={open(zone)} />}<figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`} data-tps-photo={field}>
   {p ? (
     <img src={p.src} alt={alt ?? p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
   ) : (

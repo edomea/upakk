@@ -8,6 +8,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/content-core.php';
 require_once __DIR__ . '/content-media.php';
 require_once __DIR__ . '/content-editor.php';
+require_once __DIR__ . '/content-preview.php';
 
 /** Foto del manifesto del sito (scritte in pubblicazione da scripts/editor-photos.mjs). */
 function contentManifestPhotos(): array
@@ -23,7 +24,36 @@ function contentEditorFor(PDO $pdo, string $dir, array $a): TpsContentEditor
     $user = ['id' => (int)$a['id'], 'username' => (string)$a['username'], 'can' => static fn(string $p): bool => roleAllows((string)$a['role_id'], $p)];
     $pages = contentPagesOrNull($store);
     TpsContentStore::$renameTypes = $pages?->types() ?? [];
-    return new TpsContentEditor($store, contentConfig(), new TpsContentMedia($store, contentMediaDir()), $user, $dir, contentManifestPhotos(), null, $pages);
+    return new TpsContentEditor($store, contentConfig(), new TpsContentMedia($store, contentMediaDir()), $user, $dir, contentManifestPhotos(), null, $pages, contentPreviewFor($store));
+}
+
+/** Anteprima vera (TpsPreview): indice delle pagine pubblicate (scripts/editor-pages.mjs) e foto del sito e caricate. */
+function contentPreviewFor(TpsContentStore $store): ?TpsPreview
+{
+    // banco di prova del browser (tests/e2e/editor.mjs): sito finto fuori dal repository
+    $root = defined('TPS_CONTENT_TEST') && getenv('TPS_E2E_SITE') ? (string)getenv('TPS_E2E_SITE') : contentSiteRoot();
+    $f = $root !== contentSiteRoot() ? $root . '/pages-index.json' : contentSchemaDir() . '/pages-index.json';
+    $idx = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+    if (!is_array($idx['pages'] ?? null)) return null;
+    $photos = [];
+    foreach (contentManifestPhotos() as $p) if (is_array($p) && is_string($p['id'] ?? null)) $photos[$p['id']] = ['src' => (string)($p['src'] ?? ''), 'alt' => (string)($p['alt'] ?? '')];
+    try { foreach ($store->listMedia() as $m) if ($m['kind'] === 'image') $photos[$m['id']] = ['src' => $m['src'], 'alt' => $m['alt']]; } catch (Throwable) {}
+    return new TpsPreview($root, $idx['pages'], $photos, contentConfig()['languages']['source']);
+}
+
+/** Mostra un'anteprima dell'utente dentro l'editor (stessa origine, mai indicizzata, mai in cache). */
+function contentEditorPreviewPage(string $dir, array $a, string $name): never
+{
+    $html = TpsContentEditor::previewFile($dir, (int)$a['id'], $name);
+    foreach (['Content-Security-Policy', 'X-Frame-Options'] as $hd) header_remove($hd);
+    header('Cache-Control: no-store, private');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('X-Frame-Options: SAMEORIGIN');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; frame-src https:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'");
+    if ($html === null) { http_response_code(404); header('Content-Type: text/plain; charset=UTF-8'); exit('Anteprima scaduta: modifica un campo per aggiornarla.'); }
+    header('Content-Type: text/html; charset=UTF-8');
+    echo $html;
+    exit;
 }
 
 function contentJson(int $code, array $body): never
@@ -53,7 +83,7 @@ function contentEditorApi(PDO $pdo, string $dir, array $a): never
     $op = (string)($req['op'] ?? '');
     try {
         $out = contentEditorFor($pdo, $dir, $a)->handle($req, $isUpload ? $_FILES : []);
-        if (in_array($op, ['save', 'upload', 'media_delete'], true)) auditEvent($pdo, 'content_' . $op, 'success');
+        if (in_array($op, ['save', 'upload', 'media_delete', 'delete'], true)) auditEvent($pdo, 'content_' . $op, 'success');
         contentJson(200, $out);
     } catch (TpsContentInvalid $e) {
         if (in_array($op, ['save', 'upload'], true)) auditEvent($pdo, 'content_' . $op, 'failure');
@@ -73,7 +103,7 @@ function contentEditorApi(PDO $pdo, string $dir, array $a): never
 }
 
 /** CSP della pagina dell'editor: Decap CMS ha bisogno di stili in linea (emotion) e di immagini blob/data per le anteprime. */
-const TPS_EDITOR_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob: about:; child-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const TPS_EDITOR_CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob: about: https://www.youtube-nocookie.com https://player.vimeo.com; child-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 function contentEditorPage(PDO $pdo, string $dir, array $a, string $section): never
 {

@@ -20,12 +20,12 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: page.ti
 const note = page.machine ? dict(lang).chrome?.machineNote : '';
 ---
 <Base lang={lang} title={`${page.title} | ${config.site.name}`} description={page.description} jsonLd={ld} noindex={page.draft || page.noindex} alternates={alternates('page', page.id, page.langs)} path={path}>
-  <article class="section wrap tps-page" lang={page.lang}>
-    <h1>{page.h1}</h1>
+  <article class="section wrap tps-page" lang={page.lang} data-tps-content={`pages/${page.id}`}>
+    <h1 data-tps-f="h1">{page.h1}</h1>
     {note && <p class="up-badge up-badge-info" lang={lang}>{note}</p>}
-    {page.photo && <Photo id={page.photo} eager ratio="16 / 9" zone={model ? 'photo' : undefined} />}
-    <div class="tps-page-body"><Content /></div>
-    <Blocks blocks={page.blocks} lang={lang} model={model} />
+    {page.photo && <div data-tps-photo="photo"><Photo id={page.photo} eager ratio="16 / 9" zone={model ? 'photo' : undefined} /></div>}
+    <div class="tps-page-body" data-tps-md="body"><Content /></div>
+    <div data-tps-blocks="blocks"><Blocks blocks={page.blocks} lang={lang} model={model} /></div>
     <Scripts list={page.scripts} model={model} />
   </article>
   <style slot="head" is:inline set:html={blocksCss}></style>

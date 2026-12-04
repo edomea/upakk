@@ -100,6 +100,14 @@ final class TpsContentStore
         }
     }
 
+    /** Migrazione 3 (04/12/2026): contenuti eliminati dall'editor, perché il ponte dai Markdown non li ripeschi e la migrazione li porti su www. */
+    public static function migrate3(PDO $db, callable $table): void
+    {
+        $end = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin' : '';
+        $db->exec('CREATE TABLE IF NOT EXISTS ' . $table('removed') . " (type VARCHAR(40) NOT NULL, slug VARCHAR(190) NOT NULL, removed_at DATETIME NOT NULL,
+            removed_by VARCHAR(80) NOT NULL, PRIMARY KEY (type, slug))$end");
+    }
+
     /** Impronta del testo originale per le traduzioni: dati (senza lo stato di bozza) e corpo. */
     public static function sourceFingerprint(array $data, string $body): string
     {
@@ -338,6 +346,7 @@ final class TpsContentStore
             $src = $sourceHash ?? (($cur && self::sourceFingerprint($cur['data'], $cur['body']) === $fp && $cur['source_hash'] !== '') ? $cur['source_hash'] : $fp);
             if ($cur && $cur['hash'] === $hash && $cur['status'] === $status && $cur['publish_at'] === $publishAt && $cur['source_hash'] === $src) return 'unchanged';
             if (!$cur) {
+                $this->db->prepare('DELETE FROM ' . $this->t('removed') . ' WHERE type=? AND slug=?')->execute([$type, $slug]);
                 $q = $this->db->prepare('INSERT INTO ' . $this->t('content') . ' (type,slug,status,publish_at,data_json,body,hash,revision,created_at,updated_at,updated_by,source_hash) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)');
                 $q->execute([$type, $slug, $status, $publishAt, $json, $body, $hash, $now, $now, $author, $src]);
                 $id = (int)$this->db->lastInsertId(); $rev = 1;
@@ -424,6 +433,33 @@ final class TpsContentStore
                 $this->db->prepare('INSERT INTO ' . $this->t('redirects') . ' (type,from_slug,to_slug,created_at) VALUES (?,?,?,?)')->execute([$type, $from, $to, $now]);
             }
         });
+    }
+
+    /**
+     * Elimina un contenuto con le sue traduzioni (solo gli amministratori, dall'editor). Lo storico delle revisioni resta
+     * (revisione "delete"); i redirect che portavano al contenuto si tolgono. Registra l'eliminazione (tabella "removed"):
+     * il ponte dai Markdown non lo ripesca e la migrazione Staging → Live la porta su www.
+     */
+    public function delete(string $type, string $slug, string $author): void
+    {
+        if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
+        $this->schema($type);
+        $this->tx(function () use ($type, $slug, $author) {
+            $c = $this->get($type, $slug) ?? throw new InvalidArgumentException('contenuto inesistente');
+            $now = $this->now();
+            $this->revision($c['id'], '', $c['revision'] + 1, 'delete', $author, $slug, $c['status'], self::json($c['data']), $c['body'], $c['hash'], $now, $c['source_hash']);
+            $this->db->prepare('DELETE FROM ' . $this->t('i18n') . ' WHERE content_id=?')->execute([$c['id']]);
+            $this->db->prepare('DELETE FROM ' . $this->t('content') . ' WHERE id=?')->execute([$c['id']]);
+            $this->db->prepare('DELETE FROM ' . $this->t('redirects') . ' WHERE type=? AND to_slug=?')->execute([$type, $slug]);
+            $this->db->prepare('DELETE FROM ' . $this->t('removed') . ' WHERE type=? AND slug=?')->execute([$type, $slug]);
+            $this->db->prepare('INSERT INTO ' . $this->t('removed') . ' (type,slug,removed_at,removed_by) VALUES (?,?,?,?)')->execute([$type, $slug, $now, $author]);
+        });
+    }
+
+    /** Contenuti eliminati. @return list<array{type:string,slug:string,removed_at:string,removed_by:string}> */
+    public function removed(): array
+    {
+        return $this->db->query('SELECT type,slug,removed_at,removed_by FROM ' . $this->t('removed') . ' ORDER BY type,slug')->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** Ripristina una revisione precedente (crea una nuova revisione "rollback"). */
@@ -567,10 +603,13 @@ final class TpsContentStore
         $col = $export['collections'];
         $protected = [];
         $keep = static fn(?array $row): bool => $row !== null && ($row['updated_by'] ?? '') !== 'import';
+        $gone = [];
+        foreach ($this->removed() as $r) $gone["{$r['type']}/{$r['slug']}"] = true;
         $filtered = $col;
         foreach ($this->types as $type) {
             $filtered[$type] = [];
             foreach ($col[$type] ?? [] as $e) {
+                if (isset($gone["$type/" . ($e['id'] ?? '')])) continue; // eliminato nell'editor: il Markdown non lo ripesca
                 $c = $this->get($type, (string)($e['id'] ?? ''));
                 if ($keep($c) && $c['hash'] !== self::hash($e['data'] ?? [], (string)($e['body'] ?? ''))) { $protected[] = "$type/{$e['id']}"; continue; }
                 $filtered[$type][] = $e;
@@ -579,6 +618,7 @@ final class TpsContentStore
         $filtered['translations'] = [];
         foreach ($col['translations'] ?? [] as $e) {
             $d = $e['data'] ?? [];
+            if (isset($gone[($d['kind'] ?? '') . '/' . ($d['source'] ?? '')])) continue;
             if (in_array($d['kind'] ?? null, $this->types, true) && $this->get((string)$d['kind'], (string)($d['source'] ?? ''))) {
                 $t = $this->translationRow((string)$d['kind'], (string)$d['source'], (string)($d['lang'] ?? ''));
                 if ($keep($t) && $t['hash'] !== self::hash($d, (string)($e['body'] ?? ''))) { $protected[] = 'translations/' . ($e['id'] ?? '?'); continue; }
@@ -643,6 +683,9 @@ final class TpsContentStore
         // Media caricati (foto e video in /media/): fuori dal checksum, che resta confrontabile con l'export dei Markdown.
         try { $media = $this->mediaExport(); } catch (Throwable) { $media = []; }
         if ($media) $out['media'] = $media;
+        // Contenuti eliminati nell'editor: la pubblicazione li toglie anche dalla build di riferimento dai Markdown. Fuori dal checksum.
+        $removed = array_map(fn($r) => ['type' => $r['type'], 'slug' => $r['slug']], array_values(array_filter($this->removed(), fn($r) => in_array($r['type'], $this->types, true))));
+        if ($removed) { $out['removed'] = $removed; $out['edited'] += count($removed); }
         return $out;
     }
 

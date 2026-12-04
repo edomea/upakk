@@ -16,11 +16,13 @@ $md = json_decode((string)file_get_contents($tmp), true, 64, JSON_THROW_ON_ERROR
 
 $pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', 'ci-only-password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
 $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
-foreach (['promoted', 'seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
+foreach (['removed', 'promoted', 'seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
 TpsContentStore::migrate1($pdo, $table);
 TpsContentStore::migrate1($pdo, $table);
 TpsContentStore::migrate2($pdo, $table);
 TpsContentStore::migrate2($pdo, $table);
+TpsContentStore::migrate3($pdo, $table);
+TpsContentStore::migrate3($pdo, $table);
 $types = json_decode((string)file_get_contents($root . '/backend/content-schemas/types.json'), true)['types'];
 $s = new TpsContentStore($pdo, $table, $root . '/backend/content-schemas', $types);
 $r = $s->import($md);
@@ -37,5 +39,5 @@ ok(count($s->seoReport('calabria')) === 1, 'archivio SEO su MySQL');
 TpsPromotion::migrate($pdo); TpsPromotion::migrate($pdo);
 $pdo->prepare('INSERT INTO ' . $table('promoted') . ' (type,slug,lang,fingerprint,promoted_at,promoted_by) VALUES (?,?,?,?,NOW(),?)')->execute(['calabria', 'prova-caratteri', '', str_repeat('a', 64), 'antonio']);
 ok((int)$pdo->query('SELECT COUNT(*) FROM ' . $table('promoted'))->fetchColumn() === 1, 'tabella delle migrazioni su MySQL');
-foreach (['promoted', 'seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
+foreach (['removed', 'promoted', 'seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
 echo "Archivio dei contenuti del Core su MySQL: OK\n";

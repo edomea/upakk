@@ -18,4 +18,5 @@ function webCoreProjectName(): string { return 'Prova editor'; }
 $pdo = new PDO('sqlite:' . $dir . '/db.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $a = ['id' => 1, 'username' => 'e2e', 'role_id' => $_SESSION['role'] = ($_GET['role'] ?? $_SESSION['role'] ?? 'admin')];
 if (isset($_GET['editor_api'])) contentEditorApi($pdo, $dir . '/private', $a);
+if (isset($_GET['editor_preview'])) contentEditorPreviewPage($dir . '/private', $a, (string)$_GET['editor_preview']);
 contentEditorPage($pdo, $dir . '/private', $a, $_GET['section'] ?? 'posts');

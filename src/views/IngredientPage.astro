@@ -31,22 +31,22 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
     { '@type': 'ListItem', position: 3, name: x.nome, item: new URL(canonical, Astro.site).href }] }];
 ---
 <Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={ld} ogType="article" ogImage={img?.src}>
-  <article class="wrap item" lang={x.lang}>
+  <article class="wrap item" lang={x.lang} data-tps-content={`dispensa/${p.id}`}>
     <p class="back" lang={lang}><a href={href(lang, 'pantry')}>{t.all}</a></p>
     <div class="head">
       <div>
-        <p class="up-eyebrow" lang={lang}>{cat[d.categoria] ?? d.categoria}</p>
-        <h1>{x.title}</h1>
-        <p class="lead">{x.description}</p>
+        <p class="up-eyebrow" lang={lang} data-tps-f="categoria" data-tps-fmt="map" data-tps-map={JSON.stringify(cat)}>{cat[d.categoria] ?? d.categoria}</p>
+        <h1 data-tps-f="title">{x.title}</h1>
+        <p class="lead" data-tps-f="description">{x.description}</p>
         {x.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
         <dl class="facts">
-          <div><dt lang={lang}>{t.zone}</dt><dd>{x.zona}</dd></div>
-          <div><dt lang={lang}>{t.keep}</dt><dd>{x.conservazione}</dd></div>
+          <div><dt lang={lang}>{t.zone}</dt><dd data-tps-f="zona">{x.zona}</dd></div>
+          <div><dt lang={lang}>{t.keep}</dt><dd data-tps-f="conservazione">{x.conservazione}</dd></div>
         </dl>
       </div>
-      <Photo id={d.foto} ratio="4 / 3" eager />
+      <Photo id={d.foto} ratio="4 / 3" eager field="foto" />
     </div>
-    <div class="prose"><Content /></div>
+    <div class="prose" data-tps-md="body"><Content /></div>
   </article>
 
   <section class="section-tight band" aria-labelledby="used-h">

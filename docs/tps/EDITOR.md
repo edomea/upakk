@@ -12,7 +12,8 @@ L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**,
 - **+ <Raccolta>** crea un contenuto nuovo. L'indirizzo della pagina si ricava dal titolo.
 
 ### Scrivere
-- A sinistra c'è l'**italiano** (lingua originale), a destra un'altra lingua (EN, PL: si cambia dal menu *Scrivendo in …*). Il pulsante con l'occhio a destra mostra l'anteprima dei campi.
+- A sinistra c'è l'**italiano** (lingua originale), a destra un'altra lingua (EN, PL: si cambia dal menu *Scrivendo in …*).
+- **Anteprima nel sito** (pulsante con l'occhio, a destra): mostra la pagina vera del sito, con testata, menu, stili e piè di pagina, riempita con quello che stai scrivendo, anche prima di salvare. Si aggiorna mentre scrivi; i pulsanti IT/EN/PL cambiano lingua, *Apri in una scheda* la mostra a tutta pagina. Si disegna su una pagina già pubblicata dello stesso tipo (la stessa, se esiste); i dettagli che dipendono da altri contenuti (ricette correlate, collegamenti alla dispensa) restano quelli della pagina di partenza.
 - I campi segnati *Obbligatorio in italiano* vanno compilati nella colonna italiana. Nelle traduzioni si compilano quando si traduce.
 - **Testo**: Markdown con grassetto, corsivo, collegamenti, titoli, citazioni ed elenchi. Niente HTML: il Core lo rifiuta.
 - **Blocchi della pagina** (Racconti, Articoli Calabria, Pagine): testo, foto, galleria, YouTube, Vimeo, video caricato. Si aggiungono con **+** e si spostano trascinandoli. Per YouTube e Vimeo basta incollare l'indirizzo del video.
@@ -20,27 +21,32 @@ L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**,
 
 ### Stato e pubblicazione
 - Il campo **Stato** decide cosa va online: *Bozza* (visibile solo nell'anteprima dello staging), *Pubblicato*, *Programmato* con data e ora italiane in **Pubblica il**.
-- **Salva → Salva ora** salva il contenuto. Il sito si aggiorna da solo entro pochi minuti (fase 1: build del sito; dalla fase 2 la pagina la scrive il Core in pochi secondi).
+- **Salva → Salva ora** salva il contenuto; **Salva e crea nuovo** salva e apre un contenuto vuoto. "Duplica" non c'è. Il sito si aggiorna da solo entro pochi minuti (fase 1: build del sito; dalla fase 2 la pagina la scrive il Core in pochi secondi).
 - Se due persone modificano lo stesso contenuto, il secondo salvataggio viene rifiutato: ricarica la pagina. Decap tiene una copia locale delle modifiche non salvate e la propone alla riapertura.
 - Se un dato non va bene, in alto compare *Salvataggio della voce non riuscito* con il motivo (per esempio «title: al massimo 70 caratteri»). Non si salva nulla finché non lo correggi.
 
-### Staging e Live: lavorare sullo staging, poi mettere in produzione
-Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di www (`content-run.php seed --env=staging`), **tranne** quelli modificati sullo staging e non ancora messi in produzione, che restano come li hai lasciati.
+### Staging e Live: lavorare sullo staging, poi pubblicare su www
+Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di www (`content-run.php seed --env=staging`), **tranne** quelli modificati o eliminati sullo staging e non ancora pubblicati su www, che restano come li hai lasciati.
 
 Si può lavorare in due modi:
 - **Live**: editor del pannello di www. Il contenuto va online al salvataggio (o con la pubblicazione, per i tipi non ancora gestiti dal Core).
-- **Staging**: editor del pannello dello staging. Quando i contenuti sono pronti:
-  1. pannello dello staging → **Metti in produzione** (Amministratore Operativo) o **Staging** (Amministratore Tecnico): l'elenco mostra solo ciò che è nuovo o modificato sullo staging e non ancora migrato, anche una sola traduzione. Scegli i contenuti, o "Prepara tutti". Il pacchetto porta con sé le foto e i video caricati sullo staging che quei contenuti usano;
-  2. pannello di www → **Da staging** (o **Staging** per il tecnico): per ogni contenuto vedi se è nuovo, se aggiorna quello online, se è già identico, oppure se su www è stato modificato dopo l'ultima copia nello staging (escluso finché non lo scegli tu). Confermi con password e codice Authenticator;
-  3. solo allora il database di www riceve le parti scelte, e nient'altro. Lo staging riceve la ricevuta e non le ripropone; quelle non scelte restano da migrare.
+- **Staging**: editor del pannello dello staging. Quando i contenuti sono pronti: pannello dello staging → **Pubblica su www** (Amministratore Operativo) o **Staging** (Amministratore Tecnico). L'elenco mostra solo ciò che è nuovo, modificato o eliminato sullo staging e non ancora pubblicato, anche una sola traduzione. Scegli i contenuti (o "Pubblica tutti") e premi: www li riceve subito, con le foto e i video che usano. **Nessuna conferma su www.**
+- Un contenuto modificato **anche su www** dopo l'ultima copia nello staging non viene sovrascritto: il messaggio lo elenca. Per pubblicarlo comunque, spunta "Sovrascrivi" e ripeti.
 
-Lo staging non si collega mai al database di produzione: il pacchetto passa da una cartella privata comune ai due ambienti (`<cartella privata>/transfer/`, fuori dal sito). Il selettore **Staging | Live** in testata (solo pannello tecnico) apre il pannello dell'altro ambiente, dove si entra con le sue credenziali.
-Limite attuale: sul sito dello staging le foto caricate sullo staging non si vedono finché non sono messe in produzione, perché lo staging mostra le foto prese da www.
+**Collegamento (una volta sola, Amministratore Tecnico):**
+1. pannello tecnico dello **staging** → Staging → *Collegamento con la produzione*: scrivi l'indirizzo del sito di produzione (anche un dominio diverso, per esempio `https://www.miosito.it`) e premi *Salva e genera la chiave*. La chiave (inizia con `tpsk1_`) si vede **una sola volta**: copiala;
+2. pannello tecnico di **www** → Staging → incolla la chiave e premi *Attiva il collegamento*;
+3. sullo staging, *Prova il collegamento*.
+
+Per cambiare chiave: sullo staging spunta "Genera una nuova chiave", salva e incolla la nuova su www (la vecchia smette di funzionare). *Togli il collegamento* lo interrompe da entrambe le parti.
+
+Sicurezza: lo staging non si collega mai al database di produzione, parla solo con l'API di www (`/backend/promote-api.php`). Ogni richiesta è firmata con la chiave (HMAC-SHA256) e ha ora e numero unico: una richiesta copiata, ripetuta o vecchia di più di 5 minuti viene rifiutata, e dopo 10 rifiuti l'indirizzo resta fuori per 10 minuti. La chiave è conservata cifrata in ciascun ambiente. I file arrivano a pezzi e si verificano con SHA-256 prima di scrivere qualsiasi dato. Su www i contenuti risultano scritti da `staging.<utente>`; il pannello di www mostra gli ultimi arrivi. Il selettore **Staging | Live** in testata (solo pannello tecnico) apre il pannello dell'altro ambiente.
+Limite attuale: sul sito dello staging le foto caricate sullo staging non si vedono finché non sono pubblicate su www, perché lo staging mostra le foto prese da www (l'anteprima dell'editor invece le mostra).
 
 ### Indirizzo e eliminazione
 - **Indirizzo della pagina**: per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente è possibile solo per i tipi le cui pagine le scrive il Core (fase 2): il vecchio indirizzo diventa un redirect 301. Per gli altri tipi è sospeso.
 - **Pagine scritte dal Core** (tipi accesi in `core_pages`): al salvataggio la pagina è già aggiornata sul sito dell'ambiente in cui stai lavorando, senza attendere la pubblicazione. Dettagli in [EDITOR-FASE2.md](EDITOR-FASE2.md).
-- I contenuti **non si eliminano** dall'editor: nessuna pagina indicizzata deve sparire. Per toglierla dal sito, mettila in *Bozza*.
+- **Elimina** (in alto, solo Amministratore operativo; per le pagine libere chi gestisce le pagine): toglie il contenuto con le sue traduzioni. Se era online, la pagina sparisce dal sito, dalla sitemap e dalla ricerca con la pubblicazione (subito, per i tipi scritti dal Core); Google la toglie dai risultati. Lo storico delle versioni resta. Per nascondere una pagina senza eliminarla, mettila in *Bozza*.
 
 ### Traduzioni
 - Una traduzione salvata da una persona diventa *rivista* e *non automatica*: sul sito sparisce l'avviso di traduzione automatica.
@@ -75,10 +81,14 @@ Per widget, mappe, moduli esterni o pixel di campagna. Solo indirizzi **https**;
 | Interfaccia | `backend/editor/tps-editor.js` (backend `tps`, widget `tps-photo`, etichette), `tps-editor.css`, `tps-editor-boot.js` |
 | Decap CMS | `backend/editor/vendor/`, copiato in build da `scripts/build-editor.sh` (versione fissata, non nel repository) |
 | Foto del sito per il selettore | `backend/content-schemas/photos.json`, scritto in build da `scripts/editor-photos.mjs` |
+| Anteprima nel sito | `backend/content/content-preview.php` (`TpsPreview`), indice `backend/content-schemas/pages-index.json` scritto in build da `scripts/editor-pages.mjs`; segni `data-tps-*` nelle viste |
+| Migrazione Staging → Live | `backend/content/content-promote.php` (dati), `content-promote-api.php` (chiave, firma, ricezione, invio), `promote-http.php` (pannello), `backend/promote-api.php` (API di www) |
 | Test | `tests/content-store.php`, `content-cli.php`, `content-editor.php`, `content-mysql.php`, `tests/e2e/editor.mjs` (browser, CSP vera) |
 
 ### Come funziona
-- Decap parla con il Core tramite `POST ./?editor_api=1` (JSON, token CSRF nell'header `X-TPS-CSRF`, sessione del pannello operativo). Operazioni: `me`, `config`, `entries`, `entry`, `save`, `media`, `photos`, `upload`, `media_delete`, `history`.
+- Decap parla con il Core tramite `POST ./?editor_api=1` (JSON, token CSRF nell'header `X-TPS-CSRF`, sessione del pannello operativo). Operazioni: `me`, `config`, `entries`, `entry`, `save`, `delete`, `preview`, `media`, `photos`, `upload`, `media_delete`, `history`.
+- **Anteprima**: `preview` riceve il modulo (anche non salvato) e la lingua; `TpsPreview` prende una pagina pubblicata dello stesso tipo (indice `pages-index.json`), sostituisce le parti segnate dalle viste (`data-tps-content`, `data-tps-f` con `data-tps-fmt`, `data-tps-if`, `data-tps-md`, `data-tps-list`, `data-tps-photo`, `data-tps-blocks`, `data-tps-preview="hide"`) e scrive l'HTML nella cartella privata (uno per utente). Il pannello lo serve da `./?editor_preview=<nome>` (sessione, stessa origine, `noindex`). Un progetto che vuole l'anteprima segna così le sue viste.
+- **Eliminazione**: `delete` (solo `posts.manage`/`pages.manage`); tabella `removed`: il ponte dai Markdown non ripesca il contenuto, l'export lo elenca (`removed`, fuori dal checksum) e la pubblicazione lo toglie anche dai Markdown della build di riferimento (`scripts/content-removed.mjs`).
 - Ogni contenuto è un file virtuale `<tipo>/<slug>.json` con tutte le lingue (i18n `single_file`): `{"it": {campi, body, _stato, _pubblica_il, _slug, _rev}, "en": {...}, "pl": {...}}`. Una lingua mancante è un oggetto vuoto.
 - La configurazione di Decap (raccolte, campi, widget, lingue) si genera dagli schemi del progetto (`backend/content-schemas/`) e dai permessi dell'utente: aggiungere un campo allo schema del tema lo porta nell'editor senza toccare il Core.
 - Il Core valida tutto con lo schema (stesso contratto della build Astro) prima di salvare; ogni salvataggio è una revisione firmata e annullabile.

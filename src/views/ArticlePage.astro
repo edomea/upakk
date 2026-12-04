@@ -38,20 +38,20 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
     { '@type': 'ListItem', position: 3, name: x.title, item: new URL(canonical, Astro.site).href }] }];
 ---
 <Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={ld} ogType="article" ogImage={img?.src}><Scripts slot="head" list={scripts} placement="head" />
-  <article class="wrap art" lang={x.lang}>
+  <article class="wrap art" lang={x.lang} data-tps-content={`calabria/${a.id}`}>
     <p class="back" lang={lang}><a href={href(lang, 'calabria')}>{t.all}</a> · <a href={`${href(lang, 'calabria')}#${a.data.sezione}`}>{sec[a.data.sezione].title}</a></p>
     <header class="head">
       <div>
-        <p class="up-eyebrow" lang={lang}>{sec[a.data.sezione].title}</p>
-        <h1>{x.title}</h1>
-        <p class="lead">{x.description}</p>
+        <p class="up-eyebrow" lang={lang} data-tps-f="sezione" data-tps-fmt="map" data-tps-map={JSON.stringify(Object.fromEntries(Object.entries(sec).map(([k, v]) => [k, v.title])))}>{sec[a.data.sezione].title}</p>
+        <h1 data-tps-f="title">{x.title}</h1>
+        <p class="lead" data-tps-f="description">{x.description}</p>
         {x.machine && dict(lang).chrome.machineNote && <p class="up-badge up-badge-info" lang={lang}>{dict(lang).chrome.machineNote}</p>}
         {a.data.updated && <p class="meta" lang={lang}>{fmt(t.updated, { date: dateIn(lang, a.data.updated) })}</p>}
       </div>
-      <Photo id={a.data.foto} ratio="4 / 3" eager />
+      <Photo id={a.data.foto} ratio="4 / 3" eager field="foto" />
     </header>
     {a.data.verificato && <p class="verified" lang={lang}>{fmt(t.verified, { date: dateIn(lang, a.data.verificato) })}</p>}
-    <div class="prose"><Content />{blocks.length > 0 && <Blocks blocks={blocks} lang={lang} />}</div>{scripts.length > 0 && <Scripts list={scripts} />}
+    <div class="prose"><div data-tps-md="body"><Content /></div><div data-tps-blocks="blocks">{blocks.length > 0 && <Blocks blocks={blocks} lang={lang} />}</div></div>{scripts.length > 0 && <Scripts list={scripts} />}
   </article>
   <section class="section-tight band" aria-labelledby="nl-h" data-nl-box hidden>
     <div class="wrap"><h2 id="nl-h" class="sr">{dict(lang).newsletter.boxTitle}</h2><NewsletterForm lang={lang} source={`articolo:${a.id}`} /></div>
