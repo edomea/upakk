@@ -258,6 +258,32 @@ final class TpsPagePublisher
     }
 
     /** Riscrive il blocco del Core nel .htaccess del sito; il resto del file non si tocca. Copia di sicurezza in .htaccess.tps-bak. */
+    private const BUILD_BEGIN = '# BEGIN TPS redirect (build';
+    private const BUILD_END = '# END TPS redirect (build)';
+
+    /**
+     * Blocco dei redirect 301 scritti dalla build del sito (indirizzi cambiati, tradotti, uniti) nel .htaccess della radice:
+     * sostituisce quello precedente, lascia il resto del file com'è (regole di dominio, blocco del Core). Copia .tps-bak.
+     * @return int righe di redirect
+     */
+    public static function buildRedirects(string $root, string $blockFile): int
+    {
+        $file = rtrim($root, '/') . '/.htaccess';
+        $block = is_file($blockFile) ? trim((string)file_get_contents($blockFile)) : '';
+        if ($block !== '' && (!str_starts_with($block, self::BUILD_BEGIN) || !str_ends_with($block, self::BUILD_END)
+            || preg_match('/^(?!#|<IfModule mod_rewrite\.c>$|<\/IfModule>$|RewriteEngine On$|RewriteRule \^[a-z0-9\/-]+\/\?\$ \/[a-z0-9\/-]*\/ \[R=301,L\]$).+$/m', $block)))
+            throw new RuntimeException('blocco dei redirect della build non valido');
+        $cur = is_file($file) ? (string)file_get_contents($file) : '';
+        $q = '/\n*' . preg_quote(self::BUILD_BEGIN, '/') . '.*?' . preg_quote(self::BUILD_END, '/') . '\n?/s';
+        $base = rtrim((string)preg_replace($q, "\n", $cur), "\n");
+        $new = $block === '' ? ($base === '' ? '' : $base . "\n") : ($base === '' ? '' : $base . "\n\n") . $block . "\n";
+        if ($new !== $cur) {
+            if ($cur !== '') @copy($file, $file . '.tps-bak');
+            self::atomic($file, $new);
+        }
+        return substr_count($block, '[R=301,L]');
+    }
+
     public function redirects(): void
     {
         $file = $this->root . '/.htaccess';
