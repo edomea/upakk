@@ -1,8 +1,8 @@
 # TPS Core — Shared Development & Integration Rules
 
 **Progetto:** Trasys Project Studio (TPS)  
-**Versione documento:** 1.1  
-**Data:** 2 dicembre 2026  
+**Versione documento:** 1.2  
+**Data:** 4 dicembre 2026 (v1.1: 2 dicembre 2026)  
 **Destinatari:** tutti i provider AI, sviluppatori e manutentori dei progetti TPS  
 **Validità:** direttive comuni di sviluppo; le decisioni implementative ancora aperte sono esplicitamente indicate.
 
@@ -50,6 +50,8 @@ TPS Studio è la fabbrica e il centro di coordinamento dello sviluppo, non una d
 Il Core è responsabile dei servizi tecnici condivisi: installazione, configurazione, autenticazione, MFA dell'Amministratore Tecnico secondo le policy vigenti, identità, sessioni, RBAC, gestione sicura dei segreti, Plugin Manager, audit, SMTP, backup e ripristino, staging, aggiornamenti e rollback.
 
 Le funzionalità operative e specifiche di settore non devono essere incorporate nel Core se possono essere realizzate mediante plugin. Non duplicare autenticazione o servizi comuni nei plugin.
+
+**Eccezione v1.2 — l'editor dei contenuti è del Core** (decisione del titolare, 4 dicembre 2026): «TPS senza editor non può esistere». Archivio dei contenuti, editor, media, traduzioni, revisioni e redirect fanno parte del Core (`backend/content/`, `backend/editor/`). Il plugin `tps-content-editor` è ritirato. Le sezioni Post, Pagine e Media del pannello operativo sono del Core; un plugin può fornire solo la sezione SEO.
 
 ### TPS Plugin
 
@@ -169,26 +171,24 @@ CMS Bridge e PrestaShop Bridge figurano inoltre nella wishlist di IperNatura; va
 
 Nessuna release ufficiale firmata e collaudata su più Template è stata verificata per questi componenti al momento della redazione.
 
-## 9. Primo caso applicativo: TPS Editor Plugin
+## 9. Primo caso applicativo: l'editor del Core (v1.2)
 
-Il nome ufficiale è **TPS Editor Plugin**. Fotovoltaico Pro è il progetto di origine del prototipo; uPakk è il Developer Master e l’ambiente prioritario per la validazione delle modifiche comuni. Il collaudo include entrambi i Template.
+Fino alla v1.1 si chiamava **TPS Editor Plugin** e doveva nascere dal prototipo di Fotovoltaico Pro (`Trasys-it/fotovoltaico-pro`, `feature/fvp-phase3-pages-editor`, PR #56). Il 3–4 dicembre 2026 il titolare ha deciso:
 
-Branch di lavoro esistente: `Trasys-it/fotovoltaico-pro`, `feature/fvp-phase3-pages-editor`.
+1. **L'editor fa parte del TPS Core**, non è un plugin. Il plugin `tps-content-editor` 1.0 è ritirato; la sua logica (archivio, schemi, comandi di pubblicazione) è passata nel Core senza spostare dati.
+2. **Interfaccia: Decap CMS** (open source, MIT, versione fissata in `scripts/build-editor.sh`), servito dal Core in `/backend/editor/` con un backend proprio verso l'archivio del Core. Niente account GitHub né backend Git: utenti, password, TOTP, sessioni e ruoli sono quelli del Core. Sveltia CMS è stato scartato perché supporta solo backend Git.
+3. **Architettura di pubblicazione: «Astro disegna i modelli, il Core genera le pagine».** Astro resta il renderer della grafica: testata, menu, piè di pagina, stili, componenti e **modelli vuoti** per ogni tipo di contenuto, costruiti su GitHub solo quando cambia la grafica. Il Core PHP, al salvataggio, riempie i modelli con i dati dell'archivio e scrive le pagine HTML statiche sul server, senza GitHub e senza Node (l'hosting cPanel non ha Node.js). Questa scelta **sostituisce** la direttiva v1.1 «non introdurre un secondo frontend PHP»: il PHP non disegna nulla, compila i modelli prodotti da Astro. Ogni sezione passa al Core solo con la prova «HTML identico» rispetto alla build Astro.
+4. **Indipendenza da GitHub per i contenuti**: un contenuto scritto a mano va online dal server. GitHub resta per il codice (Core, tema, plugin).
 
-Documento di riferimento: `docs/FVP-PHASE3-PAGES.md` nel medesimo branch; PR #56.
+Fasi:
+- **Fase 1 (4 dicembre 2026, uPakk)**: archivio nel Core, editor Decap nel pannello (Post, Pagine, Media), plugin eliminato. Le pagine si generano ancora con la build Astro (richiesta di pubblicazione letta dal workflow del progetto).
+- **Fase 2**: generazione delle pagine dal Core sui modelli esportati dal tema, prima su una scheda prodotto in staging; poi pagine, articoli e ricette, una sezione alla volta con la prova «HTML identico».
+- **Fase 3**: menu, piè di pagina e categorie modificabili; ritiro dei workflow di pubblicazione dei contenuti; anteprima vera (pagina generata in una cartella di prova).
 
-Direttive:
-
-- Integrare l'editor con TPS Core, riutilizzando account, RBAC e servizi condivisi.
-- L'Editor può pubblicare autonomamente i propri contenuti, senza approvazione preventiva dell'Amministratore Operativo. Non estendere implicitamente questa regola alle autorizzazioni di pubblicazione del codice o di distribuzione sui social.
-- Gestire pagine, post, anteprima, media, SEO e pubblicazione. Predisporre contenuti strutturati e blocchi per titoli, paragrafi, immagini, colonne, elenchi, tabelle, pulsanti e collegamenti.
-- Astro deve rimanere il renderer pubblico; non introdurre un secondo frontend PHP come soluzione definitiva.
-- Migrare la pagina Configuratore e gli otto approfondimenti di Fotovoltaico Pro; preservare contenuti, grafica, attribuzione, URL e collegamenti.
-- Verificare che l'editor rappresenti tutte le strutture delle pagine esistenti; se necessario estendere i blocchi dell'editor anziché impoverire le pagine.
-- FCC rimane un modulo applicativo separato. La pagina editoriale `/configuratore/` collega a `/fcc/`.
-- Il contenuto introduttivo Configuratore è disponibile nel branch `feature/fcc-commercial-v01`, commit `2990f2c3231e6031944cde4c54aaf4a2a92d52e8`. Le modifiche homepage sono nel commit `98d71c84c82c143dce01f63334e4874d46448129`.
-- La pubblicazione editoriale non deve richiedere commit Git manuali. Astro attualmente usa build statica: verificare la fattibilità di rendering on demand o rigenerazione automatica controllata, compatibile con l'hosting e senza spese extra non autorizzate.
-- Non considerare già realizzati l'editor a blocchi, l'integrazione runtime del plugin o la migrazione delle pagine. Il prototipo esistente richiede anche la correzione dei permessi di pubblicazione.
+Direttive confermate dalla v1.1:
+- L'Editor può pubblicare autonomamente i propri contenuti secondo i ruoli del Core. Non estendere questa regola al codice o ai social.
+- Nessuna pagina indicizzata può sparire: niente eliminazione dei contenuti dall'editor; i cambi di indirizzo passano da redirect 301.
+- Fotovoltaico Pro adotta l'editor del Core: migrare la pagina Configuratore e gli otto approfondimenti preservando contenuti, grafica, attribuzione, URL e collegamenti; estendere i blocchi se una struttura non è rappresentabile. FCC resta un modulo separato (`/configuratore/` collega a `/fcc/`). Contenuto Configuratore: `feature/fcc-commercial-v01`, commit `2990f2c3231e6031944cde4c54aaf4a2a92d52e8`; homepage: commit `98d71c84c82c143dce01f63334e4874d46448129`.
 
 ## 10. Manifest dei Template e distribuzione
 

@@ -1,7 +1,7 @@
 name: Prova HTML identico
 # Ogni PR che tocca il sito o il tema TPS: build del sito prima (base della PR) e dopo (PR), nelle due versioni
 # (vetrina www.upakk.com e completa dello staging), confronto pagina per pagina con scripts/html-identity.mjs.
-# Serve a estrarre il tema base TPS e a passare i contenuti al TPS Content Editor senza cambiare le pagine.
+# Serve a estrarre il tema base TPS e a passare i contenuti all'editor del Core senza cambiare le pagine.
 # Una PR che cambia le pagine di proposito porta l'etichetta "cambia-html": il confronto viene mostrato ma non blocca.
 on:
   pull_request:
@@ -13,7 +13,7 @@ on:
       - 'package.json'
       - 'scripts/html-identity.mjs'
       - 'scripts/content-export-md.mjs'
-      - 'tps/plugins/tps-content-editor/**'
+      - 'backend/content/**'
       - '.github/workflows/html-identity.yml'
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           mv dist /tmp/new-vetrina
           PUBLIC_DEPLOY_ENV=staging PUBLIC_SITE_URL=https://staging.upakk.com npm run build >/dev/null
           mv dist /tmp/new-staging
-      - name: Build dall'export del TPS Content Editor (stessi contenuti, sorgente database)
+      - name: Build dall'export dell'editor del Core (stessi contenuti, sorgente database)
         run: |
           set -eu
           node scripts/content-export-md.mjs --out /tmp/content-export.json
@@ -71,7 +71,7 @@ jobs:
           ex=0
           echo "== export Content Editor, vetrina"; node scripts/html-identity.mjs /tmp/new-vetrina /tmp/export-vetrina || ex=1
           echo "== export Content Editor, staging"; node scripts/html-identity.mjs /tmp/new-staging /tmp/export-staging || ex=1
-          if [ "$ex" -ne 0 ]; then echo "::error::La build dall'export del TPS Content Editor è diversa da quella dai Markdown."; exit 1; fi
+          if [ "$ex" -ne 0 ]; then echo "::error::La build dall'export dell'editor del Core è diversa da quella dai Markdown."; exit 1; fi
           if [ "$rc" -ne 0 ]; then
             if [ "$CAMBIA_HTML" = "true" ]; then echo "::warning::Pagine diverse, ma la PR è etichettata 'cambia-html' (modifica voluta)."; exit 0; fi
             echo "::error::Le pagine sono cambiate. Se è voluto, aggiungi l'etichetta 'cambia-html' alla PR."; exit 1

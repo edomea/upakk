@@ -209,7 +209,7 @@ function bkpCreate(PDO $pdo, string $dir, string $public, ?string $newsletterDb)
  $stage = bkpStage($dir, $work, $newsletterDb);
  try {
   $roots = []; foreach (['private', 'newsletter'] as $ns) if (is_dir($stage.'/'.$ns)) $roots[$ns] = realpath($stage.'/'.$ns);
-  // Foto e video caricati nel TPS Content Editor (<sito>/media): letti sul posto, senza copia (possono essere grandi).
+  // Foto e video caricati nell'editor del Core (<sito>/media): letti sul posto, senza copia (possono essere grandi).
   $media = dirname(__DIR__, 2).'/media'; if (is_dir($media) && !is_link($media)) $roots['media'] = realpath($media);
   $parts = twcBundleParts(twcDbSnapshotParts($pdo, 'twc_'), twcSnapshotParts(twcSnapshotInventory($roots)));
   $r = twcBackupCreateLocal($parts, $work, $public);

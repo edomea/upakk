@@ -1,5 +1,5 @@
 name: Contenuti - richieste all'editor
-# Applica le richieste di Claude e di SEO Autopilot al TPS Content Editor (content-requests/*.json, vedi il README della cartella).
+# Applica le richieste di Claude e di SEO Autopilot all'editor del Core (content-requests/*.json, vedi il README della cartella).
 # Ogni richiesta viene eseguita sul server di produzione (cPanel) in un'unica transazione. Se riesce il file viene rimosso
 # e l'esito annotato in content-requests/registro.md; se fallisce il file resta e il workflow segnala l'errore.
 # Con "publish": true riparte la pubblicazione di staging e di www.upakk.com.
@@ -50,7 +50,7 @@ jobs:
             rc=0; out=$(bash scripts/cpanel-run-once.sh "www.upakk.com/backend/tools/content-run.php" "upakk-private/production/content.log" apply) || rc=$?
             printf '%s\n' "$out"
             if [ $rc -eq 0 ]; then
-              [ -f content-requests/registro.md ] || printf '# Registro delle richieste applicate al TPS Content Editor\n\n' > content-requests/registro.md
+              [ -f content-requests/registro.md ] || printf '# Registro delle richieste applicate all'editor del Core\n\n' > content-requests/registro.md
               { echo "- $(date -u +%FT%TZ) · \`$(basename "$f")\` · $(jq -r '.author' "$f") — $(jq -r '.note // ""' "$f")"; grep -E '^op [0-9]+ ' <<<"$out" | sed 's/^/  - /'; } >> content-requests/registro.md
               [ "$(jq -r '.publish // false' "$f")" = true ] && publish=1
               git rm -q "$f"

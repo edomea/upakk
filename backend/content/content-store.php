@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * TPS Content Editor — archivio dei contenuti nel database del Core.
+ * TPS Core, contenuti — archivio dei contenuti nel database del Core (era il plugin TPS Content Editor 1.0).
  *
  * Il database contiene solo DATI conformi al contratto (schemi del progetto) e il corpo in Markdown limitato:
  * niente HTML, niente stili. Astro resta il renderer: legge l'export ("tps-content-export" v1, stesso formato di
@@ -19,7 +19,7 @@ declare(strict_types=1);
  * Autori: "import" (trasferimento dai Markdown), utenti del pannello (username), "claude" (redazione programmata via API),
  * "autopilot" (SEO Autopilot: solo i campi SEO). Ogni modifica crea una revisione; rollback() ripristina una revisione.
  */
-final class TpsCeStore
+final class TpsContentStore
 {
     public const FORMAT = 'tps-content-export';
     public const FORMAT_VERSION = 1;
@@ -31,7 +31,7 @@ final class TpsCeStore
     private const AUTHOR = '/^[A-Za-z0-9_.@-]{2,80}$/D';
     private const MAX_BODY = 200_000;
 
-    /** @var array<string,TpsCeSchema> */ private array $schemas = [];
+    /** @var array<string,TpsContentSchema> */ private array $schemas = [];
 
     /**
      * @param callable(string):string $table nome della tabella del plugin (TwcPluginApi::table)
@@ -46,10 +46,10 @@ final class TpsCeStore
     private function t(string $name): string { return ($this->table)($name); }
     private function now(): string { return gmdate('Y-m-d H:i:s', $this->clock ? ($this->clock)() : time()); }
 
-    public function schema(string $type): TpsCeSchema
+    public function schema(string $type): TpsContentSchema
     {
         if ($type !== 'translations' && !in_array($type, $this->types, true)) throw new InvalidArgumentException('tipo non gestito: ' . $type);
-        return $this->schemas[$type] ??= TpsCeSchema::fromFile($this->schemaDir . '/' . $type . '.schema.json');
+        return $this->schemas[$type] ??= TpsContentSchema::fromFile($this->schemaDir . '/' . $type . '.schema.json');
     }
 
     // ------------------------------------------------------------ database
@@ -178,10 +178,10 @@ final class TpsCeStore
 
     private function check(string $type, string $slug, array $data, string $body, string $author): void
     {
-        if (!preg_match(self::SLUG, $slug) || strlen($slug) > 190) throw new TpsCeInvalid(['slug: solo lettere minuscole, numeri e trattini']);
+        if (!preg_match(self::SLUG, $slug) || strlen($slug) > 190) throw new TpsContentInvalid(['slug: solo lettere minuscole, numeri e trattini']);
         if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
         $errors = array_merge($this->schema($type)->validate($data), self::bodyErrors($body), self::extrasErrors($data));
-        if ($errors) throw new TpsCeInvalid($errors);
+        if ($errors) throw new TpsContentInvalid($errors);
     }
 
     // ------------------------------------------------------------ lettura
@@ -230,9 +230,9 @@ final class TpsCeStore
         if ($kind === 'image' && (mb_strlen(trim($alt)) < 3 || mb_strlen($alt) > 200)) $e[] = 'testo alternativo: da 3 a 200 caratteri (descrive la foto a chi non la vede)';
         if (mb_strlen($author) > 300 || mb_strlen($license) > 120 || preg_match('/[<>]/', $alt . $author . $license)) $e[] = 'autore o licenza non validi';
         if (!preg_match(self::AUTHOR, $by)) $e[] = 'utente non valido';
-        if ($e) throw new TpsCeInvalid($e);
+        if ($e) throw new TpsContentInvalid($e);
         $q = $this->db->prepare('SELECT 1 FROM ' . $this->t('media') . ' WHERE photo_id=?'); $q->execute([$id]);
-        if ($q->fetchColumn()) throw new TpsCeInvalid(["id: \"$id\" è già usato da un altro file"]);
+        if ($q->fetchColumn()) throw new TpsContentInvalid(["id: \"$id\" è già usato da un altro file"]);
         $this->db->prepare('INSERT INTO ' . $this->t('media') . ' (photo_id,kind,file,source_url,title,author,license,license_url,alt,created_at,created_by) VALUES (?,?,?,NULL,?,?,?,NULL,?,?,?)')
             ->execute([$id, $kind, $src, $id, $author, $license, $alt, $this->now(), $by]);
     }
@@ -268,7 +268,7 @@ final class TpsCeStore
         $q = $this->db->prepare('SELECT file FROM ' . $this->t('media') . ' WHERE photo_id=?'); $q->execute([$id]);
         $src = $q->fetchColumn();
         if (!is_string($src) || $src === '') throw new InvalidArgumentException('file inesistente');
-        if ($used = $this->mediaUsage($id, $src)) throw new TpsCeInvalid(['file usato in: ' . implode(', ', array_slice($used, 0, 5))]);
+        if ($used = $this->mediaUsage($id, $src)) throw new TpsContentInvalid(['file usato in: ' . implode(', ', array_slice($used, 0, 5))]);
         $this->db->prepare('DELETE FROM ' . $this->t('media') . ' WHERE photo_id=?')->execute([$id]);
         return $src;
     }
@@ -352,7 +352,7 @@ final class TpsCeStore
     public function saveSeo(string $type, string $slug, array $seo, string $author, string $lang = ''): string
     {
         $extra = array_diff(array_keys($seo), self::SEO_FIELDS);
-        if ($extra) throw new TpsCeInvalid(array_map(fn($k) => "$k: non è un campo SEO", $extra));
+        if ($extra) throw new TpsContentInvalid(array_map(fn($k) => "$k: non è un campo SEO", $extra));
         if ($lang === '') {
             $c = $this->get($type, $slug) ?? throw new InvalidArgumentException('contenuto inesistente');
             return $this->save($type, $slug, array_replace($c['data'], $seo), $c['body'], $author, $c['status'], $c['publish_at'], 'seo');
@@ -365,10 +365,10 @@ final class TpsCeStore
     public function saveTranslation(string $type, string $slug, string $lang, array $data, string $body, string $author, string $action = 'save'): string
     {
         if (!preg_match(self::LANG, $lang)) throw new InvalidArgumentException('lingua non valida');
-        if (($data['kind'] ?? null) !== $type || ($data['lang'] ?? null) !== $lang || ($data['source'] ?? null) !== $slug) throw new TpsCeInvalid(['kind/lang/source: non corrispondono al contenuto']);
+        if (($data['kind'] ?? null) !== $type || ($data['lang'] ?? null) !== $lang || ($data['source'] ?? null) !== $slug) throw new TpsContentInvalid(['kind/lang/source: non corrispondono al contenuto']);
         $errors = array_merge($this->schema('translations')->validate($data), self::bodyErrors($body), self::extrasErrors($data));
         if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
-        if ($errors) throw new TpsCeInvalid($errors);
+        if ($errors) throw new TpsContentInvalid($errors);
         $hash = self::hash($data, $body);
         return $this->tx(function () use ($type, $slug, $lang, $data, $body, $author, $hash, $action) {
             $c = $this->get($type, $slug) ?? throw new InvalidArgumentException('contenuto di origine inesistente: ' . "$type/$slug");
@@ -391,7 +391,7 @@ final class TpsCeStore
     /** Cambia lo slug: il vecchio indirizzo diventa un redirect 301 (catene risolte verso l'ultimo slug). */
     public function rename(string $type, string $from, string $to, string $author): void
     {
-        if (!preg_match(self::SLUG, $to)) throw new TpsCeInvalid(['slug: solo lettere minuscole, numeri e trattini']);
+        if (!preg_match(self::SLUG, $to)) throw new TpsContentInvalid(['slug: solo lettere minuscole, numeri e trattini']);
         $this->tx(function () use ($type, $from, $to, $author) {
             $c = $this->get($type, $from) ?? throw new InvalidArgumentException('contenuto inesistente');
             if ($this->get($type, $to)) throw new InvalidArgumentException('slug già usato');
@@ -475,7 +475,7 @@ final class TpsCeStore
         foreach ($metrics as $k => $v) {
             $want = self::SEO_METRICS[$k] ?? null;
             $okv = match ($want) { 'string' => is_string($v) && mb_strlen($v) <= 300, 'int' => is_int($v) && $v >= 0, 'number' => (is_int($v) || is_float($v)) && is_finite((float)$v), default => false };
-            if (!$okv) throw new TpsCeInvalid(["$k: metrica non ammessa o non valida"]);
+            if (!$okv) throw new TpsContentInvalid(["$k: metrica non ammessa o non valida"]);
         }
         $this->db->prepare('INSERT INTO ' . $this->t('seo') . ' (type,slug,lang,observed_on,source,kind,metrics_json,note,created_at,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)')
             ->execute([$type, $slug, $lang, $observedOn, $source, $kind, self::json($metrics), mb_substr($note, 0, 500), $this->now(), $author]);
@@ -622,7 +622,7 @@ final class TpsCeStore
         // "edited": contenuti e traduzioni la cui ultima modifica viene dall'editor (non dall'import dei Markdown). Fuori dal checksum.
         $edited = (int)$this->db->query('SELECT COUNT(*) FROM ' . $this->t('content') . " WHERE updated_by<>'import'")->fetchColumn()
             + (int)$this->db->query('SELECT COUNT(*) FROM ' . $this->t('i18n') . " WHERE updated_by<>'import'")->fetchColumn();
-        $out = ['format' => self::FORMAT, 'version' => self::FORMAT_VERSION, 'source' => 'tps-content-editor', 'collections' => $collections,
+        $out = ['format' => self::FORMAT, 'version' => self::FORMAT_VERSION, 'source' => 'tps-content-editor', /* valore del formato v1, invariato */ 'collections' => $collections,
             'checksum' => hash('sha256', self::canonical($collections)), 'edited' => $edited];
         // Media caricati (foto e video in /media/): fuori dal checksum, che resta confrontabile con l'export dei Markdown.
         try { $media = $this->mediaExport(); } catch (Throwable) { $media = []; }
@@ -675,7 +675,7 @@ final class TpsCeStore
 }
 
 /** Dati non validi: elenco leggibile dei motivi (per il pannello e per l'API). */
-final class TpsCeInvalid extends InvalidArgumentException
+final class TpsContentInvalid extends InvalidArgumentException
 {
     /** @param list<string> $errors */
     public function __construct(public readonly array $errors) { parent::__construct('dati non validi: ' . implode('; ', array_slice($errors, 0, 5))); }

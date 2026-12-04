@@ -26,7 +26,7 @@ pacchetto firmato ─► installato (disabled/) ─► attivato (packages/) ─�
 
 ```json
 {
-  "id": "tps-content-editor",
+  "id": "tps-esempio",
   "name": "TPS Content Editor",
   "version": "0.1.0",
   "api": "twc-plugin-api-1",
@@ -122,7 +122,7 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 **Plugin gestiti dal Core**: manifest con `managed_by_core: true` (es. TPS Security 1.0.1): mostrati come "Integrato nel Core", non attivabili dal runtime.
 
 ### Runtime 1.1 (03/12/2026)
-- Capacità `panel.operational`: `opSection($sezione, $etichetta, render)` per le sezioni del pannello **operativo** `posts`, `pages`, `media`, `seo` (al posto del segnaposto del Core); `opAction('p_<nome>', [permessi], handler)` con CSRF del Core e almeno uno dei permessi del ruolo. `render(array $query, array $utente)`, `handler(array $post, array $files, array $utente)` → `['notice' => ..., 'query' => ...]`. `$utente` = id, username, role, csrf, `can(permesso)`.
+- Capacità `panel.operational`: `opSection($sezione, $etichetta, render)` per la sezione del pannello **operativo** `seo` (al posto del segnaposto del Core). Dalla v1.2 delle regole TPS (04/12/2026) `posts`, `pages` e `media` sono dell'editor del Core ([EDITOR.md](EDITOR.md)) e un plugin non può fornirle; `opAction('p_<nome>', [permessi], handler)` con CSRF del Core e almeno uno dei permessi del ruolo. `render(array $query, array $utente)`, `handler(array $post, array $files, array $utente)` → `['notice' => ..., 'query' => ...]`. `$utente` = id, username, role, csrf, `can(permesso)`.
 - Il Core apre **Post** con qualsiasi permesso editoriale (`posts.manage|publish|review|draft|own.draft`) e **Media** con `media.manage|media.upload` (`operationalSectionAllowed()` in `rbac-core.php`).
 - File statici: `backend/?plugin_asset=<id>/<file>.js|css` da `backend/plugins/<id>/assets/`, solo plugin acceso e, per i plugin del repository, file identico all'impronta pubblicata. Rispetta la CSP del pannello (`script-src 'self'`).
 - Il runtime del pannello operativo applica gli stessi controlli del pannello tecnico (integrità, quarantena, migrazioni).

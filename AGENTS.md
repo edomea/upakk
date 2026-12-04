@@ -21,7 +21,7 @@ Riferimento versionato: [`docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md`](docs/t
 - **Autorizzazione permanente del titolare (02/12/2026, 16:29)**: tutte le operazioni su GitHub sono autorizzate per tutte le chat UPAKK presenti e future (push, PR, merge, workflow, pubblicazione su www.upakk.com e staging). Restano obbligatori: test verdi prima del merge, backup prima degli aggiornamenti del portale, rendicontazione §15, nessuna spesa extra.
 - **Nessun merge, rilascio o deploy di codice non autorizzato** (vedi autorizzazione permanente sopra); budget aggiuntivo zero; nessuna modifica a protezioni dei branch o permessi senza autorizzazione.
 - **Test non eseguito = non verificato.** Non inventare risultati, commit, approvazioni o deploy.
-- **Editor**: il TPS Editor Plugin nasce dal prototipo di Fotovoltaico Pro; uPakk è l'ambiente prioritario di validazione, il collaudo include entrambi i Template. Astro resta il renderer pubblico. Non creare editor alternativi in UPAKK.
+- **Editor** (regole v1.2, 04/12/2026): l'editor dei contenuti fa parte del **TPS Core** (`backend/content/`, interfaccia Decap CMS in `backend/editor/`); il plugin `tps-content-editor` è ritirato. Astro disegna i modelli, il Core genera le pagine (fase 2). Fotovoltaico Pro adotta lo stesso editor. Non creare editor alternativi. Guida: [docs/tps/EDITOR.md](docs/tps/EDITOR.md).
 - Nomi esistenti (TWC, `twc-*`, percorsi, namespace) **non si rinominano** automaticamente.
 
 ## 2. Continuità e rendicontazione (regole §15)

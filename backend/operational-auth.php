@@ -13,8 +13,8 @@ function operationalFind(PDO $pdo,int $id):?array{
 function operationalFingerprint(array $a):string{return hash('sha256',json_encode([$a['id'],$a['username'],$a['email'],$a['role_id'],$a['password_hash'],$a['totp_cipher'],$a['recovery_hash'],(int)($a['generation']??0)],JSON_THROW_ON_ERROR));}
 function operationalSessionValid(array $a,array $s):bool{return staffEnabled($a)&&($a['role_id']==='operational_admin'||ordinaryRole($a['role_id']))&&is_string($s['operational_fingerprint']??null)&&hash_equals(operationalFingerprint($a),$s['operational_fingerprint']);}
 function activationFormStart():void{echo '<form method="post" action="./"><input type="hidden" name="csrf" value="'.e($_SESSION['csrf']).'">';}
-/** Sezioni del pannello operativo che i plugin possono fornire (Runtime 1.1). */
-const TWC_OP_PLUGIN_SECTIONS=['posts','pages','media','seo'];
+/** Sezioni del pannello operativo che i plugin possono fornire (Runtime 1.1). Post, Pagine e Media sono del Core (editor, regole TPS v1.2). */
+const TWC_OP_PLUGIN_SECTIONS=['seo'];
 /** Runtime dei plugin per il pannello operativo (stessi controlli del pannello tecnico: integrità, quarantena, migrazioni). */
 function twcOperationalRuntime(PDO $pdo,string $dir):?TwcRuntime{
  static $rt=false;if($rt!==false)return $rt;
@@ -40,7 +40,7 @@ function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  if(!$op){http_response_code(403);exit('Operazione non disponibile.');}
  $ok=false;foreach($op['permissions'] as $p)if(roleAllows((string)$a['role_id'],$p)){$ok=true;break;}
  if(!$ok){auditEvent($pdo,$act,'failure');http_response_code(403);exit('Operazione non autorizzata.');}
- $section=in_array($_POST['section']??'',TWC_OP_PLUGIN_SECTIONS,true)?$_POST['section']:'posts';$query='';
+ $section=in_array($_POST['section']??'',TWC_OP_PLUGIN_SECTIONS,true)?$_POST['section']:'home';$query='';
  try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');}
  catch(Throwable $e){error_log('TPS plugin '.$op['plugin'].' azione '.$act.': '.get_class($e));$notice='Operazione non riuscita: '.mb_substr($e->getMessage(),0,300);auditEvent($pdo,$act,'failure');}
  if(!preg_match('/^[A-Za-z0-9_=&.%-]{0,300}$/D',$query))$query='';
@@ -64,7 +64,9 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
  }
  if(isset($_SESSION['operational_id'])){
   $a=operationalFind($pdo,(int)$_SESSION['operational_id']);
-  if(!$a||!operationalSessionValid($a,$_SESSION)||!staffSessionCheck($pdo,$a,$_SESSION['staff_session']??null)){$reset();$safe();}
+  if(!$a||!operationalSessionValid($a,$_SESSION)||!staffSessionCheck($pdo,$a,$_SESSION['staff_session']??null)){if(isset($_GET['editor_api'])){http_response_code(401);header('Content-Type: application/json');exit('{"error":"sessione scaduta: accedi di nuovo"}');}$reset();$safe();}
+  // Editor dei contenuti del Core (Decap CMS): API JSON con CSRF in header. Vedi backend/content/editor-http.php.
+  if(isset($_GET['editor_api'])){if(!webCoreSectionEnabled('posts')&&!webCoreSectionEnabled('pages')){http_response_code(404);exit;}require_once __DIR__.'/content/editor-http.php';contentEditorApi($pdo,$dir,$a);}
   if($method==='POST'){
    // Runtime 1.1: azioni operative dei plugin (p_*), con CSRF e permessi del ruolo.
    if(is_string($act)&&str_starts_with($act,'p_')){if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Operazione non autorizzata.');}twcOperationalAction($pdo,$dir,$a,$act);}
@@ -130,6 +132,8 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   }
   $section=$_GET['section']??'home';
   if(!is_string($section)||!in_array($section,['home','posts','pages','media','seo','analytics','ai','commerce','logistics','products','stock','profile','users'],true)||!webCoreSectionEnabled($section)||!operationalSectionAllowed($a['role_id'],$section)){http_response_code(403);exit('Sezione non autorizzata.');}
+  // Post, Pagine e Media: editor dei contenuti del Core (pagina a tutto schermo di Decap CMS).
+  if(in_array($section,['posts','pages','media'],true)){require_once __DIR__.'/content/editor-http.php';contentEditorPage($pdo,$dir,$a,$section);}
   if(isset($_SESSION['op_mfa'])&&($_SESSION['op_mfa']['until']??0)<time())unset($_SESSION['op_mfa']);
   $staffRows=[];$staffReady=false;if($section==='users'&&($staffReady=staffAvailable($pdo)))$staffRows=$pdo->query("SELECT p.id,p.username,p.email,p.role_id,a.activated_at,i.delivery,i.expires_at,COALESCE(s.status,'active') status,COALESCE(f.first_name,'') first_name,COALESCE(f.last_name,'') last_name,COALESCE(n.nickname,'') nickname FROM twc_pending_accounts p LEFT JOIN twc_operational_auth a ON a.account_id=p.id LEFT JOIN twc_account_invites i ON i.account_id=p.id LEFT JOIN twc_staff_state s ON s.account_id=p.id LEFT JOIN twc_staff_profiles f ON f.account_id=p.id LEFT JOIN twc_user_nicknames n ON n.identity_type='operational' AND n.identity_id=p.id WHERE p.role_id<>'operational_admin' ORDER BY p.id")->fetchAll(PDO::FETCH_ASSOC);
   $ownSessions=$section==='profile'?staffSessionList($pdo,$a):[];$staffHistory=[];$targetSessions=[];$revokeHistory=[];

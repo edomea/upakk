@@ -1,6 +1,7 @@
 name: Contenuti - pubblicazione dal pannello
-# Il TPS Content Editor, a ogni salvataggio nel pannello operativo (Post, Pagine), scrive una richiesta di pubblicazione
-# nella cartella privata del plugin: ~/upakk-private/production/plugin-data/tps-content-editor/publish-request.json.
+# L'editor del Core (Post, Pagine, Media del pannello operativo), a ogni salvataggio, scrive una richiesta di pubblicazione
+# nella cartella privata dei contenuti: ~/upakk-private/production/content/publish-request.json. Si legge anche il
+# percorso del plugin tps-content-editor ritirato (plugin-data/tps-content-editor/) finché www non ha il Core nuovo.
 # Ogni 10 minuti questo workflow la legge via cPanel: se c'è la cancella e avvia la pubblicazione
 #   - "live": true  → staging (anteprima) e www.upakk.com (backup obbligatorio prima dell'aggiornamento);
 #   - "live": false → solo staging (le bozze si vedono lì).
@@ -34,9 +35,12 @@ jobs:
           BASE="https://$H:2083"
           home=$(curl -sS --max-time 60 -H "$AUTH" "$BASE/execute/Variables/get_user_information" | jq -r '.data.home'); echo "::add-mask::$home"
           [ -n "$home" ] && [ "$home" != null ] || { echo "::error::home dell'account non disponibile"; exit 1; }
-          dir="$home/upakk-private/production/plugin-data/tps-content-editor"
-          r=$(curl -sS --max-time 60 -H "$AUTH" "$BASE/execute/Fileman/get_file_content" --data-urlencode "dir=$dir" --data-urlencode "file=publish-request.json")
-          if [ "$(jq -r '.status' <<<"$r")" != 1 ]; then echo "Nessuna richiesta di pubblicazione."; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          dir=""
+          for d in "$home/upakk-private/production/content" "$home/upakk-private/production/plugin-data/tps-content-editor"; do
+            r=$(curl -sS --max-time 60 -H "$AUTH" "$BASE/execute/Fileman/get_file_content" --data-urlencode "dir=$d" --data-urlencode "file=publish-request.json")
+            if [ "$(jq -r '.status' <<<"$r")" = 1 ]; then dir="$d"; break; fi
+          done
+          if [ -z "$dir" ]; then echo "Nessuna richiesta di pubblicazione."; echo "run=0" >> "$GITHUB_OUTPUT"; exit 0; fi
           req=$(jq -r '.data.content' <<<"$r")
           jq -e 'type == "object" and (.at | type == "string")' <<<"$req" >/dev/null || { echo "::warning::richiesta non leggibile: la tolgo"; req='{"live":true,"at":"?","by":"?"}'; }
           echo "Richiesta: $(jq -c '{at, by, live}' <<<"$req")" | tee -a "$GITHUB_STEP_SUMMARY"
