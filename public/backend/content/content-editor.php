@@ -50,7 +50,7 @@ final class TpsContentEditor
      */
     public function __construct(private readonly TpsContentStore $store, private readonly array $cfg, private readonly TpsContentMedia $media,
         private readonly array $user, private readonly string $privateDir, private readonly array $photos = [], private readonly ?Closure $clock = null,
-        private readonly ?TpsPagePublisher $pages = null) {}
+        private readonly ?TpsPagePublisher $pages = null, private readonly ?TpsPreview $preview = null) {}
 
     // ------------------------------------------------------------------ permessi
 
@@ -62,6 +62,8 @@ final class TpsContentEditor
     public function canUse(): bool { return $this->can('posts.manage', 'posts.publish', 'posts.review', 'posts.draft', 'posts.own.draft', 'pages.manage'); }
     private function canPublish(string $type): bool { return $type === 'pages' ? $this->can('pages.manage') : $this->can('posts.manage', 'posts.publish', 'posts.review'); }
     private function canScripts(): bool { return $this->can('posts.manage', 'pages.manage'); }
+    /** Eliminare un contenuto: solo gli amministratori (decisione del titolare del 04/12/2026). */
+    private function canDelete(string $type): bool { return $type === 'pages' ? $this->can('pages.manage') : $this->can('posts.manage'); }
     private function canUpload(): bool { return $this->can('media.manage', 'media.upload', 'posts.manage', 'pages.manage'); }
     /** Può modificare questo contenuto (null = nuovo)? Chi non pubblica modifica solo bozze; l'Autore solo le proprie. */
     private function canEdit(string $type, ?array $item): bool
@@ -101,6 +103,8 @@ final class TpsContentEditor
             'upload' => $this->upload($req, $files),
             'media_delete' => $this->mediaDelete((string)($req['id'] ?? ''), (string)($req['path'] ?? '')),
             'history' => $this->history((string)($req['path'] ?? '')),
+            'delete' => $this->delete((string)($req['path'] ?? '')),
+            'preview' => $this->preview((string)($req['type'] ?? ''), (string)($req['slug'] ?? ''), (string)($req['raw'] ?? ''), (string)($req['lang'] ?? '')),
             default => throw new InvalidArgumentException('operazione sconosciuta'),
         };
     }
@@ -321,6 +325,76 @@ final class TpsContentEditor
                 . ($notes ? ' (' . implode(', ', $notes) . ')' : '')];
     }
 
+    /**
+     * Elimina un contenuto con le traduzioni (solo amministratori). Le pagine scritte dal Core si tolgono subito; per gli altri
+     * tipi la pubblicazione toglie le pagine (anche dalla sitemap e dalla ricerca) e il ponte dai Markdown non le ripesca.
+     */
+    public function delete(string $path): array
+    {
+        [$type, $slug] = $this->parsePath($path);
+        if (!$this->canDelete($type)) throw new TpsContentDenied('solo gli amministratori possono eliminare un contenuto');
+        $cur = $this->store->get($type, $slug) ?? throw new TpsContentNotFound('contenuto inesistente');
+        $this->store->delete($type, $slug, $this->author());
+        $online = $cur['status'] !== 'draft';
+        if ($this->pages?->handles($type)) {
+            try { $this->pages->publish($type, $slug); return ['ok' => true, 'notice' => 'Eliminato: la pagina è già stata tolta dal sito.']; }
+            catch (Throwable $e) { error_log("TPS pagine $type/$slug (eliminazione): " . $e->getMessage()); }
+        }
+        contentRequestPublish($this->privateDir, $this->author(), $online);
+        return ['ok' => true, 'notice' => 'Eliminato: la pagina sparisce dal sito con la pubblicazione, entro pochi minuti.'];
+    }
+
+    /**
+     * Anteprima vera: la pagina del sito con i dati del modulo, anche non salvati (TpsPreview). Scrive l'HTML nella cartella
+     * privata (uno per utente, sostituito a ogni anteprima) e torna l'indirizzo del pannello che lo mostra.
+     */
+    public function preview(string $type, string $slug, string $raw, string $lang): array
+    {
+        $type = $this->type($type);
+        if (!$this->preview) throw new RuntimeException('anteprima non disponibile: serve una pubblicazione del sito');
+        if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug)) $slug = '';
+        $doc = json_decode($raw, true, 64);
+        $src = $this->cfg['languages']['source'];
+        if (!is_array($doc) || !is_array($doc[$src] ?? null)) throw new InvalidArgumentException('contenuto non valido');
+        $langs = array_values(array_unique([$src, ...$this->cfg['languages']['targets']]));
+        if (!in_array($lang, $langs, true)) $lang = $src;
+        $values = $doc[$src];
+        $body = (string)($values['body'] ?? '');
+        $t = $lang !== $src && is_array($doc[$lang] ?? null) ? $doc[$lang] : [];
+        $translated = (bool)array_filter($t, fn($v) => $v !== null && $v !== '' && $v !== []);
+        if ($translated) {
+            foreach ($t as $k => $v) {
+                if ($v === null || $v === '' || $v === [] || $k === 'body') continue;
+                if ($k === 'ingredienti' && is_array($v) && is_array($values['ingredienti'] ?? null)) {
+                    foreach ($v as $i => $x) if (is_array($x) && is_array($values['ingredienti'][$i] ?? null)) $values['ingredienti'][$i] = array_merge($values['ingredienti'][$i], array_filter($x, fn($y) => $y !== null && $y !== ''));
+                    continue;
+                }
+                $values[$k] = $v;
+            }
+            if (trim((string)($t['body'] ?? '')) !== '') $body = (string)$t['body'];
+        }
+        if ($type === 'pages' && trim((string)($values['h1'] ?? '')) === '') $values['h1'] = $values['title'] ?? '';
+        if (isset($values['blocks']) && is_array($values['blocks'])) $values['blocks'] = self::videoIds($values['blocks']);
+        $slug = $slug !== '' ? $slug : (string)($values['_slug'] ?? '');
+        $html = $this->preview->render($type, $slug !== '' ? $slug : 'anteprima', $lang, $values, str_replace("\r\n", "\n", $body));
+        $dir = contentDataDir($this->privateDir) . '/preview';
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) throw new RuntimeException('cartella dell\'anteprima non disponibile');
+        $me = 'u' . (int)$this->user['id'];
+        foreach (glob($dir . '/*.html') ?: [] as $f) if (str_starts_with(basename($f), $me . '-') || filemtime($f) < time() - 3600) @unlink($f);
+        $name = $me . '-' . bin2hex(random_bytes(12));
+        TpsPagePublisher::atomic($dir . '/' . $name . '.html', $html);
+        @chmod($dir . '/' . $name . '.html', 0600);
+        return ['url' => './?editor_preview=' . $name, 'lang' => $lang, 'langs' => $langs, 'translated' => $lang === $src || $translated];
+    }
+
+    /** HTML di un'anteprima dell'utente (null se non esiste o non è sua). */
+    public static function previewFile(string $privateDir, int $userId, string $name): ?string
+    {
+        if (!preg_match('/^u(\d+)-[a-f0-9]{24}$/D', $name, $m) || (int)$m[1] !== $userId) return null;
+        $f = rtrim($privateDir, '/') . '/content/preview/' . $name . '.html';
+        return is_file($f) && !is_link($f) ? (string)file_get_contents($f) : null;
+    }
+
     /** null = lingua lasciata vuota (resta mancante). */
     private function saveTranslation(string $type, string $slug, string $lang, array $t): ?string
     {
@@ -483,7 +557,7 @@ final class TpsContentEditor
                     : 'Per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente arriva con la pubblicazione dal Core.'];
             $fields[] = ['name' => '_rev', 'label' => 'Revisione', 'widget' => 'hidden', 'required' => false, 'i18n' => false];
             $collections[] = ['name' => $type, 'label' => $this->cfg['labels'][$type] ?? ucfirst($type), 'label_singular' => $this->cfg['labels'][$type] ?? ucfirst($type),
-                'folder' => $type, 'extension' => 'json', 'format' => 'json', 'create' => $this->canEdit($type, null), 'delete' => false,
+                'folder' => $type, 'extension' => 'json', 'format' => 'json', 'create' => $this->canEdit($type, null), 'delete' => $this->canDelete($type),
                 'identifier_field' => 'title', 'slug' => '{{slug}}', 'summary' => '{{title}}', 'sortable_fields' => array_values(array_intersect(['published', 'title', 'ordine'], $this->fieldNames($type))),
                 'i18n' => true, 'fields' => $fields];
         }
