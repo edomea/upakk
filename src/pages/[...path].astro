@@ -6,6 +6,7 @@ import Packs from '../views/Packs.astro';
 import PackView from '../views/Pack.astro';
 import TextPage from '../views/TextPage.astro';
 import Blog from '@edomea/tps-theme/views/Blog.astro';
+import Search from '@edomea/tps-theme/views/Search.astro';
 import Post from '@edomea/tps-theme/views/Post.astro';
 import Campaigns from '../views/Campaigns.astro';
 import Campaign from '../views/Campaign.astro';
@@ -34,8 +35,8 @@ export async function getStaticPaths() {
     out.push({ params: { path: routePath(lang, view, param) }, props: { lang, view, ...extra } });
   for (const lang of LANGS) {
     const views: RouteKey[] = vetrina
-      ? ['home', 'recipes', 'pantry', 'calabria', 'newsletter', 'project', 'credits', 'privacy', ...((await postsFor(lang)).some((p) => !p.draft) ? ['blog' as RouteKey] : [])]
-      : ['home', 'recipes', 'pantry', 'calabria', 'newsletter', 'project', 'credits', 'shop', 'packs', 'how', 'pickup', 'privacy', 'terms', 'blog', 'campaigns', 'thanks', 'cancelled'];
+      ? ['home', 'recipes', 'pantry', 'calabria', 'newsletter', 'project', 'credits', 'privacy', 'search', ...((await postsFor(lang)).some((p) => !p.draft) ? ['blog' as RouteKey] : [])]
+      : ['home', 'recipes', 'pantry', 'calabria', 'newsletter', 'project', 'credits', 'search', 'shop', 'packs', 'how', 'pickup', 'privacy', 'terms', 'blog', 'campaigns', 'thanks', 'cancelled'];
     for (const v of views) add(lang, v);
     if (!vetrina) for (const pack of packs) add(lang, 'pack', pack.id, { pack });
     for (const recipe of await recipes()) add(lang, 'recipe', recipe.id, { recipe });
@@ -70,6 +71,7 @@ const { lang, view, pack, post, c, recipe, item, article, page } = Astro.props a
 {view === 'pack' && <PackView lang={lang} pack={pack} />}
 {(view === 'how' || view === 'privacy' || view === 'terms') && <TextPage lang={lang} page={view} />}
 {view === 'blog' && <Blog lang={lang} />}
+{view === 'search' && <Search lang={lang} />}
 {view === 'post' && <Post lang={lang} post={post} />}
 {view === 'page' && <PageView lang={lang} page={page} />}
 {view === 'campaigns' && <Campaigns lang={lang} />}

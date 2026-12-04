@@ -1,6 +1,8 @@
 # Changelog — Tema base TPS
 
 ## In lavorazione (fase 2 dell'editor del Core) — 2026-12-04
+**Ricerca nel sito** (docs/tps/RICERCA.md): barra nella testata di `layouts/Base` (solo se il progetto ha la pagina `search`), `views/Search` con i risultati mentre si scrive, `lib/search.ts` con i testi in cinque lingue. Indice e ricerca nel TPS Core. Cambia l'HTML di tutte le pagine dei progetti che attivano la ricerca (voluto).
+
 **Modelli di pagina per il generatore del TPS Core** ("Astro disegna, il Core riempie", docs/tps/EDITOR-FASE2.md). Le build normali restano identiche byte per byte; i modelli escono solo con `TPS_MODELS=1`.
 - `lib/model.ts`: segnaposto `__tps_nome__`, zone `<!--tps:zona-->`, date finte (`dateIn` restituisce il segnaposto), forme di foto finte (`photo()` riconosce `__tps_photo_<forma>__`).
 - Viste `Page` e `Post` con `model`/`path`; componenti `Blocks`, `Photo` (`zone`), `Scripts` con le zone; `ZoneBody` al posto del testo Markdown.

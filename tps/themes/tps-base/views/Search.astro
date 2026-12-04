@@ -1,0 +1,81 @@
+---
+// Pagina dei risultati della ricerca nel sito (lib/search.ts). I risultati arrivano dal TPS Core (/backend/search.php)
+// mentre si scrive; l'indirizzo ?q= si può condividere. Pagina esclusa dalla ricerca di Google (noindex).
+import Base from '../layouts/Base.astro';
+import { i18n } from '@project/i18n/config';
+import { searchHref, searchTexts } from '../lib/search';
+const { alternates } = i18n as any;
+interface Props { lang: string }
+const { lang } = Astro.props;
+const t = searchTexts(lang);
+const action = searchHref(lang) ?? '/';
+---
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('search')} noindex>
+  <section class="section wrap tps-search" data-tps-search data-lang={lang} data-texts={JSON.stringify({ empty: t.empty, none: t.none, one: t.one, many: t.many, error: t.error, short: t.short })}>
+    <h1>{t.h1}</h1>
+    <form class="tps-search-form" role="search" action={action} method="get">
+      <label class="visually-hidden" for="tps-search-q">{t.label}</label>
+      <input id="tps-search-q" name="q" type="search" autocomplete="off" maxlength="100" placeholder={t.placeholder} />
+      <button type="submit" class="up-btn up-btn-primary">{t.submit}</button>
+    </form>
+    <p class="tps-search-status" role="status" aria-live="polite">{t.empty}</p>
+    <ol class="tps-search-results"></ol>
+  </section>
+</Base>
+<script>
+  // Ricerca mentre si scrive (dopo 2 lettere, con una breve pausa); i risultati arrivano già con le parole evidenziate.
+  const box = document.querySelector<HTMLElement>('[data-tps-search]');
+  if (box) {
+    const t = JSON.parse(box.dataset.texts || '{}');
+    const lang = box.dataset.lang || '';
+    const input = box.querySelector<HTMLInputElement>('#tps-search-q')!;
+    const status = box.querySelector<HTMLElement>('.tps-search-status')!;
+    const list = box.querySelector<HTMLOListElement>('.tps-search-results')!;
+    const fill = (s: string, q: string, n = 0) => s.replace('{q}', q).replace('{n}', String(n));
+    let timer = 0; let seq = 0;
+    const run = async (q: string, push: boolean) => {
+      const url = new URL(location.href);
+      if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+      history[push ? 'pushState' : 'replaceState'](null, '', url);
+      list.replaceChildren();
+      if (q.trim().length < 2) { status.textContent = q.trim() ? t.short : t.empty; return; }
+      const mine = ++seq;
+      try {
+        const r = await fetch(`/backend/search.php?lang=${encodeURIComponent(lang)}&q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+        if (!r.ok) throw new Error(String(r.status));
+        const data = await r.json();
+        if (mine !== seq) return;
+        const items: { url: string; title: string; snippet: string }[] = data.results || [];
+        status.textContent = items.length ? fill(items.length === 1 ? t.one : t.many, q, data.total ?? items.length) : fill(t.none, q);
+        for (const it of items) {
+          const li = document.createElement('li');
+          const a = document.createElement('a'); a.href = it.url; a.textContent = it.title;
+          const h = document.createElement('h2'); h.append(a);
+          const p = document.createElement('p'); p.innerHTML = it.snippet; // testo già sottoposto a escape dal Core, solo <mark>
+          const u = document.createElement('small'); u.textContent = it.url;
+          li.append(h, p, u); list.append(li);
+        }
+      } catch { if (mine === seq) status.textContent = t.error; }
+    };
+    const q0 = new URL(location.href).searchParams.get('q') || '';
+    input.value = q0;
+    if (q0) run(q0, false); else input.focus();
+    input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => run(input.value, false), 250); });
+    box.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); run(input.value, true); });
+    addEventListener('popstate', () => { const q = new URL(location.href).searchParams.get('q') || ''; input.value = q; run(q, false); });
+  }
+</script>
+<style>
+  .tps-search-form { display: flex; gap: var(--space-3); max-width: 760px; flex-wrap: wrap; }
+  .tps-search-form input { flex: 1 1 260px; min-height: 48px; padding: 0 var(--space-4); font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); }
+  .tps-search-status { margin-top: var(--space-6); color: var(--ink-muted); }
+  .tps-search-results { list-style: none; padding: 0; max-width: 760px; }
+  /* i risultati li crea lo script: stili :global (senza l'attributo di Astro) */
+  .tps-search-results :global(li) { border-top: 1px solid var(--line); padding: var(--space-4) 0; }
+  .tps-search-results :global(h2) { font-size: var(--h4); line-height: 1.3; margin: 0 0 var(--space-2); }
+  .tps-search-results :global(h2 a) { color: var(--ink); text-decoration: none; }
+  .tps-search-results :global(h2 a:hover) { color: var(--peperoncino-ink); text-decoration: underline; }
+  .tps-search-results :global(p) { margin: 0 0 var(--space-1); }
+  .tps-search-results :global(small) { color: var(--ink-muted); overflow-wrap: anywhere; }
+  .tps-search-results :global(mark) { background: var(--ambra-soft); color: inherit; padding: 0 .1em; border-radius: 3px; }
+</style>

@@ -6,14 +6,14 @@ import en from './locales/en.json';
 
 export type Lang = 'it' | 'en';
 // Pagine richieste dal tema: home, blog, post, newsletter, privacy, credits; page = pagine libere del Content Editor (/<slug>/).
-export type RouteKey = 'home' | 'blog' | 'post' | 'newsletter' | 'privacy' | 'credits' | 'page';
+export type RouteKey = 'home' | 'blog' | 'post' | 'newsletter' | 'privacy' | 'credits' | 'page' | 'search';
 
 export const i18n = createI18n<Lang, RouteKey, typeof it>({
   defaultLang: 'it',
   locales: { it: { label: 'Italiano', intl: 'it-IT' }, en: { label: 'English', intl: 'en-GB' } },
   segments: {
-    it: { home: '', page: ':p', blog: 'blog', post: 'blog/:p', newsletter: 'newsletter', privacy: 'privacy', credits: 'crediti-foto' },
-    en: { home: '', page: ':p', blog: 'stories', post: 'stories/:p', newsletter: 'newsletter', privacy: 'privacy', credits: 'photo-credits' }
+    it: { home: '', page: ':p', blog: 'blog', post: 'blog/:p', newsletter: 'newsletter', privacy: 'privacy', credits: 'crediti-foto', search: 'cerca' },
+    en: { home: '', page: ':p', blog: 'stories', post: 'stories/:p', newsletter: 'newsletter', privacy: 'privacy', credits: 'photo-credits', search: 'search' }
   },
   dictionaries: { it, en }
 });
