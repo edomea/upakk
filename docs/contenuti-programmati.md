@@ -15,6 +15,7 @@ Ogni settimana, fino a nuove istruzioni:
 - Tono: caldo, concreto, divulgativo; 450–800 parole; titolo ≤ 70 caratteri (articoli ≤ 80), descrizione ≤ 160.
 - Collegamenti interni ad almeno 2 pagine esistenti (ricette, schede della dispensa, articoli) con i percorsi della lingua giusta (`/ricette/…`, `/en/recipes/…`, `/pl/przepisy/…`; `/calabria/…`, `/en/calabria/…`, `/pl/kalabria/…`; dispensa `/dispensa/…`, `/en/pantry/…`, `/pl/spizarnia/…`).
 - Campo `correlate` con 2–3 contenuti esistenti.
+- **Dati strutturati (decisione del titolare, 04/12/2026, valida per tutti i contenuti futuri)**: li genera il tema dai campi dell'editor, non si scrivono a mano. Le ricette espongono `Recipe` con ogni passo `HowToStep` completo di `name`, `text` e `url` (`#passo-N`): ogni passo va scritto come frase autonoma, con un'azione chiara all'inizio, perché la prima frase diventa il suo nome. **Mai** valori inventati o stimati: niente `aggregateRating` o recensioni senza valutazioni reali di clienti, niente `nutrition` senza dati misurati, niente `video` senza un video vero collegato. `check-seo.mjs` blocca la pubblicazione se un passo è incompleto. Dopo una correzione segnalata da Search Console: "Convalida correzione" nel report.
 - **Foto**: solo da Wikimedia Commons con licenza CC0, pubblico dominio, CC BY o CC BY-SA (mai NC/ND), aggiunte in `src/data/foto.json` con nome file esatto verificato; altrimenti una foto già presente adatta. Nessuna foto di persone riconoscibili, opere d'arte o loghi.
 
 ## Ricetta del venerdì
