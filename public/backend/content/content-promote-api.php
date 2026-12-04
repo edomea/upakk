@@ -213,25 +213,51 @@ final class TpsPromoteClient
     /** @param ?Closure(string,array):array $transport chiamata a www (prove): di serie HTTPS firmato verso $url */
     public function __construct(private readonly string $url, private readonly string $key, private readonly ?Closure $transport = null) {}
 
+    /** Indirizzo vero di www se quello salvato rimanda altrove (es. upakk.com → www.upakk.com): il pannello lo aggiorna. */
+    public ?string $movedTo = null;
+
     public function call(string $op, array $payload = []): array
     {
         if ($this->transport) return ($this->transport)($op, $payload);
         $body = json_encode(['op' => $op] + $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $h = [];
-        foreach (TpsPromoteLink::headers($this->key, $body) as $k => $v) $h[] = "$k: $v";
-        $ch = curl_init($this->url . '/backend/promote-api.php');
-        try {
-            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-                CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 120, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-                CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json', 'Accept: application/json', 'User-Agent: TPS-Core-Staging'], $h)]);
-            $res = curl_exec($ch);
-            $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-            if ($res === false) throw new RuntimeException('www non raggiungibile (' . curl_error($ch) . ')');
-        } finally { curl_close($ch); }
+        $base = $this->movedTo ?? $this->url;
+        for ($hop = 0; ; $hop++) {
+            [$code, $res, $location] = $this->post($base, $body);
+            // rimando (dominio senza www, http → https): si segue solo verso un altro sito https con lo stesso percorso dell'API
+            if (in_array($code, [301, 302, 303, 307, 308], true) && $hop < 3) {
+                $next = $location !== '' ? parse_url($location) : false;
+                if (is_array($next) && strtolower((string)($next['scheme'] ?? '')) === 'https' && rtrim((string)($next['path'] ?? ''), '/') === '/backend/promote-api.php') {
+                    $base = TpsPromoteLink::normalizeUrl('https://' . $next['host'] . (isset($next['port']) ? ':' . $next['port'] : ''));
+                    $this->movedTo = $base;
+                    continue;
+                }
+                throw new RuntimeException("www rimanda a un altro indirizzo (HTTP $code" . ($location !== '' ? ': ' . mb_substr($location, 0, 120) : '') . "): scrivi nel collegamento l'indirizzo esatto del sito di produzione");
+            }
+            break;
+        }
         $j = json_decode((string)$res, true);
         if (!is_array($j)) throw new RuntimeException("risposta non valida da www (HTTP $code): l'indirizzo è giusto e il Core di www è aggiornato?");
         if ($code !== 200 || isset($j['error'])) throw new RuntimeException('www: ' . (string)($j['error'] ?? "errore HTTP $code"));
         return $j;
+    }
+
+    /** @return array{0:int,1:string,2:string} codice, corpo, intestazione Location */
+    private function post(string $base, string $body): array
+    {
+        $h = [];
+        foreach (TpsPromoteLink::headers($this->key, $body) as $k => $v) $h[] = "$k: $v";
+        $location = '';
+        $ch = curl_init($base . '/backend/promote-api.php');
+        try {
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTPS | CURLPROTO_HTTP, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 120, CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json', 'Accept: application/json', 'User-Agent: TPS-Core-Staging'], $h),
+                CURLOPT_HEADERFUNCTION => function ($c, string $line) use (&$location) { if (stripos($line, 'Location:') === 0) $location = trim(substr($line, 9)); return strlen($line); }]);
+            $res = curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            if ($res === false) throw new RuntimeException('www non raggiungibile (' . curl_error($ch) . ')');
+        } finally { curl_close($ch); }
+        return [$code, (string)$res, $location];
     }
 
     /**
