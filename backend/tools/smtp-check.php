@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // TPS Core — diagnosi SMTP da riga di comando (workflow "cPanel - diagnosi SMTP", scripts/cpanel-run-once.sh).
-//   php smtp-check.php [--env=staging] [--send]   --send: invia anche un'email di prova alla casella del mittente
+//   php smtp-check.php [--env=staging] [--send]   --send: invia anche un'email di prova all'amministratore tecnico (come il pannello)
 // Legge la configurazione salvata dal pannello (smtp.enc, cifrata) e prova: DNS, connessione alle porte 465 e 587 (diretta e
 // sul server locale), certificato TLS, accesso con le credenziali (AUTH + NOOP: nessuna email inviata).
 // Non stampa mai password, nomi utente, indirizzi email né IP: il registro del workflow è pubblico.
@@ -43,8 +43,10 @@ try {
         smtpSendText($cfg, $cfg['from'], 'diagnosi', 'diagnosi', $log, true);
         echo $mask($log) . "\nAccesso riuscito.\n";
         if (in_array('--send', $argv, true)) {
-            echo "Invio di un'email di prova alla casella del mittente:\n";
-            smtpSendText($cfg, $cfg['from'], 'Prova SMTP del pannello (diagnosi)', "Email di prova inviata dalla diagnosi SMTP del TPS Core ($env).", $log);
+            $pdo = webCorePdo(webCoreDatabaseConfig(require $dir . '/config.php', $env));
+            $to = (string)$pdo->query('SELECT email FROM twc_admin WHERE id=1')->fetchColumn();
+            echo "Invio di un'email di prova all'amministratore tecnico (come il pannello):\n";
+            smtpSendText($cfg, $to, 'Prova SMTP del pannello (diagnosi)', "Email di prova inviata dalla diagnosi SMTP del TPS Core ($env).", $log);
             echo implode("\n", array_filter(explode("\n", $mask($log)), fn($l) => str_starts_with($l, '<') || str_starts_with($l, '>'))) . "\nEmail accettata dal server.\n";
         }
         echo "ESITO: OK\n";

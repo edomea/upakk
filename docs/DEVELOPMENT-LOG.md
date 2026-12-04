@@ -446,3 +446,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Cause: ogni parola valeva come inizio di parola ("riso" trovava "risorse", "risolvere"); l'indice conteneva anche le schede di altri contenuti (ricette correlate, "usata in", elenchi), quindi una pagina usciva per le parole delle schede.
 - `TpsSearch`: parole intere con al più due lettere finali diverse (radice senza vocale finale da 4 lettere), parole di 1–3 caratteri intere; inizio di parola solo per l'ultima parola e solo se non esce nulla; indice del solo contenuto (`data-tps-content`) o di `<main>` senza schede e collegamenti. Estratto evidenzia solo le parole trovate davvero.
 - Prove: `tests/content-search.php` (riso/risorse, schede escluse, ultima parola non finita); sul sito vero "riso peperoncino" → 1 pagina (prima 8).
+
+## 2026-12-04 — Claude (chat UPAKK) — Correzioni: SMTP "550 No Such User Here", collegamento con www che rimanda (HTTP 301)
+
+- Base `main` @ `2e3f2d0`, branch `fix/smtp-ehlo-api-redirect`. Segnalazioni del titolare: invio SMTP rifiutato con "550 No Such User Here" (prima funzionava); prova del collegamento Staging → www con "HTTP 301".
+- SMTP: tolto l'EHLO con il dominio del mittente introdotto oggi (`fix/smtp`); torna l'EHLO di cURL (nome del server), come quando funzionava. La diagnosi con invio scrive ora all'Amministratore Tecnico, come il pannello.
+- API: se l'indirizzo scritto rimanda (es. `upakk.com` → `www.upakk.com`), il client segue il rimando solo verso https con lo stesso percorso dell'API, firma di nuovo e salva l'indirizzo vero nel collegamento; altrimenti spiega quale indirizzo scrivere.
