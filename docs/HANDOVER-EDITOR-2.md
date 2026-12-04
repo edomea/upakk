@@ -1,5 +1,7 @@
 # Handover — Editor TPS 2.0 e pubblicazione indipendente da GitHub → nuova chat
 
+> **Stato 04/12/2026**: decisioni prese dal titolare (Decap CMS; architettura confermata, regole TPS v1.2). **Fase 1 fatta**: archivio ed editor nel Core, plugin eliminato (PR `feat/editor-core`). Restano i punti 2, 4, 5, 6 del §7. Guida: [tps/EDITOR.md](tps/EDITOR.md).
+
 Data: 03/12/2026 sera. Da: chat UPAKK (Developer Master). A: nuova chat dedicata all'editor e alla pubblicazione.
 Repository `edomea/upakk` (pubblico), base `main` @ `76b685e` o successivo. Leggere prima: [AGENTS.md](../AGENTS.md), [regole TPS](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md) (§15), [PLUGIN-RUNTIME](tps/PLUGIN-RUNTIME.md), [README del tema](../tps/themes/tps-base/README.md).
 
@@ -58,7 +60,7 @@ Il Core ha già l'anagrafica prodotti nel pannello operativo (`backend/catalog/`
 | Tema 0.5.1, contratto 1.1.0 (`pages`, blocchi, script, `Blocks`, `Video`, `Scripts`, `Page`) | online | base dei modelli del guscio |
 | Pubblicazione: job `contenuti` nei deploy, `contenuti-pubblica.yml` (ogni 10 minuti), `contenuti-richieste.yml` | online | sostituiti dalla generazione nel Core; GitHub solo per tema e codice |
 | `/media/` esclusa dai deploy, backup con i media | online | resta |
-| Guida `tps/plugins/tps-content-editor/GUIDA.md` | online | da riscrivere per il nuovo editor |
+| Guida `tps/plugins/tps-content-editor/GUIDA.md` | ritirata (04/12) | sostituita da `docs/tps/EDITOR.md` |
 | SEO Autopilot e calendario editoriale (Claude, mercoledì, venerdì, domenica) | attivi tramite `content-requests/` | continuano; poi scrivono nel Core |
 
 ## 7. Piano proposto per la nuova chat

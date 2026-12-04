@@ -27,7 +27,7 @@ function backendSectionPermission(string $section):?string{return [
  'home'=>'dashboard.view','profile'=>'profile.self','users'=>'users.directory','smtp'=>'smtp.manage','backup'=>'backup.manage','plugins'=>'plugins.manage','staging'=>'staging.manage','updates'=>'updates.manage','security'=>'security.manage','settings'=>'settings.technical',
  'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','ai'=>'ai.manage','commerce'=>'commerce.manage','logistics'=>'logistics.manage','products'=>'catalog.manage','stock'=>'stock.manage'
  ][$section]??null;}
-/** Sezioni del pannello operativo: la redazione si apre con qualsiasi permesso editoriale (Runtime 1.1, TPS Content Editor). */
+/** Sezioni del pannello operativo: la redazione si apre con qualsiasi permesso editoriale (editor del Core, regole TPS v1.2). */
 function operationalSectionAllowed(string $role,string $section):bool{
  $any=['posts'=>['posts.manage','posts.publish','posts.review','posts.draft','posts.own.draft'],'media'=>['media.manage','media.upload']][$section]??[backendSectionPermission($section)??''];
  foreach($any as $p)if($p!==''&&roleAllows($role,$p))return true;

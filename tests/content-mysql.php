@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
-// TPS Content Editor su MySQL (CI: servizio mysql:8.4). Migrazione, import completo dei Markdown di oggi, export identico
+// Archivio dei contenuti del Core su MySQL (CI: servizio mysql:8.4). Migrazione, import completo dei Markdown di oggi, export identico
 // (checksum Node = PHP), unicità tipo/slug, testi con emoji e caratteri accentati, idempotenza.
-require __DIR__ . '/../tps/plugins/tps-content-editor/src/Schema.php';
-require __DIR__ . '/../tps/plugins/tps-content-editor/src/Store.php';
+require __DIR__ . '/../backend/content/content-schema.php';
+require __DIR__ . '/../backend/content/content-store.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 $root = dirname(__DIR__);
@@ -15,12 +15,12 @@ $md = json_decode((string)file_get_contents($tmp), true, 64, JSON_THROW_ON_ERROR
 $pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', 'ci-only-password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
 $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
 foreach (['seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
-TpsCeStore::migrate1($pdo, $table);
-TpsCeStore::migrate1($pdo, $table);
-TpsCeStore::migrate2($pdo, $table);
-TpsCeStore::migrate2($pdo, $table);
+TpsContentStore::migrate1($pdo, $table);
+TpsContentStore::migrate1($pdo, $table);
+TpsContentStore::migrate2($pdo, $table);
+TpsContentStore::migrate2($pdo, $table);
 $types = json_decode((string)file_get_contents($root . '/backend/content-schemas/types.json'), true)['types'];
-$s = new TpsCeStore($pdo, $table, $root . '/backend/content-schemas', $types);
+$s = new TpsContentStore($pdo, $table, $root . '/backend/content-schemas', $types);
 $r = $s->import($md);
 ok($r['errors'] === [] && $r['created'] === array_sum(array_map('count', $md['collections'])), 'import completo su MySQL');
 ok($s->import($md)['created'] + $s->import($md)['updated'] === 0, 'reimport idempotente');
@@ -32,4 +32,4 @@ try { $pdo->prepare('INSERT INTO ' . $table('content') . " (type,slug,status,dat
 $s->recordSeo('calabria', 'prova-caratteri', 'it', 'ranking', 'openseo', '2026-12-03', ['query' => 'vivere in calabria', 'position' => 12.5], 'autopilot');
 ok(count($s->seoReport('calabria')) === 1, 'archivio SEO su MySQL');
 foreach (['seo', 'redirects', 'media', 'revisions', 'i18n', 'content'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
-echo "TPS Content Editor su MySQL: OK\n";
+echo "Archivio dei contenuti del Core su MySQL: OK\n";
