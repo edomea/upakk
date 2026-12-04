@@ -5,7 +5,8 @@ Stato: attiva dal 4 dicembre 2026 su uPakk e sul progetto di partenza del tema. 
 ## Per chi usa il sito
 - Barra **Cerca** nella testata di ogni pagina (su telefono accanto al menu). Invio → pagina dei risultati (`/cerca/`, `/en/search/`, `/pl/szukaj/`…).
 - Sulla pagina dei risultati la ricerca riparte mentre scrivi (dopo 2 lettere). L'indirizzo `?q=` si può condividere.
-- Più parole: escono le pagine che le contengono **tutte** (anche in punti diversi). Ogni parola vale anche come inizio di parola ("pannell" trova "pannelli"); per le parole di 5 lettere o più non conta la vocale finale (singolare/plurale). Maiuscole e accenti non contano. Le parole di 1–2 caratteri ("ca", "di", "40") valgono solo intere.
+- Più parole: escono solo le pagine che le contengono **tutte** ("riso peperoncino" → le pagine con riso e peperoncino). Ogni parola vale come parola intera, con al più due lettere finali diverse (singolare/plurale, maschile/femminile: "peperoncino" trova "peperoncini", "riso" non trova "risorse"). Maiuscole e accenti non contano. Le parole di 1–3 caratteri valgono solo intere. Se non esce nulla, l'ultima parola vale come inizio di parola (si sta ancora scrivendo: "pepero" → peperoncino).
+- Testo cercato: per le pagine di un contenuto (segno `data-tps-content`) solo il contenuto stesso, non le schede di altri contenuti (ricette correlate, "usata in"); per le altre pagine il testo di `<main>` senza schede e collegamenti. Così un elenco o una ricetta non escono per le parole delle schede che mostrano.
 - Ordine: prima le pagine con le parole nel titolo, poi nella descrizione e nei sottotitoli, poi nel testo. Estratto con le parole evidenziate.
 - Si cerca nella lingua della pagina in cui sei.
 

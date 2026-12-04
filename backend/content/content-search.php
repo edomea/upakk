@@ -7,9 +7,13 @@ declare(strict_types=1);
  * generato: pagine, articoli, ricette, schede prodotto. Si aggiorna a ogni pagina scritta dal Core (TpsPagePublisher) e
  * dopo ogni deploy (content-run.php search).
  *
- * Ricerca: tutte le parole devono esserci (in campi diversi va bene); ogni parola vale anche come inizio di parola
- * ("pannell" trova "pannelli"); per le parole lunghe si toglie la vocale finale (singolare/plurale, maschile/femminile);
- * maiuscole e accenti non contano. Ordine: titolo, poi descrizione e sottotitoli, poi testo. Estratto con le parole evidenziate.
+ * Ricerca (rivista il 04/12/2026 su richiesta del titolare: "riso peperoncino" deve dare solo le pagine con entrambe):
+ * tutte le parole devono esserci; ogni parola vale come parola intera con al più due lettere finali diverse
+ * (singolare/plurale, maschile/femminile: "peperoncino" trova "peperoncini", "riso" trova "risi" ma non "risorse");
+ * le parole di 1-3 caratteri solo intere; maiuscole e accenti non contano.
+ * Testo indicizzato: per le pagine di un contenuto (data-tps-content) solo il contenuto stesso, non le schede di altri
+ * contenuti (ricette correlate, elenchi); per le altre pagine il testo di <main> senza le schede e i collegamenti.
+ * Ordine: titolo, poi descrizione e sottotitoli, poi testo. Estratto con le parole evidenziate.
  */
 
 final class TpsSearch
@@ -53,9 +57,17 @@ final class TpsSearch
     {
         $words = array_values(array_unique(array_filter(explode(' ', self::fold(mb_substr($q, 0, 100))), fn($w) => mb_strlen($w) >= 2 || ctype_digit($w))));
         $out = [];
-        // parole di 1-2 caratteri ("ca", "di", "40"): solo come parola intera (spazio finale), altrimenti troverebbero tutto
-        foreach (array_slice($words, 0, self::MAX_WORDS) as $w) $out[] = mb_strlen($w) <= 2 ? $w . ' ' : (mb_strlen($w) >= 5 ? (preg_replace('/[aeiou]$/u', '', $w) ?? $w) : $w);
+        // radice: senza la vocale finale per le parole di almeno 4 lettere (riso → ris, peperoncino → peperoncin)
+        foreach (array_slice($words, 0, self::MAX_WORDS) as $w) $out[] = mb_strlen($w) >= 4 && !ctype_digit($w) ? (preg_replace('/[aeiouy]$/u', '', $w) ?? $w) : $w;
         return array_values(array_unique($out));
+    }
+
+    /** Espressione di una parola cercata: parola intera, con al più due lettere finali in più per le radici. */
+    public static function pattern(string $term, bool $prefix = false): string
+    {
+        $q = preg_quote($term, '/');
+        if ($prefix) return '/(?<=\s)' . $q . '[\p{L}\p{N}]*(?=\s)/u';
+        return mb_strlen($term) >= 3 && !ctype_digit($term) ? '/(?<=\s)' . $q . '[\p{L}]{0,2}(?=\s)/u' : '/(?<=\s)' . $q . '(?=\s)/u';
     }
 
     private static function clean(string $s): string { return trim(preg_replace('/\s+/u', ' ', html_entity_decode($s, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? ''); }
@@ -69,7 +81,15 @@ final class TpsSearch
         if (str_contains($html, 'data-tps-search') || !preg_match('/<main\b[^>]*>(.*)<\/main>/s', $html, $m)) return null;
         if ($production && preg_match('/<meta name="robots" content="[^"]*noindex/', $html)) return null;
         $lang = preg_match('/<html[^>]*\blang="([a-z]{2})"/', $html, $l) ? $l[1] : '';
-        $main = preg_replace('#<(script|style|noscript|template|svg|form|nav|button|select|dialog)\b.*?</\1>#s', ' ', $m[1]) ?? '';
+        $main = $m[1];
+        // pagina di un contenuto: solo il contenuto (niente ricette correlate né altre schede)
+        if (preg_match('#<(article|section|div)\b[^>]*\bdata-tps-content="[^"]*"[^>]*>(.*?)</\1>#s', $main, $c)) $main = $c[2];
+        else {
+            // altre pagine (elenchi, home): fuori le schede di altri contenuti e i testi dei collegamenti
+            $main = preg_replace('#<article\b.*?</article>#s', ' ', $main) ?? $main;
+            $main = preg_replace('#<a\b[^>]*>.*?</a>#s', ' ', $main) ?? $main;
+        }
+        $main = preg_replace('#<(script|style|noscript|template|svg|form|nav|button|select|dialog)\b.*?</\1>#s', ' ', $main) ?? '';
         $h1 = preg_match('#<h1\b[^>]*>(.*?)</h1>#s', $main, $x) ? self::clean(strip_tags($x[1])) : '';
         $title = $h1 !== '' ? $h1 : (preg_match('#<title>(.*?)</title>#s', $html, $x) ? self::clean($x[1]) : '');
         $desc = preg_match('/<meta name="description" content="([^"]*)"/', $html, $x) ? self::clean($x[1]) : '';
@@ -138,16 +158,25 @@ final class TpsSearch
         foreach ($terms as $t) { $sql .= ' AND norm LIKE ?'; $args[] = '% ' . $t . '%'; }
         $q2 = $this->db->prepare($sql . ' LIMIT 500');
         $q2->execute($args);
-        $rows = $q2->fetchAll(PDO::FETCH_ASSOC);
+        $all = $q2->fetchAll(PDO::FETCH_ASSOC);
+        $pats = array_map([self::class, 'pattern'], $terms);
+        // tutte le parole, ciascuna come parola intera (il LIKE sopra è solo un primo filtro)
+        $keep = fn(array $pats) => array_values(array_filter($all, function ($r) use ($pats) {
+            foreach ($pats as $p) if (!preg_match($p, $r['norm'])) return false;
+            return true;
+        }));
+        $rows = $keep($pats);
+        // nessun risultato: l'ultima parola forse non è finita di scrivere ("pepero" → peperoncino)
+        $last = end($terms);
+        if (!$rows && mb_strlen($last) >= 3 && !ctype_digit($last)) { $pats[count($pats) - 1] = self::pattern($last, true); $rows = $keep($pats); }
         $phrase = ' ' . implode(' ', array_filter(explode(' ', self::fold($q)))) . ' ';
         foreach ($rows as &$r) {
             $score = 0;
             $nt = $r['norm_title']; $nd = ' ' . self::fold($r['description']) . ' ';
-            foreach ($terms as $t) {
-                $w = ' ' . $t;
-                if (str_contains($nt, $w)) $score += 10;
-                if (str_contains($nd, $w)) $score += 4;
-                $score += min(5, substr_count($r['norm'], $w));
+            foreach ($pats as $p) {
+                if (preg_match($p, $nt)) $score += 10;
+                if (preg_match($p, $nd)) $score += 4;
+                $score += min(5, preg_match_all($p, $r['norm']));
             }
             if (trim($phrase) !== '' && str_contains($nt, $phrase)) $score += 15;
             elseif (trim($phrase) !== '' && str_contains($r['norm'], $phrase)) $score += 5;
@@ -166,7 +195,7 @@ final class TpsSearch
     {
         $norm = ' ' . self::fold($text);
         $pos = null;
-        foreach ($terms as $t) { $p = mb_strpos($norm, ' ' . $t); if ($p !== false && ($pos === null || $p < $pos)) $pos = $p; }
+        foreach ($terms as $t) if (preg_match(self::pattern($t), $norm . ' ', $m, PREG_OFFSET_CAPTURE)) { $p = mb_strlen(substr($norm, 0, $m[0][1])) - 1; if ($pos === null || $p < $pos) $pos = $p; }
         $start = $pos === null ? 0 : max(0, $pos - 60);
         if ($start > 0) { $sp = mb_strpos($text, ' ', $start); if ($sp !== false && $sp < $start + 20) $start = $sp + 1; }
         $piece = mb_substr($text, $start, $len);
@@ -174,12 +203,10 @@ final class TpsSearch
         // segni: inizio e fine di ogni parola trovata (fino alla fine della parola)
         $marks = [];
         foreach ($terms as $t) {
-            $off = 0;
-            while (($p = mb_strpos(' ' . $np, ' ' . $t, $off)) !== false) {
-                $e = $p + mb_strlen(rtrim($t));
-                while ($e < mb_strlen($np) && mb_substr($np, $e, 1) !== ' ') $e++;
-                $marks[$p] = max($marks[$p] ?? 0, $e);
-                $off = $p + 1;
+            if (!preg_match_all(self::pattern($t), ' ' . $np . ' ', $mm, PREG_OFFSET_CAPTURE)) continue;
+            foreach ($mm[0] as [$word, $byte]) {
+                $p = mb_strlen(substr(' ' . $np . ' ', 0, $byte)) - 1;
+                $marks[$p] = max($marks[$p] ?? 0, $p + mb_strlen($word));
             }
         }
         ksort($marks);

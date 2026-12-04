@@ -17,6 +17,10 @@ $site = [
     '/citta/' => $page('it', 'Città', 'Città del sole', '<p>Perché la Calabria è soleggiata. &lt;script&gt;</p>'),
     '/en/panels/' => $page('en', 'Panels', 'Solar panels', '<p>Solar panels in Calabria.</p>'),
     '/bozza/' => $page('it', 'Bozza', 'Pannelli in prova', '<p>Pannelli solari bozza.</p>', '', true),
+    '/riso/' => $page('it', 'Riso', 'Riso e peperoncino', '<p>Riso con peperoncini.</p>'),
+    '/risorse/' => $page('it', 'Risorse', 'Risorse utili', '<p>Le risorse del sito e il peperoncino.</p>'),
+    '/elenco/' => '<html lang="it"><head><title>Elenco</title></head><body><main><h1>Tutte le pagine</h1><p>Le nostre proposte.</p><ul><li><article><a href="/riso/"><h3>Riso e peperoncino</h3></a></article></li></ul></main></body></html>',
+    '/scheda/' => '<html lang="it"><head><title>Scheda</title></head><body><main><article data-tps-content="ricette/scheda"><h1>Pasta al forno</h1><p>Con mozzarella.</p></article><section><h2>Correlate</h2><article><a href="/riso/">Riso e peperoncino</a></article></section></main></body></html>',
     '/cerca/' => '<html lang="it"><body><main><section data-tps-search><h1>Cerca pannelli</h1></section></main></body></html>',
 ];
 try {
@@ -24,12 +28,17 @@ try {
     @mkdir("$tmp/backend/x", 0755, true); file_put_contents("$tmp/backend/x/index.html", $page('it', 'Segreto', 'Pannelli segreti', ''));
     $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $s = new TpsSearch($pdo);
-    ok($s->reindex($tmp, true) === 5, 'indice: 5 pagine (esclusi noindex, pagina della ricerca, backend)');
+    ok($s->reindex($tmp, true) === 9, 'indice: 9 pagine (esclusi noindex, pagina della ricerca, backend)');
+    // tutte le parole, parole intere: "riso" non trova "risorse"; le schede di altri contenuti non contano
+    ok(array_column($s->search('riso peperoncino', 'it')['results'], 'url') === ['/riso/'], 'riso peperoncino: solo la pagina con tutte e due');
+    ok(array_column($s->search('riso', 'it')['results'], 'url') === ['/riso/'] && array_column($s->search('peperoncino', 'it')['results'], 'url') === ['/riso/', '/risorse/'], 'parole intere, plurale');
+    ok(array_column($s->search('mozzarella', 'it')['results'], 'url') === ['/scheda/'], 'contenuto della scheda indicizzato');
     $e = TpsSearch::extract($site['/impianti/'], true);
     ok($e['title'] === 'Impianti fotovoltaici' && $e['lang'] === 'it' && str_contains($e['body'], 'pannelli & inverter') && !str_contains($e['body'], 'var pannelli') && !str_contains($e['body'], 'Menu'), 'testo di main senza script, moduli e menu');
     $urls = fn(string $q, string $l = 'it') => array_column($s->search($q, $l)['results'], 'url');
     ok($urls('pannelli solari') === ['/impianti/', '/batterie/'], 'più parole, plurale/singolare (pannello): ' . implode(',', $urls('pannelli solari')));
-    ok($urls('PANNELL') === ['/impianti/', '/batterie/'] && $urls('fotovolt') === ['/impianti/'], 'inizio di parola e maiuscole');
+    ok($urls('PANNELL') === ['/impianti/', '/batterie/'] && $urls('fotovolt') === ['/impianti/'], 'ultima parola non finita: inizio di parola, maiuscole');
+    ok($urls('impianti solari pannell') === ['/impianti/'], 'più parole con l\'ultima non finita');
     ok($urls('citta') === ['/citta/'] && $urls('cirò') === ['/impianti/'] && $urls('ciro marina') === ['/impianti/'], 'accenti indifferenti');
     ok($urls('pannelli bozza') === [] && $urls('segreti') === [], 'noindex e backend esclusi');
     ok($urls('solar panels', 'en') === ['/en/panels/'] && $urls('solar panels', 'it') === [], 'per lingua');
@@ -47,7 +56,7 @@ try {
     $s->remove('/impianti/');
     ok($urls('pannelli') === [], 'pagina tolta');
     unlink("$tmp/citta/index.html");
-    ok($s->reindex($tmp, true) === 4 && $urls('citta') === [], 'reindex toglie le pagine sparite');
-    ok($s->reindex($tmp, false) === 5 && $urls('bozza') === ['/bozza/'], 'staging: anche le pagine noindex');
+    ok($s->reindex($tmp, true) === 8 && $urls('citta') === [], 'reindex toglie le pagine sparite');
+    ok($s->reindex($tmp, false) === 9 && $urls('bozza') === ['/bozza/'], 'staging: anche le pagine noindex');
     echo "Ricerca nel sito: più parole, plurali, accenti, lingua, ordine, estratto, indice — OK\n";
 } finally { exec('rm -rf ' . escapeshellarg($tmp)); }
