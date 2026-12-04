@@ -143,6 +143,8 @@ invalid(fn() => $s->save('calabria', 'Varia Palmi', $art, '', 'claude'), 'slug n
 invalid(fn() => $s->save('campagne', 'x', [], '', 'claude'), 'tipo non gestito (campagne restano Markdown)');
 
 // 8. cambio di slug di un contenuto pubblicato: redirect 301, traduzioni collegate, catene risolte
+try { $s->rename('ricette', 'pasta-e-fagioli', 'pasta-e-fasoli', 'antonio'); ok(false, 'cambio di indirizzo sospeso finché il sito non applica i redirect'); } catch (TpsContentInvalid $e) { ok(str_contains($e->getMessage(), 'pubblicazione dal Core'), 'cambio di indirizzo sospeso'); }
+TpsContentStore::$redirectsApplied = true; // logica del redirect, pronta per la fase 2
 $s->rename('ricette', 'pasta-e-fagioli', 'pasta-e-fasoli', 'antonio');
 $s->rename('ricette', 'pasta-e-fasoli', 'pasta-e-fagioli-calabrese', 'antonio');
 ok($s->redirects() === [['type' => 'ricette', 'from' => 'pasta-e-fagioli', 'to' => 'pasta-e-fagioli-calabrese'], ['type' => 'ricette', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli-calabrese']], 'redirect a catena risolti');

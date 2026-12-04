@@ -273,6 +273,7 @@ final class TpsContentEditor
         $renamed = null;
         if ($cur && $to !== '' && $to !== $slug) {
             if (!$this->canPublish($type)) throw new TpsContentDenied('solo chi pubblica può cambiare l\'indirizzo');
+            if (!TpsContentStore::renameAvailable()) throw new TpsContentInvalid([TpsContentStore::RENAME_PENDING]);
             $renamed = $to;
         }
 
@@ -455,7 +456,8 @@ final class TpsContentEditor
             $fields[] = ['name' => '_stato', 'label' => 'Stato', 'widget' => 'select', 'options' => $states, 'default' => 'draft', 'i18n' => false];
             if ($this->canPublish($type)) $fields[] = ['name' => '_pubblica_il', 'label' => 'Pubblica il (solo se Programmato, ora italiana)', 'widget' => 'datetime', 'format' => 'YYYY-MM-DD HH:mm', 'date_format' => 'DD/MM/YYYY', 'time_format' => 'HH:mm', 'picker_utc' => true, 'required' => false, 'i18n' => false];
             $fields[] = ['name' => '_slug', 'label' => 'Indirizzo della pagina', 'widget' => 'string', 'required' => false, 'i18n' => false,
-                'hint' => 'Per un contenuto nuovo si ricava dal titolo. Cambiarlo su un contenuto pubblicato crea un redirect 301 dal vecchio indirizzo.'];
+                'hint' => TpsContentStore::renameAvailable() ? 'Per un contenuto nuovo si ricava dal titolo. Cambiarlo su un contenuto pubblicato crea un redirect 301 dal vecchio indirizzo.'
+                    : 'Per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente arriva con la pubblicazione dal Core.'];
             $fields[] = ['name' => '_rev', 'label' => 'Revisione', 'widget' => 'hidden', 'required' => false, 'i18n' => false];
             $collections[] = ['name' => $type, 'label' => $this->cfg['labels'][$type] ?? ucfirst($type), 'label_singular' => $this->cfg['labels'][$type] ?? ucfirst($type),
                 'folder' => $type, 'extension' => 'json', 'format' => 'json', 'create' => $this->canEdit($type, null), 'delete' => false,

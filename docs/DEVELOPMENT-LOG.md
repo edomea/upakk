@@ -375,3 +375,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Segnalato dal titolare: nell'editor dello staging si vedono le raccolte ma nessun articolo. Causa: lo staging ha un database proprio, i contenuti vivono solo in quello di produzione.
 - Base `main` @ `c0238d2`, branch `feat/editor-staging-seed`. Nuovo comando `content-run.php seed --env=staging` (solo seed ammesso sullo staging) e `scripts/content-seed-staging.sh`; `deploy-staging.yml` copia l'export di produzione nel database dello staging dopo ogni deploy (non bloccante).
 - Lo staging resta un editor di prova: le modifiche fatte lì non vanno su www e vengono sovrascritte. Test: `tests/content-cli.php` (seed).
+
+## 2026-12-04 — Claude (chat UPAKK) — Fase 2 dell'editor, tappa 1: Markdown del Core identico ad Astro
+
+- Decisione del titolare: fase 2 come motore generale del Core (non legato alle ricette), collaudo sulle viste del tema base TPS. Piano in [tps/EDITOR-FASE2.md](tps/EDITOR-FASE2.md).
+- Base `main` @ `a77f213`, branch `feat/fase2-markdown`. Nuovo `backend/content/content-markdown.php` (`TpsMarkdown`): sottoinsieme "Markdown TPS" con GFM, smartypants e id dei titoli come Astro.
+- Prova: `scripts/markdown-fixtures.mjs` (riferimenti prodotti da `@astrojs/markdown-remark`) + `tests/content-markdown.php`: 35 casi di prova e 85 testi reali identici. In CI: controllo dei riferimenti e confronto su tutti i testi del momento.
+- Trovato un difetto esistente: l'archivio registrava i redirect 301 dei cambi di indirizzo ma il sito non li applicava (la vecchia pagina sarebbe sparita). Cambio di indirizzo **sospeso** nell'editor e nelle richieste di Claude fino al generatore del Core (tappa 4).

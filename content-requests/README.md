@@ -26,6 +26,7 @@ Canale con cui **Claude** (redazione: articoli programmati, traduzioni) e **SEO 
 - Stati: `draft` (visibile solo sullo staging, anteprima), `published`, `scheduled` + `publish_at` (ora UTC; il cron del Core la pubblica, poi serve una pubblicazione del sito).
 - Traduzioni: `kind`, `lang`, `source` e `source_hash` li completa l'editor con l'impronta corrente dell'originale. `machine` vale `true` di default, `reviewed` `false`.
 - SEO Autopilot (`"author": "autopilot"`) può usare solo `seo`, `observe` e `rollback`.
+- `rename` è **sospeso** (04/12/2026): il sito non applica ancora i redirect 301, la vecchia pagina sparirebbe. Torna disponibile con la pubblicazione dal Core (fase 2).
 - Ogni operazione diventa una revisione firmata e annullabile (`rollback`).
 
 ## Pagine, blocchi e script (1.0.0)
