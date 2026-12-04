@@ -81,5 +81,11 @@ try {
     ok(str_starts_with(end($out), 'ESITO: ERRORE richiesta non valida') && $s->export()['checksum'] === $before, 'richiesta con un errore: niente applicato');
     ok(str_contains(implode('|', $apply(['author' => 'antonio', 'ops' => [['op' => 'observe']]])), 'autore non ammesso'), 'autore sconosciuto');
     ok(TpsContentCli::run($pdo, $priv, $schemas, 'apply') === ['ESITO: ERRORE nessuna richiesta'], 'nessuna richiesta');
+    // seed (staging): contenuti di produzione copiati, file tolto; senza file = errore
+    $pdo2 = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    copy($priv . '/md.json', $priv . '/content-seed.json');
+    $seed = TpsContentCli::run($pdo2, $priv, $schemas, 'seed');
+    ok(end($seed) === 'ESITO: OK' && str_contains($seed[0], 'nuovi') && !is_file($priv . '/content-seed.json') && (int)$pdo2->query('SELECT COUNT(*) FROM twc_p_tps_content_editor_content')->fetchColumn() > 20, 'seed dello staging: ' . implode(' | ', $seed));
+    ok(TpsContentCli::run($pdo2, $priv, $schemas, 'seed') === ['ESITO: ERRORE nessun contenuto da copiare'], 'seed senza file');
     echo "Contenuti del Core, comandi di pubblicazione: OK\n";
 } finally { foreach (glob($priv . '/{,.}*', GLOB_BRACE) as $f) if (is_file($f)) unlink($f); rmdir($priv); }

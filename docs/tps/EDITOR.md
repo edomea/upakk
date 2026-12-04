@@ -24,6 +24,9 @@ L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**,
 - Se due persone modificano lo stesso contenuto, il secondo salvataggio viene rifiutato: ricarica la pagina. Decap tiene una copia locale delle modifiche non salvate e la propone alla riapertura.
 - Se un dato non va bene, in alto compare *Salvataggio della voce non riuscito* con il motivo (per esempio «title: al massimo 70 caratteri»). Non si salva nulla finché non lo correggi.
 
+### Staging: editor di prova
+Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di produzione (`content-run.php seed --env=staging`), così l'editor dello staging mostra gli articoli veri. Serve **per provare**: le modifiche fatte lì non vanno su www.upakk.com e vengono sovrascritte alla pubblicazione successiva. I contenuti veri si scrivono nel pannello di www.upakk.com.
+
 ### Indirizzo e eliminazione
 - **Indirizzo della pagina**: cambiarlo su un contenuto pubblicato crea un **redirect 301** dal vecchio indirizzo, così Google non perde la pagina. Solo chi pubblica può farlo.
 - I contenuti **non si eliminano** dall'editor: nessuna pagina indicizzata deve sparire. Per toglierla dal sito, mettila in *Bozza*.

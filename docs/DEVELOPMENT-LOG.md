@@ -369,3 +369,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 
 - Base: `main` @ `1350477`. Solo documentazione: `docs/contenuti-programmati.md` (criteri comuni, vincolanti per le attività programmate).
 - Perché: il titolare chiede di mantenere per tutti gli articoli futuri i criteri adottati con la PR #59 (HowToStep con name/url; niente rating, nutrition o video inventati).
+
+## 2026-12-04 — Claude (chat UPAKK) — Editor dello staging con i contenuti di produzione
+
+- Segnalato dal titolare: nell'editor dello staging si vedono le raccolte ma nessun articolo. Causa: lo staging ha un database proprio, i contenuti vivono solo in quello di produzione.
+- Base `main` @ `c0238d2`, branch `feat/editor-staging-seed`. Nuovo comando `content-run.php seed --env=staging` (solo seed ammesso sullo staging) e `scripts/content-seed-staging.sh`; `deploy-staging.yml` copia l'export di produzione nel database dello staging dopo ogni deploy (non bloccante).
+- Lo staging resta un editor di prova: le modifiche fatte lì non vanno su www e vengono sovrascritte. Test: `tests/content-cli.php` (seed).
