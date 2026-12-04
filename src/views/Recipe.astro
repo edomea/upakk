@@ -21,6 +21,16 @@ const ing = new Set((await pantry()).map((p) => p.id));
 const img = photo(d.foto);
 const canonical = href(x.lang, 'recipe', r.id);
 const alts = Object.fromEntries(langs.map((l) => [l, href(l, 'recipe', r.id)]));
+// Passi con nome breve e ancora (#passo-N): campi "name" e "url" di HowToStep consigliati da Google.
+// Niente video, nutrition o aggregateRating: si aggiungono solo con dati reali (mai stimati o inventati).
+const stepName = (p: string) => {
+  const first = p.split(/(?<=[.:;!?])\s/)[0].replace(/[.:;]$/, '');
+  if (first.length <= 90) return first;
+  const cut = first.slice(0, 90);
+  const comma = cut.lastIndexOf(',');
+  return comma >= 25 ? cut.slice(0, comma) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
+};
+const pageUrl = new URL(canonical, Astro.site).href;
 const ld = {
   '@context': 'https://schema.org', '@type': 'Recipe', name: x.title, description: x.description, inLanguage: x.lang,
   image: img ? [new URL(img.src, Astro.site).href] : undefined,
@@ -28,7 +38,7 @@ const ld = {
   recipeCategory: d.tipo, recipeCuisine: 'Calabrese', recipeYield: `${d.persone} porzioni`,
   prepTime: isoDuration(d.preparazione_min), cookTime: isoDuration(d.cottura_min), totalTime: isoDuration(d.preparazione_min + d.cottura_min + d.ammollo_ore * 60),
   recipeIngredient: [...x.ingredienti.map((i) => `${i.qta} ${i.nome}`), ...x.da_casa],
-  recipeInstructions: x.passi.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, text: p })),
+  recipeInstructions: x.passi.map((p, i) => ({ '@type': 'HowToStep', position: i + 1, name: stepName(p), text: p, url: `${pageUrl}#passo-${i + 1}` })),
   keywords: [x.zona, x.stagione].join(', ')
 };
 const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -80,7 +90,7 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' 
       <div class="main">
         <section aria-labelledby="steps-h">
           <h2 id="steps-h" lang={lang}>{t.method}</h2>
-          <ol class="steps">{x.passi.map((p) => <li>{p}</li>)}</ol>
+          <ol class="steps">{x.passi.map((p, i) => <li id={`passo-${i + 1}`}>{p}</li>)}</ol>
           <p class="tools" lang={lang}><button type="button" class="up-btn up-btn-sm" data-print>{t.print}</button> <button type="button" class="up-btn up-btn-sm" data-share data-title={x.title}>{t.share}</button></p>
         </section>
         <section class="prose" aria-label={t.story}>

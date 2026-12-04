@@ -357,3 +357,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Plugin `tps/plugins/tps-content-editor` eliminato; test portati nel Core (`tests/content-store.php`, `content-cli.php`, `content-mysql.php`, `plugin-runtime-operational.php`) e nuovi (`tests/content-editor.php`, `tests/e2e/editor.mjs` nel browser, in CI).
 - Prove nel browser (Chromium, CSP vera): elenco, salvataggio IT+EN, contenuto senza traduzioni, validazione mostrata, contenuto nuovo con due salvataggi, foto dal selettore, caricamento ed eliminazione dalla libreria media.
 - Non verificato: editor sul server vero (sessione cPanel, upload reali) — da provare sullo staging dopo il merge.
+## 2026-12-04 — Claude (chat Contenuti e auto-SEO) — Dati strutturati ricette (Search Console)
+
+- Base: `main` @ `e798210`, branch `seo/recipe-howtostep`. Classificazione: personalizzazione locale del Template (`src/views/Recipe.astro`, `scripts/check-seo.mjs`); nessuna modifica a Core o plugin.
+- Perché: Search Console segnala 6 problemi non critici sui dati strutturati Ricetta (mancano `name` e `url` in `recipeInstructions`, `video`, `nutrition`, `aggregateRating`).
+- Fatto: ogni HowToStep ha `name` (prima frase o prima parte della frase) e `url` con ancora `#passo-N`; i passi in pagina hanno `id="passo-N"`. `video`, `nutrition` e `aggregateRating` restano esclusi di proposito: si aggiungono solo con dati reali.
+- Test: build staging e vetrina, `check-seo.mjs` (nuovo controllo: ogni passo ha name, text, url e ancora esistente).
+- Prossimo passo: in Search Console, "Convalida correzione" sul report Ricette dopo la pubblicazione.
