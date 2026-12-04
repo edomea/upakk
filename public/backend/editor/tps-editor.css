@@ -1,0 +1,21 @@
+/* TPS Core, editor (Decap CMS): solo i ritocchi del Core. */
+.tps-editor-home{position:fixed;left:12px;bottom:12px;z-index:9999;background:#1f2937;color:#fff;padding:8px 14px;border-radius:999px;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tps-editor-home:hover,.tps-editor-home:focus{background:#111827;outline:2px solid #93c5fd}
+.tps-editor-wait,.tps-editor-error{font:16px/1.5 system-ui,sans-serif;margin:40vh auto 0;text-align:center;max-width:40rem;padding:0 1rem}
+.tps-editor-error{color:#b91c1c}
+.tps-photo{border:2px solid #dfdfe3;border-radius:5px;padding:12px;background:#fff;font:14px/1.4 system-ui,sans-serif}
+.tps-photo-current{display:flex;gap:14px;align-items:flex-start}
+.tps-photo-current img{width:160px;height:110px;object-fit:cover;border-radius:4px;background:#eee}
+.tps-photo-empty{display:flex;width:160px;height:110px;align-items:center;justify-content:center;text-align:center;background:#f3f4f6;color:#6b7280;border-radius:4px;font-size:12px;padding:6px}
+.tps-photo-current p{margin:4px 0 8px;color:#4b5563}
+.tps-photo button,.tps-photo-upload{display:inline-block;margin:0 8px 6px 0;padding:6px 12px;border:1px solid #c7c7cf;border-radius:4px;background:#f8f8fa;cursor:pointer;font:inherit}
+.tps-photo-upload input{position:absolute;opacity:0;width:1px;height:1px}
+.tps-photo-upload:focus-within{outline:2px solid #3a69c7}
+.tps-photo-err{color:#b91c1c;margin:8px 0 0}
+.tps-photo-picker{margin-top:12px}
+.tps-photo-picker input[type=search]{width:100%;padding:8px;border:1px solid #c7c7cf;border-radius:4px;margin-bottom:10px;font:inherit}
+.tps-photo-picker ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:360px;overflow:auto}
+.tps-photo-picker li button{display:block;width:100%;margin:0;padding:4px;text-align:left;background:#fff}
+.tps-photo-picker li button.is-current{border-color:#3a69c7;box-shadow:0 0 0 2px #3a69c7}
+.tps-photo-picker li img{display:block;width:100%;height:80px;object-fit:cover;border-radius:3px}
+.tps-photo-picker li span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}

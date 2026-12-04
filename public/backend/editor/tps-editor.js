@@ -1,0 +1,209 @@
+/*
+ * TPS Core — editor dei contenuti con Decap CMS (MIT). Nessun GitHub: un backend "tps" che parla con il Core
+ * (./?editor_api=1, sessione del pannello operativo, token CSRF in header). Vedi backend/content/content-editor.php.
+ *
+ * - Contenuti: un file JSON per contenuto con tutte le lingue (i18n single_file). Eliminazione disattivata: nessuna
+ *   pagina indicizzata può sparire; per cambiare indirizzo c'è il campo "Indirizzo" (redirect 301).
+ * - Revisione: il Core rifiuta un salvataggio fatto su una versione vecchia; qui si tiene la revisione di ogni contenuto.
+ * - Foto: widget "tps-photo" (foto del sito + foto caricate, con anteprima e caricamento con testo alternativo).
+ */
+(function () {
+  'use strict';
+  var me = document.currentScript;
+  var API = me.getAttribute('data-api');
+  var CSRF = me.getAttribute('data-csrf');
+  var START = me.getAttribute('data-start') || '#/';
+  var revs = {};
+
+  function fail(res, body) {
+    var msg = (body && body.error) || ('errore ' + res.status);
+    if (res.status === 401 || res.status === 403 && /sessione/.test(msg)) msg += ' — apri di nuovo il pannello in un\'altra scheda e accedi: le modifiche restano nel backup locale dell\'editor.';
+    var e = new Error(msg);
+    e.status = res.status;
+    e.errors = body && body.errors;
+    throw e;
+  }
+  function api(op, payload) {
+    var body = JSON.stringify(Object.assign({ op: op }, payload || {}));
+    return fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-TPS-CSRF': CSRF }, body: body })
+      .then(function (res) {
+        return res.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = { error: res.ok ? 'risposta non valida' : 'sessione scaduta: accedi di nuovo al pannello' }; }
+          if (!res.ok || !j || j.error) return fail(res.ok ? { status: 401 } : res, j);
+          return j;
+        });
+      });
+  }
+  function upload(file, meta) {
+    var fd = new FormData();
+    fd.append('file', file);
+    Object.keys(meta).forEach(function (k) { fd.append(k, meta[k]); });
+    return fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'X-TPS-CSRF': CSRF }, body: fd })
+      .then(function (res) { return res.json().catch(function () { return { error: 'sessione scaduta: accedi di nuovo al pannello' }; }).then(function (j) { if (!res.ok || j.error) fail(res, j); return j.media; }); });
+  }
+  function remember(path, raw) {
+    try { var d = JSON.parse(raw); var src = Object.keys(d)[0]; for (var k in d) if (d[k] && d[k]._rev !== undefined) src = k; revs[path] = d[src]._rev; } catch (e) { /* niente */ }
+    return raw;
+  }
+  var defaultLocale = 'it';
+  function withRev(path, raw) {
+    if (revs[path] === undefined) return raw;
+    var d = JSON.parse(raw);
+    // Anche per un contenuto appena creato (Decap non ha ancora il campo nascosto): la revisione la tiene il backend.
+    d[defaultLocale] = d[defaultLocale] || {};
+    d[defaultLocale]._rev = revs[path];
+    return JSON.stringify(d);
+  }
+  function asMedia(m) { return { id: m.path, name: m.name, size: m.size, path: m.path, url: m.url, displayURL: m.url }; }
+
+  function askMeta(file) {
+    var image = /^image\//.test(file.type);
+    var alt = image ? window.prompt('Descrivi la foto in poche parole (testo alternativo, da 3 a 200 caratteri):', '') : '';
+    if (image && (alt === null || alt.trim().length < 3)) return null;
+    if (!window.confirm('Confermi di avere i diritti per pubblicare questo file (foto tua o con licenza che lo permette)?')) return null;
+    return { alt: (alt || '').trim(), rights: '1' };
+  }
+
+  function TpsBackend(config) { this.config = config; }
+  TpsBackend.prototype = {
+    isGitBackend: function () { return false; },
+    status: function () { return Promise.resolve({ auth: { status: true }, api: { status: true, statusPage: '' } }); },
+    authComponent: function () {
+      return window.createClass({
+        componentDidMount: function () { this.props.onLogin({}); },
+        render: function () { return window.h('p', { className: 'tps-editor-wait' }, 'Accesso in corso…'); },
+      });
+    },
+    restoreUser: function () { return this.authenticate(); },
+    authenticate: function () { return api('me').then(function (u) { return { name: u.name, login: u.login, avatar_url: '' }; }); },
+    logout: function () { window.location.href = './?section=home'; return null; },
+    getToken: function () { return Promise.resolve(''); },
+    entriesByFolder: function (folder) {
+      return api('entries', { type: folder }).then(function (r) {
+        return r.entries.map(function (e) { return { file: { path: e.path, id: e.path }, data: remember(e.path, e.raw) }; });
+      });
+    },
+    allEntriesByFolder: function (folder) { return this.entriesByFolder(folder); },
+    entriesByFiles: function (files) { var self = this; return Promise.all(files.map(function (f) { return self.getEntry(f.path); })); },
+    getEntry: function (path) {
+      return api('entry', { path: path }).then(function (e) {
+        if (e.missing) { var nf = new Error('File not found'); nf.status = 404; throw nf; } // Decap: indirizzo libero
+        return { file: { path: e.path, id: e.path }, data: remember(e.path, e.raw) };
+      });
+    },
+    persistEntry: function (entry) {
+      var f = entry.dataFiles[0];
+      return api('save', { path: f.path, raw: withRev(f.path, f.raw), newPath: f.newPath || '' }).then(function (r) {
+        remember(r.path, r.raw);
+        if (r.renamed) {
+          // Indirizzo cambiato: si riapre il contenuto al nuovo indirizzo.
+          setTimeout(function () { window.location.hash = '#/collections/' + r.path.split('/')[0] + '/entries/' + r.renamed; window.location.reload(); }, 600);
+        }
+        return r;
+      });
+    },
+    deleteFiles: function (paths) {
+      return Promise.all(paths.map(function (p) {
+        if (!/^media\//.test(p)) return Promise.reject(new Error('Eliminazione dei contenuti non disponibile: metti il contenuto in bozza o cambia indirizzo.'));
+        return api('media_delete', { path: p });
+      }));
+    },
+    getMedia: function () { return api('media').then(function (r) { return r.media.map(asMedia); }); },
+    getMediaFile: function (path) {
+      return api('media').then(function (r) {
+        var m = r.media.filter(function (x) { return x.path === path; })[0];
+        if (!m) throw new Error('file non trovato: ' + path);
+        return asMedia(m);
+      });
+    },
+    getMediaDisplayURL: function (url) { return Promise.resolve(url); },
+    persistMedia: function (asset) {
+      var file = asset.fileObj;
+      var meta = askMeta(file);
+      if (!meta) return Promise.reject(new Error('Caricamento annullato.'));
+      return upload(file, meta).then(asMedia);
+    },
+    getDeployPreview: function () { return Promise.resolve(null); },
+    unpublishedEntries: function () { return Promise.resolve([]); },
+    traverseCursor: function () { return Promise.resolve({ entries: [], cursor: null }); },
+  };
+
+  // ---------------------------------------------------------------- widget delle foto
+
+  var photos = null;
+  function loadPhotos(force) {
+    if (!photos || force) photos = api('photos').then(function (r) { return r.photos; });
+    return photos;
+  }
+  var h = function () { return window.h.apply(null, arguments); };
+
+  var PhotoControl = window.createClass({
+    getInitialState: function () { return { list: [], q: '', open: false, busy: false, err: '' }; },
+    componentDidMount: function () { var self = this; loadPhotos().then(function (l) { self.setState({ list: l }); }).catch(function (e) { self.setState({ err: e.message }); }); },
+    pick: function (id) { this.props.onChange(id); this.setState({ open: false, q: '' }); },
+    upload: function (ev) {
+      var self = this; var file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      var meta = askMeta(file);
+      if (!meta) return;
+      self.setState({ busy: true, err: '' });
+      upload(file, meta).then(function (m) { return loadPhotos(true).then(function (l) { self.setState({ list: l, busy: false }); self.pick(m.id); }); })
+        .catch(function (e) { self.setState({ busy: false, err: e.message }); });
+    },
+    render: function () {
+      var self = this, v = this.props.value || '', q = this.state.q.toLowerCase();
+      var cur = this.state.list.filter(function (p) { return p.id === v; })[0];
+      var shown = this.state.list.filter(function (p) { return !q || p.id.indexOf(q) >= 0 || (p.alt || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 60);
+      return h('div', { className: 'tps-photo ' + (this.props.classNameWrapper || ''), id: this.props.forID },
+        h('div', { className: 'tps-photo-current' },
+          cur && cur.src ? h('img', { src: cur.src, alt: cur.alt || '' }) : h('span', { className: 'tps-photo-empty' }, v ? 'Foto "' + v + '" (anteprima non disponibile)' : 'Nessuna foto'),
+          h('div', null,
+            h('strong', null, v || '—'), cur && cur.alt ? h('p', null, cur.alt) : null,
+            h('button', { type: 'button', onClick: function () { self.setState({ open: !self.state.open }); } }, this.state.open ? 'Chiudi' : (v ? 'Sostituisci' : 'Scegli una foto')),
+            v ? h('button', { type: 'button', onClick: function () { self.pick(''); } }, 'Togli') : null,
+            h('label', { className: 'tps-photo-upload' }, this.state.busy ? 'Caricamento…' : 'Carica una foto tua', h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', onChange: this.upload, disabled: this.state.busy })))),
+        this.state.err ? h('p', { className: 'tps-photo-err', role: 'alert' }, this.state.err) : null,
+        this.state.open ? h('div', { className: 'tps-photo-picker' },
+          h('input', { type: 'search', placeholder: 'Cerca per nome o descrizione…', value: this.state.q, onChange: function (e) { self.setState({ q: e.target.value }); } }),
+          h('ul', null, shown.map(function (p) {
+            return h('li', { key: p.id }, h('button', { type: 'button', className: p.id === v ? 'is-current' : '', onClick: function () { self.pick(p.id); }, title: p.alt },
+              p.src ? h('img', { src: p.src, alt: '', loading: 'lazy' }) : h('span', null, '?'), h('span', null, p.id + (p.own ? ' · tua' : ''))));
+          }))) : null);
+    },
+  });
+  var PhotoPreview = window.createClass({
+    render: function () { return this.props.value ? h('p', null, 'Foto: ' + this.props.value) : null; },
+  });
+
+  // ---------------------------------------------------------------- avvio
+
+  // Nel pannello "pubblicare" lo decide il campo Stato: i pulsanti di Decap salvano e basta.
+  function localeOverrides() {
+    var it = window.CMS.getLocale && window.CMS.getLocale('it');
+    if (!it || !it.editor || !it.editor.editorToolbar) return;
+    var t = it.editor.editorToolbar;
+    Object.assign(t, { publishing: 'Salvataggio in corso…', publish: 'Salva', published: 'Salvato', publishNow: 'Salva ora',
+      publishAndCreateNew: 'Salva e crea nuovo', publishAndDuplicate: 'Salva e duplica', deleteEntry: 'Elimina' });
+    window.CMS.registerLocale('it', it);
+  }
+  // Sezione Media del pannello: si apre la libreria dei media di Decap (pulsante "Media" in alto).
+  function openMediaWhenReady(tries) {
+    var el = Array.prototype.filter.call(document.querySelectorAll('header button, header a'), function (b) { return b.textContent.trim() === 'Media'; })[0];
+    if (el) { el.click(); return; }
+    if (tries > 0) setTimeout(function () { openMediaWhenReady(tries - 1); }, 300);
+  }
+
+  window.CMS.registerBackend('tps', TpsBackend);
+  window.CMS.registerWidget('tps-photo', PhotoControl, PhotoPreview);
+  localeOverrides();
+  var media = START === '#/media';
+  if (!window.location.hash || window.location.hash === '#/' || window.location.hash === '#/media') window.location.hash = media ? '#/' : START;
+  api('config').then(function (r) {
+    defaultLocale = (r.config.i18n && r.config.i18n.default_locale) || 'it';
+    window.CMS.init({ config: r.config });
+    if (media) openMediaWhenReady(40);
+  })
+    .catch(function (e) { document.body.insertAdjacentHTML('beforeend', '<p class="tps-editor-error" role="alert"></p>'); document.querySelector('.tps-editor-error').textContent = 'Editor non disponibile: ' + e.message; });
+})();
