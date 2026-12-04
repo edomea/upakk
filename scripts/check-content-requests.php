@@ -20,7 +20,7 @@ $fail = 0;
 sort($files);
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
-TpsContentStore::migrate1($pdo, $table); TpsContentStore::migrate2($pdo, $table);
+TpsContentStore::migrate1($pdo, $table); TpsContentStore::migrate2($pdo, $table); TpsContentStore::migrate3($pdo, $table);
 $store = new TpsContentStore($pdo, $table, $schemas, $cfg['types']);
 $store->setLanguages($cfg['languages']['source'], $cfg['languages']['targets']);
 $r = $store->import($md);
