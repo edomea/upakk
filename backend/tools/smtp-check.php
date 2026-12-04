@@ -52,6 +52,15 @@ try {
         $here = (bool)array_intersect($mxIps, $own);
         echo "Dominio del $who: $dom · MX: " . ($mxh ?: 'nessuno') . ' (' . ($mxh ? ($here ? 'questo server' : 'server di posta ESTERNO') : '—') . ')'
             . ' · instradamento su questo server: ' . ($local === null ? 'non leggibile' : (in_array($dom, $local, true) ? 'LOCALE' : ($remote !== null && in_array($dom, $remote, true) ? 'remoto' : 'non gestito qui'))) . "\n";
+        // caselle di posta dell'account cPanel: <home>/etc/<dominio>/passwd, una riga "nome:..." per casella
+        $home = dirname(dirname($dir));
+        $pw = "$home/etc/$dom/passwd";
+        if (is_readable($pw)) {
+            $users = array_map(fn($l) => strtolower(strtok($l, ':')), array_filter(file($pw) ?: [], 'trim'));
+            $lp = strtolower(strtok($addr, '@'));
+            echo "  casella del $who su questo account: " . (in_array($lp, $users, true) ? 'ESISTE' : 'NON ESISTE') . ' (' . count($users) . " caselle su $dom)\n";
+        } elseif ($here) echo "  casella del $who: nessuna casella su $dom in questo account cPanel\n";
+        if ($who === 'mittente') echo '  il nome utente SMTP è ' . (strcasecmp(strtok($cfg['username'], '@'), strtok($addr, '@')) === 0 ? 'la stessa casella' : 'un\'altra casella') . (strcasecmp((string)substr(strrchr($cfg['username'], '@') ?: '', 1), $dom) === 0 ? " dello stesso dominio\n" : " di un altro dominio\n");
         if ($local !== null && in_array($dom, $local, true) && $mxh && !$here) echo "  ⚠ la posta di $dom è su un server esterno ma questo server la consegna in locale: le email a $dom finiscono qui ('No Such User Here'). Va impostato \"Email Routing\" = Remoto (o Automatico) per $dom.\n";
     }
     echo "Accesso con le credenziali salvate (nessuna email inviata):\n";
