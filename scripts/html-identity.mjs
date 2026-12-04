@@ -25,7 +25,8 @@ function normalizeCids(text) {
 }
 
 function load(dir) {
-  const files = walk(dir).map((p) => relative(dir, p).split('\\').join('/'));
+  // tps-redirects.json: elenco dei 301 per la pubblicazione (scripts/redirects-htaccess.mjs), mai pubblicato sul sito
+  const files = walk(dir).map((p) => relative(dir, p).split('\\').join('/')).filter((f) => f !== 'tps-redirects.json');
   const assets = new Map(); // nome originale in /_astro/ → impronta del contenuto normalizzato
   for (const f of files.filter((f) => f.startsWith('_astro/'))) {
     const buf = readFileSync(join(dir, f));
