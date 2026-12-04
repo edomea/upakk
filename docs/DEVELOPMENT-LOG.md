@@ -424,6 +424,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Nuovo `backend/tools/smtp-check.php` (solo CLI) e workflow `cPanel - diagnosi SMTP`: DNS, porte 465/587 dirette e locali, certificato, accesso AUTH + NOOP senza inviare email; registro senza password, utenti, email né IP.
 - Prove: `tests/smtp.php` (redazione delle credenziali, risposta del server).
 
+## 2026-12-04 — Claude (chat Contenuti e auto-SEO) — Fix workflow "Contenuti - richieste all'editor"
+
+- Base: `main` @ `a562ea9`. File: `.github/workflows/contenuti-richieste.yml` (una riga).
+- Perché: dal commit `804c3bb` il passo "Applica le richieste" falliva con `unexpected EOF while looking for matching '"'`: l'apostrofo di "all'editor" dentro un `printf '...'` chiudeva la stringa. Nessuna richiesta all'editor poteva essere applicata (bloccate anche le pubblicazioni programmate e l'autopilot).
+- Fatto: testo del registro passato come argomento tra virgolette doppie. Verificati con `bash -n` tutti i passi `run` dei workflow.
+- Prossimo passo: rilanciare il workflow per applicare `20261204-1830-fix-pl-prodotti-tipici.json` (rimasta in coda).
+
 ## 2026-12-04 — Claude (chat UPAKK) — Editor: eliminazione, pulsanti, anteprima nel sito; Staging → Live via API
 
 - Base `main` @ `2353c20` (+ `fix/smtp` unito), branch `feat/editor-anteprima`. Richieste del titolare: eliminare una pagina (solo amministratori); togliere "Salva e duplica" e "Duplica"; anteprima che mostri la pagina dentro il sito; migrazione Staging → Live via API, senza conferme, con chiave generata sullo staging e incollata su www e indirizzo di produzione qualsiasi.

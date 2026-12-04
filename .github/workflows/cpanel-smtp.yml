@@ -1,6 +1,7 @@
-name: cPanel - diagnosi SMTP (nessuna email inviata)
+name: cPanel - diagnosi SMTP
 # Prova la configurazione SMTP salvata dal pannello: DNS, porte 465/587 (dirette e sul server locale), certificato,
-# accesso con le credenziali (AUTH + NOOP). Nel registro non compaiono password, nomi utente, indirizzi email né IP.
+# accesso con le credenziali (AUTH + NOOP) e, se richiesto, invio di un'email di prova alla casella del mittente.
+# Nel registro non compaiono password, nomi utente, indirizzi email né IP.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +10,11 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      invio:
+        description: Invia anche un'email di prova alla casella del mittente
+        type: choice
+        options: ['no', 'si']
+        default: 'no'
 permissions:
   contents: read
 concurrency:
@@ -29,9 +35,11 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
           AMBIENTE: ${{ inputs.ambiente }}
+          INVIO: ${{ inputs.invio }}
         run: |
           set -uo pipefail
-          if [ "$AMBIENTE" = staging ]; then root=staging.upakk.com; extra=--env=staging; else root=www.upakk.com; extra=; fi
-          rc=0; bash scripts/cpanel-run-once.sh "$root/backend/tools/smtp-check.php" "upakk-private/$AMBIENTE/smtp-check.log" $extra || rc=$?
+          if [ "$AMBIENTE" = staging ]; then root=staging.upakk.com; set -- --env=staging; else root=www.upakk.com; set --; fi
+          [ "$INVIO" = si ] && set -- "$@" --send
+          rc=0; bash scripts/cpanel-run-once.sh "$root/backend/tools/smtp-check.php" "upakk-private/$AMBIENTE/smtp-check.log" "$@" || rc=$?
           echo "uscita: $rc"
           [ $rc -eq 0 ] || [ $rc -eq 3 ] || exit 1
