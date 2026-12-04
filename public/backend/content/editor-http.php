@@ -23,7 +23,8 @@ function contentEditorFor(PDO $pdo, string $dir, array $a): TpsContentEditor
     $store = contentStore($pdo);
     $user = ['id' => (int)$a['id'], 'username' => (string)$a['username'], 'can' => static fn(string $p): bool => roleAllows((string)$a['role_id'], $p)];
     $pages = contentPagesOrNull($store);
-    TpsContentStore::$renameTypes = $pages?->types() ?? [];
+    // cambio di indirizzo con 301: tipi scritti dal Core (.htaccess del Core) e tipi i cui 301 li scrive la build del sito
+    TpsContentStore::$renameTypes = array_values(array_unique([...($pages?->types() ?? []), ...(contentConfig()['build_redirects'] ?? [])]));
     return new TpsContentEditor($store, contentConfig(), new TpsContentMedia($store, contentMediaDir()), $user, $dir, contentManifestPhotos(), null, $pages, contentPreviewFor($store));
 }
 

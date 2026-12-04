@@ -108,6 +108,24 @@ final class TpsContentStore
             removed_by VARCHAR(80) NOT NULL, PRIMARY KEY (type, slug))$end");
     }
 
+    /** Migrazione 4 (04/12/2026): redirect per lingua (indirizzi tradotti). lang '' = tutte le lingue. */
+    public static function migrate4(PDO $db, callable $table): void
+    {
+        $x = $table('redirects');
+        try { $db->query("SELECT lang FROM $x WHERE 1=0"); return; } catch (PDOException) {}
+        // tabella nuova con l'unicità per lingua (type, lang, from_slug), dati copiati, vecchia tolta
+        $mysql = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+        $id = $mysql ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin' : '';
+        $n = $x . '_v4';
+        $db->exec("DROP TABLE IF EXISTS $n");
+        $db->exec("CREATE TABLE $n (id $id, type VARCHAR(40) NOT NULL, lang VARCHAR(8) NOT NULL DEFAULT '', from_slug VARCHAR(190) NOT NULL, to_slug VARCHAR(190) NOT NULL,
+            created_at DATETIME NOT NULL, UNIQUE (type, lang, from_slug))$end");
+        $db->exec("INSERT INTO $n (type,lang,from_slug,to_slug,created_at) SELECT type,'',from_slug,to_slug,created_at FROM $x");
+        $db->exec("DROP TABLE $x");
+        $db->exec("ALTER TABLE $n RENAME TO $x");
+    }
+
     /** Impronta del testo originale per le traduzioni: dati (senza lo stato di bozza) e corpo. */
     public static function sourceFingerprint(array $data, string $body): string
     {
@@ -430,7 +448,7 @@ final class TpsContentStore
             if ($c['status'] === 'published') {
                 $this->db->prepare('UPDATE ' . $this->t('redirects') . ' SET to_slug=? WHERE type=? AND to_slug=?')->execute([$to, $type, $from]);
                 $this->db->prepare('DELETE FROM ' . $this->t('redirects') . ' WHERE type=? AND from_slug=?')->execute([$type, $to]);
-                $this->db->prepare('INSERT INTO ' . $this->t('redirects') . ' (type,from_slug,to_slug,created_at) VALUES (?,?,?,?)')->execute([$type, $from, $to, $now]);
+                $this->db->prepare('INSERT INTO ' . $this->t('redirects') . ' (type,lang,from_slug,to_slug,created_at) VALUES (?,?,?,?,?)')->execute([$type, '', $from, $to, $now]);
             }
         });
     }
@@ -440,17 +458,27 @@ final class TpsContentStore
      * (revisione "delete"); i redirect che portavano al contenuto si tolgono. Registra l'eliminazione (tabella "removed"):
      * il ponte dai Markdown non lo ripesca e la migrazione Staging → Live la porta su www.
      */
-    public function delete(string $type, string $slug, string $author): void
+    public function delete(string $type, string $slug, string $author, ?string $redirectTo = null): void
     {
         if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
         $this->schema($type);
-        $this->tx(function () use ($type, $slug, $author) {
+        $this->tx(function () use ($type, $slug, $author, $redirectTo) {
             $c = $this->get($type, $slug) ?? throw new InvalidArgumentException('contenuto inesistente');
+            if ($redirectTo !== null && ($redirectTo === $slug || !$this->get($type, $redirectTo))) throw new InvalidArgumentException('il contenuto verso cui reindirizzare non esiste');
+            $trSlugs = [];
+            foreach ($this->db->query('SELECT lang,data_json FROM ' . $this->t('i18n') . ' WHERE content_id=' . (int)$c['id'])->fetchAll(PDO::FETCH_ASSOC) as $tr) {
+                $ts = json_decode($tr['data_json'], true)['slug'] ?? null;
+                if (is_string($ts) && $ts !== '' && $ts !== $slug) $trSlugs[$tr['lang']] = $ts;
+            }
             $now = $this->now();
             $this->revision($c['id'], '', $c['revision'] + 1, 'delete', $author, $slug, $c['status'], self::json($c['data']), $c['body'], $c['hash'], $now, $c['source_hash']);
             $this->db->prepare('DELETE FROM ' . $this->t('i18n') . ' WHERE content_id=?')->execute([$c['id']]);
             $this->db->prepare('DELETE FROM ' . $this->t('content') . ' WHERE id=?')->execute([$c['id']]);
-            $this->db->prepare('DELETE FROM ' . $this->t('redirects') . ' WHERE type=? AND to_slug=?')->execute([$type, $slug]);
+            if ($redirectTo !== null) {
+                // pagina unita a un'altra: tutti i suoi indirizzi (italiano, tradotti, vecchi) portano lì con un 301
+                $this->addRedirect($type, '', $slug, $redirectTo);
+                foreach ($trSlugs as $l => $ts) $this->addRedirect($type, (string)$l, $ts, $redirectTo);
+            } else $this->db->prepare('DELETE FROM ' . $this->t('redirects') . ' WHERE type=? AND to_slug=?')->execute([$type, $slug]);
             $this->db->prepare('DELETE FROM ' . $this->t('removed') . ' WHERE type=? AND slug=?')->execute([$type, $slug]);
             $this->db->prepare('INSERT INTO ' . $this->t('removed') . ' (type,slug,removed_at,removed_by) VALUES (?,?,?,?)')->execute([$type, $slug, $now, $author]);
         });
@@ -686,14 +714,30 @@ final class TpsContentStore
         // Contenuti eliminati nell'editor: la pubblicazione li toglie anche dalla build di riferimento dai Markdown. Fuori dal checksum.
         $removed = array_map(fn($r) => ['type' => $r['type'], 'slug' => $r['slug']], array_values(array_filter($this->removed(), fn($r) => in_array($r['type'], $this->types, true))));
         if ($removed) { $out['removed'] = $removed; $out['edited'] += count($removed); }
+        // Redirect 301 (cambi di indirizzo, indirizzi tradotti, eliminazioni con rimando): li scrive la build. Fuori dal checksum.
+        $redirects = array_values(array_map(fn($r) => array_filter($r, fn($v, $k) => $k !== 'lang' || $v !== '', ARRAY_FILTER_USE_BOTH), array_filter($this->redirects(), fn($r) => in_array($r['type'], $this->types, true))));
+        if ($redirects) $out['redirects'] = $redirects;
         return $out;
     }
 
     /** @return list<array{type:string,from:string,to:string}> */
+    /**
+     * Redirect 301 da un indirizzo vecchio (slug, in una lingua o in tutte) al contenuto $to (slug italiano attuale).
+     * I redirect che puntavano a $from seguono (niente catene); un redirect da un indirizzo che è di nuovo un contenuto si toglie.
+     */
+    public function addRedirect(string $type, string $lang, string $from, string $to): void
+    {
+        if ($from === $to && $lang === '') return;
+        $now = $this->now();
+        $this->db->prepare('UPDATE ' . $this->t('redirects') . ' SET to_slug=? WHERE type=? AND to_slug=?')->execute([$to, $type, $from]);
+        $this->db->prepare('DELETE FROM ' . $this->t('redirects') . ' WHERE type=? AND lang=? AND from_slug=?')->execute([$type, $lang, $from]);
+        $this->db->prepare('INSERT INTO ' . $this->t('redirects') . ' (type,lang,from_slug,to_slug,created_at) VALUES (?,?,?,?,?)')->execute([$type, $lang, $from, $to, $now]);
+    }
+
     public function redirects(): array
     {
-        return array_map(fn($r) => ['type' => $r['type'], 'from' => $r['from_slug'], 'to' => $r['to_slug']],
-            $this->db->query('SELECT type,from_slug,to_slug FROM ' . $this->t('redirects') . ' ORDER BY type,from_slug')->fetchAll(PDO::FETCH_ASSOC));
+        return array_map(fn($r) => ['type' => $r['type'], 'lang' => (string)$r['lang'], 'from' => $r['from_slug'], 'to' => $r['to_slug']],
+            $this->db->query('SELECT type,lang,from_slug,to_slug FROM ' . $this->t('redirects') . ' ORDER BY type,lang,from_slug')->fetchAll(PDO::FETCH_ASSOC));
     }
 
     public static function checkExport(array $export): void
