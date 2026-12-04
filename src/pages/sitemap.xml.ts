@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import '../lib/slugs';
 import { getCollection } from 'astro:content';
 import { sitemapXml } from '@edomea/tps-theme/lib/seo';
 import { packs, vetrina } from '../site';

@@ -40,7 +40,7 @@ try {
   page.on('pageerror', (e) => { if (!expectError) errors.push(String(e)); });
   page.on('console', (m) => { if (m.type() === 'error' && !expectError) errors.push(m.text() + ' @' + JSON.stringify(m.location())); });
   page.on('response', (r) => { if (r.status() === 404) errors.push('404 ' + r.url()); });
-  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Foto di prova del banco' : undefined));
+  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? (d.message().includes('doppione') ? '' : 'Foto di prova del banco') : undefined));
   const save = async () => {
     await page.getByRole('button', { name: 'Salva' }).first().click();
     await page.locator('[role="menuitem"]', { hasText: 'Salva ora' }).click();

@@ -93,7 +93,8 @@ jobs:
             echo "Contenuti: database dei contenuti del Core"
           else echo "::warning::Contenuti: Markdown"; fi
       - name: Build vetrina (produzione)
-        run: npm run build
+        # redirect 301 dei contenuti (indirizzi tradotti, cambiati, uniti) nel .htaccess del sito
+        run: npm run build && node scripts/redirects-htaccess.mjs dist
         env:
           PUBLIC_DEPLOY_ENV: production
           PUBLIC_SITE_MODE: vetrina

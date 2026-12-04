@@ -20,13 +20,21 @@ export function createI18n<L extends string, K extends string, D extends Record<
   const LANGS = (Object.keys(cfg.locales) as L[]).filter((l) => cfg.locales[l].enabled !== false);
   const localeInfo = cfg.locales;
 
+  /**
+   * Indirizzi tradotti dei contenuti ("lang|chiave|slug italiano" → slug nella lingua), registrati dal progetto prima
+   * della build delle pagine (setLocalSlugs). Senza registrazione lo slug è lo stesso in tutte le lingue.
+   */
+  let localSlugs: ReadonlyMap<string, string> = new Map();
+  const setLocalSlugs = (map: ReadonlyMap<string, string>) => { localSlugs = map; };
+  const localSlug = (lang: L, key: K, param: string) => localSlugs.get(`${lang}|${key}|${param}`) ?? param;
+
   /** URL assoluto di percorso (con slash finale) per una pagina in una lingua. */
   function href(lang: L, key: K, param?: string): string {
     const ext = cfg.external?.(lang, key);
     if (ext !== undefined) return ext;
     const raw = cfg.segments[lang][key];
     if (raw === undefined) throw new Error(`tps-theme: pagina "${key}" senza indirizzo in ${lang}`);
-    const seg = raw.replace(':p', param ?? '');
+    const seg = raw.replace(':p', param === undefined ? '' : localSlug(lang, key, param));
     const prefix = lang === DEFAULT_LANG ? '' : `/${lang}`;
     return `${prefix}/${seg}${seg ? '/' : ''}`.replace(/\/{2,}/g, '/') || '/';
   }
@@ -61,5 +69,5 @@ export function createI18n<L extends string, K extends string, D extends Record<
     const m = path.match(/^\/([a-z]{2})(\/|$)/);
     return m && (LANGS as string[]).includes(m[1]) ? (m[1] as L) : DEFAULT_LANG;
   };
-  return { DEFAULT_LANG, LANGS, localeInfo, href, routePath, alternates, dict, fmt, isMachine, intl, euroIn, countryName, listIn, dateIn, ogLocale, langFromPath };
+  return { DEFAULT_LANG, LANGS, localeInfo, setLocalSlugs, localSlug, href, routePath, alternates, dict, fmt, isMachine, intl, euroIn, countryName, listIn, dateIn, ogLocale, langFromPath };
 }

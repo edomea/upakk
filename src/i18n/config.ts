@@ -29,7 +29,7 @@ const i18n = createI18n<Lang, RouteKey, typeof it>({
   external: (lang, key) => (key === 'thanks' || key === 'cancelled' ? (locales.locales as Record<Lang, Info>)[lang][key] : undefined)
 });
 /** Lingue pubblicate (enabled in locales.json). Le altre restano nei dizionari ma non generano pagine. */
-export const { LANGS, DEFAULT_LANG, href, routePath, alternates, dict, fmt, isMachine, intl, euroIn, countryName, listIn, dateIn, ogLocale, langFromPath } = i18n;
+export const { LANGS, DEFAULT_LANG, setLocalSlugs, localSlug, href, routePath, alternates, dict, fmt, isMachine, intl, euroIn, countryName, listIn, dateIn, ogLocale, langFromPath } = i18n;
 export const localeInfo = i18n.localeInfo as Record<Lang, Info>;
 export { i18n };
 

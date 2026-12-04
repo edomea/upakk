@@ -32,8 +32,8 @@ TpsContentStore::migrate1($pdo, $table);
 TpsContentStore::migrate1($pdo, $table); // idempotente
 TpsContentStore::migrate2($pdo, $table);
 TpsContentStore::migrate2($pdo, $table); // idempotente
-TpsContentStore::migrate3($pdo, $table);
-TpsContentStore::migrate3($pdo, $table);
+TpsContentStore::migrate3($pdo, $table); TpsContentStore::migrate4($pdo, $table);
+TpsContentStore::migrate3($pdo, $table); TpsContentStore::migrate4($pdo, $table);
 $s = new TpsContentStore($pdo, $table, $schemas, $types, $clock);
 $cfg = json_decode((string)file_get_contents($schemas . '/types.json'), true);
 $s->setLanguages($cfg['languages']['source'], $cfg['languages']['targets']);
@@ -150,12 +150,12 @@ try { $s->rename('ricette', 'pasta-e-fagioli', 'pasta-e-fasoli', 'antonio'); ok(
 TpsContentStore::$redirectsApplied = true; // logica del redirect, pronta per la fase 2
 $s->rename('ricette', 'pasta-e-fagioli', 'pasta-e-fasoli', 'antonio');
 $s->rename('ricette', 'pasta-e-fasoli', 'pasta-e-fagioli-calabrese', 'antonio');
-ok($s->redirects() === [['type' => 'ricette', 'from' => 'pasta-e-fagioli', 'to' => 'pasta-e-fagioli-calabrese'], ['type' => 'ricette', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli-calabrese']], 'redirect a catena risolti');
+ok($s->redirects() === [['type' => 'ricette', 'lang' => '', 'from' => 'pasta-e-fagioli', 'to' => 'pasta-e-fagioli-calabrese'], ['type' => 'ricette', 'lang' => '', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli-calabrese']], 'redirect a catena risolti');
 $ids = array_column($s->export()['collections']['translations'], 'id');
 ok(in_array('ricette/en/pasta-e-fagioli-calabrese', $ids, true) && !in_array('ricette/en/pasta-e-fagioli', $ids, true), 'traduzioni seguono lo slug');
 TpsContentStore::checkExport($s->export());
 $s->rename('ricette', 'pasta-e-fagioli-calabrese', 'pasta-e-fagioli', 'antonio');
-ok($s->redirects() === [['type' => 'ricette', 'from' => 'pasta-e-fagioli-calabrese', 'to' => 'pasta-e-fagioli'], ['type' => 'ricette', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli']], 'ritorno allo slug originale: nessun redirect su se stesso');
+ok($s->redirects() === [['type' => 'ricette', 'lang' => '', 'from' => 'pasta-e-fagioli-calabrese', 'to' => 'pasta-e-fagioli'], ['type' => 'ricette', 'lang' => '', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli']], 'ritorno allo slug originale: nessun redirect su se stesso');
 
 // 9. archivio SEO per la dashboard: osservazioni di SEO Autopilot per pagina
 $s->recordSeo('ricette', 'fileja-alla-nduja', 'it', 'ranking', 'openseo', '2026-12-08', ['query' => 'fileja alla nduja', 'position' => 7.4, 'engine' => 'google', 'country' => 'it'], 'autopilot');

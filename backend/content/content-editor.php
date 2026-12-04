@@ -28,7 +28,7 @@ final class TpsContentEditor
     private const RESERVED_AUTHORS = ['claude', 'autopilot', 'import', 'scheduler'];
     public const TIMEZONE = 'Europe/Rome';
     private const LABELS = [
-        'title' => 'Titolo', 'description' => 'Descrizione (Google e anteprime)', 'published' => 'Data di pubblicazione', 'updated' => 'Aggiornato il',
+        'slug' => 'Indirizzo in questa lingua (solo traduzioni)', 'title' => 'Titolo', 'description' => 'Descrizione (Google e anteprime)', 'published' => 'Data di pubblicazione', 'updated' => 'Aggiornato il',
         'author' => 'Autore', 'social' => 'Testo per i social', 'blocks' => 'Blocchi della pagina', 'scripts' => 'Script aggiuntivi', 'foto' => 'Foto',
         'photo' => 'Foto', 'tipo' => 'Tipo', 'zona' => 'Zona', 'stagione' => 'Stagione', 'persone' => 'Persone', 'difficolta' => 'Difficoltà',
         'ammollo_ore' => 'Ammollo (ore)', 'preparazione_min' => 'Preparazione (minuti)', 'cottura_min' => 'Cottura (minuti)', 'ingredienti' => 'Ingredienti',
@@ -103,7 +103,7 @@ final class TpsContentEditor
             'upload' => $this->upload($req, $files),
             'media_delete' => $this->mediaDelete((string)($req['id'] ?? ''), (string)($req['path'] ?? '')),
             'history' => $this->history((string)($req['path'] ?? '')),
-            'delete' => $this->delete((string)($req['path'] ?? '')),
+            'delete' => $this->delete((string)($req['path'] ?? ''), isset($req['redirect']) && is_string($req['redirect']) && trim($req['redirect']) !== '' ? (string)$req['redirect'] : null),
             'preview' => $this->preview((string)($req['type'] ?? ''), (string)($req['slug'] ?? ''), (string)($req['raw'] ?? ''), (string)($req['lang'] ?? '')),
             default => throw new InvalidArgumentException('operazione sconosciuta'),
         };
@@ -126,7 +126,77 @@ final class TpsContentEditor
     {
         $tr = $this->store->schema('translations');
         $own = $this->store->schema($type);
-        return array_values(array_filter(array_keys($tr->properties()), fn($k) => !in_array($k, self::TR_FIXED, true) && $k !== '$schema' && ($own->has($k) || ($k === 'h1' && $type === 'pages'))));
+        return array_values(array_filter(array_keys($tr->properties()), fn($k) => !in_array($k, self::TR_FIXED, true) && $k !== '$schema'
+            && ($own->has($k) || ($k === 'h1' && $type === 'pages') || ($k === 'slug' && $this->translatedSlugs($type)))));
+    }
+
+    /** Il tipo ha l'indirizzo tradotto per lingua (types.json, translated_slugs). */
+    private function translatedSlugs(string $type): bool { return in_array($type, $this->cfg['translated_slugs'] ?? [], true); }
+
+    /**
+     * Indirizzo di un contenuto ricavato dal titolo: minuscole, senza accenti né segni (anche polacchi), parole unite da
+     * trattini, al più 70 caratteri tagliando fra le parole.
+     */
+    public static function slugify(string $title): string
+    {
+        $t = strtr(mb_strtolower(trim($title)), ['ł' => 'l', 'ß' => 'ss', 'æ' => 'ae', 'ø' => 'o', 'œ' => 'oe', 'đ' => 'd', 'ð' => 'd', 'þ' => 'th', '\'' => '', '’' => '', 'ʼ' => '']);
+        if (class_exists(Normalizer::class)) $t = preg_replace('/\p{Mn}+/u', '', (string)Normalizer::normalize($t, Normalizer::FORM_D)) ?? $t;
+        else { $x = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $t); if (is_string($x)) $t = strtolower($x); }
+        $t = trim((string)preg_replace('/[^a-z0-9]+/', '-', $t), '-');
+        if (strlen($t) > 70) { $t = substr($t, 0, 71); $t = str_contains($t, '-') ? substr($t, 0, (int)strrpos($t, '-')) : substr($t, 0, 70); }
+        return trim($t, '-');
+    }
+
+    /**
+     * Testo da cui ricavare l'indirizzo: il nome del prodotto (dispensa) se c'è, altrimenti il titolo senza il sottotitolo
+     * dopo i due punti o il trattino ("Dried Calabrian beans: varieties, soaking…" → "Dried Calabrian beans").
+     */
+    public static function slugSource(array $data): string
+    {
+        $t = trim((string)($data['nome'] ?? ''));
+        if ($t === '') $t = trim((string)($data['title'] ?? ''));
+        $t = preg_split('/\s*(?::|\s[–—-]\s|\|)\s*/u', $t)[0] ?? $t;
+        return trim($t);
+    }
+
+    /**
+     * Indirizzi tradotti mancanti (traduzioni già pubblicate senza indirizzo nella lingua): elenco proposto e, con $apply,
+     * salvataggio con i redirect 301 dal vecchio indirizzo. Comando: content-run.php slugs [--apply].
+     * @return list<array{type:string,slug:string,lang:string,title:string,proposed:string}>
+     */
+    public function fillTranslatedSlugs(bool $apply): array
+    {
+        $out = [];
+        foreach ($this->cfg['types'] as $type) {
+            if (!$this->translatedSlugs($type)) continue;
+            foreach ($this->store->list($type) as $c) foreach ($this->cfg['languages']['targets'] as $lang) {
+                $tr = $this->store->translation($type, $c['slug'], $lang);
+                if (!$tr || (is_string($tr['data']['slug'] ?? null) && $tr['data']['slug'] !== '')) continue;
+                $data = array_diff_key($tr['data'], array_flip(self::TR_FIXED));
+                [$new, $from] = $this->translationSlug($type, $c['slug'], $lang, $data, $data);
+                $proposed = (string)($new['slug'] ?? $c['slug']);
+                $out[] = ['type' => $type, 'slug' => $c['slug'], 'lang' => $lang, 'title' => (string)($tr['data']['title'] ?? ''), 'proposed' => $proposed];
+                if (!$apply || $proposed === $c['slug']) continue;
+                $this->store->transaction(function () use ($type, $c, $lang, $tr, $new, $from) {
+                    $this->store->saveTranslation($type, $c['slug'], $lang, array_intersect_key($tr['data'], array_flip(self::TR_FIXED)) + $new, $tr['body'], $this->author());
+                    if ($from !== null) $this->store->addRedirect($type, $lang, $from, $c['slug']);
+                });
+            }
+        }
+        if ($apply && array_filter($out, fn($x) => $x['proposed'] !== $x['slug'])) contentRequestPublish($this->privateDir, $this->author(), true);
+        return $out;
+    }
+
+    /** Indirizzo effettivo di ogni contenuto del tipo nella lingua (tradotto o italiano). @return array<string,string> slug italiano → indirizzo */
+    private function effectiveSlugs(string $type, string $lang): array
+    {
+        $out = [];
+        foreach ($this->store->list($type) as $c) {
+            $tr = $this->store->translation($type, $c['slug'], $lang);
+            $ts = is_string($tr['data']['slug'] ?? null) && $tr['data']['slug'] !== '' ? $tr['data']['slug'] : $c['slug'];
+            $out[$c['slug']] = $ts;
+        }
+        return $out;
     }
 
     /** Campi del contratto mostrati nell'editor (lo stato di bozza deriva da _stato; gli script solo agli amministratori). */
@@ -305,6 +375,9 @@ final class TpsContentEditor
         });
         $changed = $result !== 'unchanged' || $notes;
         $item = $this->store->get($type, $slug);
+        // SEO: l'indirizzo dovrebbe contenere le parole del titolo (avviso, non blocca: gli indirizzi già indicizzati non si cambiano a cuor leggero)
+        $words = array_filter(explode('-', self::slugify((string)($item['data']['title'] ?? ''))), fn($w) => strlen($w) > 3);
+        if ($words && !array_intersect($words, explode('-', $slug))) $notes[] = 'attenzione: l\'indirizzo "' . $slug . '" non contiene parole del titolo; per Google conviene che le contenga';
         $done = 'Salvato: il sito si aggiorna entro pochi minuti.';
         if ($changed) {
             // Pagine scritte dal Core (fase 2): online subito, nell'ambiente in cui si edita. Se la scrittura fallisce resta la
@@ -329,19 +402,26 @@ final class TpsContentEditor
      * Elimina un contenuto con le traduzioni (solo amministratori). Le pagine scritte dal Core si tolgono subito; per gli altri
      * tipi la pubblicazione toglie le pagine (anche dalla sitemap e dalla ricerca) e il ponte dai Markdown non le ripesca.
      */
-    public function delete(string $path): array
+    public function delete(string $path, ?string $redirect = null): array
     {
         [$type, $slug] = $this->parsePath($path);
         if (!$this->canDelete($type)) throw new TpsContentDenied('solo gli amministratori possono eliminare un contenuto');
         $cur = $this->store->get($type, $slug) ?? throw new TpsContentNotFound('contenuto inesistente');
-        $this->store->delete($type, $slug, $this->author());
+        if ($redirect !== null) {
+            // "reindirizza a": indirizzo (o percorso/URL incollato) del contenuto che resta, dello stesso tipo
+            $redirect = strtolower(trim($redirect));
+            if (preg_match('~([a-z0-9]+(?:-[a-z0-9]+)*)/?(?:[?#].*)?$~', $redirect, $m)) $redirect = $m[1];
+            if ($redirect === $slug || !$this->store->get($type, $redirect)) throw new TpsContentInvalid(["reindirizza a: \"$redirect\" non è un contenuto di questa sezione (scrivi l'indirizzo della pagina che resta)"]);
+            if (!TpsContentStore::renameAvailable($type)) throw new TpsContentInvalid([TpsContentStore::RENAME_PENDING]);
+        }
+        $this->store->delete($type, $slug, $this->author(), $redirect);
         $online = $cur['status'] !== 'draft';
         if ($this->pages?->handles($type)) {
-            try { $this->pages->publish($type, $slug); return ['ok' => true, 'notice' => 'Eliminato: la pagina è già stata tolta dal sito.']; }
+            try { $this->pages->publish($type, $slug); return ['ok' => true, 'notice' => $redirect ? "Eliminato: il vecchio indirizzo porta a \"$redirect\" con un redirect 301." : 'Eliminato: la pagina è già stata tolta dal sito.']; }
             catch (Throwable $e) { error_log("TPS pagine $type/$slug (eliminazione): " . $e->getMessage()); }
         }
         contentRequestPublish($this->privateDir, $this->author(), $online);
-        return ['ok' => true, 'notice' => 'Eliminato: la pagina sparisce dal sito con la pubblicazione, entro pochi minuti.'];
+        return ['ok' => true, 'notice' => $redirect ? "Eliminato: con la pubblicazione, entro pochi minuti, il vecchio indirizzo porterà a \"$redirect\" con un redirect 301." : 'Eliminato: la pagina sparisce dal sito con la pubblicazione, entro pochi minuti.'];
     }
 
     /**
@@ -405,10 +485,41 @@ final class TpsContentEditor
         if (isset($t['ingredienti']) && is_array($t['ingredienti'])) $t['ingredienti'] = array_map(fn($x) => is_array($x) ? array_intersect_key($x, ['nome' => 1, 'qta' => 1]) : $x, $t['ingredienti']);
         $data = $this->merge('translations', $names, $curData, $t);
         $body = str_replace("\r\n", "\n", (string)($t['body'] ?? ''));
-        if (!$cur && !$data && trim($body) === '') return null;
+        if (!$cur && !array_diff_key($data, ['slug' => 1]) && trim($body) === '') return null;
+        $redirectFrom = null;
+        if ($this->translatedSlugs($type)) [$data, $redirectFrom] = $this->translationSlug($type, $slug, $lang, $data, $curData);
         if ($cur && $data == $curData && $body === $cur['body']) return 'unchanged';
         $data = ['kind' => $type, 'lang' => $lang, 'source' => $slug, 'source_hash' => $this->store->sourceHash($type, $slug), 'machine' => false, 'reviewed' => true] + $data;
-        return $this->store->saveTranslation($type, $slug, $lang, $data, $body, $this->author());
+        $r = $this->store->saveTranslation($type, $slug, $lang, $data, $body, $this->author());
+        // l'indirizzo nella lingua è cambiato: 301 dal vecchio (scritto dalla build del sito)
+        if ($redirectFrom !== null) $this->store->addRedirect($type, $lang, $redirectFrom, $slug);
+        return $r;
+    }
+
+    /**
+     * Indirizzo tradotto: quello scritto, altrimenti quello già salvato, altrimenti ricavato dal titolo tradotto (così ogni
+     * pagina tradotta ha l'indirizzo della sua lingua). Uguale all'italiano → nessun indirizzo proprio. Un indirizzo scritto a
+     * mano già usato da un'altra pagina nella stessa lingua è rifiutato; quello ricavato dal titolo prende -2, -3…
+     * @return array{0:array,1:?string} dati, indirizzo vecchio da reindirizzare (o null)
+     */
+    private function translationSlug(string $type, string $slug, string $lang, array $data, array $curData): array
+    {
+        $prev = is_string($curData['slug'] ?? null) ? $curData['slug'] : '';
+        $typed = strtolower(trim((string)($data['slug'] ?? '')));
+        $manual = $typed !== '' && $typed !== $prev;
+        $want = $typed !== '' ? self::slugify($typed) : ($prev !== '' ? $prev : self::slugify(self::slugSource($data + $curData)));
+        if ($manual && $want !== $typed) throw new TpsContentInvalid(["indirizzo " . strtoupper($lang) . ": solo lettere minuscole senza accenti, numeri e trattini (per esempio \"$want\")"]);
+        if ($want === '' || $want === $slug) { unset($data['slug']); $want = $slug; }
+        else {
+            $taken = array_flip(array_values(array_diff_key($this->effectiveSlugs($type, $lang), [$slug => 1])));
+            if (isset($taken[$want])) {
+                if ($manual) throw new TpsContentInvalid(["indirizzo " . strtoupper($lang) . ": \"$want\" è già usato da un'altra pagina in questa lingua, scegline un altro"]);
+                $base = $want; for ($i = 2; isset($taken[$want]) || $want === $slug; $i++) $want = "$base-$i";
+            }
+            $data['slug'] = $want;
+        }
+        $old = $prev !== '' ? $prev : $slug;
+        return [$data, $old !== $want ? $old : null];
     }
 
     public function history(string $path): array
@@ -546,6 +657,8 @@ final class TpsContentEditor
             $req = $schema->required();
             $fields = [];
             foreach ($this->fieldNames($type) as $n) $fields[] = $this->field($schema, $n, $schema->properties()[$n], in_array($n, $req, true), in_array($n, $tr, true));
+            if ($this->translatedSlugs($type)) $fields[] = ['name' => 'slug', 'label' => $this->label('slug'), 'widget' => 'string', 'required' => false, 'i18n' => true,
+                'hint' => 'Solo nelle traduzioni (in italiano vale «Indirizzo della pagina»). Vuoto: si ricava dal titolo tradotto. Cambiarlo crea un redirect 301 dal vecchio indirizzo.'];
             $fields[] = ['name' => 'body', 'label' => 'Testo', 'widget' => 'markdown', 'required' => false, 'i18n' => true,
                 'buttons' => ['bold', 'italic', 'link', 'heading-two', 'heading-three', 'quote', 'bulleted-list', 'numbered-list'], 'editor_components' => [], 'modes' => ['rich_text', 'raw']];
             $states = [['label' => 'Bozza (visibile solo nell\'anteprima)', 'value' => 'draft']];

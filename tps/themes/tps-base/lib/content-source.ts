@@ -22,7 +22,8 @@ export const EXPORT_VERSION = 1;
 
 interface ExportEntry { id: string; data: Record<string, unknown>; body?: string }
 export interface ExportMedia { id: string; kind: 'image' | 'video'; src: string; alt: string; width?: number; height?: number; author?: string; license?: string }
-interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string; media?: ExportMedia[] }
+export interface ExportRedirect { type: string; lang?: string; from: string; to: string }
+interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string; media?: ExportMedia[]; redirects?: ExportRedirect[] }
 
 export interface TpsSourceOptions {
   /** Cartella dei Markdown (predefinita ./src/content/<collezione>). */
@@ -50,6 +51,13 @@ export function exportMedia(): Record<string, ExportMedia> {
   if (contentSource() !== 'export') return {};
   const list = readExport().media ?? [];
   return Object.fromEntries(list.filter((m) => m && typeof m.id === 'string' && typeof m.src === 'string' && m.src.startsWith('/media/')).map((m) => [m.id, m]));
+}
+
+/** Redirect 301 registrati dall'editor (cambi di indirizzo, eliminazioni con rimando). Vuoto con la sorgente Markdown. */
+export function exportRedirects(): ExportRedirect[] {
+  if (contentSource() !== 'export') return [];
+  const ok = (s: unknown) => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+  return (readExport().redirects ?? []).filter((r) => r && ok(r.from) && ok(r.to) && typeof r.type === 'string' && (!r.lang || /^[a-z]{2}$/.test(r.lang)));
 }
 
 export function tpsSource(collection: string, options: TpsSourceOptions = {}): Loader {

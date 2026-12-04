@@ -7,6 +7,7 @@ declare(strict_types=1);
 //   php content-run.php seed --env=staging   copia i contenuti di produzione nel database dello staging (editor di prova)
 //   php content-run.php pages [--env=staging]  riscrive le pagine dei tipi pubblicati dal Core (fase 2), dopo ogni deploy
 //   php content-run.php search [--env=staging] ricostruisce l'indice della ricerca da tutte le pagine del sito, dopo ogni deploy
+//   php content-run.php slugs [--apply]  indirizzi tradotti mancanti (articoli, dispensa): elenco proposto; --apply li salva con i 301
 // Ambiente production salvo --env=staging (seed e pages): i contenuti del portale vivono in produzione.
 // Dal 04/12/2026 l'archivio fa parte del Core (backend/content/): il plugin tps-content-editor è ritirato.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -30,6 +31,16 @@ try {
         if (!$pages) { echo "ESITO: OK nessun tipo pubblicato dal Core in questo ambiente\n"; exit(0); }
         $log = $pages->publishAll();
         echo 'ESITO: OK pagine del Core (' . implode(', ', $pages->types()) . '): ' . count($log['written']) . ' scritte, ' . count($log['removed']) . " tolte\n";
+        exit(0);
+    }
+    if (($argv[1] ?? '') === 'slugs') {
+        require_once __DIR__ . '/../content/editor-http.php';
+        $store = contentStore($pdo);
+        $ed = new TpsContentEditor($store, contentConfig(), new TpsContentMedia($store, contentMediaDir()), ['id' => 0, 'username' => 'tps-indirizzi', 'can' => static fn(string $p): bool => true], $dir, contentManifestPhotos());
+        $apply = in_array('--apply', $argv, true);
+        $list = $ed->fillTranslatedSlugs($apply);
+        foreach ($list as $x) echo "{$x['type']}\t{$x['lang']}\t{$x['slug']}\t" . ($x['proposed'] === $x['slug'] ? '(resta uguale)' : $x['proposed']) . "\t{$x['title']}\n";
+        echo 'ESITO: OK ' . count($list) . ' traduzioni senza indirizzo proprio' . ($apply ? ', indirizzi salvati con i redirect 301 e pubblicazione richiesta' : ' (solo elenco, nulla salvato)') . "\n";
         exit(0);
     }
     $lines = TpsContentCli::run($pdo, $dir, __DIR__ . '/../content-schemas', (string)($argv[1] ?? ''));
