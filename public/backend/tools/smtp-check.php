@@ -38,6 +38,31 @@ try {
         if ($ips) echo "Connessione diretta $port: " . $probe($ips[0], (string)$port, $tls) . "\n";
         echo "Connessione al server locale $port: " . $probe('127.0.0.1', (string)$port, $tls) . "\n";
     }
+    // Domini di mittente e amministratore: consegna locale su questo server o verso il loro server di posta (MX)?
+    $local = is_readable('/etc/localdomains') ? array_map('trim', file('/etc/localdomains') ?: []) : null;
+    $remote = is_readable('/etc/remotedomains') ? array_map('trim', file('/etc/remotedomains') ?: []) : null;
+    $admin = '';
+    try { $admin = (string)webCorePdo(webCoreDatabaseConfig(require $dir . '/config.php', $env))->query('SELECT email FROM twc_admin WHERE id=1')->fetchColumn(); } catch (Throwable) {}
+    foreach (['mittente' => $cfg['from'], 'amministratore' => $admin] as $who => $addr) {
+        $dom = strtolower(substr(strrchr($addr, '@') ?: '@?', 1));
+        $mx = @dns_get_record($dom, DNS_MX) ?: [];
+        usort($mx, fn($a, $b) => $a['pri'] <=> $b['pri']);
+        $mxh = implode(', ', array_map(fn($r) => $r['target'], $mx));
+        $mxIps = []; foreach ($mx as $r) foreach (gethostbynamel($r['target']) ?: [] as $ip) $mxIps[] = $ip;
+        $here = (bool)array_intersect($mxIps, $own);
+        echo "Dominio del $who: $dom · MX: " . ($mxh ?: 'nessuno') . ' (' . ($mxh ? ($here ? 'questo server' : 'server di posta ESTERNO') : '—') . ')'
+            . ' · instradamento su questo server: ' . ($local === null ? 'non leggibile' : (in_array($dom, $local, true) ? 'LOCALE' : ($remote !== null && in_array($dom, $remote, true) ? 'remoto' : 'non gestito qui'))) . "\n";
+        // caselle di posta dell'account cPanel: <home>/etc/<dominio>/passwd, una riga "nome:..." per casella
+        $home = dirname(dirname($dir));
+        $pw = "$home/etc/$dom/passwd";
+        if (is_readable($pw)) {
+            $users = array_map(fn($l) => strtolower(strtok($l, ':')), array_filter(file($pw) ?: [], 'trim'));
+            $lp = strtolower(strtok($addr, '@'));
+            echo "  casella del $who su questo account: " . (in_array($lp, $users, true) ? 'ESISTE' : 'NON ESISTE') . ' (' . count($users) . " caselle su $dom)\n";
+        } elseif ($here) echo "  casella del $who: nessuna casella su $dom in questo account cPanel\n";
+        if ($who === 'mittente') echo '  il nome utente SMTP è ' . (strcasecmp(strtok($cfg['username'], '@'), strtok($addr, '@')) === 0 ? 'la stessa casella' : 'un\'altra casella') . (strcasecmp((string)substr(strrchr($cfg['username'], '@') ?: '', 1), $dom) === 0 ? " dello stesso dominio\n" : " di un altro dominio\n");
+        if ($local !== null && in_array($dom, $local, true) && $mxh && !$here) echo "  ⚠ la posta di $dom è su un server esterno ma questo server la consegna in locale: le email a $dom finiscono qui ('No Such User Here'). Va impostato \"Email Routing\" = Remoto (o Automatico) per $dom.\n";
+    }
     echo "Accesso con le credenziali salvate (nessuna email inviata):\n";
     try {
         smtpSendText($cfg, $cfg['from'], 'diagnosi', 'diagnosi', $log, true);
