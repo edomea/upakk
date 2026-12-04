@@ -7,6 +7,7 @@ declare(strict_types=1);
 //   php content-run.php seed --env=staging   copia i contenuti di produzione nel database dello staging (editor di prova)
 //   php content-run.php pages [--env=staging]  riscrive le pagine dei tipi pubblicati dal Core (fase 2), dopo ogni deploy
 //   php content-run.php search [--env=staging] ricostruisce l'indice della ricerca da tutte le pagine del sito, dopo ogni deploy
+//   php content-run.php htaccess [--env=staging] inserisce nel .htaccess del sito i redirect 301 della build, dopo ogni deploy
 //   php content-run.php slugs [--apply] [--set=tipo/slug/lingua=indirizzo …]  indirizzi tradotti mancanti (articoli, dispensa): elenco proposto; --apply li salva con i 301
 // Ambiente production salvo --env=staging (seed e pages): i contenuti del portale vivono in produzione.
 // Dal 04/12/2026 l'archivio fa parte del Core (backend/content/): il plugin tps-content-editor è ritirato.
@@ -16,10 +17,16 @@ echo gmdate('c') . ' contenuti ' . ($argv[1] ?? '') . "\n";
 try {
     require __DIR__ . '/../content/content-core.php';
     $env = in_array('--env=staging', $argv, true) ? 'staging' : 'production';
-    if ($env === 'staging' && !in_array($argv[1] ?? '', ['seed', 'pages', 'search'], true)) { echo "ESITO: ERRORE sullo staging sono ammessi solo seed, pages e search\n"; exit(1); }
+    if ($env === 'staging' && !in_array($argv[1] ?? '', ['seed', 'pages', 'search', 'htaccess'], true)) { echo "ESITO: ERRORE sullo staging sono ammessi solo seed, pages e search\n"; exit(1); }
     $dir = webCorePrivateDir($env);
     if (!is_file($dir . '/config.php')) { echo "ESITO: NON CONFIGURATO configurazione privata mancante\n"; exit(3); }
     $pdo = webCorePdo(webCoreDatabaseConfig(require $dir . '/config.php', $env));
+    if (($argv[1] ?? '') === 'htaccess') {
+        // blocco dei redirect 301 della build (backend/content-schemas/redirects-build.txt) nel .htaccess del sito
+        $n = TpsPagePublisher::buildRedirects(contentSiteRoot(), contentSchemaDir() . '/redirects-build.txt');
+        echo "ESITO: OK redirect 301 della build nel .htaccess: $n\n";
+        exit(0);
+    }
     if (($argv[1] ?? '') === 'search') {
         $n = (new TpsSearch($pdo))->reindex(contentSiteRoot(), $env === 'production');
         echo "ESITO: OK indice della ricerca: $n pagine\n";
