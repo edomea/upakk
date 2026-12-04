@@ -167,7 +167,7 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
   cpanel:
-    needs: build
+    needs: [build, contenuti]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: cpanel-upakk
@@ -208,6 +208,18 @@ jobs:
             [ "$st" = "run" ] || break
           done
           case "$st" in ok) echo "✓ deploy completato";; ko) echo "::error::Deploy fallito: vedi il log in cPanel > Git Version Control > upakk > Pull or Deploy"; exit 1;; *) echo "::warning::Deploy ancora in corso dopo 150 s";; esac
+      - uses: actions/download-artifact@v4
+        if: needs.contenuti.outputs.source == 'database'
+        with:
+          name: content-export
+      - name: Contenuti di produzione nell'editor dello staging
+        if: needs.contenuti.outputs.source == 'database'
+        continue-on-error: true
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: bash scripts/content-seed-staging.sh content-export.json
       - name: Cron punti di ritiro InPost (solo se manca)
         continue-on-error: true
         env:

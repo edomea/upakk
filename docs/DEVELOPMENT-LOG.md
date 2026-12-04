@@ -364,3 +364,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Fatto: ogni HowToStep ha `name` (prima frase o prima parte della frase) e `url` con ancora `#passo-N`; i passi in pagina hanno `id="passo-N"`. `video`, `nutrition` e `aggregateRating` restano esclusi di proposito: si aggiungono solo con dati reali.
 - Test: build staging e vetrina, `check-seo.mjs` (nuovo controllo: ogni passo ha name, text, url e ancora esistente).
 - Prossimo passo: in Search Console, "Convalida correzione" sul report Ricette dopo la pubblicazione.
+
+## 2026-12-04 — Claude (chat UPAKK) — Editor dello staging con i contenuti di produzione
+
+- Segnalato dal titolare: nell'editor dello staging si vedono le raccolte ma nessun articolo. Causa: lo staging ha un database proprio, i contenuti vivono solo in quello di produzione.
+- Base `main` @ `c0238d2`, branch `feat/editor-staging-seed`. Nuovo comando `content-run.php seed --env=staging` (solo seed ammesso sullo staging) e `scripts/content-seed-staging.sh`; `deploy-staging.yml` copia l'export di produzione nel database dello staging dopo ogni deploy (non bloccante).
+- Lo staging resta un editor di prova: le modifiche fatte lì non vanno su www e vengono sovrascritte. Test: `tests/content-cli.php` (seed).

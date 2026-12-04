@@ -7,6 +7,7 @@ declare(strict_types=1);
  *   sync    se c'è <privato>/content-sync.json (export dei Markdown del commit pubblicato) lo importa con il ponte
  *           (nuovi + aggiornamenti dei contenuti mai modificati nell'editor), poi scrive l'export
  *   export  scrive <privato>/content-export.json (0600): la sorgente della build Astro
+ *   seed    (staging) importa <privato>/content-seed.json, i contenuti di produzione, nel database dello staging
  *   apply   applica <privato>/content-request.json (richiesta di Claude o di SEO Autopilot, vedi apply()) e scrive l'export
  *
  * Esito sull'ultima riga: "ESITO: OK" o "ESITO: ERRORE ...". Le tabelle le prepara il Core (contentMigrate): l'archivio è
@@ -67,7 +68,7 @@ final class TpsContentCli
     public static function run(PDO $pdo, string $privateDir, string $schemaDir, string $cmd): array
     {
         $out = [];
-        if (!in_array($cmd, ['sync', 'export', 'apply'], true)) return ['ESITO: ERRORE comando sconosciuto'];
+        if (!in_array($cmd, ['sync', 'export', 'apply', 'seed'], true)) return ['ESITO: ERRORE comando sconosciuto'];
         try {
             $store = contentStore($pdo, $schemaDir, dirname(realpath($schemaDir) ?: $schemaDir, 2) . '/media');
             $req = $privateDir . '/content-request.json';
@@ -77,6 +78,17 @@ final class TpsContentCli
                 try { $out = self::apply($store, json_decode($raw, true, 64, JSON_THROW_ON_ERROR)); }
                 catch (TpsContentInvalid $e) { return [...array_slice($e->errors, 0, 10), 'ESITO: ERRORE richiesta non valida: nessuna modifica']; }
                 catch (InvalidArgumentException | JsonException $e) { return ['ESITO: ERRORE richiesta non valida: ' . mb_substr($e->getMessage(), 0, 200) . ' (nessuna modifica)']; }
+            }
+            // seed (solo staging): copia nel database dello staging i contenuti di produzione (<privato>/content-seed.json,
+            // export di produzione portato dal workflow), così l'editor dello staging ha i contenuti veri su cui provare.
+            // Sovrascrive le prove fatte sullo staging; non cancella contenuti. Nessun export scritto: lo staging non lo usa.
+            if ($cmd === 'seed') {
+                $seed = $privateDir . '/content-seed.json';
+                if (!is_file($seed) || is_link($seed)) return ['ESITO: ERRORE nessun contenuto da copiare'];
+                $r = $store->import(json_decode((string)file_get_contents($seed), true, 64, JSON_THROW_ON_ERROR), 'import');
+                @unlink($seed);
+                if ($r['errors']) return [...array_slice($r['errors'], 0, 10), 'ESITO: ERRORE contenuti di produzione non validi: nessuna modifica'];
+                return ["contenuti di produzione nello staging: {$r['created']} nuovi, {$r['updated']} aggiornati, {$r['unchanged']} invariati", 'ESITO: OK'];
             }
             $sync = $privateDir . '/content-sync.json';
             if ($cmd === 'sync' && is_file($sync) && !is_link($sync)) {
