@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // TPS Core — diagnosi SMTP da riga di comando (workflow "cPanel - diagnosi SMTP", scripts/cpanel-run-once.sh).
-//   php smtp-check.php [--env=staging]
+//   php smtp-check.php [--env=staging] [--send]   --send: invia anche un'email di prova alla casella del mittente
 // Legge la configurazione salvata dal pannello (smtp.enc, cifrata) e prova: DNS, connessione alle porte 465 e 587 (diretta e
 // sul server locale), certificato TLS, accesso con le credenziali (AUTH + NOOP: nessuna email inviata).
 // Non stampa mai password, nomi utente, indirizzi email né IP: il registro del workflow è pubblico.
@@ -41,10 +41,16 @@ try {
     echo "Accesso con le credenziali salvate (nessuna email inviata):\n";
     try {
         smtpSendText($cfg, $cfg['from'], 'diagnosi', 'diagnosi', $log, true);
-        echo $mask($log) . "\nAccesso riuscito.\nESITO: OK\n";
+        echo $mask($log) . "\nAccesso riuscito.\n";
+        if (in_array('--send', $argv, true)) {
+            echo "Invio di un'email di prova alla casella del mittente:\n";
+            smtpSendText($cfg, $cfg['from'], 'Prova SMTP del pannello (diagnosi)', "Email di prova inviata dalla diagnosi SMTP del TPS Core ($env).", $log);
+            echo implode("\n", array_filter(explode("\n", $mask($log)), fn($l) => str_starts_with($l, '<') || str_starts_with($l, '>'))) . "\nEmail accettata dal server.\n";
+        }
+        echo "ESITO: OK\n";
         exit(0);
     } catch (Throwable $e) {
-        echo $mask((string)($log ?? '')) . "\nAccesso NON riuscito: " . $mask(smtpSafeError($e)) . "\nESITO: ERRORE smtp\n";
+        echo $mask((string)($log ?? '')) . "\nNON riuscito: " . $mask(smtpSafeError($e)) . "\nESITO: ERRORE smtp\n";
         exit(1);
     }
 } catch (Throwable $e) {
