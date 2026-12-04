@@ -452,3 +452,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Base `main` @ `2e3f2d0`, branch `fix/smtp-ehlo-api-redirect`. Segnalazioni del titolare: invio SMTP rifiutato con "550 No Such User Here" (prima funzionava); prova del collegamento Staging → www con "HTTP 301".
 - SMTP: tolto l'EHLO con il dominio del mittente introdotto oggi (`fix/smtp`); torna l'EHLO di cURL (nome del server), come quando funzionava. La diagnosi con invio scrive ora all'Amministratore Tecnico, come il pannello.
 - API: se l'indirizzo scritto rimanda (es. `upakk.com` → `www.upakk.com`), il client segue il rimando solo verso https con lo stesso percorso dell'API, firma di nuovo e salva l'indirizzo vero nel collegamento; altrimenti spiega quale indirizzo scrivere.
+
+## 2026-12-04 — Claude (chat UPAKK) — SMTP: esito della diagnosi
+
+- Diagnosi sul server (workflow `cPanel - diagnosi SMTP`, PR #75 e #76): server, porte, certificato e accesso funzionano; l'EHLO non c'entra (stesso 550 anche con quello di prima).
+- Causa: le caselle del **mittente** e dell'**email dell'Amministratore Tecnico** (destinataria della prova del pannello) sono su upakk.com, la cui posta è consegnata su questo server, ma **non esistono** fra le caselle dell'account (2 caselle su upakk.com: una è il nome utente SMTP). Il server risponde "550 No Such User Here" al destinatario. Probabile origine: inoltri o caselle persi quando upakk.com è passato da dominio parcheggiato a dominio aggiuntivo.
+- Rimedio (titolare): mittente = la casella usata come nome utente, oppure creare in cPanel caselle o inoltri con esattamente quegli indirizzi; email dell'amministratore = una casella esistente o un indirizzo esterno.
