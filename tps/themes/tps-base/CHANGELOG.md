@@ -1,6 +1,8 @@
 # Changelog — Tema base TPS
 
 ## In lavorazione (fase 2 dell'editor del Core) — 2026-12-04
+**Indirizzi tradotti**: `createI18n` espone `setLocalSlugs(map)` e `localSlug()`; `href` usa lo slug della lingua registrato dal progetto ("lang|chiave|slug" → slug), altrimenti lo slug italiano come prima. `lib/content-source.ts`: `exportRedirects()` (redirect 301 dell'export del Core). Senza registrazioni l'HTML non cambia.
+
 **Anteprima nel sito dell'editor del Core** (backend/content/content-preview.php): segni `data-tps-*` nelle viste `Page` (radice, H1, foto in un contenitore, testo, blocchi) e `Post` (radice, titolo, testo e blocchi in due contenitori), prop `field` di `Photo` (`data-tps-photo`), avviso dei cookie con `data-tps-preview="hide"`. Stile della foto in testata della pagina libera anche dentro il contenitore. Cambia l'HTML di tutte le pagine (voluto); le pagine generate dal Core restano identiche ad Astro.
 
 **Ricerca nel sito** (docs/tps/RICERCA.md): barra nella testata di `layouts/Base` (solo se il progetto ha la pagina `search`), `views/Search` con i risultati mentre si scrive, `lib/search.ts` con i testi in cinque lingue. Indice e ricerca nel TPS Core. Cambia l'HTML di tutte le pagine dei progetti che attivano la ricerca (voluto).

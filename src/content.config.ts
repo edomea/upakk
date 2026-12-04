@@ -66,6 +66,8 @@ const translations = defineCollection({
     payoff: z.string().max(80).optional(),
     cover_alt: z.string().max(200).optional(),
     social: z.string().max(300).optional(),
+    // Indirizzo nella lingua (articoli Calabria, dispensa): se manca vale lo slug italiano. Il cambio crea un 301 (build).
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80).optional(),
     // Ricette e dispensa: campi testuali tradotti (quantità comprese); numeri, foto e collegamenti restano quelli italiani.
     nome: z.string().optional(),
     zona: z.string().optional(),

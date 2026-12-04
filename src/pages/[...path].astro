@@ -1,4 +1,6 @@
 ---
+// Indirizzi tradotti (slug per lingua) registrati prima di qualsiasi href.
+import '../lib/slugs';
 // Dispatcher multilingua: genera tutte le pagine pubbliche per ogni lingua dalle rotte in src/i18n/config.ts.
 // Italiano senza prefisso (/pacchi/...), altre lingue con prefisso (/en/packs/...).
 import Home from '../views/Home.astro';
@@ -31,8 +33,12 @@ import { pagesFor } from '@edomea/tps-theme/lib/content';
 
 export async function getStaticPaths() {
   const out: { params: { path: string | undefined }; props: Record<string, unknown> }[] = [];
-  const add = (lang: Lang, view: RouteKey, param?: string, extra: Record<string, unknown> = {}) =>
-    out.push({ params: { path: routePath(lang, view, param) }, props: { lang, view, ...extra } });
+  const add = (lang: Lang, view: RouteKey, param?: string, extra: Record<string, unknown> = {}) => {
+    const path = routePath(lang, view, param);
+    // un indirizzo tradotto uguale a quello di un'altra pagina ferma la build (l'editor del Core lo impedisce già)
+    if (out.some((o) => o.params.path === path)) throw new Error(`L'indirizzo /${path}/ è usato da due pagine (${view} ${param ?? ''})`);
+    out.push({ params: { path }, props: { lang, view, ...extra } });
+  };
   for (const lang of LANGS) {
     const views: RouteKey[] = vetrina
       ? ['home', 'recipes', 'pantry', 'calabria', 'newsletter', 'project', 'credits', 'privacy', 'search', ...((await postsFor(lang)).some((p) => !p.draft) ? ['blog' as RouteKey] : [])]

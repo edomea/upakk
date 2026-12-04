@@ -15,7 +15,10 @@ const loc = JSON.parse(readFileSync('backend/commerce/locales.json', 'utf8'));
 const languages = { source: loc.default, targets: Object.entries(loc.locales).filter(([l, v]) => v.enabled && l !== loc.default).map(([l]) => l).sort() };
 const files = {
   // Etichette dei tipi nel pannello del TPS Content Editor (sezioni Post e Pagine).
-  'types.json': JSON.stringify({ types: MANAGED, languages, labels: { blog: 'Racconti', calabria: 'Articoli Calabria', dispensa: 'Dispensa', pages: 'Pagine', ricette: 'Ricette' } }, null, 2) + '\n',
+  // translated_slugs: tipi con indirizzo tradotto per lingua (src/lib/slugs.ts); le ricette tengono il nome proprio.
+  // build_redirects: i 301 dei cambi di indirizzo li scrive la build (src/pages/_tps/redirects.json.ts).
+  'types.json': JSON.stringify({ types: MANAGED, languages, labels: { blog: 'Racconti', calabria: 'Articoli Calabria', dispensa: 'Dispensa', pages: 'Pagine', ricette: 'Ricette' },
+    translated_slugs: ['calabria', 'dispensa'], build_redirects: ['calabria', 'dispensa', 'ricette'] }, null, 2) + '\n',
   '.htaccess': '# Schemi dei contenuti letti dal TPS Content Editor: mai raggiungibili dal web.\nRequire all denied\n'
 };
 for (const name of [...MANAGED, 'translations']) {

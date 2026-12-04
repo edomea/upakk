@@ -1,0 +1,37 @@
+name: cPanel - indirizzi tradotti (articoli e dispensa)
+# Traduzioni già pubblicate senza indirizzo nella loro lingua (articoli Calabria, dispensa): elenco degli indirizzi proposti
+# (dal nome o dal titolo tradotto). Con "applica: si" li salva nel database di produzione con i redirect 301 dal vecchio
+# indirizzo e richiede la pubblicazione del sito. Comando: backend/tools/content-run.php slugs [--apply].
+on:
+  workflow_dispatch:
+    inputs:
+      applica:
+        description: Salva gli indirizzi proposti (no = solo elenco)
+        type: choice
+        options: ['no', 'si']
+        default: 'no'
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  indirizzi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Indirizzi tradotti sul server
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          APPLICA: ${{ inputs.applica }}
+        run: |
+          set -euo pipefail
+          set -- slugs
+          [ "$APPLICA" = si ] && set -- slugs --apply
+          bash scripts/cpanel-run-once.sh www.upakk.com/backend/tools/content-run.php upakk-private/production/content-slugs.log "$@"

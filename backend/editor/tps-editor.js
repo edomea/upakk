@@ -108,7 +108,11 @@
     deleteFiles: function (paths) {
       return Promise.all(paths.map(function (p) {
         if (/^media\//.test(p)) return api('media_delete', { path: p });
-        return api('delete', { path: p }).then(function (r) { delete revs[p]; return r; });
+        // Doppione? L'indirizzo della pagina eliminata può portare a quella che resta (redirect 301).
+        var to = window.prompt('Se questa pagina è un doppione, scrivi l\'indirizzo della pagina che resta (per esempio fileja-alla-nduja): '
+          + 'chi apre il vecchio indirizzo, Google compreso, arriverà lì con un redirect 301.\n\nLascia vuoto per eliminare e basta.', '');
+        if (to === null) return Promise.reject(new Error('Eliminazione annullata.'));
+        return api('delete', { path: p, redirect: to.trim() }).then(function (r) { delete revs[p]; return r; });
       }));
     },
     getMedia: function () { return api('media').then(function (r) { return r.media.map(asMedia); }); },

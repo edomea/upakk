@@ -19,5 +19,14 @@
     "dispensa": "Dispensa",
     "pages": "Pagine",
     "ricette": "Ricette"
-  }
+  },
+  "translated_slugs": [
+    "calabria",
+    "dispensa"
+  ],
+  "build_redirects": [
+    "calabria",
+    "dispensa",
+    "ricette"
+  ]
 }

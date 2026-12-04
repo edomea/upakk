@@ -76,7 +76,8 @@ jobs:
             echo "Contenuti: database dei contenuti del Core"
           else echo "::warning::Contenuti: Markdown"; fi
       - name: Build Astro (staging)
-        run: npm run build
+        # redirect 301 dei contenuti (indirizzi tradotti, cambiati, uniti) nel .htaccess del sito
+        run: npm run build && node scripts/redirects-htaccess.mjs dist
         env:
           PUBLIC_DEPLOY_ENV: staging
           PUBLIC_SITE_URL: https://staging.upakk.com

@@ -209,6 +209,38 @@ try {
     ok($r['lang'] === 'en' && str_contains($html, '>New soup</h1>') && str_contains($html, '<span>chickpeas</span>') && str_contains($html, '300 g') && str_contains($html, 'Testo <strong>nuovo</strong>'), 'inglese: campi tradotti, il resto dall\'originale');
     ok(count(glob($tmp . '/private/content/preview/*.html')) === 1, 'una sola anteprima per utente');
 
+    // 7d. indirizzi tradotti (articoli Calabria, dispensa): dal titolo tradotto, a mano, unici per lingua, 301 dal vecchio
+    ok(array_column(array_column($c['collections'], null, 'name')['calabria']['fields'], null, 'name')['slug']['i18n'] === true
+        && !isset(array_column(array_column($c['collections'], null, 'name')['ricette']['fields'], null, 'name')['slug']), 'campo indirizzo tradotto solo per articoli e dispensa');
+    ok(TpsContentEditor::slugify("Przeprowadzka do Kalabrii: co warto wiedzieć?") === 'przeprowadzka-do-kalabrii-co-warto-wiedziec' && TpsContentEditor::slugify("'Nduja, l'Ł") === 'nduja-ll', 'indirizzo dal titolo (accenti e lettere polacche)');
+    $art = ['title' => 'Trasferirsi in Calabria', 'description' => 'Guida pratica per chi vuole trasferirsi in Calabria.', 'sezione' => 'vivere', 'published' => '2026-12-01', '_stato' => 'published'];
+    $admin->handle(['op' => 'save', 'path' => 'calabria/trasferirsi-in-calabria.json', 'raw' => $raw($art, ['en' => ['title' => 'Moving to Calabria', 'description' => 'A practical guide for moving to Calabria.']])]);
+    $tr = $s->translation('calabria', 'trasferirsi-in-calabria', 'en');
+    ok(($tr['data']['slug'] ?? null) === 'moving-to-calabria', 'traduzione nuova: indirizzo dal titolo inglese');
+    $rd = array_values(array_filter($s->redirects(), fn($r) => $r['type'] === 'calabria'));
+    ok($rd === [['type' => 'calabria', 'lang' => 'en', 'from' => 'trasferirsi-in-calabria', 'to' => 'trasferirsi-in-calabria']], '301 dal vecchio indirizzo inglese (slug italiano)');
+    $admin->handle(['op' => 'save', 'path' => 'calabria/trasferirsi-in-calabria.json', 'raw' => $raw($art + ['_rev' => $s->get('calabria', 'trasferirsi-in-calabria')['revision']], ['en' => ['title' => 'Moving to Calabria: the guide', 'description' => 'A practical guide for moving to Calabria.', 'slug' => 'moving-to-calabria']])]);
+    ok($s->translation('calabria', 'trasferirsi-in-calabria', 'en')['data']['slug'] === 'moving-to-calabria', 'titolo cambiato: l\'indirizzo resta');
+    $admin->handle(['op' => 'save', 'path' => 'calabria/trasferirsi-in-calabria.json', 'raw' => $raw($art + ['_rev' => $s->get('calabria', 'trasferirsi-in-calabria')['revision']], ['en' => ['title' => 'Moving to Calabria: the guide', 'description' => 'A practical guide for moving to Calabria.', 'slug' => 'move-to-calabria']])]);
+    $rd = array_values(array_filter($s->redirects(), fn($r) => $r['type'] === 'calabria'));
+    ok(count($rd) === 2 && in_array(['type' => 'calabria', 'lang' => 'en', 'from' => 'moving-to-calabria', 'to' => 'trasferirsi-in-calabria'], $rd, true), 'indirizzo cambiato a mano: 301 anche dal precedente');
+    $art2 = ['title' => 'Vivere in Calabria', 'description' => 'Come si vive davvero in Calabria, mese per mese.', 'sezione' => 'vivere', 'published' => '2026-12-01', '_stato' => 'published'];
+    fails(fn() => $admin->handle(['op' => 'save', 'path' => 'calabria/vivere-in-calabria.json', 'raw' => $raw($art2, ['en' => ['title' => 'Living in Calabria', 'description' => 'How life in Calabria really is.', 'slug' => 'move-to-calabria']])]), 'indirizzo già usato in inglese', 'già usato');
+    fails(fn() => $admin->handle(['op' => 'save', 'path' => 'calabria/vivere-in-calabria.json', 'raw' => $raw($art2, ['en' => ['title' => 'Living in Calabria', 'description' => 'How life in Calabria really is.', 'slug' => 'Living In Calabria']])]), 'indirizzo scritto male', 'living-in-calabria');
+    $admin->handle(['op' => 'save', 'path' => 'calabria/vivere-in-calabria.json', 'raw' => $raw($art2 + ($s->get('calabria', 'vivere-in-calabria') ? ['_rev' => $s->get('calabria', 'vivere-in-calabria')['revision']] : []), ['en' => ['title' => 'Move to Calabria', 'description' => 'How life in Calabria really is.']])]);
+    ok($s->translation('calabria', 'vivere-in-calabria', 'en')['data']['slug'] === 'move-to-calabria-2', 'dal titolo, già usato: -2');
+    ok(array_column($s->export()['redirects'], 'lang') !== [] && in_array(['type' => 'calabria', 'lang' => 'en', 'from' => 'trasferirsi-in-calabria', 'to' => 'trasferirsi-in-calabria'], $s->export()['redirects'], true), 'redirect nell\'export per la build');
+    $r = $admin->handle(['op' => 'save', 'path' => 'calabria/vivere-in-calabria.json', 'raw' => $raw(['title' => 'Mare e montagna', '_rev' => $s->get('calabria', 'vivere-in-calabria')['revision']] + $art2)]);
+    ok(str_contains($r['notice'], 'non contiene parole del titolo'), 'avviso SEO: indirizzo senza parole del titolo');
+
+    // 7e. doppione eliminato con rimando: tutti i suoi indirizzi portano alla pagina che resta
+    fails(fn() => $admin->handle(['op' => 'delete', 'path' => 'calabria/vivere-in-calabria.json', 'redirect' => 'non-esiste']), 'rimando verso un contenuto inesistente', 'non è un contenuto');
+    $r = $admin->handle(['op' => 'delete', 'path' => 'calabria/vivere-in-calabria.json', 'redirect' => 'https://www.upakk.com/calabria/trasferirsi-in-calabria/']);
+    $rd = array_values(array_filter($s->redirects(), fn($r) => $r['type'] === 'calabria'));
+    ok(str_contains($r['notice'], 'redirect 301') && $s->get('calabria', 'vivere-in-calabria') === null
+        && in_array(['type' => 'calabria', 'lang' => '', 'from' => 'vivere-in-calabria', 'to' => 'trasferirsi-in-calabria'], $rd, true)
+        && in_array(['type' => 'calabria', 'lang' => 'en', 'from' => 'move-to-calabria-2', 'to' => 'trasferirsi-in-calabria'], $rd, true), 'doppione eliminato: italiano e inglese portano alla pagina che resta');
+
     // 8. storico e operazioni sconosciute
     ok(count($admin->handle(['op' => 'history', 'path' => 'blog/festa-paese.json'])['history']) >= 3, 'storico delle versioni');
     fails(fn() => $admin->handle(['op' => 'boh']), 'operazione sconosciuta', 'sconosciuta');
