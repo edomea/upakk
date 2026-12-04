@@ -117,6 +117,8 @@ try {
     // 5. cambio di indirizzo (solo chi pubblica) con redirect 301
     $cur = $doc($resp->handle(['op' => 'entry', 'path' => $e['path']]));
     $cur['it']['_slug'] = 'festa-paese';
+    fails(fn() => $resp->handle(['op' => 'save', 'path' => $e['path'], 'raw' => json_encode($cur)]), 'cambio di indirizzo sospeso fino alla fase 2', 'pubblicazione dal Core');
+    TpsContentStore::$redirectsApplied = true;
     $r = $resp->handle(['op' => 'save', 'path' => $e['path'], 'raw' => json_encode($cur)]);
     ok($r['renamed'] === 'festa-paese' && $r['path'] === 'blog/festa-paese.json' && $s->get('blog', 'festa-paese') && $s->redirects()[0]['from'] === 'festa-del-paese', 'indirizzo cambiato con 301');
     $draft = $doc($autore->handle(['op' => 'entry', 'path' => 'blog/bozza-lucia.json']));

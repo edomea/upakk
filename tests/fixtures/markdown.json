@@ -1,0 +1,180 @@
+{
+ "generator": "astro @astrojs/markdown-remark (impostazioni predefinite)",
+ "cases": [
+  {
+   "id": "caso",
+   "md": "Testo semplice.",
+   "html": "<p>Testo semplice.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Due righe\nnello stesso paragrafo.",
+   "html": "<p>Due righe\nnello stesso paragrafo.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "A capo forzato  \nseconda riga",
+   "html": "<p>A capo forzato<br>\nseconda riga</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Barra a fine riga\\\nseconda riga",
+   "html": "<p>Barra a fine riga<br>\nseconda riga</p>"
+  },
+  {
+   "id": "caso",
+   "md": "## Titolo\n\nParagrafo.\n\n## Titolo\n\n### Titolo",
+   "html": "<h2 id=\"titolo\">Titolo</h2>\n<p>Paragrafo.</p>\n<h2 id=\"titolo-1\">Titolo</h2>\n<h3 id=\"titolo-2\">Titolo</h3>"
+  },
+  {
+   "id": "caso",
+   "md": "## Città, mare & ’nduja: “prova” (2026)!",
+   "html": "<h2 id=\"città-mare--nduja-prova-2026\">Città, mare &#x26; ’nduja: “prova” (2026)!</h2>"
+  },
+  {
+   "id": "caso",
+   "md": "#### Quarto livello\n\n##### Quinto\n\n###### Sesto",
+   "html": "<h4 id=\"quarto-livello\">Quarto livello</h4>\n<h5 id=\"quinto\">Quinto</h5>\n<h6 id=\"sesto\">Sesto</h6>"
+  },
+  {
+   "id": "caso",
+   "md": "**grassetto**, *corsivo*, __anche__, _questo_, ***tutti e due***",
+   "html": "<p><strong>grassetto</strong>, <em>corsivo</em>, <strong>anche</strong>, <em>questo</em>, <em><strong>tutti e due</strong></em></p>"
+  },
+  {
+   "id": "caso",
+   "md": "L'olio dell'anno, 'virgolette singole' e \"doppie\" -- trattino --- lungo... fine",
+   "html": "<p>L’olio dell’anno, ‘virgolette singole’ e “doppie” — trattino --- lungo… fine</p>"
+  },
+  {
+   "id": "caso",
+   "md": "**'nduja** e *'nzuddi*; anni '80 e rock 'n' roll",
+   "html": "<p><strong>‘nduja</strong> e <em>‘nzuddi</em>; anni ‘80 e rock ‘n’ roll</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Prezzo < 10 & > 5, 3*4*5, a_b_c",
+   "html": "<p>Prezzo &#x3C; 10 &#x26; > 5, 3<em>4</em>5, a_b_c</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Un [collegamento](https://www.upakk.com/ricette/) e [uno interno](/calabria/luoghi/ \"Titolo del link\").",
+   "html": "<p>Un <a href=\"https://www.upakk.com/ricette/\">collegamento</a> e <a href=\"/calabria/luoghi/\" title=\"Titolo del link\">uno interno</a>.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Link con **[grassetto](https://example.com)** e [*corsivo*](/x/).",
+   "html": "<p>Link con <strong><a href=\"https://example.com\">grassetto</a></strong> e <a href=\"/x/\"><em>corsivo</em></a>.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Indirizzo <https://www.upakk.com/> automatico.",
+   "html": "<p>Indirizzo <a href=\"https://www.upakk.com/\">https://www.upakk.com/</a> automatico.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Codice `in linea` e ``con `apici` dentro``.",
+   "html": "<p>Codice <code>in linea</code> e <code>con `apici` dentro</code>.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Caratteri \\*non\\* enfatizzati e \\_così\\_.",
+   "html": "<p>Caratteri *non* enfatizzati e _così_.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "- uno\n- due\n- tre",
+   "html": "<ul>\n<li>uno</li>\n<li>due</li>\n<li>tre</li>\n</ul>"
+  },
+  {
+   "id": "caso",
+   "md": "* uno\n* due",
+   "html": "<ul>\n<li>uno</li>\n<li>due</li>\n</ul>"
+  },
+  {
+   "id": "caso",
+   "md": "1. primo\n2. secondo\n3. terzo",
+   "html": "<ol>\n<li>primo</li>\n<li>secondo</li>\n<li>terzo</li>\n</ol>"
+  },
+  {
+   "id": "caso",
+   "md": "3. parte da tre\n4. quattro",
+   "html": "<ol start=\"3\">\n<li>parte da tre</li>\n<li>quattro</li>\n</ol>"
+  },
+  {
+   "id": "caso",
+   "md": "- voce\n  - annidata\n  - annidata due\n- di nuovo",
+   "html": "<ul>\n<li>voce\n<ul>\n<li>annidata</li>\n<li>annidata due</li>\n</ul>\n</li>\n<li>di nuovo</li>\n</ul>"
+  },
+  {
+   "id": "caso",
+   "md": "1. passo\n   - dettaglio\n2. passo due",
+   "html": "<ol>\n<li>passo\n<ul>\n<li>dettaglio</li>\n</ul>\n</li>\n<li>passo due</li>\n</ol>"
+  },
+  {
+   "id": "caso",
+   "md": "- elenco largo\n\n- con righe vuote\n\n- tra le voci",
+   "html": "<ul>\n<li>\n<p>elenco largo</p>\n</li>\n<li>\n<p>con righe vuote</p>\n</li>\n<li>\n<p>tra le voci</p>\n</li>\n</ul>"
+  },
+  {
+   "id": "caso",
+   "md": "- **Ceci**: ammollo 12 ore\n- **Fagioli**: ammollo 8 ore",
+   "html": "<ul>\n<li><strong>Ceci</strong>: ammollo 12 ore</li>\n<li><strong>Fagioli</strong>: ammollo 8 ore</li>\n</ul>"
+  },
+  {
+   "id": "caso",
+   "md": "Paragrafo\n- elenco subito dopo",
+   "html": "<p>Paragrafo</p>\n<ul>\n<li>elenco subito dopo</li>\n</ul>"
+  },
+  {
+   "id": "caso",
+   "md": "> Una citazione\n> su due righe.",
+   "html": "<blockquote>\n<p>Una citazione\nsu due righe.</p>\n</blockquote>"
+  },
+  {
+   "id": "caso",
+   "md": "> Citazione\n>\n> con due paragrafi",
+   "html": "<blockquote>\n<p>Citazione</p>\n<p>con due paragrafi</p>\n</blockquote>"
+  },
+  {
+   "id": "caso",
+   "md": "| A | B |\n|---|---|\n| 1 | 2 |",
+   "html": "<table>\n<thead>\n<tr>\n<th>A</th>\n<th>B</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>"
+  },
+  {
+   "id": "caso",
+   "md": "| Sinistra | Centro | Destra |\n|:---|:---:|---:|\n| a | b | c |\n| **d** | [e](/e/) | f \\| g |",
+   "html": "<table>\n<thead>\n<tr>\n<th align=\"left\">Sinistra</th>\n<th align=\"center\">Centro</th>\n<th align=\"right\">Destra</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">a</td>\n<td align=\"center\">b</td>\n<td align=\"right\">c</td>\n</tr>\n<tr>\n<td align=\"left\"><strong>d</strong></td>\n<td align=\"center\"><a href=\"/e/\">e</a></td>\n<td align=\"right\">f | g</td>\n</tr>\n</tbody>\n</table>"
+  },
+  {
+   "id": "caso",
+   "md": "Sopra\n\n---\n\nSotto",
+   "html": "<p>Sopra</p>\n<hr>\n<p>Sotto</p>"
+  },
+  {
+   "id": "caso",
+   "md": "Riga con spazi finali   ",
+   "html": "<p>Riga con spazi finali</p>"
+  },
+  {
+   "id": "caso",
+   "md": "   Paragrafo rientrato.",
+   "html": "<p>Paragrafo rientrato.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "## Titolo con *corsivo* e `codice`",
+   "html": "<h2 id=\"titolo-con-corsivo-e-codice\">Titolo con <em>corsivo</em> e <code>codice</code></h2>"
+  },
+  {
+   "id": "caso",
+   "md": "Testo con emoji 🌶️ e accenti àèìòù.",
+   "html": "<p>Testo con emoji 🌶️ e accenti àèìòù.</p>"
+  },
+  {
+   "id": "caso",
+   "md": "1) parentesi\n2) seconda",
+   "html": "<ol>\n<li>parentesi</li>\n<li>seconda</li>\n</ol>"
+  }
+ ]
+}

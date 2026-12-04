@@ -79,6 +79,11 @@ jobs:
         run: sh scripts/test-php.sh
       - name: Richieste all'editor del Core (prova su una copia del database)
         run: php scripts/check-content-requests.php
+      - name: Markdown del Core identico ad Astro (casi di prova e testi di tutti i contenuti)
+        run: |
+          node scripts/markdown-fixtures.mjs --check
+          node scripts/markdown-fixtures.mjs --corpus /tmp/md-corpus.json
+          TPS_MD_CORPUS=/tmp/md-corpus.json php tests/content-markdown.php
       - name: Editor del Core nel browser (Decap CMS con la CSP vera)
         run: |
           sh scripts/build-editor.sh backend/editor/vendor

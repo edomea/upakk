@@ -1,6 +1,6 @@
 # Editor dei contenuti del TPS Core
 
-Versione: fase 1, 4 dicembre 2026 (regole TPS v1.2 §9). Sostituisce il plugin TPS Content Editor 1.0 e la sua guida.
+Versione: fase 1, 4 dicembre 2026 (fase 2 in corso: [EDITOR-FASE2.md](EDITOR-FASE2.md)) (regole TPS v1.2 §9). Sostituisce il plugin TPS Content Editor 1.0 e la sua guida.
 
 L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**, **Pagine** e **Media**. È costruito su **Decap CMS** (open source, licenza MIT), servito dal nostro dominio. Non serve un account GitHub: si entra con utente, password e codice Authenticator del pannello.
 
@@ -28,7 +28,7 @@ L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**,
 Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di produzione (`content-run.php seed --env=staging`), così l'editor dello staging mostra gli articoli veri. Serve **per provare**: le modifiche fatte lì non vanno su www.upakk.com e vengono sovrascritte alla pubblicazione successiva. I contenuti veri si scrivono nel pannello di www.upakk.com.
 
 ### Indirizzo e eliminazione
-- **Indirizzo della pagina**: cambiarlo su un contenuto pubblicato crea un **redirect 301** dal vecchio indirizzo, così Google non perde la pagina. Solo chi pubblica può farlo.
+- **Indirizzo della pagina**: per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente è **sospeso** fino alla pubblicazione dal Core (fase 2), che applicherà il redirect 301 dal vecchio indirizzo.
 - I contenuti **non si eliminano** dall'editor: nessuna pagina indicizzata deve sparire. Per toglierla dal sito, mettila in *Bozza*.
 
 ### Traduzioni
