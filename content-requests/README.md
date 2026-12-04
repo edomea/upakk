@@ -1,4 +1,4 @@
-# Richieste al TPS Content Editor
+# Richieste all'editor del Core
 
 Canale con cui **Claude** (redazione: articoli programmati, traduzioni) e **SEO Autopilot** (campi SEO, dati di visibilità) scrivono nell'editor senza toccare i Markdown.
 
@@ -31,4 +31,4 @@ Canale con cui **Claude** (redazione: articoli programmati, traduzioni) e **SEO 
 ## Pagine, blocchi e script (1.0.0)
 - Tipo `pages` (pagine libere multilingua): `{"op": "save", "type": "pages", "slug": "chi-siamo", "data": {"title", "description", "h1"?, "published", "draft", "photo"?, "blocks": [...], "scripts"?: [...], "noindex"?}, "body": "..."}`.
 - `blocks` (anche in `blog` e `calabria`, e tradotti nelle `translation`): `text {md}`, `photo {photo, caption?, wide?}`, `gallery {photos[2..24], caption?}`, `youtube {id, title, caption?, start?}`, `vimeo {id, title, caption?}`, `video {src: /media/... o https ...mp4|webm, title, caption?, poster?}`.
-- `scripts`: `{kind: "src", src: "https://...", placement: "head"|"body", async?, defer?, module?}` o `{kind: "inline", code, placement, module?}`. Formato e regole: [GUIDA del Content Editor](../tps/plugins/tps-content-editor/GUIDA.md) §5–7.
+- `scripts`: `{kind: "src", src: "https://...", placement: "head"|"body", async?, defer?, module?}` o `{kind: "inline", code, placement, module?}`. Formato e regole: [guida dell'editor del Core](../docs/tps/EDITOR.md).

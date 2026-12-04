@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TPS Content Editor — contenuti del sito dal database di produzione, per la build.
+# Contenuti del Core — contenuti del sito dal database di produzione, per la build.
 #   scripts/content-from-server.sh <file di uscita>
 # 1. export dei Markdown del commit (ponte: nuovi contenuti e aggiornamenti di quelli mai modificati nell'editor)
 #    caricato nella cartella privata di produzione;
@@ -26,7 +26,7 @@ rc=0; bash scripts/cpanel-run-once.sh "${CONTENT_DOCROOT:-www.upakk.com}/backend
 case $rc in
   0) ;;
   3|4) uapi Fileman/delete_files "files=$priv/content-sync.json" >/dev/null 2>&1 || true
-       echo "::warning::TPS Content Editor non pronto sul server (plugin spento, database da aggiornare o primo rilascio): pubblico dai Markdown."; exit 3;;
+       echo "::warning::archivio dei contenuti non pronto sul server: pubblico dai Markdown."; exit 3;;
   *) echo "::error::Contenuti dal database non disponibili: pubblicazione annullata."; exit 1;;
 esac
 

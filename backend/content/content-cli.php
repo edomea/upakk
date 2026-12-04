@@ -1,32 +1,19 @@
 <?php
 declare(strict_types=1);
 /**
- * TPS Content Editor — comandi per la pubblicazione del sito (eseguiti sul server da backend/tools/content-run.php,
- * avviato dai workflow tramite cPanel: nessun indirizzo pubblico, nessun token in più).
+ * TPS Core, contenuti — comandi per la pubblicazione del sito (eseguiti sul server da backend/tools/content-run.php,
+ * avviato dai workflow tramite cPanel: nessun indirizzo pubblico, nessun token in più). Era il plugin tps-content-editor.
  *
  *   sync    se c'è <privato>/content-sync.json (export dei Markdown del commit pubblicato) lo importa con il ponte
  *           (nuovi + aggiornamenti dei contenuti mai modificati nell'editor), poi scrive l'export
  *   export  scrive <privato>/content-export.json (0600): la sorgente della build Astro
  *   apply   applica <privato>/content-request.json (richiesta di Claude o di SEO Autopilot, vedi apply()) e scrive l'export
  *
- * Esito sull'ultima riga: "ESITO: OK", "ESITO: NON CONFIGURATO ..." (plugin spento o database da aggiornare) o "ESITO: ERRORE ...".
+ * Esito sull'ultima riga: "ESITO: OK" o "ESITO: ERRORE ...". Le tabelle le prepara il Core (contentMigrate): l'archivio è
+ * sempre pronto, non esiste più lo stato "NON CONFIGURATO" del plugin.
  */
-final class TpsCeCli
+final class TpsContentCli
 {
-    public const PLUGIN = 'tps-content-editor';
-    public const MIGRATIONS = 2;
-
-    /** Stato del plugin nel runtime del Core: null = pronto, altrimenti il motivo. */
-    public static function notReady(string $privateDir): ?string
-    {
-        $p = $privateDir . '/plugin-runtime.json';
-        $s = is_file($p) && !is_link($p) ? json_decode((string)file_get_contents($p), true) : null;
-        $st = is_array($s) ? ($s['plugins'][self::PLUGIN] ?? null) : null;
-        if (!is_array($st) || empty($st['enabled']) || !empty($st['quarantined'])) return 'plugin non attivo';
-        if ((int)($st['migrated'] ?? 0) < self::MIGRATIONS) return 'database del plugin da aggiornare (pannello: Plugin → Aggiorna database)';
-        return null;
-    }
-
     /** Operazioni consentite a SEO Autopilot: solo SEO, osservazioni di visibilità e annullamento. */
     public const AUTOPILOT_OPS = ['seo', 'observe', 'rollback'];
 
@@ -43,7 +30,7 @@ final class TpsCeCli
      * SEO Autopilot può usare solo seo, observe e rollback.
      * @return list<string>
      */
-    public static function apply(TpsCeStore $store, mixed $req): array
+    public static function apply(TpsContentStore $store, mixed $req): array
     {
         if (!is_array($req) || !in_array($req['author'] ?? null, ['claude', 'autopilot'], true)) throw new InvalidArgumentException('autore non ammesso (claude o autopilot)');
         $ops = $req['ops'] ?? null;
@@ -81,18 +68,14 @@ final class TpsCeCli
     {
         $out = [];
         if (!in_array($cmd, ['sync', 'export', 'apply'], true)) return ['ESITO: ERRORE comando sconosciuto'];
-        if (($why = self::notReady($privateDir)) !== null) return ["ESITO: NON CONFIGURATO $why"];
         try {
-            $cfg = json_decode((string)file_get_contents($schemaDir . '/types.json'), true, 16, JSON_THROW_ON_ERROR);
-            $store = new TpsCeStore($pdo, static fn(string $n): string => 'twc_p_tps_content_editor_' . $n, $schemaDir, $cfg['types']);
-            $store->setLanguages($cfg['languages']['source'] ?? 'it', $cfg['languages']['targets'] ?? []);
-            $store->setMediaRoot(dirname(realpath($schemaDir) ?: $schemaDir, 2) . '/media');
+            $store = contentStore($pdo, $schemaDir, dirname(realpath($schemaDir) ?: $schemaDir, 2) . '/media');
             $req = $privateDir . '/content-request.json';
             if ($cmd === 'apply') {
                 if (!is_file($req) || is_link($req)) return ['ESITO: ERRORE nessuna richiesta'];
                 $raw = (string)file_get_contents($req); @unlink($req);
                 try { $out = self::apply($store, json_decode($raw, true, 64, JSON_THROW_ON_ERROR)); }
-                catch (TpsCeInvalid $e) { return [...array_slice($e->errors, 0, 10), 'ESITO: ERRORE richiesta non valida: nessuna modifica']; }
+                catch (TpsContentInvalid $e) { return [...array_slice($e->errors, 0, 10), 'ESITO: ERRORE richiesta non valida: nessuna modifica']; }
                 catch (InvalidArgumentException | JsonException $e) { return ['ESITO: ERRORE richiesta non valida: ' . mb_substr($e->getMessage(), 0, 200) . ' (nessuna modifica)']; }
             }
             $sync = $privateDir . '/content-sync.json';

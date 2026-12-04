@@ -346,3 +346,14 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Conflitti risolti: `backend/operational-auth.php` e `backend/operational-view.php` (Runtime 1.1 dei plugin arrivato su `main`): tenuta la versione di `main` e riapplicate solo le aggiunte InPost (azioni `ship_*` nell'elenco ammesso, blocco su `commerce` spento, `shipDispatch`, `shipViewData`, vista in Logistica). `DEVELOPMENT-LOG.md` e `HANDOVER.md`: tenute tutte le voci.
 - Test: `scripts/test-php.sh` verde in locale (compresi `shipping.php` e `shipping-view.php`); `shipping-mysql.php` affidato alla CI.
 - Non verificato: API InPost reale (prima prova "Prova collegamento" in sola lettura, dopo i secret e il deploy di staging).
+
+## 2026-12-04 — Claude (chat UPAKK, Developer Master) — Editor nel TPS Core, fase 1 (regole v1.2)
+
+- Decisioni del titolare: editor nel Core con **Decap CMS**; architettura «Astro disegna i modelli, il Core genera le pagine» confermata; regole TPS aggiornate alla **v1.2** (§3 eccezione editor, §9 riscritto); eliminare il plugin `tps-content-editor`.
+- Base: `main` @ `e798210`, branch `feat/editor-core`.
+- Core: `backend/content/` (archivio `TpsContentStore`, schemi, comandi `TpsContentCli`, media `TpsContentMedia`, API dell'editor `TpsContentEditor`, pagina e API HTTP). Stesse tabelle (prefisso storico `twc_p_tps_content_editor_`), nessun dato spostato; tabelle preparate dal Core (idempotente). Cron orario del Core: contenuti programmati.
+- Pannello: Post, Pagine e Media aprono l'editor (Decap 3.19.0 servito da `/backend/editor/`, CSP senza `unsafe-eval`); API `./?editor_api=1` con CSRF in header e sessione del pannello. Plugin: solo la sezione operativa `seo`.
+- Pubblicazione: `scripts/build-editor.sh` e `scripts/editor-photos.mjs` nei deploy; il deploy cancella `backend/plugins/tps-content-editor` dal server; `contenuti-pubblica.yml` legge `<privato>/content/publish-request.json` (e il vecchio percorso).
+- Plugin `tps/plugins/tps-content-editor` eliminato; test portati nel Core (`tests/content-store.php`, `content-cli.php`, `content-mysql.php`, `plugin-runtime-operational.php`) e nuovi (`tests/content-editor.php`, `tests/e2e/editor.mjs` nel browser, in CI).
+- Prove nel browser (Chromium, CSP vera): elenco, salvataggio IT+EN, contenuto senza traduzioni, validazione mostrata, contenuto nuovo con due salvataggi, foto dal selettore, caricamento ed eliminazione dalla libreria media.
+- Non verificato: editor sul server vero (sessione cPanel, upload reali) — da provare sullo staging dopo il merge.

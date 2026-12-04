@@ -171,3 +171,7 @@ public/foto/*
 !public/foto/.gitkeep
 src/data/foto-credits.json
 content-export.json
+
+# Editor del Core: Decap CMS copiato in build (scripts/build-editor.sh)
+backend/editor/vendor/
+backend/content-schemas/photos.json

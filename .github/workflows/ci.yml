@@ -26,7 +26,7 @@ jobs:
         env:
           PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
       - run: node scripts/check-brand.mjs
-      - name: Schemi del TPS Content Editor allineati al contratto
+      - name: Schemi dell'editor del Core allineati al contratto
         run: node scripts/content-schemas.mjs --check
       - run: node scripts/i18n.mjs check
       - run: node scripts/test-fillmeter.mjs
@@ -67,25 +67,31 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: sodium, zip, pdo_mysql, curl, mbstring
+          extensions: sodium, zip, pdo_mysql, pdo_sqlite, curl, mbstring, gd
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: TOTP QR bundle and synthetic decode
         run: sh scripts/build-totp-qr.sh /tmp/totp-qr-v1.js
-      - name: Dipendenze Node (export dei Markdown usato dai test del TPS Content Editor)
+      - name: Dipendenze Node (export dei Markdown usato dai test dell'editor del Core)
         run: npm install --no-audit --no-fund
       - name: PHP lint and unit tests
         run: sh scripts/test-php.sh
-      - name: Richieste al TPS Content Editor (prova su una copia del database)
+      - name: Richieste all'editor del Core (prova su una copia del database)
         run: php scripts/check-content-requests.php
+      - name: Editor del Core nel browser (Decap CMS con la CSP vera)
+        run: |
+          sh scripts/build-editor.sh backend/editor/vendor
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node tests/e2e/editor.mjs
       - name: MySQL tests
         run: |
           php tests/staff-mysql.php
           php tests/backup-mysql.php
           php tests/commerce-mysql.php
           php tests/shipping-mysql.php
-          php tests/content-editor-mysql.php
+          php tests/content-mysql.php
           php tests/catalog-mysql.php
           php tests/identity-copy-mysql.php
           php tests/backup-drive-mysql.php

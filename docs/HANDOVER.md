@@ -1,8 +1,13 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 03/12/2026 (spedizioni InPost con API). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+Ultimo aggiornamento: 04/12/2026 (editor nel Core, fase 1). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
-## TPS Content Editor (chat dedicata) — 03/12/2026
+## Editor nel TPS Core, fase 1 — 04/12/2026
+- **Fatto**: archivio dei contenuti nel Core (`backend/content/`, stesse tabelle e stessi dati), editor **Decap CMS** nel pannello operativo (Post, Pagine, Media: `backend/editor/`, backend `tps`, selettore foto con caricamento), plugin `tps-content-editor` **eliminato** (anche dal server a ogni pubblicazione). Regole TPS **v1.2** (§3, §9). Guida: [tps/EDITOR.md](tps/EDITOR.md).
+- Pubblicazione ancora con la build Astro: richiesta in `<privato>/content/publish-request.json` (il workflow legge anche il vecchio percorso del plugin). Richieste di Claude (`content-requests/`) e SEO Autopilot invariate, ora sul Core.
+- **Prossimo (fase 2)**: generazione delle pagine dal Core sui modelli esportati dal tema; prima prova su una scheda prodotto in staging; poi sezione per sezione con «HTML identico». Fase 3: menu/piè di pagina/categorie, ritiro dei workflow dei contenuti, anteprima vera. Fotovoltaico Pro può adottare l'editor seguendo EDITOR.md §«Adottarlo».
+
+## TPS Content Editor (chat dedicata) — 03/12/2026 · superato dall'editor nel Core (04/12/2026)
 Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-content-editor` 0.1.0 (disattivo finché non lo si attiva), formato `tps-content-export` v1, tema 0.3.0 con `tpsSource()`. La CI prova che la build dall'export è identica a quella dai Markdown. Stato, decisioni e prossimo passo (Runtime 1.1) in [HANDOVER-CONTENT-EDITOR](HANDOVER-CONTENT-EDITOR.md).
 
 ## Spedizioni InPost con l'API Global (chat Logistica) — 03/12/2026
@@ -128,10 +133,10 @@ Responsabilità, stato e cose aperte in [HANDOVER-NEWSLETTER.md](HANDOVER-NEWSLE
 Stato, decisioni, piano e domande aperte in [HANDOVER-CONTENT-EDITOR.md](HANDOVER-CONTENT-EDITOR.md).
 
 ## TPS Content Editor 1.0 (03/12/2026)
-- Redazione nel **pannello operativo** (Post, Pagine, Media) per Amministratore operativo, Responsabile editoriale, Editor, Autore; guida: [GUIDA.md](../tps/plugins/tps-content-editor/GUIDA.md).
+- Redazione nel **pannello operativo** (Post, Pagine, Media) per Amministratore operativo, Responsabile editoriale, Editor, Autore; guida (1.0, ritirata il 04/12/2026): sostituita da [tps/EDITOR.md](tps/EDITOR.md).
 - Core: Runtime 1.1 (`opSection`, `opAction`, `?plugin_asset=`), `operationalSectionAllowed()`, backup con `<sito>/media`.
 - Tema 0.5.0, contratto 1.1.0: pagine libere (`pages`), blocchi, script. uPakk: rotta `/<slug>/` per le pagine, blocchi in racconti e articoli Calabria.
 - Pubblicazione: workflow **Contenuti - pubblicazione dal pannello** (ogni 10 minuti legge `publish-request.json`); i deploy escludono `/media/`; lo staging legge i media da www (`PUBLIC_MEDIA_ORIGIN`).
 
-## Editor 2.0 e pubblicazione senza GitHub: passato a una nuova chat (03/12/2026 sera)
+## Editor 2.0 e pubblicazione senza GitHub (03/12/2026 sera) · fase 1 fatta il 04/12/2026, vedi in alto
 Il titolare ha bocciato il Content Editor 1.0 (poco intuitivo, nessuna anteprima, pubblicazione legata a GitHub). Decisioni, fatti verificati (nessun Node.js sull'hosting), architettura «Astro disegna il guscio, il Core genera le pagine» e piano in [HANDOVER-EDITOR-2.md](HANDOVER-EDITOR-2.md).

@@ -28,7 +28,7 @@ env:
   BRANCH: deploy-www
 jobs:
   contenuti:
-    # TPS Content Editor: il sito si costruisce dai contenuti del database di produzione (ponte dai Markdown durante il passaggio).
+    # Contenuti del Core: il sito si costruisce dai contenuti del database di produzione (ponte dai Markdown durante il passaggio).
     if: github.event.inputs.conferma == 'PUBBLICA' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -51,8 +51,8 @@ jobs:
           set -uo pipefail
           rc=0; bash scripts/content-from-server.sh content-export.json || rc=$?
           case $rc in
-            0) echo "source=database" >> "$GITHUB_OUTPUT"; echo "### Contenuti: database del TPS Content Editor" >> "$GITHUB_STEP_SUMMARY";;
-            3) echo "source=markdown" >> "$GITHUB_OUTPUT"; echo "### ⚠️ Contenuti: Markdown (TPS Content Editor non pronto sul server)" >> "$GITHUB_STEP_SUMMARY";;
+            0) echo "source=database" >> "$GITHUB_OUTPUT"; echo "### Contenuti: database dei contenuti del Core" >> "$GITHUB_STEP_SUMMARY";;
+            3) echo "source=markdown" >> "$GITHUB_OUTPUT"; echo "### ⚠️ Contenuti: Markdown (archivio dei contenuti non pronto sul server)" >> "$GITHUB_STEP_SUMMARY";;
             *) exit 1;;
           esac
       - uses: actions/upload-artifact@v4
@@ -75,7 +75,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: sodium, zip, curl, mbstring
-      # Prima le dipendenze Node: i test del TPS Content Editor usano l'export dei Markdown (scripts/content-export-md.mjs).
+      # Prima le dipendenze Node: i test dell'editor del Core usano l'export dei Markdown (scripts/content-export-md.mjs).
       - run: npm install --no-audit --no-fund
       - name: Test PHP
         run: sh scripts/test-php.sh
@@ -90,7 +90,7 @@ jobs:
         run: |
           if [ "${{ needs.contenuti.outputs.source }}" = "database" ]; then
             echo "TPS_CONTENT_SOURCE=export" >> "$GITHUB_ENV"; echo "TPS_CONTENT_EXPORT=/tmp/content/content-export.json" >> "$GITHUB_ENV"
-            echo "Contenuti: database del TPS Content Editor"
+            echo "Contenuti: database dei contenuti del Core"
           else echo "::warning::Contenuti: Markdown"; fi
       - name: Build vetrina (produzione)
         run: npm run build
@@ -144,8 +144,10 @@ jobs:
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' --exclude='/commerce/' --exclude='/shop/' --exclude='/pudo/' --exclude='/catalog/' --exclude='/social/' backend/ release/public/backend/
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
-          # TPS Content Editor: contenuti del sito al momento della pubblicazione, per "Importa i contenuti del sito" (mai raggiungibile dal web).
-          node scripts/content-export-md.mjs --out release/public/backend/content-schemas/content-export.json
+          # Editor del Core: Decap CMS (versione fissata) e foto del sito per il selettore delle foto.
+          sh scripts/build-editor.sh release/public/backend/editor/vendor
+          node scripts/editor-photos.mjs --out release/public/backend/content-schemas/photos.json
+          test -f release/public/backend/editor/vendor/decap-cms.js
           test -f release/public/backend/content-schemas/.htaccess
           # Plugin comuni TPS (sorgente master tps/plugins): solo codice, senza test e documentazione; mai raggiungibili dal web.
           rsync -a --exclude='tests/' --exclude='*.md' tps/plugins/ release/public/backend/plugins/
@@ -162,6 +164,7 @@ jobs:
               - export DEPLOYPATH=\$HOME/${DOCROOT_DIR}/
               - /usr/bin/rsync -a --delete --exclude=.well-known --exclude=/.htaccess --exclude=error_log --exclude=/backend/plugins/ --exclude=/media/ public/ \$DEPLOYPATH
               - /bin/mkdir -p \$DEPLOYPATH/backend/plugins
+              - /bin/rm -rf \$DEPLOYPATH/backend/plugins/tps-content-editor
               - /usr/bin/rsync -a public/backend/plugins/.htaccess \$DEPLOYPATH/backend/plugins/.htaccess
           YML
           sed -i 's/^          //' release/.cpanel.yml

@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 /**
- * TPS Content Editor — validazione dei dati con gli schemi JSON che Astro genera dal contratto dei contenuti
+ * TPS Core, contenuti — validazione dei dati con gli schemi JSON che Astro genera dal contratto dei contenuti
  * (.astro/collections/<tipo>.schema.json, copiati dal progetto in backend/content-schemas/).
  * Lo stesso schema Zod valida Markdown, editor ed export: qui si applica il sottoinsieme JSON Schema (draft-07) che Astro
  * produce: type, properties, required, additionalProperties, enum, minLength/maxLength (unità UTF-16 come JavaScript),
  * minimum/maximum, minItems/maxItems, items, pattern, anyOf, format date/date-time/unix-time, $ref locali.
  * Parole chiave sconosciute → errore di caricamento (meglio fermarsi che validare male).
  */
-final class TpsCeSchema
+final class TpsContentSchema
 {
     private const KNOWN = ['$ref', '$schema', 'definitions', 'type', 'properties', 'required', 'additionalProperties', 'enum', 'minLength', 'maxLength',
         'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'minItems', 'maxItems', 'items', 'pattern', 'anyOf', 'format', 'default', 'errorMessage', 'description'];

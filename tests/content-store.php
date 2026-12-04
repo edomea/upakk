@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
-// Test del TPS Content Editor (eseguiti in CI da scripts/test-php.sh, database SQLite in memoria; MySQL in tests/content-editor-mysql.php).
+// Archivio dei contenuti del Core (era il TPS Content Editor) (eseguiti in CI da scripts/test-php.sh, database SQLite in memoria; MySQL in tests/content-editor-mysql.php).
 // Usa gli schemi reali del progetto (backend/content-schemas) e l'export reale dei Markdown (scripts/content-export-md.mjs, Node).
-require __DIR__ . '/../src/Schema.php';
-require __DIR__ . '/../src/Store.php';
+require __DIR__ . '/../backend/content/content-schema.php';
+require __DIR__ . '/../backend/content/content-store.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 function invalid(callable $f, string $why, string $contains = ''): void {
-    try { $f(); } catch (TpsCeInvalid $e) { if ($contains === '' || str_contains($e->getMessage(), $contains)) return; throw new RuntimeException("FAIL: $why (motivo diverso: {$e->getMessage()})"); }
+    try { $f(); } catch (TpsContentInvalid $e) { if ($contains === '' || str_contains($e->getMessage(), $contains)) return; throw new RuntimeException("FAIL: $why (motivo diverso: {$e->getMessage()})"); }
     catch (InvalidArgumentException) { if ($contains === '') return; }
     throw new RuntimeException('FAIL (accettato): ' . $why);
 }
-$root = dirname(__DIR__, 4);
+$root = dirname(__DIR__);
 $schemas = $root . '/backend/content-schemas';
 $types = json_decode((string)file_get_contents($schemas . '/types.json'), true)['types'];
 
@@ -27,11 +27,11 @@ $clock = function () use (&$now) { return $now; };
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $pdo->exec('PRAGMA foreign_keys = ON');
 $table = static fn(string $n): string => 'twc_p_tps_content_editor_' . $n;
-TpsCeStore::migrate1($pdo, $table);
-TpsCeStore::migrate1($pdo, $table); // idempotente
-TpsCeStore::migrate2($pdo, $table);
-TpsCeStore::migrate2($pdo, $table); // idempotente
-$s = new TpsCeStore($pdo, $table, $schemas, $types, $clock);
+TpsContentStore::migrate1($pdo, $table);
+TpsContentStore::migrate1($pdo, $table); // idempotente
+TpsContentStore::migrate2($pdo, $table);
+TpsContentStore::migrate2($pdo, $table); // idempotente
+$s = new TpsContentStore($pdo, $table, $schemas, $types, $clock);
 $cfg = json_decode((string)file_get_contents($schemas . '/types.json'), true);
 $s->setLanguages($cfg['languages']['source'], $cfg['languages']['targets']);
 ok($s->languages() === ['source' => 'it', 'targets' => ['en', 'pl']], 'lingue del progetto: it → en, pl');
@@ -48,9 +48,9 @@ $bad = $fileja['data']; $bad['ingredienti'] = [['nome' => 'Sale', 'qta' => '1']]
 ok(str_contains(implode('|', $s->schema('ricette')->validate($bad)), 'almeno 2 elementi'), 'minItems');
 $bad = $fileja['data']; $bad['ingredienti'][1] = ['nome' => 'Sale'];
 ok(in_array('ingredienti[1].qta: obbligatorio', $s->schema('ricette')->validate($bad), true), 'percorso degli errori negli elenchi');
-ok(TpsCeStore::bodyErrors("Testo **forte** e [link](https://upakk.com)") === [], 'Markdown ammesso');
-foreach (['<script>x</script>', 'a <b>b</b>', '<!-- c -->', '[x](javascript:alert(1))', "a\x01b"] as $b) ok(TpsCeStore::bodyErrors($b) !== [], 'corpo rifiutato: ' . $b);
-try { TpsCeSchema::fromArray('x', ['type' => 'object', 'properties' => ['a' => ['type' => 'string', 'oneOf' => []]]]); ok(false, 'parola chiave sconosciuta'); } catch (RuntimeException $e) { ok(str_contains($e->getMessage(), 'oneOf'), 'schema non supportato rifiutato'); }
+ok(TpsContentStore::bodyErrors("Testo **forte** e [link](https://upakk.com)") === [], 'Markdown ammesso');
+foreach (['<script>x</script>', 'a <b>b</b>', '<!-- c -->', '[x](javascript:alert(1))', "a\x01b"] as $b) ok(TpsContentStore::bodyErrors($b) !== [], 'corpo rifiutato: ' . $b);
+try { TpsContentSchema::fromArray('x', ['type' => 'object', 'properties' => ['a' => ['type' => 'string', 'oneOf' => []]]]); ok(false, 'parola chiave sconosciuta'); } catch (RuntimeException $e) { ok(str_contains($e->getMessage(), 'oneOf'), 'schema non supportato rifiutato'); }
 
 // 2. import di tutti i contenuti di oggi (anteprima prima, nessuna scrittura)
 $expected0 = array_sum(array_map('count', $md['collections']));
@@ -84,20 +84,20 @@ ok((int)$pdo->query('SELECT COUNT(*) FROM ' . $table('revisions'))->fetchColumn(
 // 4. export dal database = export dai Markdown (stesso checksum calcolato in Node e in PHP: nessuna perdita)
 $x = $s->export();
 ok($x['checksum'] === $md['checksum'], 'checksum PHP = checksum Node');
-ok(TpsCeStore::canonical($x['collections']) === TpsCeStore::canonical($md['collections']), 'contenuti identici dopo il passaggio nel database');
-TpsCeStore::checkExport($x);
+ok(TpsContentStore::canonical($x['collections']) === TpsContentStore::canonical($md['collections']), 'contenuti identici dopo il passaggio nel database');
+TpsContentStore::checkExport($x);
 $t = $md; $t['collections']['ricette'][0]['data']['title'] .= '!';
-try { TpsCeStore::checkExport($t); ok(false, 'checksum alterato'); } catch (InvalidArgumentException) {}
+try { TpsContentStore::checkExport($t); ok(false, 'checksum alterato'); } catch (InvalidArgumentException) {}
 try { $s->import($t); ok(false, 'import con checksum alterato'); } catch (InvalidArgumentException) {}
 
 // 5. import con un contenuto non valido: nessuna scrittura
 $t = $md; $t['collections']['ricette'][0]['data']['persone'] = 99; $t['collections']['ricette'][1]['data']['title'] = 'Nuovo titolo';
-$t['checksum'] = hash('sha256', TpsCeStore::canonical($t['collections']));
+$t['checksum'] = hash('sha256', TpsContentStore::canonical($t['collections']));
 $r = $s->import($t);
 ok(count($r['errors']) === 1 && str_contains($r['errors'][0], 'persone') && $r['updated'] === 0, 'import bloccato da un contenuto non valido');
 ok($s->get('ricette', $t['collections']['ricette'][1]['id'])['data']['title'] !== 'Nuovo titolo', 'nessuna modifica parziale');
 $t = $md; $t['collections']['translations'][] = ['id' => 'ricette/en/inesistente', 'data' => ['kind' => 'ricette', 'lang' => 'en', 'source' => 'inesistente', 'source_hash' => str_repeat('a', 64), 'title' => 'x'], 'body' => ''];
-$t['checksum'] = hash('sha256', TpsCeStore::canonical($t['collections']));
+$t['checksum'] = hash('sha256', TpsContentStore::canonical($t['collections']));
 ok(str_contains(implode('|', $s->import($t)['errors']), 'origine assente'), 'traduzione senza contenuto di origine rifiutata');
 
 // 6. modifica, revisioni, SEO Autopilot, rollback
@@ -137,7 +137,7 @@ $now = strtotime('2026-12-09 07:05 UTC');
 ok($s->publishDue() === ['calabria/la-varia-di-palmi'], 'pubblicato alla scadenza');
 $c = $s->get('calabria', 'la-varia-di-palmi');
 ok($c['status'] === 'published' && $c['data']['draft'] === false && $c['publish_at'] === null, 'pubblicato con draft=false');
-ok($c['source_hash'] === TpsCeStore::sourceFingerprint($art, "## Una festa a spalla\n\nTesto dell'articolo."), 'la pubblicazione non cambia l\'impronta per le traduzioni');
+ok($c['source_hash'] === TpsContentStore::sourceFingerprint($art, "## Una festa a spalla\n\nTesto dell'articolo."), 'la pubblicazione non cambia l\'impronta per le traduzioni');
 ok(in_array('la-varia-di-palmi', array_column($s->export()['collections']['calabria'], 'id'), true), 'ora nell\'export');
 invalid(fn() => $s->save('calabria', 'Varia Palmi', $art, '', 'claude'), 'slug non valido', 'slug');
 invalid(fn() => $s->save('campagne', 'x', [], '', 'claude'), 'tipo non gestito (campagne restano Markdown)');
@@ -148,7 +148,7 @@ $s->rename('ricette', 'pasta-e-fasoli', 'pasta-e-fagioli-calabrese', 'antonio');
 ok($s->redirects() === [['type' => 'ricette', 'from' => 'pasta-e-fagioli', 'to' => 'pasta-e-fagioli-calabrese'], ['type' => 'ricette', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli-calabrese']], 'redirect a catena risolti');
 $ids = array_column($s->export()['collections']['translations'], 'id');
 ok(in_array('ricette/en/pasta-e-fagioli-calabrese', $ids, true) && !in_array('ricette/en/pasta-e-fagioli', $ids, true), 'traduzioni seguono lo slug');
-TpsCeStore::checkExport($s->export());
+TpsContentStore::checkExport($s->export());
 $s->rename('ricette', 'pasta-e-fagioli-calabrese', 'pasta-e-fagioli', 'antonio');
 ok($s->redirects() === [['type' => 'ricette', 'from' => 'pasta-e-fagioli-calabrese', 'to' => 'pasta-e-fagioli'], ['type' => 'ricette', 'from' => 'pasta-e-fasoli', 'to' => 'pasta-e-fagioli']], 'ritorno allo slug originale: nessun redirect su se stesso');
 
@@ -163,6 +163,6 @@ ok(count($rep) === 2 && $rep[0]['metrics']['position'] === 7.4 && $rep[1]['kind'
 ok(count($s->seoReport()) === 3 && count($s->seoReport(since: '2026-12-09')) === 1, 'archivio SEO completo e per periodo');
 
 // 10. forma canonica: stessa di JavaScript per numeri, unicode, ordine delle chiavi
-ok(TpsCeStore::canonical(['b' => 1.0, 'a' => [0.5, 'è/😀', true, null], 'B' => "a\u{2028}"]) === '{"B":"a' . "\u{2028}" . '","a":[0.5,"è/😀",true,null],"b":1}', 'canonica come JSON.stringify');
+ok(TpsContentStore::canonical(['b' => 1.0, 'a' => [0.5, 'è/😀', true, null], 'B' => "a\u{2028}"]) === '{"B":"a' . "\u{2028}" . '","a":[0.5,"è/😀",true,null],"b":1}', 'canonica come JSON.stringify');
 
-echo "TPS Content Editor: OK\n";
+echo "Contenuti del Core, archivio: OK\n";
