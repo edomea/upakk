@@ -117,6 +117,8 @@ final class TpsContentStore
         $this->languages = ['source' => $source, 'targets' => array_values(array_diff($targets, [$source]))];
     }
     public function languages(): array { return $this->languages; }
+    /** Tipi di contenuto del progetto (content-schemas/types.json). @return list<string> */
+    public function types(): array { return $this->types; }
 
     /**
      * Copertura delle traduzioni: per ogni contenuto e lingua attiva "aggiornata", "da aggiornare" (originale cambiato dopo

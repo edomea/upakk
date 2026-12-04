@@ -1,0 +1,12 @@
+/* Migrazione Staging → Live e selettore dell'ambiente (TPS Core). */
+.env-switch{display:inline-flex;border:1px solid #7893a4;border-radius:7px;overflow:hidden}
+.env-switch a,.env-switch strong{padding:8px 12px;text-decoration:none;border:0!important;border-radius:0!important}
+.env-switch strong{background:#e5a824;color:#102d41}
+.env-switch .env-live{background:#c0392b;color:#fff}
+.promote-table td{vertical-align:top}
+.promote-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:650;background:var(--accent)}
+.promote-new{background:#dbeed0;color:#1d4a12}.promote-update{background:#dce8f8;color:#123a6b}
+.promote-conflict{background:#f8e8c4;color:#6a4500}.promote-same{background:var(--line);color:var(--text)}.promote-blocked{background:#fbe1e1;color:#8a0f17}
+.promote-pending{border:1px solid var(--line);border-left:4px solid #e5a824;border-radius:8px;padding:12px 16px;margin:12px 0}
+.promote-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.promote-empty{font-weight:600}
