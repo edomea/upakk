@@ -291,5 +291,12 @@ jobs:
           echo "/backend/commerce/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/backend/commerce/" || echo errore)"
           echo "/shop/ (deve essere 404): HTTP $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/shop/" || echo errore)"
           for d in https://upakk.com/ https://upakk.it/; do echo "$d -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$d" || echo errore)"; done
+          # Redirect 301 dei contenuti (indirizzi cambiati, tradotti, uniti): fino a 5 regole del blocco della build, dal pacchetto pubblicato
+          git fetch -q --depth 1 origin deploy-www && git show FETCH_HEAD:public/.htaccess | sed -n '/BEGIN TPS redirect (build/,/END TPS redirect (build/p' | grep '^RewriteRule' | shuf -n 5 --random-source=/dev/zero | while read -r _ re to _; do
+            from="/$(printf '%s' "$re" | sed -E 's#^\^##; s#/\?\$$#/#')"
+            got=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "$SITE_URL$from" || echo errore)
+            echo "301 $from -> $got"
+            [ "$got" = "301 $SITE_URL$to" ] || echo "::warning::redirect 301 non applicato: $from (atteso $to, ricevuto $got)"
+          done
           nlkey=$(printf 'upakk-newsletter|%s' "$CPANEL_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$nlkey"
           echo "Newsletter: $(curl -sS --max-time 20 -H "X-Newsletter-Token: $nlkey" "$SITE_URL/api/newsletter.php?action=health" || echo errore)"
