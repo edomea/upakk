@@ -50,7 +50,7 @@ jobs:
             rc=0; out=$(bash scripts/cpanel-run-once.sh "www.upakk.com/backend/tools/content-run.php" "upakk-private/production/content.log" apply) || rc=$?
             printf '%s\n' "$out"
             if [ $rc -eq 0 ]; then
-              [ -f content-requests/registro.md ] || printf '# Registro delle richieste applicate all'editor del Core\n\n' > content-requests/registro.md
+              [ -f content-requests/registro.md ] || printf '%s\n\n' "# Registro delle richieste applicate all'editor del Core" > content-requests/registro.md
               { echo "- $(date -u +%FT%TZ) · \`$(basename "$f")\` · $(jq -r '.author' "$f") — $(jq -r '.note // ""' "$f")"; grep -E '^op [0-9]+ ' <<<"$out" | sed 's/^/  - /'; } >> content-requests/registro.md
               [ "$(jq -r '.publish // false' "$f")" = true ] && publish=1
               git rm -q "$f"
