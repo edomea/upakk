@@ -24,8 +24,18 @@ L'editor fa parte del Core: si apre dal pannello operativo con le voci **Post**,
 - Se due persone modificano lo stesso contenuto, il secondo salvataggio viene rifiutato: ricarica la pagina. Decap tiene una copia locale delle modifiche non salvate e la propone alla riapertura.
 - Se un dato non va bene, in alto compare *Salvataggio della voce non riuscito* con il motivo (per esempio «title: al massimo 70 caratteri»). Non si salva nulla finché non lo correggi.
 
-### Staging: editor di prova
-Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di produzione (`content-run.php seed --env=staging`), così l'editor dello staging mostra gli articoli veri. Serve **per provare**: le modifiche fatte lì non vanno su www.upakk.com e vengono sovrascritte alla pubblicazione successiva. I contenuti veri si scrivono nel pannello di www.upakk.com.
+### Staging e Live: lavorare sullo staging, poi mettere in produzione
+Lo staging ha un database suo. A ogni pubblicazione dello staging il Core vi copia i contenuti di www (`content-run.php seed --env=staging`), **tranne** quelli modificati sullo staging e non ancora messi in produzione, che restano come li hai lasciati.
+
+Si può lavorare in due modi:
+- **Live**: editor del pannello di www. Il contenuto va online al salvataggio (o con la pubblicazione, per i tipi non ancora gestiti dal Core).
+- **Staging**: editor del pannello dello staging. Quando i contenuti sono pronti:
+  1. pannello dello staging → **Metti in produzione** (Amministratore Operativo) o **Staging** (Amministratore Tecnico): l'elenco mostra solo ciò che è nuovo o modificato sullo staging e non ancora migrato, anche una sola traduzione. Scegli i contenuti, o "Prepara tutti". Il pacchetto porta con sé le foto e i video caricati sullo staging che quei contenuti usano;
+  2. pannello di www → **Da staging** (o **Staging** per il tecnico): per ogni contenuto vedi se è nuovo, se aggiorna quello online, se è già identico, oppure se su www è stato modificato dopo l'ultima copia nello staging (escluso finché non lo scegli tu). Confermi con password e codice Authenticator;
+  3. solo allora il database di www riceve le parti scelte, e nient'altro. Lo staging riceve la ricevuta e non le ripropone; quelle non scelte restano da migrare.
+
+Lo staging non si collega mai al database di produzione: il pacchetto passa da una cartella privata comune ai due ambienti (`<cartella privata>/transfer/`, fuori dal sito). Il selettore **Staging | Live** in testata (solo pannello tecnico) apre il pannello dell'altro ambiente, dove si entra con le sue credenziali.
+Limite attuale: sul sito dello staging le foto caricate sullo staging non si vedono finché non sono messe in produzione, perché lo staging mostra le foto prese da www.
 
 ### Indirizzo e eliminazione
 - **Indirizzo della pagina**: per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente è possibile solo per i tipi le cui pagine le scrive il Core (fase 2): il vecchio indirizzo diventa un redirect 301. Per gli altri tipi è sospeso.
