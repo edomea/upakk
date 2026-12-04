@@ -68,3 +68,21 @@ const sitemap = await readFile('dist/sitemap.xml', 'utf8');
 if (prod) assert.match(sitemap, /<loc>https:\/\/upakk\.com\/pacchi\/settimana-calabrese\/<\/loc>/);
 else assert.ok(!sitemap.includes('<loc>'), 'sitemap vuota fuori produzione');
 console.log('SEO preflight OK (' + (prod ? 'production' : 'staging') + ')');
+
+// Ricette: ogni HowToStep ha name, text e url con ancora esistente nella pagina (Search Console, 04/12/2026).
+{
+  const { readdirSync } = await import('node:fs');
+  for (const dir of ['ricette', 'en/recipes', 'pl/przepisy']) {
+    if (!existsSync(`dist/${dir}`)) continue;
+    for (const slug of readdirSync(`dist/${dir}`, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
+      const html = await readFile(`dist/${dir}/${slug}/index.html`, 'utf8');
+      const recipe = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap((m) => [JSON.parse(m[1])].flat()).find((j) => j['@type'] === 'Recipe');
+      assert.ok(recipe, `${dir}/${slug}: Recipe JSON-LD`);
+      for (const s of recipe.recipeInstructions) {
+        assert.ok(s.name && s.text && s.url, `${dir}/${slug}: HowToStep con name, text e url`);
+        assert.ok(html.includes(`id="${s.url.split('#')[1]}"`), `${dir}/${slug}: ancora ${s.url}`);
+      }
+    }
+  }
+  console.log('Ricette: HowToStep OK');
+}

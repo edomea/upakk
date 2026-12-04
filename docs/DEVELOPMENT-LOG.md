@@ -346,3 +346,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Conflitti risolti: `backend/operational-auth.php` e `backend/operational-view.php` (Runtime 1.1 dei plugin arrivato su `main`): tenuta la versione di `main` e riapplicate solo le aggiunte InPost (azioni `ship_*` nell'elenco ammesso, blocco su `commerce` spento, `shipDispatch`, `shipViewData`, vista in Logistica). `DEVELOPMENT-LOG.md` e `HANDOVER.md`: tenute tutte le voci.
 - Test: `scripts/test-php.sh` verde in locale (compresi `shipping.php` e `shipping-view.php`); `shipping-mysql.php` affidato alla CI.
 - Non verificato: API InPost reale (prima prova "Prova collegamento" in sola lettura, dopo i secret e il deploy di staging).
+
+## 2026-12-04 — Claude (chat Contenuti e auto-SEO) — Dati strutturati ricette (Search Console)
+
+- Base: `main` @ `e798210`, branch `seo/recipe-howtostep`. Classificazione: personalizzazione locale del Template (`src/views/Recipe.astro`, `scripts/check-seo.mjs`); nessuna modifica a Core o plugin.
+- Perché: Search Console segnala 6 problemi non critici sui dati strutturati Ricetta (mancano `name` e `url` in `recipeInstructions`, `video`, `nutrition`, `aggregateRating`).
+- Fatto: ogni HowToStep ha `name` (prima frase o prima parte della frase) e `url` con ancora `#passo-N`; i passi in pagina hanno `id="passo-N"`. `video`, `nutrition` e `aggregateRating` restano esclusi di proposito: si aggiungono solo con dati reali.
+- Test: build staging e vetrina, `check-seo.mjs` (nuovo controllo: ogni passo ha name, text, url e ancora esistente).
+- Prossimo passo: in Search Console, "Convalida correzione" sul report Ricette dopo la pubblicazione.
