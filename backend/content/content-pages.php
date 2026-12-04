@@ -26,6 +26,17 @@ final class TpsPageModels
         $this->index = $i;
     }
 
+    /**
+     * Percorsi delle pagine del sito costruito da Astro (paths.txt, scritto dal deploy: una riga per pagina, "/blog/x/").
+     * Servono a non sovrascrivere mai una pagina che non è di un contenuto (newsletter, privacy, ricette…).
+     * @return list<string>
+     */
+    public function builtPaths(): array
+    {
+        $f = $this->dir . '/paths.txt';
+        return is_file($f) ? array_values(array_filter(array_map('trim', file($f) ?: []), fn($l) => str_starts_with($l, '/'))) : [];
+    }
+
     public function model(string $view, string $lang, string $variant): string
     {
         $f = $this->dir . "/$view/$lang/$variant/index.html";
@@ -81,7 +92,7 @@ final class TpsPageGenerator
     public function postView(string $slug, string $lang): ?array
     {
         $c = $this->store->get('blog', $slug);
-        if (!$c) return null;
+        if (!$c || $c['status'] === 'scheduled') return null;
         $d = $this->defaults('blog', $c['data']);
         if ($this->models->index['env'] === 'production' && !empty($d['draft'])) return null;
         $def = $this->models->index['defaultLang'];
@@ -97,7 +108,7 @@ final class TpsPageGenerator
     public function pageView(string $slug, string $lang): ?array
     {
         $c = $this->store->get('pages', $slug);
-        if (!$c) return null;
+        if (!$c || $c['status'] === 'scheduled') return null;
         $d = $this->defaults('pages', $c['data']);
         if ($this->models->index['env'] === 'production' && !empty($d['draft'])) return null;
         $def = $this->models->index['defaultLang'];
@@ -134,6 +145,32 @@ final class TpsPageGenerator
         $values = ['slug' => $v['id'], 'title' => $v['title'], 'description' => $v['description'], 'h1' => $v['h1'] ?? '', 'author' => $v['author'] ?? '',
             'published_iso' => $published, 'modified_iso' => $v['updated'] ? self::iso($v['updated']) : $published, 'published_long' => $this->longDate($lang, $v['published'])];
         return self::fill($html, $values);
+    }
+
+    /** Racconti della lingua come postsFor(): dal più recente, a parità di data in ordine di indirizzo. @return list<array> */
+    public function posts(string $lang): array
+    {
+        $out = [];
+        foreach ($this->store->list('blog') as $c) if ($v = $this->postView($c['slug'], $lang)) $out[] = $v;
+        usort($out, fn($a, $b) => strcmp(self::iso($b['published']), self::iso($a['published'])) ?: strcmp($a['id'], $b['id']));
+        return $out;
+    }
+
+    /** Elenco del blog (views/Blog.astro): variante vuota o zona "posts" con un frammento per racconto. */
+    public function renderBlog(string $lang): string
+    {
+        $posts = $this->posts($lang);
+        $html = $this->models->model('blog', $lang, 'vuoto-' . (int)!$posts);
+        if (!$posts) return $html;
+        preg_match_all('/<!--tps:fragment (blog:item:draft-[01])-->(.*?)<!--tps:\/fragment-->/s', $html, $m, PREG_SET_ORDER);
+        $frag = array_column($m, 2, 1);
+        $items = '';
+        foreach ($posts as $p) {
+            $items .= self::fill($frag['blog:item:draft-' . (int)$p['draft']] ?? throw new RuntimeException('frammento mancante: blog:item'), [
+                'post_slug' => $p['id'], 'post_lang' => $p['lang'], 'post_title' => $p['title'], 'post_description' => $p['description'],
+                'post_published_iso' => self::iso($p['published']), 'post_published_long' => $this->longDate($lang, $p['published'])]);
+        }
+        return self::zones($html, ['posts' => $items]);
     }
 
     // ------------------------------------------------------------------ zone

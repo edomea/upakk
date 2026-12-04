@@ -4,24 +4,29 @@ import { i18n } from '@project/i18n/config';
 const { dict, href, alternates, dateIn } = i18n as any;
 type Lang = string;
 import { postsFor } from '../lib/content';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+import { T, open, close, modelDate } from '../lib/model';
+/** model/path: solo per i modelli del generatore del Core (lib/model.ts, docs/tps/EDITOR-FASE2.md). */
+interface Props { lang: Lang; model?: { empty: boolean }; path?: string }
+const { lang, model, path } = Astro.props;
 const t = dict(lang).blog;
-const posts = await postsFor(lang);
+// in modo modello: due racconti d'esempio (normale e bozza), frammenti che il Core ripete nella zona "posts"
+const sample = (draft: boolean) => ({ id: T('post_slug'), lang: T('post_lang'), title: T('post_title'), description: T('post_description'), published: modelDate('post_published'), draft });
+const posts = model ? (model.empty ? [] : [sample(false), sample(true)]) : await postsFor(lang);
+const frag = (i: number) => `<!--tps:fragment blog:item:draft-${i}-->`;
 ---
-<Base lang={lang} title={t.title} description={t.description} alternates={alternates('blog')}>
+<Base lang={lang} title={t.title} description={t.description} alternates={alternates('blog')} path={path}>
   <section class="section wrap">
     <h1>{t.h1}</h1>
     <p class="lead">{t.lead}</p>
     {posts.length === 0 ? <p>{t.empty}</p> : (
       <ul class="posts">
-        {posts.map((p) => (
-          <li>
+        {model && <Fragment set:html={open('posts')} />}{posts.map((p, i) => (
+          <>{model && <Fragment set:html={frag(i)} />}<li>
             <h2><a href={href(lang, 'post', p.id)} lang={p.lang}>{p.title}</a></h2>
             <p lang={p.lang}>{p.description}</p>
             <p class="meta"><time datetime={p.published.toISOString()}>{dateIn(lang, p.published)}</time>{p.draft && <span class="up-badge up-badge-warn">{t.draft}</span>}</p>
-          </li>
-        ))}
+          </li>{model && <Fragment set:html={'<!--tps:/fragment-->'} />}</>
+        ))}{model && <Fragment set:html={close('posts')} />}
       </ul>
     )}
   </section>

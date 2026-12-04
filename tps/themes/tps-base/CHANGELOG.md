@@ -6,6 +6,8 @@
 - Viste `Page` e `Post` con `model`/`path`; componenti `Blocks`, `Photo` (`zone`), `Scripts` con le zone; `ZoneBody` al posto del testo Markdown.
 - `models/paths.ts` (`modelPaths()`) e `models/Model.astro`: varianti di Pagina e Post e catalogo dei frammenti (foto, blocchi, video), resi **dalla rotta del progetto** per avere gli stessi stili delle pagine vere. `/_tps/modelli/index.json`: indirizzi per tipo e lingua, date, foto del sito, origine dei media.
 - Progetto di partenza: rotta con `modelPaths()`. Prova: `tests/e2e/pages-identity.mjs` (pagine del Core identiche ad Astro).
+- Elenco del blog: `views/Blog` con `model`/`path` (zona `posts`, frammenti `blog:item:draft-0/1`), modelli `blog/<lingua>/vuoto-0/1`; importato da `Model.astro` solo quando serve (un import statico cambiava l'ordine degli stili delle pagine normali).
+- Progetto di partenza: sitemap con le pagine libere (non in bozza, non `noindex`, nelle lingue in cui esistono), come uPakk e come il Core.
 
 ## 0.5.1 — 2026-12-03
 - `tpsSource`: una collezione assente dall'export (introdotta dalla stessa pubblicazione, prima che il server la conosca) si legge dai Markdown con un avviso, invece di fermare la build.

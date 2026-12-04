@@ -2,8 +2,9 @@
 declare(strict_types=1);
 // Archivio dei contenuti del Core (era il TPS Content Editor) (eseguiti in CI da scripts/test-php.sh, database SQLite in memoria; MySQL in tests/content-editor-mysql.php).
 // Usa gli schemi reali del progetto (backend/content-schemas) e l'export reale dei Markdown (scripts/content-export-md.mjs, Node).
-require __DIR__ . '/../backend/content/content-schema.php';
-require __DIR__ . '/../backend/content/content-store.php';
+require_once __DIR__ . '/../backend/content/content-schema.php';
+require_once __DIR__ . '/../backend/content/content-store.php';
+require __DIR__ . '/../backend/content/content-core.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 function invalid(callable $f, string $why, string $contains = ''): void {
@@ -166,5 +167,13 @@ ok(count($s->seoReport()) === 3 && count($s->seoReport(since: '2026-12-09')) ===
 
 // 10. forma canonica: stessa di JavaScript per numeri, unicode, ordine delle chiavi
 ok(TpsContentStore::canonical(['b' => 1.0, 'a' => [0.5, 'è/😀', true, null], 'B' => "a\u{2028}"]) === '{"B":"a' . "\u{2028}" . '","a":[0.5,"è/😀",true,null],"b":1}', 'canonica come JSON.stringify');
+
+// 11. pagine scritte dal Core (fase 2): interruttore per tipo e ambiente, cambio di indirizzo solo dove il redirect è applicato
+ok(TpsPagePublisher::enabledTypes(['staging' => ['pages', 'blog', 'ricette'], 'production' => []], 'staging') === ['pages', 'blog'], 'staging: solo i tipi che il Core sa disegnare');
+ok(TpsPagePublisher::enabledTypes(['staging' => ['pages']], 'production') === [] && TpsPagePublisher::enabledTypes([], 'staging') === [], 'produzione spenta se non indicata');
+ok(contentConfig()['core_pages'] === [] || is_array(contentConfig()['core_pages']), 'configurazione core_pages letta');
+TpsContentStore::$redirectsApplied = false; TpsContentStore::$renameTypes = ['blog'];
+ok(TpsContentStore::renameAvailable('blog') && !TpsContentStore::renameAvailable('ricette') && !TpsContentStore::renameAvailable(), 'cambio di indirizzo solo per i tipi del Core');
+TpsContentStore::$renameTypes = [];
 
 echo "Contenuti del Core, archivio: OK\n";

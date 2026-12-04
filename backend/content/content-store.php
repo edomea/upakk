@@ -394,13 +394,15 @@ final class TpsContentStore
      * (modelli del tema, fase 2 dell'editor). Fino ad allora il cambio di indirizzo è sospeso: la vecchia pagina sparirebbe.
      */
     public const RENAME_PENDING = 'indirizzo: il cambio di indirizzo (con redirect 301) sarà disponibile con la pubblicazione dal Core; per ora lascia l\'indirizzo invariato, altrimenti la vecchia pagina sparirebbe da Google';
-    /** Diventa true quando il generatore di pagine del Core applica i redirect (fase 2). */
+    /** Vale per tutti i tipi (prove della logica del redirect). */
     public static bool $redirectsApplied = false;
-    public static function renameAvailable(): bool { return self::$redirectsApplied; }
+    /** Tipi le cui pagine le scrive il Core in questo ambiente: lì il redirect 301 è applicato davvero (.htaccess). */
+    public static array $renameTypes = [];
+    public static function renameAvailable(?string $type = null): bool { return self::$redirectsApplied || ($type !== null && in_array($type, self::$renameTypes, true)); }
 
     public function rename(string $type, string $from, string $to, string $author): void
     {
-        if (!self::renameAvailable()) throw new TpsContentInvalid([self::RENAME_PENDING]);
+        if (!self::renameAvailable($type)) throw new TpsContentInvalid([self::RENAME_PENDING]);
         if (!preg_match(self::SLUG, $to)) throw new TpsContentInvalid(['slug: solo lettere minuscole, numeri e trattini']);
         $this->tx(function () use ($type, $from, $to, $author) {
             $c = $this->get($type, $from) ?? throw new InvalidArgumentException('contenuto inesistente');

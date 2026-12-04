@@ -141,6 +141,8 @@ jobs:
           # Fuori da backend/ l'unico file PHP è la newsletter (dati fuori dalla cartella pubblica).
           test "$(find dist -name '*.php' | sort)" = "dist/api/newsletter.php"
           mkdir -p release/public
+          # Modelli delle pagine del Core (se il progetto li costruisce): nel backend protetto, mai nella parte pubblica.
+          sh scripts/content-models.sh dist release/public/backend
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' --exclude='/commerce/' --exclude='/shop/' --exclude='/pudo/' --exclude='/catalog/' --exclude='/social/' backend/ release/public/backend/
           sh scripts/build-totp-qr.sh release/public/backend/totp-qr-v1.js
@@ -166,6 +168,7 @@ jobs:
               - /bin/mkdir -p \$DEPLOYPATH/backend/plugins
               - /bin/rm -rf \$DEPLOYPATH/backend/plugins/tps-content-editor
               - /usr/bin/rsync -a public/backend/plugins/.htaccess \$DEPLOYPATH/backend/plugins/.htaccess
+              - /opt/cpanel/ea-php84/root/usr/bin/php \$DEPLOYPATH/backend/tools/content-run.php pages >> \$HOME/upakk-private/production/pages.log 2>&1 || true
           YML
           sed -i 's/^          //' release/.cpanel.yml
           # Una riga per ogni plugin del repository: si aggiornano solo questi; i plugin installati dal pannello restano.
