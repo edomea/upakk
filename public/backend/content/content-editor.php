@@ -46,9 +46,11 @@ final class TpsContentEditor
      * @param array{types:list<string>,languages:array{source:string,targets:list<string>},labels:array<string,string>} $cfg
      * @param array{id:int,username:string,can:callable(string):bool} $user
      * @param list<array{id:string,alt:string,src:string}> $photos foto del manifesto del sito (content-schemas/photos.json)
+     * @param ?TpsPagePublisher $pages scrittore delle pagine del Core (fase 2): i tipi che gestisce vanno online al salvataggio
      */
     public function __construct(private readonly TpsContentStore $store, private readonly array $cfg, private readonly TpsContentMedia $media,
-        private readonly array $user, private readonly string $privateDir, private readonly array $photos = [], private readonly ?Closure $clock = null) {}
+        private readonly array $user, private readonly string $privateDir, private readonly array $photos = [], private readonly ?Closure $clock = null,
+        private readonly ?TpsPagePublisher $pages = null) {}
 
     // ------------------------------------------------------------------ permessi
 
@@ -273,12 +275,19 @@ final class TpsContentEditor
         $renamed = null;
         if ($cur && $to !== '' && $to !== $slug) {
             if (!$this->canPublish($type)) throw new TpsContentDenied('solo chi pubblica può cambiare l\'indirizzo');
-            if (!TpsContentStore::renameAvailable()) throw new TpsContentInvalid([TpsContentStore::RENAME_PENDING]);
+            if (!TpsContentStore::renameAvailable($type)) throw new TpsContentInvalid([TpsContentStore::RENAME_PENDING]);
             $renamed = $to;
+        }
+
+        // Pagine scritte dal Core: un contenuto nuovo o con l'indirizzo cambiato non può prendere l'indirizzo di un'altra pagina.
+        if ($this->pages?->handles($type) && (!$cur || $renamed !== null)) {
+            try { $clash = $this->pages->conflict($type, $renamed ?? $slug); } catch (InvalidArgumentException $e) { throw new TpsContentInvalid(['indirizzo: ' . $e->getMessage()]); }
+            if ($clash !== null) throw new TpsContentInvalid(["indirizzo: $clash è già usato da un'altra pagina del sito, scegline un altro"]);
         }
 
         $author = $this->author();
         $notes = [];
+        $from = $slug;
         $result = $this->store->transaction(function () use ($type, &$slug, $data, $body, $author, $status, $at, $cur, $doc, $src, $renamed, &$notes) {
             if ($renamed !== null) { $this->store->rename($type, $slug, $renamed, $author); $slug = $renamed; $notes[] = 'indirizzo cambiato con redirect 301'; }
             $r = $this->store->save($type, $slug, $data, $body, $author, $status, $at);
@@ -291,10 +300,24 @@ final class TpsContentEditor
             return $r;
         });
         $changed = $result !== 'unchanged' || $notes;
-        if ($changed) contentRequestPublish($this->privateDir, $author, $status !== 'draft' || ($cur && $cur['status'] !== 'draft'));
         $item = $this->store->get($type, $slug);
+        $done = 'Salvato: il sito si aggiorna entro pochi minuti.';
+        if ($changed) {
+            // Pagine scritte dal Core (fase 2): online subito, nell'ambiente in cui si edita. Se la scrittura fallisce resta la
+            // pubblicazione via GitHub, così il salvataggio non va mai perso.
+            if ($this->pages?->handles($type)) {
+                try {
+                    $this->pages->publish($type, $slug, $renamed !== null ? [$from] : []);
+                    $done = 'Salvato: la pagina è già aggiornata sul sito.';
+                } catch (Throwable $e) {
+                    error_log('TPS pagine ' . $type . '/' . $slug . ': ' . get_class($e) . ' ' . $e->getMessage());
+                    contentRequestPublish($this->privateDir, $author, true);
+                    $done = 'Salvato, ma la pagina non è stata scritta dal Core (' . mb_substr($e->getMessage(), 0, 120) . '): il sito si aggiorna con la pubblicazione entro pochi minuti.';
+                }
+            } else contentRequestPublish($this->privateDir, $author, $status !== 'draft' || ($cur && $cur['status'] !== 'draft'));
+        }
         return ['result' => $result, 'path' => "$type/$slug.json", 'raw' => $this->entryRaw($item), 'renamed' => $renamed,
-            'notice' => ($changed ? ($status === 'draft' ? 'Bozza salvata.' : ($status === 'scheduled' ? 'Programmato: va online il ' . $this->localTime($item['publish_at']) . '.' : 'Salvato: il sito si aggiorna entro pochi minuti.')) : 'Nessuna modifica.')
+            'notice' => ($changed ? ($status === 'draft' ? 'Bozza salvata.' : ($status === 'scheduled' ? 'Programmato: va online il ' . $this->localTime($item['publish_at']) . '.' : $done)) : 'Nessuna modifica.')
                 . ($notes ? ' (' . implode(', ', $notes) . ')' : '')];
     }
 
@@ -456,7 +479,7 @@ final class TpsContentEditor
             $fields[] = ['name' => '_stato', 'label' => 'Stato', 'widget' => 'select', 'options' => $states, 'default' => 'draft', 'i18n' => false];
             if ($this->canPublish($type)) $fields[] = ['name' => '_pubblica_il', 'label' => 'Pubblica il (solo se Programmato, ora italiana)', 'widget' => 'datetime', 'format' => 'YYYY-MM-DD HH:mm', 'date_format' => 'DD/MM/YYYY', 'time_format' => 'HH:mm', 'picker_utc' => true, 'required' => false, 'i18n' => false];
             $fields[] = ['name' => '_slug', 'label' => 'Indirizzo della pagina', 'widget' => 'string', 'required' => false, 'i18n' => false,
-                'hint' => TpsContentStore::renameAvailable() ? 'Per un contenuto nuovo si ricava dal titolo. Cambiarlo su un contenuto pubblicato crea un redirect 301 dal vecchio indirizzo.'
+                'hint' => TpsContentStore::renameAvailable($type) ? 'Per un contenuto nuovo si ricava dal titolo. Cambiarlo su un contenuto pubblicato crea un redirect 301 dal vecchio indirizzo.'
                     : 'Per un contenuto nuovo si ricava dal titolo. Il cambio di indirizzo di un contenuto esistente arriva con la pubblicazione dal Core.'];
             $fields[] = ['name' => '_rev', 'label' => 'Revisione', 'widget' => 'hidden', 'required' => false, 'i18n' => false];
             $collections[] = ['name' => $type, 'label' => $this->cfg['labels'][$type] ?? ucfirst($type), 'label_singular' => $this->cfg['labels'][$type] ?? ucfirst($type),
