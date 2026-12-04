@@ -37,3 +37,6 @@
   - op 0 save ricette/turdilli-calabresi: created
   - op 1 translation ricette/turdilli-calabresi [en]: created
   - op 2 translation ricette/turdilli-calabresi [pl]: created
+- 2026-12-04T17:36:10Z · `20261204-1830-fix-pl-prodotti-tipici.json` · claude — Correzione PL: cicerchia = groszek siewny (non łąkowy), come nella scheda dispensa (salvataggio IT invariato incluso: la prova in CI parte dai Markdown e non conosce i contenuti nati nell'editor)
+  - op 0 save calabria/prodotti-tipici-calabresi: unchanged
+  - op 1 translation calabria/prodotti-tipici-calabresi [pl]: updated
