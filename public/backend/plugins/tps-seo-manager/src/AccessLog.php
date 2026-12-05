@@ -154,12 +154,14 @@ final class TpsSeoAccessLog
     public function channel(string $ref, string $query): ?array
     {
         parse_str($query, $qs);
-        $utm = is_string($qs['utm_source'] ?? null) ? mb_substr(strtolower(trim($qs['utm_source'])), 0, 60) : '';
+        $utm = is_string($qs['utm_source'] ?? null) ? mb_substr(strtolower(trim($qs['utm_source'])), 0, 50) : '';
         $medium = is_string($qs['utm_medium'] ?? null) ? strtolower($qs['utm_medium']) : '';
+        $camp = is_string($qs['utm_campaign'] ?? null) ? mb_substr(strtolower(trim($qs['utm_campaign'])), 0, 60) : '';
         if ($utm !== '') {
-            if (str_contains($medium, 'mail') || str_contains($utm, 'newsletter')) return ['Email', $utm];
-            if (preg_match('/facebook|instagram|tiktok|social|whatsapp|pinterest|linkedin|telegram|youtube/', $utm . ' ' . $medium)) return ['Social', $utm];
-            return ['Campagne', $utm];
+            $src = $camp !== '' ? $utm . ' · ' . $camp : $utm; // la campagna resta visibile (newsletter e post social)
+            if (str_contains($medium, 'mail') || str_contains($utm, 'newsletter')) return ['Email', $src];
+            if (preg_match('/facebook|instagram|tiktok|social|whatsapp|pinterest|linkedin|telegram|youtube/', $utm . ' ' . $medium)) return ['Social', $src];
+            return ['Campagne', $src];
         }
         if ($ref === '') return ['Diretto', '(diretto)'];
         if (str_starts_with($ref, 'android-app://')) {
