@@ -40,3 +40,13 @@
 - 2026-12-04T17:36:10Z · `20261204-1830-fix-pl-prodotti-tipici.json` · claude — Correzione PL: cicerchia = groszek siewny (non łąkowy), come nella scheda dispensa (salvataggio IT invariato incluso: la prova in CI parte dai Markdown e non conosce i contenuti nati nell'editor)
   - op 0 save calabria/prodotti-tipici-calabresi: unchanged
   - op 1 translation calabria/prodotti-tipici-calabresi [pl]: updated
+- 2026-12-05T10:16:10Z · `20261205-1100-percorsi-e-cucina.json` · claude — Nuova rubrica "Percorsi e cucina" (sezione percorsi del portale): 3 percorsi enogastronomici IT/EN/PL: Cirò e Crucoli, Costa degli Dei, Monte Poro e Serre (richiesta del titolare, 05/12/2026)
+  - op 0 save calabria/ciro-crucoli-vino-e-sardella: created
+  - op 1 translation calabria/ciro-crucoli-vino-e-sardella [en]: created
+  - op 2 translation calabria/ciro-crucoli-vino-e-sardella [pl]: created
+  - op 3 save calabria/costa-degli-dei-pizzo-tropea-capo-vaticano: created
+  - op 4 translation calabria/costa-degli-dei-pizzo-tropea-capo-vaticano [en]: created
+  - op 5 translation calabria/costa-degli-dei-pizzo-tropea-capo-vaticano [pl]: created
+  - op 6 save calabria/monte-poro-serre-nduja-pecorino: created
+  - op 7 translation calabria/monte-poro-serre-nduja-pecorino [en]: created
+  - op 8 translation calabria/monte-poro-serre-nduja-pecorino [pl]: created
