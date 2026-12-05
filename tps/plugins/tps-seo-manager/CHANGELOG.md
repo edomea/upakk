@@ -1,5 +1,17 @@
 # Changelog — TPS SEO Manager
 
+## 0.5.0 — 05/12/2026
+- **Bing Webmaster Tools** (chiave API cifrata): clic, impressioni, ricerche e pagine su Bing, che è anche il motore di ChatGPT Search e Copilot. Nuova scheda *Bing e Copilot*.
+- **IndexNow**: ogni notte segnala a Bing, Yandex, Seznam e Naver solo le pagine nuove, cambiate o tolte (impronta del contenuto). La chiave pubblica `<chiave>.txt` nella radice del sito viene riconosciuta da sola.
+- **PageSpeed Insights** (chiave API cifrata): prestazioni, SEO, accessibilità, buone pratiche e Core Web Vitals da mobile, una volta a settimana su home, sezioni e pagine più viste. Nuova scheda *Velocità*.
+- **AI e backlink**:
+  - crawler AI e visite arrivate dalle AI, dal log del server;
+  - rapporti OpenSEO importati dalla cartella `imports/` (backlink ogni mese; visibilità AI solo su decisione del titolare);
+  - collegamento ad *AI Performance* di Bing.
+- **Pubblico**: iscritti alla newsletter (servizio `newsletter.stats`) e campagne UTM ("sorgente · campagna") in Analytics.
+- Panoramica SEO con le altre fonti: Bing, velocità mobile, AI, siti che linkano.
+- Tabelle nuove create al bisogno (`bing_days`, `bing_rows`, `psi`): non serve "Aggiorna database".
+
 ## 0.4.0 — 05/12/2026
 - **Visite della squadra escluse** dal traffico. Chi apre il pannello (`/backend`) da un indirizzo, quel giorno non conta come visitatore da quell'indirizzo, su qualunque dispositivo.
   - L'indirizzo è conservato solo come impronta con il sale del giorno, come per i visitatori.

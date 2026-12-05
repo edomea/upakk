@@ -613,3 +613,30 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - `TRAFFIC_VERSION = 2`: alla prima lettura i conteggi del traffico si azzerano e il log si rilegge da capo;
   - grafici: tacche intere per i conteggi piccoli.
 - Prove: `PluginTest.php` (squadra esclusa nello stesso blocco e nelle letture successive), test MySQL su SQLite in locale, `scripts/test-php.sh`.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — TPS SEO Manager 0.5.0: Bing, IndexNow, PageSpeed, newsletter, backlink; guida delle registrazioni
+
+- Richiesta del titolare: SEO e Analytics sono il cuore del sito, vanno applicati tutti i canali di monitoraggio possibili; registrazioni gratuite fatte da Claude, regole scritte per gli altri progetti.
+- Registrazioni fatte dal Chrome del titolare (account Google del titolare):
+  - **Bing Webmaster Tools**: accesso con Google, sito importato da Search Console (sola lettura), sitemap inviata, chiave API generata (resta nell'account Bing; la incolla il titolare);
+  - **Google Cloud `tps-backup-516516`**: PageSpeed Insights API abilitata, chiave `upakk-pagespeed` limitata a quella sola API.
+- Plugin `tps-seo-manager` 0.5.0:
+  - `src/Providers.php` (Bing, IndexNow, PSI);
+  - segreti generalizzati (`saveSecret`/`secret`, file `*.key.enc` cifrati);
+  - lavori `bing`, `indexnow`, `psi` (notturni; PSI settimanale; dal pannello solo la home);
+  - impronta del contenuto delle pagine per IndexNow;
+  - schede *Bing e Copilot*, *Velocità*, *AI e backlink*;
+  - pubblico newsletter e campagne UTM in Analytics;
+  - tabelle create al bisogno (`ensure2`), senza "Aggiorna database".
+- Plugin `tps-newsletter-social`: UTM automatici (`utm_source=newsletter&utm_medium=email&utm_campaign=<data-oggetto>`) sui link al sito di ogni invio.
+- IndexNow: chiave pubblica in `public/<32 esadecimali>.txt`, riconosciuta in automatico dal plugin.
+- OpenSEO:
+  - backlink di upakk.com: 0 domini (sito nuovo), rapporto in `seo-reports/backlinks.json`, workflow `SEO - importa rapporti` verso `plugin-data/tps-seo-manager/imports/`;
+  - attività programmata "uPakk – rapporto backlink mensile" (il 1° del mese, massimo 120 crediti);
+  - visibilità AI non attivata: circa 3.500 crediti a controllo contro 324 disponibili. Al suo posto: AI Performance di Bing (gratis) e i dati del log.
+- Guida comune: `docs/tps/SEO-PROVIDER-SETUP.md`, con registrazioni, chiavi, permessi minimi, lista di controllo per i nuovi progetti.
+- Prove:
+  - `PluginTest.php` con Bing, PSI e IndexNow finti, rapporti importati e tutte le schede;
+  - `NewsletterTest.php` (UTM);
+  - test MySQL esteso (eseguito su SQLite in locale);
+  - `scripts/test-php.sh`.

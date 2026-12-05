@@ -14,7 +14,11 @@ final class TpsSeoManager
     /** Versione delle regole di conteggio del traffico: se cambia, i conteggi si ricalcolano dal log. */
     public const TRAFFIC_VERSION = 2;
 
-    public const DEFAULTS = ['host' => '', 'log_path' => '', 'timezone' => 'Europe/Rome', 'docroot' => '', 'property' => '', 'langs' => 'it,en,pl', 'inspect_per_day' => 40];
+    public const DEFAULTS = ['host' => '', 'log_path' => '', 'timezone' => 'Europe/Rome', 'docroot' => '', 'property' => '', 'langs' => 'it,en,pl', 'inspect_per_day' => 40,
+        'bing_site' => '', 'indexnow_key' => '', 'psi_pages' => 8];
+
+    /** Fonti con chiave segreta (file cifrati nella cartella privata). */
+    public const SECRETS = ['gsc' => 'gsc.key.enc', 'bing' => 'bing.key.enc', 'psi' => 'psi.key.enc'];
 
     /** @var callable */ private $http;
 
@@ -22,6 +26,10 @@ final class TpsSeoManager
     {
         $this->http = $http ?? TpsSeoGsc::curl();
         if (!is_dir($dataDir) && !mkdir($dataDir, 0700, true) && !is_dir($dataDir)) throw new RuntimeException('cartella dati del plugin');
+        if (!is_file($dataDir . '/schema-2')) {
+            TpsSeoDb::ensure2($db->pdo, fn(string $n) => $db->t($n));
+            @file_put_contents($dataDir . '/schema-2', gmdate('c'));
+        }
     }
 
     // ------------------------------------------------------------------ impostazioni
@@ -34,6 +42,14 @@ final class TpsSeoManager
         if ($s['host'] === '') $s['host'] = self::detectHost();
         if ($s['docroot'] === '') $s['docroot'] = dirname($this->pluginDir, 3); // backend/plugins/<id> → cartella del sito
         if ($s['property'] === '' && $s['host'] !== '') $s['property'] = 'sc-domain:' . preg_replace('/^www\./', '', $s['host']);
+        if ($s['bing_site'] === '' && $s['host'] !== '') $s['bing_site'] = 'https://' . $s['host'] . '/';
+        if ($s['indexnow_key'] === '' && is_dir($s['docroot'])) {
+            // chiave IndexNow pubblicata con il sito: file <32 esadecimali>.txt che contiene il proprio nome
+            foreach (glob(rtrim($s['docroot'], '/') . '/*.txt') ?: [] as $f) {
+                $k = basename($f, '.txt');
+                if (preg_match('/^[a-f0-9]{32}$/D', $k) && trim((string)file_get_contents($f)) === $k) { $s['indexnow_key'] = $k; break; }
+            }
+        }
         return $s;
     }
 
@@ -48,6 +64,9 @@ final class TpsSeoManager
         if (isset($in['property'])) { $p = trim((string)$in['property']); if ($p !== '' && !preg_match('#^(sc-domain:[a-z0-9.-]+|https://[a-z0-9.-]+/)$#D', $p)) throw new InvalidArgumentException('Proprietà non valida: sc-domain:dominio oppure https://host/.'); $clean['property'] = $p; }
         if (isset($in['langs'])) { $l = strtolower(preg_replace('/\s+/', '', (string)$in['langs'])); if (!preg_match('/^[a-z]{2}(,[a-z]{2}){0,9}$/D', $l)) throw new InvalidArgumentException('Lingue non valide.'); $clean['langs'] = $l; }
         if (isset($in['inspect_per_day'])) $clean['inspect_per_day'] = max(0, min(500, (int)$in['inspect_per_day']));
+        if (isset($in['bing_site'])) { $b = trim((string)$in['bing_site']); if ($b !== '' && !preg_match('#^https?://[a-z0-9.-]+/$#D', $b)) throw new InvalidArgumentException('Sito Bing non valido: https://host/'); $clean['bing_site'] = $b; }
+        if (isset($in['indexnow_key'])) { $k = trim((string)$in['indexnow_key']); if ($k !== '' && !TpsSeoIndexNow::validKey($k)) throw new InvalidArgumentException('Chiave IndexNow non valida (8–128 lettere, cifre o trattini).'); $clean['indexnow_key'] = $k; }
+        if (isset($in['psi_pages'])) $clean['psi_pages'] = max(1, min(20, (int)$in['psi_pages']));
         $this->writeJson('settings.json', array_replace($cur, $clean));
     }
 
@@ -92,27 +111,58 @@ final class TpsSeoManager
         return (string)file_get_contents($f);
     }
 
-    public function saveGscKey(string $json): array
+    /** Salva un segreto cifrato (libsodium) nella cartella privata. */
+    public function saveSecret(string $name, string $value): void
     {
-        $k = TpsSeoGsc::parseKey($json);
+        $f = $this->dataDir . '/' . (self::SECRETS[$name] ?? throw new InvalidArgumentException('segreto sconosciuto'));
         $n = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-        file_put_contents($this->dataDir . '/gsc.key.enc', base64_encode($n . sodium_crypto_secretbox(json_encode($k), $n, $this->secretKey())), LOCK_EX);
-        @chmod($this->dataDir . '/gsc.key.enc', 0600);
-        return $k;
+        file_put_contents($f, base64_encode($n . sodium_crypto_secretbox($value, $n, $this->secretKey())), LOCK_EX);
+        @chmod($f, 0600);
     }
 
-    public function removeGscKey(): void { @unlink($this->dataDir . '/gsc.key.enc'); }
-
-    public function gscKey(): ?array
+    public function secret(string $name): ?string
     {
-        $f = $this->dataDir . '/gsc.key.enc';
-        if (!is_file($f)) return null;
+        $f = $this->dataDir . '/' . (self::SECRETS[$name] ?? '');
+        if (!isset(self::SECRETS[$name]) || !is_file($f)) return null;
         $raw = base64_decode((string)file_get_contents($f), true);
         if ($raw === false || strlen($raw) < SODIUM_CRYPTO_SECRETBOX_NONCEBYTES) return null;
         $p = sodium_crypto_secretbox_open(substr($raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), $this->secretKey());
-        $k = $p === false ? null : json_decode($p, true);
+        return $p === false ? null : $p;
+    }
+
+    public function removeSecret(string $name): void { if (isset(self::SECRETS[$name])) @unlink($this->dataDir . '/' . self::SECRETS[$name]); }
+
+    public function saveGscKey(string $json): array
+    {
+        $k = TpsSeoGsc::parseKey($json);
+        $this->saveSecret('gsc', (string)json_encode($k));
+        return $k;
+    }
+
+    public function removeGscKey(): void { $this->removeSecret('gsc'); }
+
+    public function gscKey(): ?array
+    {
+        $p = $this->secret('gsc');
+        $k = $p === null ? null : json_decode($p, true);
         return is_array($k) ? $k : null;
     }
+
+    public function bing(): ?TpsSeoBing
+    {
+        $k = $this->secret('bing');
+        return $k ? new TpsSeoBing($k, $this->settings()['bing_site'], $this->http) : null;
+    }
+
+    public function bingWith(string $key): TpsSeoBing { return new TpsSeoBing($key, $this->settings()['bing_site'], $this->http); }
+
+    public function psi(): ?TpsSeoPsi
+    {
+        $k = $this->secret('psi');
+        return $k ? new TpsSeoPsi($k, $this->http) : null;
+    }
+
+    public function psiWith(string $key): TpsSeoPsi { return new TpsSeoPsi($key, $this->http); }
 
     public function gscWith(array $key): TpsSeoGsc { return new TpsSeoGsc($key, $this->settings()['property'], $this->http); }
 
@@ -140,6 +190,9 @@ final class TpsSeoManager
                 'gsc' => $this->jobGsc(),
                 'inspect' => $this->jobInspect($deadline),
                 'health' => $this->jobHealth(),
+                'bing' => $this->jobBing(),
+                'indexnow' => $this->jobIndexNow(),
+                'psi' => $this->jobPsi($deadline),
                 default => throw new InvalidArgumentException('lavoro sconosciuto'),
             };
             $this->db->logRun($name, true, $msg, $this->now());
@@ -225,6 +278,77 @@ final class TpsSeoManager
         $err = 0;
         foreach ($h['counts'] as $code => $n) if ((TpsSeoHealth::LABELS[$code][1] ?? '') === 'error') $err += $n;
         return sprintf('Salute del sito: %d pagine, %d errori, %d segnalazioni', $h['pages'], $err, array_sum($h['counts']) - $err);
+    }
+
+    private function jobBing(): string
+    {
+        $b = $this->bing();
+        if (!$b) return 'Bing non collegato: nessun dato scaricato';
+        $r = $b->sync($this->db);
+        return sprintf('Bing: %d giorni, %d righe ricerche, %d righe pagine', $r['days'], $r['queries'], $r['pages']);
+    }
+
+    private function jobIndexNow(): string
+    {
+        $s = $this->settings();
+        $key = $s['indexnow_key'];
+        if ($key === '') return 'IndexNow non configurato';
+        if (!TpsSeoIndexNow::keyFileOk($s['docroot'], $key)) throw new RuntimeException('IndexNow: il file ' . $key . '.txt non è nella radice del sito o non contiene la chiave');
+        $h = $this->readJson('health.json');
+        $now = $h['hashes'] ?? [];
+        if (!$now) return 'IndexNow: nessuna impronta delle pagine (serve prima il controllo della salute del sito)';
+        $state = $this->readJson('indexnow-state.json');
+        $d = TpsSeoIndexNow::diff($now, $state['hashes'] ?? []);
+        $urls = array_merge($d['changed'], $d['removed']);
+        $sent = TpsSeoIndexNow::submit($this->http, $s['host'], $key, $urls);
+        $this->writeJson('indexnow-state.json', ['hashes' => $now, 'sent_at' => $this->now(), 'last' => array_slice($urls, 0, 50)]);
+        return $sent ? sprintf('IndexNow: %d indirizzi segnalati (%d nuovi o cambiati, %d tolti)', $sent, count($d['changed']), count($d['removed'])) : 'IndexNow: nessuna pagina cambiata';
+    }
+
+    /** Pagine misurate da PageSpeed: home, sezioni e le più viste. @return list<string> */
+    public function psiUrls(): array
+    {
+        $base = $this->base();
+        $urls = [$base . '/', $base . '/ricette/', $base . '/dispensa/', $base . '/calabria/'];
+        $from = (new DateTimeImmutable($this->today()))->modify('-28 days')->format('Y-m-d');
+        foreach ($this->db->rows('SELECT path, SUM(views) v FROM ' . $this->db->t('pages') . ' WHERE day>=? GROUP BY path ORDER BY v DESC LIMIT 30', [$from]) as $r) {
+            $u = $base . $r['path'];
+            if (!in_array($u, $urls, true) && preg_match('#/(ricette|dispensa|calabria|en|pl)/.+#', (string)$r['path'])) $urls[] = $u;
+        }
+        return array_slice($urls, 0, (int)$this->settings()['psi_pages']);
+    }
+
+    private function jobPsi(?float $deadline = null): string
+    {
+        $p = $this->psi();
+        if (!$p) return 'PageSpeed non collegato: nessuna misura';
+        $urls = $deadline !== null ? [$this->base() . '/'] : $this->psiUrls(); // dal pannello solo la home (una misura dura 10–30 s)
+        $n = 0; $err = [];
+        foreach ($urls as $u) {
+            try {
+                $r = $p->run($u);
+                $this->db->exec('INSERT INTO ' . $this->db->t('psi') . ' (url,run_at,perf,seo,a11y,bp,lcp,cls,tbt,fcp,f_lcp,f_inp,f_cls,f_cat) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    [$u, $this->now(), $r['perf'], $r['seo'], $r['a11y'], $r['bp'], $r['lcp'], $r['cls'], $r['tbt'], $r['fcp'], $r['f_lcp'], $r['f_inp'], $r['f_cls'], mb_substr((string)$r['f_cat'], 0, 20)]);
+                $n++;
+            } catch (Throwable $e) { $err[] = $e->getMessage(); if (count($err) >= 2) break; }
+        }
+        $old = (new DateTimeImmutable())->modify('-400 days')->format('Y-m-d H:i:s');
+        $this->db->exec('DELETE FROM ' . $this->db->t('psi') . ' WHERE run_at<?', [$old]);
+        if (!$n && $err) throw new RuntimeException($err[0]);
+        return "PageSpeed: $n pagine misurate (mobile)" . ($err ? ', ' . count($err) . ' errori' : '');
+    }
+
+    /** Ultima esecuzione riuscita di un lavoro (UTC) o null. */
+    public function lastOk(string $job): ?string
+    {
+        $v = $this->db->one('SELECT MAX(started_at) FROM ' . $this->db->t('runs') . ' WHERE job=? AND ok=1', [$job]);
+        return $v ? (string)$v : null;
+    }
+
+    /** Rapporti importati (OpenSEO: visibilità AI, backlink), scritti da un workflow in imports/. */
+    public function import(string $name): array
+    {
+        return preg_match('/^[a-z-]{2,40}$/D', $name) ? $this->readJson('imports/' . $name . '.json') : [];
     }
 
     // ------------------------------------------------------------------ file

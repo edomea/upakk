@@ -35,6 +35,18 @@ Non modifica i contenuti: le modifiche SEO restano a SEO Autopilot e alla redazi
 
 **Archivio dell'editor del Core** (sola lettura): revisioni di `autopilot` e `claude`, misure SEO registrate.
 
+## Altre fonti (0.5.0)
+
+Registrazioni e chiavi: [docs/tps/SEO-PROVIDER-SETUP.md](../../../docs/tps/SEO-PROVIDER-SETUP.md).
+
+| Fonte | Chiave | Frequenza | Scheda |
+|---|---|---|---|
+| Bing Webmaster Tools API | chiave API (cifrata) | ogni notte | Bing e Copilot |
+| IndexNow | chiave pubblica, file `<chiave>.txt` nella radice | ogni notte (solo pagine cambiate) | registro dei lavori |
+| PageSpeed Insights API | chiave API Google (cifrata) | una volta a settimana | Velocità |
+| Newsletter (`newsletter.stats`) e UTM | — | a ogni apertura | Analytics |
+| OpenSEO (backlink, visibilità AI) | sessione Claude, rapporti in `seo-reports/` | mensile | AI e backlink |
+
 ## Dati e tabelle
 
 Tabelle `twc_p_tps_seo_manager_*` (comprese nei backup del Core):

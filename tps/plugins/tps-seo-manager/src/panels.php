@@ -84,6 +84,8 @@ function tpsSeoAnalytics(TpsSeoManager $m, array $q): string
         . '<section class="panel"><h2>Lingue</h2>' . TpsSeoUi::rankList($dimRows('lang', TPS_SEO_LANGS, ['it' => ['green', 'globe'], 'en' => ['blue', 'globe'], 'pl' => ['red', 'globe'], 'es' => ['yellow', 'globe'], 'fr' => ['violet', 'globe'], 'de' => ['orange', 'globe']])) . '</section>'
         . '</div>';
 
+    $h .= tpsSeoAudience($r, $p);
+
     $h .= '<section class="panel"><h2>Andamento giornaliero</h2>' . TpsSeoUi::chart($daysList, [
         ['label' => 'Visitatori', 'cls' => 's1', 'values' => array_map(fn($d) => (float)$d['visitors'], $daily)],
         ['label' => 'Pagine viste', 'cls' => 's2', 'values' => array_map(fn($d) => (float)$d['views'], $daily)],
@@ -126,13 +128,42 @@ function tpsSeoAnalytics(TpsSeoManager $m, array $q): string
     return $h . '</div>';
 }
 
+/** Pubblico: iscritti alla newsletter (servizio del plugin Newsletter) e campagne UTM (newsletter e social). */
+function tpsSeoAudience(TpsSeoReport $r, array $p): string
+{
+    $stats = null;
+    try {
+        $rt = function_exists('twcOperationalRuntime') ? twcOperationalRuntime(new PDO('sqlite::memory:'), '') : null;
+        if ($rt && isset($rt->services['newsletter.stats'])) $stats = (($rt->services['newsletter.stats'])())();
+    } catch (Throwable) { $stats = null; }
+    $camps = $r->campaigns($p['from'], $p['to']);
+    if (!$stats && !$camps) return '';
+    $h = '<div class="seo-cockpit">';
+    if (is_array($stats)) {
+        $c = (array)($stats['counts'] ?? []);
+        $conf = (int)($c['confirmed'] ?? 0);
+        $last = $stats['last_send'] ?? null;
+        $h .= TpsSeoUi::tile('Iscritti alla newsletter', TpsSeoUi::n($conf), '', [], (int)($c['pending'] ?? 0) . ' in attesa di conferma · ' . (int)($c['unsubscribed'] ?? 0) . ' disiscritti', false, false, 'magenta', 'mail');
+        $langs = (array)($stats['confirmed_by_lang'] ?? []);
+        $tot = max(1, array_sum($langs));
+        $h .= '<section class="panel"><h2>Iscritti per lingua</h2>' . TpsSeoUi::rankList(array_map(fn($k, $v) => ['label' => TPS_SEO_LANGS[$k] ?? $k, 'value' => (float)$v, 'max' => (float)$tot, 'tone' => ['it' => 'green', 'en' => 'blue', 'pl' => 'red'][$k] ?? 'violet', 'icon' => 'globe', 'text' => '<strong>' . TpsSeoUi::n((int)$v) . '</strong>'], array_keys($langs), $langs)) . '</section>';
+        $h .= '<section class="panel seo-tile tile-violet"><header>' . TpsSeoUi::icon('mail', 'violet') . '<h2>Ultimo invio</h2></header>' . ($last ? '<p><strong>' . TpsSeoUi::e((string)$last['subject']) . '</strong></p><p class="seo-muted">' . TpsSeoUi::n((int)$last['recipients']) . ' destinatari · ' . TpsSeoUi::e(substr((string)$last['at'], 0, 10)) . '</p>' : '<p class="seo-muted">Nessun invio ancora.</p>') . '</section>';
+    }
+    if ($camps) {
+        $max = max(1, ...array_map(fn($x) => (int)$x['views'], $camps));
+        $h .= '<section class="panel' . (is_array($stats) ? '' : ' seo-wide') . '"><h2>Campagne che portano visite</h2>' . TpsSeoUi::rankList(array_map(fn($x) => ['label' => (string)$x['source'], 'value' => (float)$x['views'], 'max' => (float)$max, 'tone' => $x['channel'] === 'Email' ? 'magenta' : ($x['channel'] === 'Social' ? 'orange' : 'yellow'), 'icon' => $x['channel'] === 'Email' ? 'mail' : 'share', 'text' => '<strong>' . TpsSeoUi::n((int)$x['views']) . '</strong>'], array_slice($camps, 0, 6))) . '</section>';
+    }
+    return $h . '</div>';
+}
+
 // ====================================================================== SEO (posizionamento)
 
 function tpsSeoSeo(TpsSeoManager $m, array $q, array $user): string
 {
     $r = new TpsSeoReport($m->db);
     $days = tpsSeoDays($q);
-    $tabs = ['panoramica' => 'Panoramica', 'ricerche' => 'Ricerche', 'pagine' => 'Pagine', 'parole' => 'Parole chiave', 'opportunita' => 'Opportunità', 'indicizzazione' => 'Indicizzazione', 'salute' => 'Salute del sito', 'registro' => 'Registro'];
+    $tabs = ['panoramica' => 'Panoramica', 'ricerche' => 'Ricerche', 'pagine' => 'Pagine', 'parole' => 'Parole chiave', 'opportunita' => 'Opportunità', 'indicizzazione' => 'Indicizzazione',
+        'bing' => 'Bing e Copilot', 'velocita' => 'Velocità', 'ai' => 'AI e backlink', 'salute' => 'Salute del sito', 'registro' => 'Registro'];
     $tab = isset($tabs[$q['tab'] ?? '']) ? (string)$q['tab'] : 'panoramica';
     $h = TpsSeoUi::css() . '<div class="seo">';
     $gsc = $r->hasGsc();
@@ -192,6 +223,7 @@ function tpsSeoTabPanoramica(TpsSeoManager $m, TpsSeoReport $r, array $p, string
         . '<section class="panel seo-wide"><h2>Parole chiave seguite: dove sono su Google</h2>'
         . ($kw ? TpsSeoUi::segbar($kwParts, 'parole chiave') : '<p class="seo-muted">' . ($gsc ? 'Aggiungi le parole chiave nella scheda "Parole chiave".' : 'Serve Search Console.') . '</p>') . '</section>'
         . '</div>';
+    $h .= tpsSeoOtherSources($m, $r, $p);
     if (!$gsc) return $h;
     $d = $r->gscDaily($p['from'], $p['to']);
     // una misura per grafico: clic e impressioni hanno scale diverse
@@ -214,6 +246,131 @@ function tpsSeoTabPanoramica(TpsSeoManager $m, TpsSeoReport $r, array $p, string
         . '<section class="panel"><h2>Paesi</h2>' . TpsSeoUi::meters(array_map(fn($x) => $mr(strtoupper((string)$x['val']), (int)$x['impressions'], (int)$x['clicks'], $ct), $countries)) . '</section>'
         . '<section class="panel"><h2>Dispositivi</h2>' . TpsSeoUi::meters(array_map(fn($x) => $mr(['mobile' => 'Smartphone', 'desktop' => 'Computer', 'tablet' => 'Tablet'][$x['val']] ?? $x['val'], (int)$x['impressions'], (int)$x['clicks'], $dt), $devices)) . '</section>'
         . '</div>';
+    return $h;
+}
+
+/** Riquadri delle altre fonti: Bing, velocità, AI, backlink. */
+function tpsSeoOtherSources(TpsSeoManager $m, TpsSeoReport $r, array $p): string
+{
+    $bing = $r->hasBing() ? $r->bingTotals($p['from'], $p['to']) : null;
+    $bingPrev = $bing ? $r->bingTotals($p['pfrom'], $p['pto']) : null;
+    $psi = $r->psiLatest();
+    $perf = array_values(array_filter(array_map(fn($x) => $x['perf'] === null ? null : (int)$x['perf'], $psi), fn($v) => $v !== null));
+    $avg = $perf ? (int)round(array_sum($perf) / count($perf)) : null;
+    $ai = $m->import('ai-visibility');
+    $bl = $m->import('backlinks');
+    $aiRate = isset($ai['summary']['mention_rate']) ? (float)$ai['summary']['mention_rate'] : null;
+    $h = '<div class="seo-cockpit">';
+    $h .= $bing ? TpsSeoUi::tile('Clic da Bing', TpsSeoUi::n($bing['clicks']), TpsSeoUi::delta($bing['clicks'], $bingPrev['clicks']), [], TpsSeoUi::n($bing['impressions']) . ' impressioni · anche ChatGPT e Copilot', false, false, 'blue', 'search')
+        : '<section class="panel seo-tile tile-blue"><header>' . TpsSeoUi::icon('search', 'blue') . '<h2>Bing e Copilot</h2></header><p class="seo-muted">' . ($m->secret('bing') ? 'Collegato: i dati arrivano di notte.' : 'Da collegare nel pannello tecnico.') . '</p></section>';
+    $h .= $avg !== null ? TpsSeoUi::gaugeTile('Velocità su mobile', $avg, 100, $avg . '<small>/100</small>', $avg >= 90 ? 'good' : ($avg >= 50 ? 'warning' : 'critical'), $avg >= 90 ? 'Veloce' : ($avg >= 50 ? 'Da migliorare' : 'Lenta'), 'media di ' . count($perf) . ' pagine (PageSpeed)', 'spark')
+        : '<section class="panel seo-tile tile-aqua"><header>' . TpsSeoUi::icon('spark', 'aqua') . '<h2>Velocità su mobile</h2></header><p class="seo-muted">' . ($m->secret('psi') ? 'Prima misura nella notte.' : 'Da collegare nel pannello tecnico.') . '</p></section>';
+    $h .= $aiRate !== null ? TpsSeoUi::gaugeTile('Citato dalle AI', $aiRate * 100, 100, TpsSeoUi::n($aiRate * 100, 0) . '<small>%</small>', $aiRate >= 0.3 ? 'good' : ($aiRate >= 0.1 ? 'warning' : 'serious'), 'delle domande controllate', 'rapporto del ' . substr((string)($ai['generated_at'] ?? ''), 0, 10), 'spark')
+        : (function () use ($r, $p): string {
+            $views = (int)array_sum(array_map(fn($x) => $x['channel'] === 'AI' ? (int)$x['views'] : 0, $r->sources($p['from'], $p['to'], 200)));
+            $cat = []; foreach (TpsSeoAccessLog::BOTS as $name => [, $c]) $cat[$name] = $c;
+            $hits = (int)array_sum(array_map(fn($b) => ($cat[$b['bot']] ?? '') === 'ai' ? (int)$b['hits'] : 0, $r->bots($p['from'], $p['to'])));
+            return TpsSeoUi::tile('Arrivi dalle AI', TpsSeoUi::n($views), '', [], TpsSeoUi::n($hits) . ' letture dei crawler AI (ChatGPT, Claude, Perplexity…)', false, false, 'magenta', 'spark');
+        })();
+    $h .= isset($bl['summary']['referring_domains']) ? TpsSeoUi::tile('Siti che linkano uPakk', TpsSeoUi::n((int)$bl['summary']['referring_domains']), '', [], TpsSeoUi::n((int)($bl['summary']['backlinks'] ?? 0)) . ' link · rapporto del ' . substr((string)($bl['generated_at'] ?? ''), 0, 10), false, false, 'orange', 'link')
+        : '<section class="panel seo-tile tile-orange"><header>' . TpsSeoUi::icon('link', 'orange') . '<h2>Siti che linkano uPakk</h2></header><p class="seo-muted">Primo rapporto mensile in arrivo.</p></section>';
+    return $h . '</div>';
+}
+
+function tpsSeoTabBing(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base, array $q, array $user, bool $gsc): string
+{
+    if (!$r->hasBing()) return '<section class="panel"><p class="empty">' . ($m->secret('bing') ? 'Bing è collegato: i dati arrivano con l\'aggiornamento notturno (Bing pubblica le statistiche con qualche giorno di ritardo).' : 'Bing Webmaster Tools non è ancora collegato (pannello tecnico → SEO Manager).') . '</p></section>';
+    $p = TpsSeoReport::period($m->today(), $p['days']);
+    $now = $r->bingTotals($p['from'], $p['to']); $prev = $r->bingTotals($p['pfrom'], $p['pto']);
+    $days = TpsSeoReport::days($p['from'], $p['to']);
+    $d = $r->bingDaily($p['from'], $p['to']);
+    $h = '<div class="seo-cockpit">'
+        . TpsSeoUi::tile('Clic da Bing', TpsSeoUi::n($now['clicks']), TpsSeoUi::delta($now['clicks'], $prev['clicks']), array_map(fn($x) => (float)($d[$x]['clicks'] ?? 0), $days), '', false, false, 'blue', 'click')
+        . TpsSeoUi::tile('Impressioni su Bing', TpsSeoUi::n($now['impressions']), TpsSeoUi::delta($now['impressions'], $prev['impressions']), array_map(fn($x) => (float)($d[$x]['impressions'] ?? 0), $days), '', false, false, 'violet', 'eye')
+        . '<section class="panel seo-tile seo-wide tile-aqua"><header>' . TpsSeoUi::icon('spark', 'aqua') . '<h2>Perché conta Bing</h2></header><p>Bing fornisce i risultati web a <strong>ChatGPT Search</strong>, <strong>Microsoft Copilot</strong>, DuckDuckGo, Ecosia e Yahoo. Essere indicizzati e ben posizionati qui aumenta le probabilità di essere citati dalle AI. Le pagine nuove vengono segnalate subito con IndexNow.</p></section>'
+        . '</div>';
+    $h .= '<div class="panels"><section class="panel"><h2>Impressioni al giorno</h2>' . TpsSeoUi::chart($days, [['label' => 'Impressioni Bing', 'cls' => 'violet', 'values' => array_map(fn($x) => (float)$x['impressions'], $d)]], ['height' => 190, 'width' => 440]) . '</section>'
+        . '<section class="panel"><h2>Clic al giorno</h2>' . TpsSeoUi::chart($days, [['label' => 'Clic Bing', 'cls' => 'blue', 'values' => array_map(fn($x) => (float)$x['clicks'], $d)]], ['height' => 190, 'width' => 440]) . '</section></div>';
+    $rows = fn(array $list, bool $page) => array_map(fn($x) => [$page ? TpsSeoUi::link($x['key'], $base) : TpsSeoUi::e($x['key']), TpsSeoUi::n($x['clicks']), TpsSeoUi::n($x['impressions']), $x['position'] ? TpsSeoUi::n($x['position'], 1) : '—'], $list);
+    return $h . '<div class="panels"><section class="panel"><h2>Ricerche su Bing</h2>' . TpsSeoUi::table(['Ricerca', 'Clic', 'Impr.', 'Pos.'], $rows($r->bingTop('q', $p['pfrom'], $p['to'], 50), false), 'Nessuna ricerca registrata da Bing.') . '</section>'
+        . '<section class="panel"><h2>Pagine su Bing</h2>' . TpsSeoUi::table(['Pagina', 'Clic', 'Impr.', 'Pos.'], $rows($r->bingTop('p', $p['pfrom'], $p['to'], 50), true), 'Nessuna pagina registrata da Bing.') . '</section></div>';
+}
+
+function tpsSeoTabVelocita(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base, array $q, array $user, bool $gsc): string
+{
+    $list = $r->psiLatest();
+    if (!$list) return '<section class="panel"><p class="empty">' . ($m->secret('psi') ? 'PageSpeed è collegato: la prima misura arriva con l\'aggiornamento notturno (poi una volta a settimana).' : 'PageSpeed Insights non è ancora collegato (pannello tecnico → SEO Manager).') . '</p></section>';
+    $avg = fn(string $k) => ($v = array_values(array_filter(array_map(fn($x) => $x[$k] === null ? null : (float)$x[$k], $list), fn($v) => $v !== null))) ? array_sum($v) / count($v) : null;
+    $lvl = fn(?float $s) => $s === null ? 'warning' : ($s >= 90 ? 'good' : ($s >= 50 ? 'warning' : 'critical'));
+    $lab = fn(?float $s) => $s === null ? '—' : ($s >= 90 ? 'Buono' : ($s >= 50 ? 'Da migliorare' : 'Scarso'));
+    $h = '<div class="seo-cockpit">';
+    foreach (['perf' => ['Prestazioni', 'spark'], 'seo' => ['SEO tecnica', 'search'], 'a11y' => ['Accessibilità', 'users'], 'bp' => ['Buone pratiche', 'shield']] as $k => [$label, $icon]) {
+        $v = $avg($k);
+        $h .= TpsSeoUi::gaugeTile($label, (float)($v ?? 0), 100, ($v === null ? '—' : (string)round($v)) . '<small>/100</small>', $lvl($v), $lab($v), 'media su ' . count($list) . ' pagine · mobile', $icon);
+    }
+    $h .= '</div>';
+    $wk = $r->psiWeekly();
+    if (count($wk) >= 2) $h .= '<section class="panel"><h2>Andamento delle prestazioni</h2>' . TpsSeoUi::chart(array_keys($wk), [['label' => 'Prestazioni (media)', 'cls' => 'aqua', 'values' => $wk]], ['height' => 170]) . '</section>';
+    $g = function (string $metric, ?float $v, string $txt): string {
+        $grade = TpsSeoPsi::grade($metric, $v);
+        return $grade === null ? '<span class="seo-muted">—</span>' : TpsSeoUi::status($grade, $txt);
+    };
+    $ms = fn(?float $v) => $v === null ? '—' : TpsSeoUi::n($v / 1000, 1) . ' s';
+    $rows = array_map(fn($x) => [TpsSeoUi::link((string)$x['url'], $base),
+        $x['perf'] === null ? '—' : '<strong class="seo-rank ' . ((int)$x['perf'] >= 90 ? 'top3' : ((int)$x['perf'] >= 50 ? 'top20' : '')) . '">' . (int)$x['perf'] . '</strong>',
+        $g('lcp', $x['lcp'] === null ? null : (float)$x['lcp'], $ms($x['lcp'] === null ? null : (float)$x['lcp'])),
+        $g('cls', $x['cls'] === null ? null : (float)$x['cls'], $x['cls'] === null ? '—' : TpsSeoUi::n((float)$x['cls'], 2)),
+        $g('tbt', $x['tbt'] === null ? null : (float)$x['tbt'], $x['tbt'] === null ? '—' : TpsSeoUi::n((float)$x['tbt']) . ' ms'),
+        $x['f_cat'] !== '' ? TpsSeoUi::status(['FAST' => 'good', 'AVERAGE' => 'warning', 'SLOW' => 'critical'][$x['f_cat']] ?? 'warning', ['FAST' => 'Veloce', 'AVERAGE' => 'Medio', 'SLOW' => 'Lento'][$x['f_cat']] ?? $x['f_cat']) : '<span class="seo-muted">pochi dati</span>',
+        TpsSeoUi::e(substr((string)$x['run_at'], 0, 10))], $list);
+    return $h . '<section class="panel"><h2>Pagine misurate (mobile)</h2><p class="seo-note">LCP = tempo per vedere il contenuto principale (buono sotto 2,5 s). CLS = spostamenti della pagina (buono sotto 0,1). TBT = blocchi durante il caricamento (buono sotto 200 ms). "Utenti reali" = dati Chrome degli ultimi 28 giorni, quando Google ne ha abbastanza.</p>'
+        . TpsSeoUi::table(['Pagina', 'Prestazioni', 'LCP', 'CLS', 'TBT', 'Utenti reali', 'Misura'], $rows) . '</section>';
+}
+
+function tpsSeoTabAi(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base, array $q, array $user, bool $gsc): string
+{
+    $ai = $m->import('ai-visibility');
+    $bl = $m->import('backlinks');
+    $h = '';
+    // dai log: crawler e arrivi dalle AI
+    $pp = TpsSeoReport::period($m->today(), $p['days']);
+    $bots = $r->bots($pp['from'], $pp['to']);
+    $cat = [];
+    foreach (TpsSeoAccessLog::BOTS as $name => [, $c]) $cat[$name] = $c;
+    $aiBots = array_values(array_filter($bots, fn($b) => ($cat[$b['bot']] ?? '') === 'ai'));
+    $maxB = max(1, ...array_map(fn($b) => (int)$b['hits'], $aiBots ?: [['hits' => 1]]));
+    $tones = ['OpenAI' => 'aqua', 'Anthropic' => 'orange', 'Perplexity' => 'blue', 'Meta AI' => 'violet', 'Common Crawl' => 'yellow', 'ByteDance' => 'magenta', 'Amazon' => 'red'];
+    $refs = array_values(array_filter($r->sources($pp['from'], $pp['to'], 100), fn($x) => $x['channel'] === 'AI'));
+    $h .= '<div class="seo-cockpit"><section class="panel seo-wide"><h2>Chi legge il sito per le AI (dal log del server)</h2>'
+        . TpsSeoUi::rankList(array_map(fn($b) => ['label' => $b['bot'], 'value' => (float)$b['hits'], 'max' => (float)$maxB, 'tone' => $tones[$b['bot']] ?? 'blue', 'icon' => 'bot', 'text' => '<strong>' . TpsSeoUi::n((int)$b['hits']) . '</strong> <span class="seo-muted">richieste · ' . TpsSeoUi::n((int)$b['pages']) . ' pagine</span>'], $aiBots))
+        . '</section><section class="panel seo-wide"><h2>Visite arrivate dalle AI</h2>'
+        . TpsSeoUi::rankList(array_map(fn($x) => ['label' => $x['source'], 'value' => (float)$x['views'], 'max' => (float)max(1, ...array_map(fn($y) => (int)$y['views'], $refs)), 'tone' => 'aqua', 'icon' => 'spark', 'text' => '<strong>' . TpsSeoUi::n((int)$x['views']) . '</strong> <span class="seo-muted">ingressi</span>'], $refs))
+        . '<p class="seo-note">ChatGPT, Perplexity, Gemini, Copilot, Claude: persone che hanno cliccato un link a uPakk dentro una risposta.</p></section></div>';
+    // rapporto OpenSEO visibilità AI
+    if ($ai) {
+        $prompts = (array)($ai['prompts'] ?? []);
+        $engines = [];
+        foreach ($prompts as $pr) foreach ((array)($pr['engines'] ?? []) as $e => $v) $engines[$e] = true;
+        $engines = array_keys($engines);
+        $cell = fn($v) => !is_array($v) ? '<span class="seo-muted">—</span>' : (!empty($v['cited']) ? TpsSeoUi::status('good', 'citato') : (!empty($v['mentioned']) ? TpsSeoUi::status('warning', 'nominato') : '<span class="seo-muted">no</span>'));
+        $h .= '<section class="panel"><h2>Le AI citano uPakk? (rapporto del ' . TpsSeoUi::e(substr((string)($ai['generated_at'] ?? ''), 0, 10)) . ')</h2><p class="seo-note">Domande che un utente farebbe a un assistente AI; "citato" = link a upakk.com nella risposta, "nominato" = marchio senza link. Fonte: OpenSEO, una volta al mese.</p>'
+            . TpsSeoUi::table(array_merge(['Domanda'], array_map('ucfirst', $engines)), array_map(fn($pr) => array_merge([TpsSeoUi::e((string)($pr['prompt'] ?? ''))], array_map(fn($e) => $cell($pr['engines'][$e] ?? null), $engines)), $prompts));
+        if (!empty($ai['competitors'])) $h .= '<h3>Chi viene citato al posto nostro</h3>' . TpsSeoUi::table(['Sito', 'Citazioni'], array_map(fn($c) => [TpsSeoUi::e((string)($c['domain'] ?? '')), TpsSeoUi::n((int)($c['mentions'] ?? 0))], array_slice((array)$ai['competitors'], 0, 12)));
+        $h .= '</section>';
+    } else $h .= '<section class="panel"><h2>Citazioni nelle risposte delle AI</h2><p>Gratis: <strong>Bing Webmaster Tools → AI Performance</strong> mostra quante volte le pagine di uPakk sono citate nelle risposte di Copilot e di Bing. Il controllo su ChatGPT, Gemini, Perplexity e Claude con OpenSEO è a pagamento (circa 3.500 crediti per 12 domande): si attiva solo su decisione del titolare e compare qui.</p><p><a class="seo-url" href="https://www.bing.com/webmasters/aiperformance?siteUrl=' . TpsSeoUi::e(rawurlencode($m->settings()['bing_site'])) . '" target="_blank" rel="noopener noreferrer">Apri AI Performance su Bing ↗</a></p></section>';
+    // rapporto backlink
+    if ($bl) {
+        $s = (array)($bl['summary'] ?? []);
+        $h .= '<div class="seo-cockpit">'
+            . TpsSeoUi::tile('Siti che linkano', TpsSeoUi::n((int)($s['referring_domains'] ?? 0)), isset($s['prev_referring_domains']) ? TpsSeoUi::delta((float)$s['referring_domains'], (float)$s['prev_referring_domains']) : '', [], 'domini diversi', false, false, 'orange', 'link')
+            . TpsSeoUi::tile('Link totali', TpsSeoUi::n((int)($s['backlinks'] ?? 0)), '', [], 'verso upakk.com', false, false, 'violet', 'share')
+            . TpsSeoUi::tile('Nuovi nel mese', TpsSeoUi::n(count((array)($bl['new'] ?? []))), '', [], '', false, false, 'green', 'spark')
+            . TpsSeoUi::tile('Persi nel mese', TpsSeoUi::n(count((array)($bl['lost'] ?? []))), '', [], '', false, false, 'red', 'alert')
+            . '</div>';
+        $h .= '<section class="panel"><h2>Siti che linkano uPakk (rapporto del ' . TpsSeoUi::e(substr((string)($bl['generated_at'] ?? ''), 0, 10)) . ')</h2>'
+            . TpsSeoUi::table(['Sito', 'Pagina che linka', 'Testo del link', 'Visto dal'], array_map(fn($x) => [TpsSeoUi::e((string)($x['domain'] ?? '')), isset($x['url']) ? '<a class="seo-url" href="' . TpsSeoUi::e((string)$x['url']) . '" target="_blank" rel="noopener noreferrer nofollow">' . TpsSeoUi::e(mb_substr((string)$x['url'], 0, 70)) . '</a>' : '—', TpsSeoUi::e((string)($x['anchor'] ?? '')), TpsSeoUi::e(substr((string)($x['first_seen'] ?? ''), 0, 10))], array_slice((array)($bl['top'] ?? []), 0, 50)), 'Ancora nessun link da altri siti: è il prossimo lavoro (consorzi, Pro Loco, associazioni, stampa locale).')
+            . '</section>';
+    }
     return $h;
 }
 
@@ -387,10 +544,13 @@ function tpsSeoTechnical(TpsSeoManager $m): string
         . '<div><dt>Log del server</dt><dd>' . ($log ? $ok(is_readable($log), basename($log) . ' leggibile', basename($log) . ' NON leggibile') : $ok(false, '', 'non trovato in ~/access-logs')) . (isset($state['read_at']) ? ' · ultima lettura ' . TpsSeoUi::e(substr((string)$state['read_at'], 0, 16)) . ' UTC' : '') . '</dd></div>'
         . '<div><dt>Search Console</dt><dd>' . ($key ? $ok(true, 'collegato con ' . $key['client_email'], '') . ' · proprietà ' . TpsSeoUi::e($s['property']) : $ok(false, '', 'non collegato')) . '</dd></div>'
         . '<div><dt>Dati di ricerca fino al</dt><dd>' . TpsSeoUi::e($r->gscLastDay() ?? '—') . '</dd></div>'
+        . '<div><dt>Bing Webmaster</dt><dd>' . ($m->secret('bing') ? $ok(true, 'collegato', '') . ' · sito ' . TpsSeoUi::e($s['bing_site']) : $ok(false, '', 'non collegato')) . '</dd></div>'
+        . '<div><dt>PageSpeed Insights</dt><dd>' . ($m->secret('psi') ? $ok(true, 'collegato', '') . ' · ' . (int)$s['psi_pages'] . ' pagine a settimana' : $ok(false, '', 'non collegato')) . '</dd></div>'
+        . '<div><dt>IndexNow</dt><dd>' . ($s['indexnow_key'] === '' ? $ok(false, '', 'chiave non impostata') : $ok(TpsSeoIndexNow::keyFileOk($s['docroot'], $s['indexnow_key']), 'chiave e file ' . $s['indexnow_key'] . '.txt a posto', 'file ' . $s['indexnow_key'] . '.txt mancante nella radice del sito')) . '</dd></div>'
         . '<div><dt>Cartella del sito</dt><dd>' . TpsSeoUi::e($s['docroot']) . ' ' . $ok(is_file(rtrim($s['docroot'], '/') . '/sitemap.xml'), 'sitemap trovata', 'sitemap non trovata') . '</dd></div>'
         . '</dl>';
     $h .= '<h3>Aggiorna adesso</h3><div class="seo-buttons">';
-    foreach (['log' => 'Leggi il log', 'gsc' => 'Scarica Search Console', 'inspect' => 'Controlla 8 pagine su Google', 'health' => 'Controlla salute del sito'] as $job => $label) $h .= tpsSeoTechForm('seo_run', '<input type="hidden" name="job" value="' . $job . '">', $label, false);
+    foreach (['log' => 'Leggi il log', 'gsc' => 'Scarica Search Console', 'inspect' => 'Controlla 8 pagine su Google', 'health' => 'Controlla salute del sito', 'bing' => 'Scarica Bing', 'indexnow' => 'Segnala pagine con IndexNow', 'psi' => 'Misura velocità della home'] as $job => $label) $h .= tpsSeoTechForm('seo_run', '<input type="hidden" name="job" value="' . $job . '">', $label, false);
     $h .= '</div>';
     $h .= '<h3>Collega Google Search Console</h3>'
         . '<ol class="seo-steps"><li>Google Cloud Console → crea (o scegli) un progetto → <em>API e servizi</em> → abilita <strong>Google Search Console API</strong>.</li>'
@@ -399,12 +559,19 @@ function tpsSeoTechnical(TpsSeoManager $m): string
         . '<li>Incolla qui sotto il contenuto del file JSON. Viene cifrato e conservato nella cartella privata, fuori dal sito.</li></ol>'
         . tpsSeoTechForm('seo_gsc_key', '<label>Chiave JSON dell\'account di servizio <textarea name="key" rows="6" maxlength="20000" required spellcheck="false" autocomplete="off"></textarea></label><label>Proprietà <input name="property" value="' . TpsSeoUi::e($s['property']) . '" maxlength="200"></label>', 'Verifica e collega', true);
     if ($key) $h .= tpsSeoTechForm('seo_gsc_remove', '', 'Scollega Search Console', true);
+    $h .= '<h3>Collega Bing Webmaster Tools</h3><ol class="seo-steps"><li>bing.com/webmasters → accedi (anche con Google) → <em>Importa da Google Search Console</em>: nessuna verifica da fare.</li><li>Ingranaggio in alto → <em>API access → API Key → Generate</em>, copia la chiave e incollala qui.</li></ol>'
+        . tpsSeoTechForm('seo_secret', '<input type="hidden" name="name" value="bing"><label>Chiave API di Bing Webmaster <input name="value" maxlength="200" required autocomplete="off" spellcheck="false"></label>', $m->secret('bing') ? 'Sostituisci la chiave Bing' : 'Verifica e collega Bing', true);
+    $h .= '<h3>Collega PageSpeed Insights</h3><ol class="seo-steps"><li>Google Cloud Console (stesso progetto di Search Console) → abilita <strong>PageSpeed Insights API</strong>.</li><li><em>Credenziali → Crea credenziali → Chiave API</em>, limitata alla sola PageSpeed Insights API; incollala qui.</li></ol>'
+        . tpsSeoTechForm('seo_secret', '<input type="hidden" name="name" value="psi"><label>Chiave API di PageSpeed Insights <input name="value" maxlength="200" required autocomplete="off" spellcheck="false"></label>', $m->secret('psi') ? 'Sostituisci la chiave PageSpeed' : 'Verifica e collega PageSpeed', true);
     $h .= '<h3>Impostazioni</h3>' . tpsSeoTechForm('seo_settings',
         '<label>Host del sito <input name="host" value="' . TpsSeoUi::e($s['host']) . '" maxlength="190"></label>'
         . '<label>Percorso del log (vuoto = automatico) <input name="log_path" value="' . TpsSeoUi::e($m->readJson('settings.json')['log_path'] ?? '') . '" maxlength="400" placeholder="' . TpsSeoUi::e($log ?? '/home/utente/access-logs/dominio-ssl_log') . '"></label>'
         . '<label>Fuso orario dei giorni <input name="timezone" value="' . TpsSeoUi::e($s['timezone']) . '" maxlength="60"></label>'
         . '<label>Lingue del sito (hreflang attesi) <input name="langs" value="' . TpsSeoUi::e($s['langs']) . '" maxlength="40"></label>'
-        . '<label>Pagine da controllare in Search Console al giorno <input type="number" name="inspect_per_day" min="0" max="500" value="' . (int)$s['inspect_per_day'] . '"></label>', 'Salva impostazioni', false);
+        . '<label>Pagine da controllare in Search Console al giorno <input type="number" name="inspect_per_day" min="0" max="500" value="' . (int)$s['inspect_per_day'] . '"></label>'
+        . '<label>Sito su Bing <input name="bing_site" value="' . TpsSeoUi::e($s['bing_site']) . '" maxlength="200"></label>'
+        . '<label>Chiave IndexNow (pubblica: il file &lt;chiave&gt;.txt deve stare nella radice del sito) <input name="indexnow_key" value="' . TpsSeoUi::e($s['indexnow_key']) . '" maxlength="128"></label>'
+        . '<label>Pagine misurate da PageSpeed ogni settimana <input type="number" name="psi_pages" min="1" max="20" value="' . (int)$s['psi_pages'] . '"></label>', 'Salva impostazioni', false);
     $h .= '<h3>Ultimi lavori</h3>' . TpsSeoUi::table(['Quando (UTC)', 'Lavoro', 'Esito', 'Dettaglio'], array_map(fn($x) => [TpsSeoUi::e(substr((string)$x['started_at'], 0, 16)), TpsSeoUi::e($x['job']), (int)$x['ok'] ? '<span class="seo-ok">OK</span>' : '<span class="seo-err">Errore</span>', TpsSeoUi::e($x['message'])], $r->runs(20)), 'Nessun lavoro eseguito.');
     return $h . '</div>';
 }
@@ -414,7 +581,7 @@ function tpsSeoTechAction(TpsSeoManager $m, string $action, array $post): string
     switch ($action) {
         case 'seo_run':
             $job = (string)($post['job'] ?? '');
-            if (!in_array($job, ['log', 'gsc', 'inspect', 'health'], true)) return 'Lavoro non valido.';
+            if (!in_array($job, ['log', 'gsc', 'inspect', 'health', 'bing', 'indexnow', 'psi'], true)) return 'Lavoro non valido.';
             @set_time_limit(60);
             try { return 'Fatto. ' . $m->job($job, microtime(true) + TpsSeoManager::MANUAL_SECONDS); } catch (Throwable $e) { return 'Non riuscito: ' . mb_substr($e->getMessage(), 0, 300); }
         case 'seo_gsc_key':
@@ -428,6 +595,28 @@ function tpsSeoTechAction(TpsSeoManager $m, string $action, array $post): string
                 $m->saveGscKey((string)$post['key']);
                 return 'Search Console collegato (' . $sites[$prop] . '). I dati arrivano con "Scarica Search Console" o di notte.';
             } catch (Throwable $e) { return 'Collegamento non riuscito: ' . mb_substr($e->getMessage(), 0, 300); }
+        case 'seo_secret':
+            $name = (string)($post['name'] ?? '');
+            $value = trim((string)($post['value'] ?? ''));
+            if (!in_array($name, ['bing', 'psi'], true) || !preg_match('/^[A-Za-z0-9_\-]{16,200}$/D', $value)) return 'Chiave non valida.';
+            @set_time_limit(60);
+            try {
+                if ($name === 'bing') {
+                    $sites = $m->bingWith($value)->sites();
+                    $want = rtrim($m->settings()['bing_site'], '/');
+                    if (!in_array($want, array_map(fn($x) => rtrim($x, '/'), $sites), true)) return 'Chiave Bing valida, ma il sito ' . $want . ' non è nell\'account. Siti: ' . (implode(', ', $sites) ?: 'nessuno') . '.';
+                    $m->saveSecret('bing', $value);
+                    return 'Bing collegato. I dati arrivano con "Scarica Bing" o di notte.';
+                }
+                $r = $m->psiWith($value)->run($m->base() . '/');
+                $m->saveSecret('psi', $value);
+                return 'PageSpeed collegato: la home ha ' . ($r['perf'] ?? '—') . '/100 su mobile. Le altre pagine si misurano di notte, una volta a settimana.';
+            } catch (Throwable $e) { return 'Collegamento non riuscito: ' . mb_substr($e->getMessage(), 0, 300); }
+        case 'seo_secret_remove':
+            $name = (string)($post['name'] ?? '');
+            if (!in_array($name, ['bing', 'psi'], true)) return 'Nome non valido.';
+            $m->removeSecret($name);
+            return 'Scollegato.';
         case 'seo_gsc_remove':
             $m->removeGscKey();
             return 'Search Console scollegato. I dati già scaricati restano.';
