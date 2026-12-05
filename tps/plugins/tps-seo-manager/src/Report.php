@@ -49,6 +49,30 @@ final class TpsSeoReport
         return $this->db->rows('SELECT channel, SUM(views) views FROM ' . $this->t('sources') . ' WHERE day>=? AND day<=? GROUP BY channel ORDER BY views DESC', [$from, $to]);
     }
 
+    /** Ingressi di un canale per giorno. @return array<string,int> */
+    public function channelDaily(string $channel, string $from, string $to): array
+    {
+        $out = [];
+        foreach ($this->db->rows('SELECT day, SUM(views) v FROM ' . $this->t('sources') . ' WHERE channel=? AND day>=? AND day<=? GROUP BY day', [$channel, $from, $to]) as $r) $out[(string)$r['day']] = (int)$r['v'];
+        return $out;
+    }
+
+    /** Punteggio di salute SEO 0–100 dal controllo delle pagine (errori pesano più degli avvisi). @return array{score:int,level:string,label:string,errors:int,warnings:int} */
+    public static function healthScore(array $health): array
+    {
+        $pages = max(1, (int)($health['pages'] ?? 0));
+        $w = ['error' => 1.0, 'warn' => 0.3, 'info' => 0.05];
+        $pen = 0.0; $err = $warn = 0;
+        foreach ($health['counts'] ?? [] as $code => $n) {
+            $lvl = TpsSeoHealth::LABELS[$code][1] ?? 'info';
+            $pen += $w[$lvl] * $n;
+            if ($lvl === 'error') $err += $n; elseif ($lvl === 'warn') $warn += $n;
+        }
+        $score = (int)round(100 * max(0, 1 - $pen / $pages));
+        [$level, $label] = $score >= 85 ? ['good', 'Buona'] : ($score >= 65 ? ['warning', 'Da migliorare'] : ($score >= 40 ? ['serious', 'Scarsa'] : ['critical', 'Critica']));
+        return ['score' => $score, 'level' => $level, 'label' => $label, 'errors' => $err, 'warnings' => $warn];
+    }
+
     public function sources(string $from, string $to, int $limit = 20): array
     {
         return $this->db->rows('SELECT channel, source, SUM(views) views FROM ' . $this->t('sources') . " WHERE day>=? AND day<=? AND channel<>'Diretto' GROUP BY channel, source ORDER BY views DESC LIMIT " . (int)$limit, [$from, $to]);

@@ -1,5 +1,17 @@
 # Changelog — TPS SEO Manager
 
+## 0.2.0 — 05/12/2026
+- **Cruscotto grafico** in cima ad Analytics e alla Panoramica SEO:
+  - riquadri con numero grande, variazione e tendenza;
+  - barra segmentata per la provenienza delle visite e per la posizione delle parole chiave;
+  - misure per dispositivi, lingue e paesi;
+  - punteggio di salute SEO su 100 e pagine indicizzate, con stato (icona ed etichetta, mai il solo colore).
+- Colori validati per daltonismo, in tema chiaro e scuro.
+- Grafici a scala unica: clic e impressioni in due grafici separati. Bersagli più grandi per i tooltip.
+- **Lavori avviati dal pannello limitati a 20 secondi**; dal pannello si controllano 8 pagine dell'indicizzazione, le altre le fa il cron.
+  - Prima il controllo di 40 pagine durava circa 5 minuti: il server rispondeva 504 e la sessione restava bloccata fino alla fine.
+- Timeout delle chiamate a Google ridotti (25 s, connessione 10 s).
+
 ## 0.1.0 — 05/12/2026
 - Prima versione.
 - **Analytics** (pannello operativo): traffico dai log di Apache del server.
