@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+/**
+ * TPS SEO Manager — entrypoint del TPS Plugin Runtime.
+ *  Pannello operativo: sezione "Analytics" (traffico dai log del server) e sezione "SEO" (Search Console, parole chiave,
+ *  opportunità, indicizzazione, salute del sito, registro dell'autopilot).
+ *  Pannello tecnico: "SEO Manager" (collegamenti, impostazioni, lavori manuali).
+ *  Cron: log ogni ora; Search Console, indicizzazione e salute del sito una volta al giorno.
+ */
+foreach (['TpsSeoDb' => 'Db.php', 'TpsSeoAccessLog' => 'AccessLog.php', 'TpsSeoGsc' => 'SearchConsole.php', 'TpsSeoHealth' => 'SiteHealth.php',
+    'TpsSeoManager' => 'Manager.php', 'TpsSeoReport' => 'Report.php', 'TpsSeoUi' => 'Ui.php'] as $class => $file) {
+    if (!class_exists($class, false)) require_once __DIR__ . '/' . $file;
+}
+if (!function_exists('tpsSeoAnalytics')) require_once __DIR__ . '/panels.php';
+
+return static function (TwcPluginApi $tps): void {
+    $tps->migrate(1, static fn(PDO $db) => TpsSeoDb::migrate1($db, fn(string $n) => $tps->table($n)));
+    $manager = static function () use ($tps): TpsSeoManager {
+        static $m = [];
+        return $m[$tps->id] ??= new TpsSeoManager(new TpsSeoDb($tps->db(), fn(string $n) => $tps->table($n)), $tps->dataDir(), dirname(__DIR__));
+    };
+
+    // ------------------------------------------------------------ pannello operativo
+    $tps->opSection('analytics', 'Analytics', static fn(array $q, array $user): string => tpsSeoAnalytics($manager(), $q));
+    $tps->opSection('seo', 'SEO', static fn(array $q, array $user): string => tpsSeoSeo($manager(), $q, $user));
+    $tps->opAction('p_seo_kw_add', ['seo.manage'], static fn(array $post, array $files, array $user): array => tpsSeoKwAdd($manager(), $post, $user));
+    $tps->opAction('p_seo_kw_remove', ['seo.manage'], static fn(array $post, array $files, array $user): array => tpsSeoKwRemove($manager(), $post));
+
+    // ------------------------------------------------------------ pannello tecnico
+    $tps->section('seo-manager', 'SEO Manager', 'seo.configure', static fn(): string => tpsSeoTechnical($manager()));
+    foreach (['seo_run' => false, 'seo_settings' => false, 'seo_gsc_key' => true, 'seo_gsc_remove' => true] as $action => $reauth) {
+        $tps->action($action, 'seo.configure', static fn(array $post): string => tpsSeoTechAction($manager(), $action, $post), reauth: $reauth);
+    }
+
+    // ------------------------------------------------------------ lavori automatici
+    $tps->cron('log', 'hourly', static fn() => $manager()->job('log'));
+    $tps->cron('nightly', 'daily', static function () use ($manager): void {
+        $m = $manager();
+        $errors = [];
+        foreach (['health', 'gsc', 'inspect'] as $job) { try { $m->job($job); } catch (Throwable $e) { $errors[] = "$job: " . $e->getMessage(); } }
+        if ($errors) throw new RuntimeException(implode(' | ', $errors));
+    });
+
+    // ------------------------------------------------------------ servizio per altri plugin
+    $tps->service('seo.summary', static fn() => static function () use ($manager): array {
+        $m = $manager(); $r = new TpsSeoReport($m->db);
+        $p = TpsSeoReport::period($m->today(), 28);
+        return ['traffic' => $r->trafficTotals($p['from'], $p['to']), 'search' => $r->hasGsc() ? $r->gscTotals($p['from'], $p['to']) : null];
+    });
+};
