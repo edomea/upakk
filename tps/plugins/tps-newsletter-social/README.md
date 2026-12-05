@@ -1,7 +1,7 @@
 # TPS Newsletter e Social (`tps-newsletter-social`)
 
 Plugin comune TPS per la **newsletter con doppio consenso** e l'**integrazione con i canali social** (Instagram, Facebook, TikTok, WhatsApp).
-Versione 0.1.0 (03/12/2026), API `twc-plugin-api-1`. Sorgente master: `edomea/upakk` → `tps/plugins/tps-newsletter-social/`.
+Versione 0.2.0 (05/12/2026; 0.1.0 del 03/12/2026), API `twc-plugin-api-1`. Sorgente master: `edomea/upakk` → `tps/plugins/tps-newsletter-social/`.
 
 ## Cosa contiene
 
@@ -13,7 +13,16 @@ Versione 0.1.0 (03/12/2026), API `twc-plugin-api-1`. Sorgente master: `edomea/up
 | `channels.json` | Regole dei canali condivise con il Social Studio (Astro): limiti tecnici e consigliati, formati, parole vietate. |
 | `src/plugin.php`, `src/panel.php` | Entrypoint del TPS Plugin Runtime: sezioni *Newsletter* e *Social* del pannello, azioni, servizio `newsletter.stats`. |
 
-## Pannello (dopo *Attiva* nella pagina Plugin)
+## Dashboard operativa → Newsletter (0.2.0)
+
+- **Email inviate e programmate**: archivio e coda, anteprima, Ferma, Invia subito, Elimina (bozze e fermate mai consegnate), Prova al mittente.
+- **Nuova email**: oggetto e testo per lingua (la prima obbligatoria); formato semplice convertito in HTML sicuro (`TpsNewsletter::markdownLite`).
+- **Iscritti**: ricerca, filtri per stato e lingua, 50 per pagina, cancellazione su richiesta.
+- **Invio automatico** (`src/Auto.php`, configurazione `auto` del Template): ogni contenuto nuovo trovato in `sitemap.xml` (pagina `og:type=article` con dati Recipe/Article/BlogPosting/NewsArticle sotto uno dei prefissi configurati) crea un'email con il modello "articolo", programmata dopo `delay_hours`. Primo avvio: i contenuti esistenti vengono solo registrati.
+- **Coda**: cron orario del Core (`tools/cron.php`) e pulsante del pannello, `per_run` email per giro.
+- **Archivio pubblico**: `api/newsletter.php?action=archivio&l=<lingua>` e `?action=leggi&n=<id>&l=<lingua>` (noindex, senza link personali).
+
+## Pannello tecnico (dopo *Attiva* nella pagina Plugin)
 
 - **Newsletter** (`newsletter.manage`): confermati / in attesa / cancellati, confermati per lingua, ultimi invii (prove comprese), **cancellazione su richiesta** di un indirizzo (password + TOTP). Nessun indirizzo viene elencato.
 - **Social** (`social.manage`): regole dei canali e **verifica in dry-run** di un pacchetto esportato dal Social Studio, con le richieste che verrebbero inviate.
@@ -51,7 +60,7 @@ Il pannello trova l'archivio in `<privato>/newsletter.sqlite`, oppure, se il Cor
 
 ## Test
 
-`tests/NewsletterTest.php` (logica e contratto HTTP), `tests/PluginTest.php` (attivazione nel runtime, sezioni, azioni, servizio, doppia esecuzione), `tests/SocialTest.php` (connettore). Eseguiti da `scripts/test-php.sh` nella CI.
+`tests/NewsletterTest.php` (logica e contratto HTTP), `tests/CampaignTest.php` (campagne, coda, archivio, invio automatico), `tests/PluginTest.php` (attivazione nel runtime, sezioni, azioni, servizio, doppia esecuzione), `tests/SocialTest.php` (connettore). Eseguiti da `scripts/test-php.sh` nella CI.
 
 ## Prossimi passi
 

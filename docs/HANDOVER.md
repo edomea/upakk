@@ -42,7 +42,7 @@ Claude è SEO manager di uPakk (decisione del titolare). Search Console `sc-doma
 - Ultimo codice verificato su `main`: `40be4f0` (PR #19, CI verde, pubblicato su www.upakk.com il 02/12/2026).
 - PR aperte di altre chat da non sovrascrivere: #4/#5/#7 Lead Hunter, #6 Matomo. (#3 naming e #16 SEO guide chiuse il 03/12/2026 dalla chat SEO: superate.)
 - **Sorgente ufficiale**: per decisione del titolare (02/12/2026) il TPS Core originale e i plugin ufficiali sono custoditi in `edomea/upakk`; struttura proposta in ROADMAP, nessun file ancora spostato.
-- **Newsletter e social** (chat dedicata, 03/12/2026): plugin `tps/plugins/tps-newsletter-social` 0.1.0, stato e prossimi passi in [HANDOVER-NEWSLETTER](HANDOVER-NEWSLETTER.md) §6.
+- **Newsletter e social** (chat dedicata): plugin `tps/plugins/tps-newsletter-social` 0.2.0 (05/12/2026: dashboard operativa → Newsletter, invio automatico di ogni nuovo contenuto dopo 2 ore, archivio pubblico); stato e prossimi passi in [HANDOVER-NEWSLETTER](HANDOVER-NEWSLETTER.md).
 - **Prossimo punto di ripartenza**: ROADMAP #1, inventario del Core in `backend/` contro `Trasys-it/fotovoltaico-pro` (serve accesso in lettura e autorizzazione del titolare).
 
 ## Allineamento con le regole v1.1 (conflitti segnalati)

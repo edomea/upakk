@@ -21,7 +21,7 @@ const TWC_RUNTIME_API = 'twc-plugin-api-1';
 const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam'];
 /** Sezioni del pannello operativo che un plugin può fornire (Runtime 1.1). */
 // Post, Pagine e Media sono del Core dal 04/12/2026 (editor integrato, regole TPS v1.2): un plugin può fornire le sezioni SEO e Analytics (05/12/2026).
-const TWC_RUNTIME_OP_SECTIONS = ['seo', 'analytics'];
+const TWC_RUNTIME_OP_SECTIONS = ['seo', 'analytics', 'newsletter']; // newsletter: 05/12/2026 (plugin TPS Newsletter e Social)
 const TWC_RUNTIME_CRON = ['hourly' => 3300, 'daily' => 82800];
 
 final class TwcPluginCapabilityError extends RuntimeException {}
