@@ -557,3 +557,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - SEO: indirizzi degli articoli invariati; pagine di sezione con title/description propri, differenziati dagli articoli pilastro (tradizioni-calabresi, storia-della-calabria) per non farli concorrere; i vecchi link con ancora portano alla sezione via script.
 - Prove: build vetrina dall'export (Markdown e anteprima con i percorsi), `check-seo.mjs` OK, pagine e hreflang IT/EN/PL, sitemap, screenshot. Etichetta `cambia-html` (modifica voluta).
 - Da fare quando una sezione supera ~12 articoli: paginazione delle pagine di sezione.
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — Core: le sezioni dei plugin nel pannello tecnico si aprono
+
+- Base `main` @ `5f9f367`, branch `fix/sezioni-tecniche-plugin`. Segnalazione del titolare: aprendo "SEO Manager" nel pannello tecnico di www compariva "Sezione non autorizzata".
+- Causa, nel Core da prima: il controllo d'accesso del pannello tecnico (`backend/index.php`) conosceva solo le sezioni del Core (`backendSectionPermission`). Le sezioni dei plugin attivi (`?section=p-<plugin>-<id>`) comparivano nel menu, ma venivano rifiutate con 403.
+- Correzione: `backendSectionAllowed()` in `backend/rbac-core.php`.
+  - Le sezioni del Core restano invariate.
+  - Le sezioni dei plugin si aprono solo se il plugin è attivo e il ruolo ha il permesso del plugin (`twcPluginAllowed`: permesso noto per ruolo, permesso sconosciuto solo all'Amministratore Tecnico).
+- Prove: `tests/rbac.php`, compresi i casi negativi (plugin assente, runtime assente, permesso operativo, nessun ruolo); `scripts/test-php.sh` verde.
