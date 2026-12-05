@@ -76,7 +76,7 @@ final class TpsSeoUi
         $lo = null; $hi = null;
         foreach ($series as $s) foreach ($s['values'] as $v) if ($v !== null) { $lo = $lo === null ? $v : min($lo, $v); $hi = $hi === null ? $v : max($hi, $v); }
         if ($lo === null) return '<p class="seo-muted">Nessun dato nel periodo.</p>';
-        if ($invert) { $lo = max(1, floor($lo)); $hi = max($lo + 1, ceil($hi)); } else { $lo = 0; $hi = max(1, self::nice($hi)); }
+        if ($invert) { $lo = max(1, floor($lo)); $hi = max($lo + 4, ceil($hi)); } else { $lo = 0; $hi = max(4, self::nice($hi)); } // conteggi: tacche intere
         $x = fn(int $i) => $pl + ($n > 1 ? $i * ($W - $pl - $pr) / ($n - 1) : ($W - $pl - $pr) / 2);
         $y = fn(float $v) => $invert ? $pt + ($v - $lo) / max(1e-9, $hi - $lo) * ($H - $pt - $pb) : $H - $pb - ($v - $lo) / max(1e-9, $hi - $lo) * ($H - $pt - $pb);
         $svg = '<svg class="seo-chart" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="' . self::e(implode(', ', array_column($series, 'label'))) . '">';
@@ -321,5 +321,11 @@ final class TpsSeoUi
         return $h . '</p>';
     }
 
-    public static function css(): string { return '<link rel="stylesheet" href="./?plugin_asset=tps-seo-manager/seo.css">'; }
+    /** Foglio di stile con l'impronta del file nell'indirizzo: a ogni versione il browser scarica quello nuovo. */
+    public static function css(): string
+    {
+        $f = dirname(__DIR__) . '/assets/seo.css';
+        $v = is_file($f) ? substr(hash_file('sha256', $f), 0, 10) : '0';
+        return '<link rel="stylesheet" href="./?plugin_asset=tps-seo-manager/seo.css&amp;v=' . $v . '">';
+    }
 }
