@@ -1,0 +1,256 @@
+<?php
+declare(strict_types=1);
+// TPS SEO Manager: runtime, log del server, Search Console (Google finto), salute del sito, pannelli e azioni.
+$repo = dirname(__DIR__, 4);
+require $repo . '/backend/plugin-runtime.php';
+function sok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
+function stmp(string $p): string { $d = sys_get_temp_dir() . '/' . $p . bin2hex(random_bytes(4)); mkdir($d, 0700, true); return realpath($d); }
+
+$home = stmp('tps-seo-');
+$priv = $home . '/upakk-private/production'; mkdir($priv, 0700, true);
+file_put_contents($priv . '/app.key', random_bytes(32));
+$core = $home . '/site/backend/plugins'; mkdir($core, 0700, true);
+$src = dirname(__DIR__);
+$dst = $core . '/tps-seo-manager';
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $f) {
+    $rel = substr($f->getPathname(), strlen($src) + 1);
+    if (str_starts_with($rel, 'tests') || str_ends_with($rel, '.md')) continue; // come il workflow di pubblicazione
+    $t = $dst . '/' . $rel; $f->isDir() ? mkdir($t, 0700, true) : (is_dir(dirname($t)) || mkdir(dirname($t), 0700, true)) && copy($f->getPathname(), $t);
+}
+file_put_contents($dst . '/.twc-files.json', json_encode(['files' => TwcRuntime::hashTree($dst)]));
+$pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$rt = fn() => new TwcRuntime($priv, $core, $pdo, '0.2.0', ['login', 'logout']);
+
+// ---------------------------------------------------------------- sito statico di prova
+$site = $home . '/site';
+$page = function (string $path, string $title, string $desc, string $body, array $extra = []) use ($site) {
+    $url = 'https://www.example.test' . $path;
+    $alt = $extra['hreflang'] ?? ['it' => $url, 'en' => $url, 'pl' => $url, 'x-default' => $url];
+    $links = ''; foreach ($alt as $l => $h) $links .= '<link rel="alternate" hreflang="' . $l . '" href="' . $h . '">';
+    $html = '<!doctype html><html><head><title>' . $title . '</title><meta name="description" content="' . $desc . '"><link rel="canonical" href="' . ($extra['canonical'] ?? $url) . '">' . $links
+        . ($extra['head'] ?? '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"x"}</script>') . '</head><body><nav><a href="/">Home</a></nav><main>' . $body . '</main></body></html>';
+    @mkdir($site . $path, 0700, true);
+    file_put_contents($site . $path . 'index.html', $html);
+    return $url;
+};
+$long = str_repeat('Parola calabrese di prova per il contenuto. ', 60);
+$urls = [
+    $page('/', 'uPakk — ingredienti calabresi per le tue ricette', str_repeat('Descrizione della home con abbastanza caratteri. ', 2), '<h1>uPakk</h1><a href="/ricette/fileja/">Fileja</a><a href="/ricette/vecchia/">Vecchia</a><a href="/non-esiste/">rotto</a>' . $long),
+    $page('/ricette/fileja/', 'Fileja alla \'nduja: la ricetta calabrese originale', str_repeat('Fileja con la nduja, ricetta della Calabria. ', 2), '<h1>Fileja</h1><img src="/a.jpg"><img src="/b.jpg" alt="Fileja">' . $long),
+    $page('/ricette/orfana/', 'Corto', '', '<h1>Uno</h1><h1>Due</h1>poche parole', ['head' => '<meta name="robots" content="noindex"><script type="application/ld+json">{rotto</script>', 'canonical' => 'https://www.example.test/altro/', 'hreflang' => ['it' => 'x']]),
+];
+file_put_contents($site . '/sitemap.xml', '<?xml version="1.0"?><urlset>' . implode('', array_map(fn($u) => "<url><loc>$u</loc></url>", array_merge($urls, ['https://www.example.test/manca/']))) . '</urlset>');
+file_put_contents($site . '/.htaccess', "RewriteEngine On\nRewriteRule ^ricette/vecchia/?$ /ricette/fileja/ [R=301,L]\n");
+
+// ---------------------------------------------------------------- log Apache di prova
+mkdir($home . '/access-logs');
+$log = $home . '/access-logs/example.main.it-ssl_log';
+file_put_contents($home . '/access-logs/staging.example.test-ssl_log', '');
+$day = (new DateTimeImmutable('now', new DateTimeZone('Europe/Rome')))->format('d/M/Y');
+$L = fn(string $ip, string $req, int $st, string $ref, string $ua, string $time = '10:00:00') => "$ip - - [$day:$time +0100] \"$req HTTP/2\" $st 1234 \"$ref\" \"$ua\"\n";
+$chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36';
+$iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+$lines = $L('203.0.113.7', 'GET /ricette/fileja/?utm_x=1', 200, 'https://www.google.it/', $chrome)
+    . $L('203.0.113.7', 'GET /', 200, 'https://www.example.test/ricette/fileja/', $chrome)
+    . $L('203.0.113.7', 'GET /_astro/app.css', 200, 'https://www.example.test/', $chrome)
+    . $L('198.51.100.9', 'GET /en/', 200, '-', $iphone)
+    . $L('198.51.100.9', 'GET /ricette/fileja/', 200, 'https://chatgpt.com/', $iphone)
+    . $L('192.0.2.44', 'GET /ricette/fileja/', 200, 'https://l.facebook.com/', $iphone)
+    . $L('192.0.2.45', 'GET /?utm_source=newsletter&utm_medium=email', 200, '-', $chrome)
+    . $L('192.0.2.46', 'GET /pagina-sparita/', 404, 'https://altrosito.it/articolo', $chrome)
+    . $L('66.249.66.1', 'GET /ricette/fileja/', 200, '-', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
+    . $L('66.249.66.1', 'GET /vecchio/', 404, '-', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
+    . $L('66.249.66.2', 'GET /robots.txt', 200, '-', 'Mozilla/5.0 (compatible; Googlebot/2.1)')
+    . $L('40.77.1.1', 'GET /', 301, '-', 'Mozilla/5.0 (compatible; bingbot/2.0)')
+    . $L('20.1.1.1', 'GET /ricette/fileja/', 200, '-', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)')
+    . $L('20.1.1.2', 'GET /', 200, '-', 'Mozilla/5.0 (compatible; ClaudeBot/1.0)')
+    . $L('1.2.3.4', 'GET /wp-login.php', 404, '-', 'curl/8.0')
+    . $L('203.0.113.8', 'POST /backend/', 200, '-', $chrome)
+    . "riga non valida\n";
+file_put_contents($log, $lines);
+
+// ---------------------------------------------------------------- Google finto
+$rsa = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+openssl_pkey_export($rsa, $pem);
+$pub = openssl_pkey_get_details($rsa)['key'];
+$keyJson = json_encode(['type' => 'service_account', 'client_email' => 'seo@progetto.iam.gserviceaccount.com', 'private_key' => $pem, 'token_uri' => 'https://oauth2.googleapis.com/token']);
+$calls = [];
+$lastDay = (new DateTimeImmutable('now', new DateTimeZone('Europe/Rome')))->modify('-2 days')->format('Y-m-d');
+$prevDay = (new DateTimeImmutable($lastDay))->modify('-8 days')->format('Y-m-d');
+$fake = function (string $method, string $url, array $headers, string $body) use (&$calls, $pub, $lastDay, $prevDay): array {
+    $calls[] = [$method, $url];
+    if (str_ends_with($url, '/token')) {
+        parse_str($body, $f);
+        [$h, $c, $s] = explode('.', $f['assertion']);
+        $sig = base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4));
+        if (openssl_verify("$h.$c", $sig, $pub, OPENSSL_ALGO_SHA256) !== 1) return [400, '{"error":"invalid_grant"}'];
+        $claims = json_decode(base64_decode(strtr($c, '-_', '+/')), true);
+        if ($claims['scope'] !== TpsSeoGsc::SCOPE) return [400, '{"error":"scope"}'];
+        return [200, '{"access_token":"tok","expires_in":3600}'];
+    }
+    if (!in_array('Authorization: Bearer tok', $headers, true)) return [401, '{"error":{"message":"no auth"}}'];
+    if (str_ends_with($url, '/webmasters/v3/sites')) return [200, json_encode(['siteEntry' => [['siteUrl' => 'sc-domain:example.test', 'permissionLevel' => 'siteRestrictedUser']]])];
+    if (str_contains($url, '/searchAnalytics/query')) {
+        $b = json_decode($body, true);
+        sok(str_contains($url, rawurlencode('sc-domain:example.test')), 'proprietà nella chiamata');
+        $dims = $b['dimensions'];
+        $rows = match ($dims) {
+            ['date'] => [['keys' => [$prevDay], 'clicks' => 1, 'impressions' => 40, 'ctr' => 0.025, 'position' => 12.0], ['keys' => [$lastDay], 'clicks' => 5, 'impressions' => 200, 'ctr' => 0.025, 'position' => 6.5]],
+            ['date', 'query', 'page'] => [
+                ['keys' => [$lastDay, 'Fileja Nduja', 'https://www.example.test/ricette/fileja/'], 'clicks' => 4, 'impressions' => 120, 'ctr' => 0.03, 'position' => 6.0],
+                ['keys' => [$prevDay, 'fileja nduja', 'https://www.example.test/ricette/fileja/'], 'clicks' => 1, 'impressions' => 30, 'ctr' => 0.03, 'position' => 11.0],
+                ['keys' => [$lastDay, 'pasta calabrese', 'https://www.example.test/'], 'clicks' => 0, 'impressions' => 80, 'ctr' => 0, 'position' => 3.2],
+            ],
+            ['date', 'country'] => [['keys' => [$lastDay, 'ita'], 'clicks' => 5, 'impressions' => 190, 'ctr' => 0, 'position' => 6]],
+            ['date', 'device'] => [['keys' => [$lastDay, 'MOBILE'], 'clicks' => 3, 'impressions' => 150, 'ctr' => 0, 'position' => 6]],
+            default => [],
+        };
+        $rows = array_values(array_filter($rows, fn($x) => $x['keys'][0] >= $b['startDate'] && $x['keys'][0] <= $b['endDate'])); // come Google: solo il periodo chiesto
+        return [200, json_encode(['rows' => $b['startRow'] > 0 ? [] : $rows])];
+    }
+    if (str_contains($url, 'urlInspection')) {
+        $b = json_decode($body, true);
+        $ok = str_ends_with($b['inspectionUrl'], '/ricette/fileja/');
+        return [200, json_encode(['inspectionResult' => ['indexStatusResult' => ['verdict' => $ok ? 'PASS' : 'NEUTRAL', 'coverageState' => $ok ? 'Submitted and indexed' : 'URL is unknown to Google', 'lastCrawlTime' => '2026-12-01T10:00:00Z', 'googleCanonical' => $ok ? $b['inspectionUrl'] : '']]])];
+    }
+    return [404, '{}'];
+};
+
+// ---------------------------------------------------------------- runtime: attivazione e registrazioni
+$_SERVER['HTTP_HOST'] = 'www.example.test';
+putenv('HOME=' . $home);
+$r = $rt();
+sok(($r->discover()['tps-seo-manager']['status'] ?? '') === 'disabled', 'scoperto, disattivo');
+$r->activate('tps-seo-manager');
+$r = $rt(); sok($r->boot() === [], 'caricato senza problemi');
+sok(isset($r->opSections['seo'], $r->opSections['analytics']), 'sezioni operative SEO e Analytics');
+sok(isset($r->sections['p-tps-seo-manager-seo-manager']) && $r->sections['p-tps-seo-manager-seo-manager']['permission'] === 'seo.configure', 'sezione tecnica');
+sok($r->actions['seo_gsc_key']['reauth'] === true && $r->actions['seo_run']['reauth'] === false, 'reauth sulle azioni sensibili');
+sok(isset($r->opActions['p_seo_kw_add'], $r->opActions['p_seo_kw_remove']), 'azioni operative');
+
+// manager diretto con Google finto, stessa base dati e cartella del plugin
+$m = new TpsSeoManager(new TpsSeoDb($pdo, fn(string $n) => 'twc_p_tps_seo_manager_' . $n), $priv . '/plugin-data/tps-seo-manager', $dst, $fake);
+$m->saveSettings(['host' => 'www.example.test', 'docroot' => $site]);
+sok($m->home() === $home, 'home dalla variabile HOME');
+sok($m->logPath() === $log, 'log trovato tra i candidati (dominio aggiuntivo, non lo staging): ' . $m->logPath());
+sok($m->settings()['property'] === 'sc-domain:example.test', 'proprietà predefinita');
+
+// ---------------------------------------------------------------- log
+$msg = $m->job('log');
+sok(str_contains($msg, '17 righe') && str_contains($msg, '6 visualizzazioni'), 'lettura log: ' . $msg);
+$rep = new TpsSeoReport($m->db);
+$today = $m->today();
+$t = $rep->trafficTotals($today, $today);
+sok($t['views'] === 6 && $t['visitors'] === 4, 'viste e visitatori unici: ' . json_encode($t));
+sok($t['search'] === 1, 'un ingresso da Google');
+$ch = array_column($rep->channels($today, $today), 'views', 'channel');
+sok(($ch['Ricerca'] ?? 0) === 1 && ($ch['AI'] ?? 0) === 1 && ($ch['Social'] ?? 0) === 1 && ($ch['Email'] ?? 0) === 1 && ($ch['Diretto'] ?? 0) === 1, 'canali: ' . json_encode($ch));
+$pages = array_column($rep->topPages($today, $today), null, 'path');
+sok((int)$pages['/ricette/fileja/']['views'] === 3 && (int)$pages['/ricette/fileja/']['search'] === 1, 'pagina con viste e ingressi da ricerca');
+sok(!isset($pages['/_astro/app.css']) && !isset($pages['/backend/']), 'file statici e pannello esclusi');
+$bots = array_column($rep->bots($today, $today), null, 'bot');
+sok((int)$bots['Google']['hits'] === 3 && (int)$bots['Google']['pages'] === 2 && (int)$bots['Google']['s4xx'] === 1, 'Googlebot: richieste, pagine, 404');
+sok(isset($bots['OpenAI'], $bots['Anthropic'], $bots['Bing'], $bots['Altri bot']), 'crawler AI e altri bot');
+$nf = array_column($rep->notFound($today, $today), null, 'path');
+sok((int)$nf['/pagina-sparita/']['humans'] === 1 && $nf['/pagina-sparita/']['referer'] === 'altrosito.it' && (int)$nf['/vecchio/']['humans'] === 0, '404 da persone e da Googlebot');
+sok(!isset($nf['/wp-login.php']), 'scansioni di bot non sono 404 del sito');
+sok(isset($rep->lastCrawl()['/ricette/fileja/']), 'ultima visita di Googlebot per pagina');
+$langs = array_column($rep->dims('lang', $today, $today), 'views', 'val');
+$dev = array_column($rep->dims('device', $today, $today), 'views', 'val');
+sok(($langs['en'] ?? 0) === 1 && ($dev['mobile'] ?? 0) === 3, 'lingue e dispositivi');
+// nessun IP né user agent salvato
+$dump = '';
+foreach ($pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'twc_p_tps_seo_manager_%'")->fetchAll(PDO::FETCH_COLUMN) as $tb) $dump .= json_encode($pdo->query("SELECT * FROM $tb")->fetchAll(PDO::FETCH_ASSOC));
+sok(!str_contains($dump, '203.0.113') && !str_contains($dump, '198.51.100') && !str_contains($dump, 'Chrome/131'), 'nessun IP o user agent nel database');
+// lettura incrementale: nessun doppio conteggio, poi righe nuove, poi rotazione
+$m->job('log');
+sok($rep->trafficTotals($today, $today)['views'] === 6, 'seconda lettura senza righe nuove: nessun doppio conteggio');
+file_put_contents($log, $L('203.0.113.7', 'GET /en/', 200, 'https://www.example.test/', $chrome) . 'riga a metà senza a capo', FILE_APPEND);
+$m->job('log');
+$t2 = $rep->trafficTotals($today, $today);
+sok($t2['views'] === 7 && $t2['visitors'] === 4, 'riga nuova contata, stesso visitatore, riga incompleta rimandata');
+file_put_contents($log, $L('192.0.2.99', 'GET /', 200, '-', $chrome)); // rotazione: file più corto
+sok(str_contains($m->job('log'), 'ruotato'), 'rotazione riconosciuta');
+sok($rep->trafficTotals($today, $today)['visitors'] === 5, 'nuovo visitatore dopo la rotazione');
+sok(count(glob($priv . '/plugin-data/tps-seo-manager/salts/*.key')) >= 1, 'sale del giorno');
+
+// ---------------------------------------------------------------- salute del sito
+$msg = $m->job('health');
+$h = $m->readJson('health.json');
+sok($h['pages'] === 4, 'pagine dalla sitemap: ' . $msg);
+foreach (['missing', 'title_short', 'desc_missing', 'h1_many', 'canonical_other', 'noindex', 'hreflang_missing', 'jsonld_invalid', 'img_alt', 'thin', 'broken_link', 'orphan'] as $code) sok(isset($h['issues'][$code]), "controllo $code");
+sok(count($h['issues']['broken_link']) === 1 && str_contains($h['issues']['broken_link'][0]['detail'], '/non-esiste/') && !str_contains($h['issues']['broken_link'][0]['detail'], 'vecchia'), 'link rotto trovato, redirect 301 riconosciuto');
+sok(!in_array('https://www.example.test/ricette/fileja/', array_column($h['issues']['orphan'], 'url'), true), 'pagina collegata non orfana');
+sok(!isset($h['issues']['title_long']) && count($h['issues']['img_alt']) === 1, 'nessun falso positivo su titoli e immagini con alt');
+
+// ---------------------------------------------------------------- Search Console
+sok(str_contains($m->job('gsc'), 'non collegato'), 'senza chiave nessuna chiamata');
+try { TpsSeoGsc::parseKey('{"type":"user"}'); sok(false, 'chiave errata accettata'); } catch (InvalidArgumentException) {}
+$notice = tpsSeoTechAction($m, 'seo_gsc_key', ['key' => $keyJson, 'property' => '']);
+sok(str_contains($notice, 'collegato'), 'collegamento: ' . $notice);
+$enc = (string)file_get_contents($priv . '/plugin-data/tps-seo-manager/gsc.key.enc');
+sok(!str_contains($enc, 'PRIVATE KEY') && !str_contains(base64_decode($enc), 'PRIVATE KEY') && $m->gscKey()['client_email'] === 'seo@progetto.iam.gserviceaccount.com', 'chiave cifrata e rileggibile');
+$msg = $m->job('gsc');
+sok(str_contains($msg, '2 giorni') && str_contains($msg, '3 righe'), 'sincronizzazione: ' . $msg);
+$p = TpsSeoReport::period($lastDay, 7);
+$tot = $rep->gscTotals($p['from'], $p['to']);
+sok($tot['clicks'] === 5 && $tot['impressions'] === 200, 'totali Search Console');
+$qs = $rep->gscTop('query', $p['from'], $p['to'], $p['pfrom'], $p['pto']);
+sok($qs[0]['key'] === 'fileja nduja' && abs($qs[0]['prev_position'] - 11.0) < 0.01, 'ricerche in minuscolo, con la posizione precedente');
+sok($rep->gscTop('query', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 50, 'past')[0]['key'] === 'pasta calabrese', 'filtro');
+$m->job('gsc');
+sok((int)$pdo->query('SELECT COUNT(*) FROM twc_p_tps_seo_manager_gsc_rows')->fetchColumn() === 3, 'nuova sincronizzazione sostituisce i giorni, nessun doppione');
+$msg = $m->job('inspect');
+$idx = array_column($rep->indexStatus(), 'verdict', 'url');
+sok(str_contains($msg, '4 indirizzi') && $idx['https://www.example.test/ricette/fileja/'] === 'PASS' && $idx['https://www.example.test/'] === 'NEUTRAL', 'indicizzazione: ' . $msg);
+// opportunità
+sok($rep->strikingDistance($p['from'], $p['to'])[0]['query'] === 'fileja nduja', 'ricerca in posizione 4–20');
+sok($rep->lowCtr($p['from'], $p['to'], 50)[0]['page'] === 'https://www.example.test/', 'CTR basso in posizione 3');
+sok(in_array('https://www.example.test/ricette/orfana/', $rep->noImpressions($h['urls'], $p['from'], $p['to']), true), 'pagine senza impressioni');
+
+// ---------------------------------------------------------------- parole chiave (azioni operative)
+$user = ['id' => 1, 'username' => 'antonio', 'role' => 'operational_admin', 'csrf' => 'c', 'can' => fn(string $perm) => true];
+$res = $r->run('tps-seo-manager', $r->opActions['p_seo_kw_add']['handler'], ['keywords' => "Fileja Nduja\n  nduja  \nfileja nduja\n", 'target' => 'https://www.example.test/ricette/fileja/'], [], $user);
+sok(str_starts_with($res['notice'], '2 parole chiave aggiunte') && $res['query'] === 'tab=parole', 'aggiunta: ' . $res['notice']);
+try { tpsSeoKwAdd($m, ['keywords' => 'x', 'target' => 'https://altro.it/x'], $user); sok(false, 'obiettivo esterno accettato'); } catch (InvalidArgumentException) {}
+$ranks = array_column($rep->keywordRanks($lastDay), null, 'keyword');
+sok(abs($ranks['fileja nduja']['position'] - 6.0) < 0.01 && abs($ranks['fileja nduja']['prev'] - 11.0) < 0.01 && $ranks['fileja nduja']['target'] === '/ricette/fileja/', 'ranking pesato, settimana precedente, obiettivo');
+sok($ranks['nduja']['position'] === null, 'parola non in classifica');
+sok(array_column($rep->keywordSuggestions($p['from'], $p['to']), 'query') === ['pasta calabrese'], 'suggerimenti solo per ricerche non seguite');
+
+// ---------------------------------------------------------------- pannelli
+$_SESSION = ['csrf' => 'c'];
+// il runtime crea un proprio manager con cURL: per le viste si usa lo stesso database, già popolato
+$html = $r->run('tps-seo-manager', $r->opSections['analytics']['render'], ['days' => '7'], $user);
+foreach (['Visitatori unici', 'seo-chart', 'Ricerca', 'ChatGPT', 'Googlebot', 'OpenAI', '/pagina-sparita/', 'plugin_asset=tps-seo-manager/seo.css'] as $s) sok(str_contains($html, $s), "analytics contiene $s");
+sok(!str_contains($html, 'style=') && !str_contains($html, '<script'), 'niente stili o script in linea (CSP)');
+foreach (['panoramica', 'ricerche', 'pagine', 'parole', 'opportunita', 'indicizzazione', 'salute', 'registro'] as $tab) {
+    $html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => $tab, 'days' => '28'], $user);
+    sok(str_contains($html, 'aria-current="page">'), "scheda $tab");
+    sok(!str_contains($html, 'style=') && !str_contains($html, '<script'), "scheda $tab senza stili o script in linea");
+}
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'parole'], $user);
+sok(str_contains($html, 'fileja nduja') && str_contains($html, 'seo-rank') && str_contains($html, 'p_seo_kw_remove') && str_contains($html, 'pasta calabrese'), 'scheda parole chiave');
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'salute'], $user);
+sok(str_contains($html, 'Collegamenti interni a pagine inesistenti') && str_contains($html, '<details'), 'scheda salute');
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'registro'], $user);
+sok(str_contains($html, 'Archivio dell') || str_contains($html, 'Nessuna modifica'), 'registro senza editor nel test');
+$ro = ['can' => fn(string $perm) => false] + $user;
+sok(!str_contains($r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'parole'], $ro), 'p_seo_kw_add'), 'senza seo.manage nessun modulo');
+$tech = $r->run('tps-seo-manager', $r->sections['p-tps-seo-manager-seo-manager']['render']);
+sok(str_contains($tech, 'example.main.it-ssl_log leggibile') && str_contains($tech, 'seo_gsc_key') && str_contains($tech, 'name="csrf" value="c"'), 'pannello tecnico');
+sok(str_contains(tpsSeoTechAction($m, 'seo_settings', ['timezone' => 'Marte/Base']), 'Non salvate'), 'impostazione non valida rifiutata');
+sok(str_contains(tpsSeoTechAction($m, 'seo_run', ['job' => 'health']), 'Fatto'), 'lavoro manuale');
+// cron dal runtime: il lavoro orario del log gira (manager del runtime, stesso database)
+$m->removeGscKey(); // il cron del runtime userebbe la rete vera
+$out = $r->runCron(time() + 7200);
+sok(($out['tps-seo-manager:log'] ?? '') === 'ok' && ($out['tps-seo-manager:nightly'] ?? '') === 'ok', 'cron: ' . json_encode($out));
+$res = $r->run('tps-seo-manager', $r->opActions['p_seo_kw_remove']['handler'], ['id' => (string)$ranks['nduja']['id']], [], $user);
+sok($res['notice'] === 'Parola chiave tolta.' && count($rep->keywords()) === 1, 'rimozione');
+sok(is_array(($r->services['seo.summary'])()()['traffic']), 'servizio riepilogo');
+// seconda esecuzione dell'entrypoint
+$r->update('tps-seo-manager'); sok($rt()->boot() === [], 'seconda esecuzione');
+
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($home, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+foreach ($it as $f) $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname()); rmdir($home);
+echo "seo-manager plugin OK\n";

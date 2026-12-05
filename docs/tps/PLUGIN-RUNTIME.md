@@ -127,6 +127,9 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 - File statici: `backend/?plugin_asset=<id>/<file>.js|css` da `backend/plugins/<id>/assets/`, solo plugin acceso e, per i plugin del repository, file identico all'impronta pubblicata. Rispetta la CSP del pannello (`script-src 'self'`).
 - Il runtime del pannello operativo applica gli stessi controlli del pannello tecnico (integrità, quarantena, migrazioni).
 
+### Runtime 1.2 (05/12/2026)
+- `opSection('analytics', …)`: anche la sezione operativa **Analytics** (permesso `analytics.view`) può essere fornita da un plugin. Primo uso: `tps-seo-manager`.
+
 **Non ancora** (prossimi passi): `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
 
 ### Scrivere un plugin (sintesi)

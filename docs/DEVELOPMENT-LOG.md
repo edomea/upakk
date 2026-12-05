@@ -495,3 +495,33 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - `sezione` degli articoli Calabria: nuovo valore `percorsi` (`src/content.config.ts`, `src/lib/kitchen.ts`, foto della sezione nell'indice `src/views/CalabriaHub.astro`), etichette IT/EN/PL in `src/i18n/locales/` con impronte i18n, schema dell'editor rigenerato (`backend/content-schemas/calabria.schema.json`). Criteri della rubrica in `docs/contenuti-programmati.md`.
 - Prove: `php scripts/check-content-requests.php` con la richiesta dei primi 3 percorsi, build vetrina dall'export di anteprima e `check-seo.mjs` (SEO preflight OK), pagine presenti in IT/EN/PL con hreflang.
 - Ordine di pubblicazione: prima questo codice su www (lo schema del server deve conoscere `percorsi`), poi la richiesta all'editor con i contenuti.
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — Plugin TPS SEO Manager 0.1.0: Analytics e SEO nel pannello
+
+- Base `main` @ `b94abe5`, branch `feat/seo-manager`. Richiesta del titolare: plugin per la gestione SEO nel pannello tecnico e operativo, dashboard di traffico, posizionamento e ranking, più le funzioni utili.
+- Diagnosi preliminare (PR #91, #93, workflow `cPanel - log di accesso`, sola lettura): da PHP con i permessi del cron il log di Apache di www.upakk.com (`~/access-logs/upakk.<dominio principale>-ssl_log`) è leggibile e aggiornato al minuto. Si misura il traffico dal server: niente cookie, niente script né banner, HTML del sito invariato.
+- Nuovo plugin `tps/plugins/tps-seo-manager` (classificazione TPS: nuovo plugin della libreria).
+  - **Analytics** (pannello operativo, `analytics.view`):
+    - visitatori unici (impronta con sale giornaliero cancellato dopo 2 giorni; nessun IP, user agent o query string salvati) e pagine viste;
+    - canali e fonti: ricerca, AI, social, email/campagne (utm), siti esterni, diretto;
+    - pagine, lingue, dispositivi;
+    - crawler dei motori e delle AI con gli esiti 3xx/4xx/5xx, Googlebot al giorno, 404 con provenienza.
+  - **SEO** (pannello operativo, `seo.manage`):
+    - Search Console via account di servizio (JWT RS256 con OpenSSL, `webmasters.readonly`, chiave cifrata con libsodium e chiave derivata da `app.key`);
+    - panoramica, ricerche, pagine;
+    - ranking delle parole chiave seguite (posizione pesata a 7 giorni, variazione, tendenza a 28 giorni, pagina che si posiziona contro la pagina obiettivo, suggerimenti);
+    - opportunità: posizioni 4–20, CTR basso, pagine senza impressioni, pagine non visitate da Googlebot da 30 giorni, redirect da creare;
+    - indicizzazione (URL Inspection API a rotazione, 40 al giorno);
+    - salute SEO dai file pubblicati (titolo, descrizione, H1, canonical, hreflang, noindex, JSON-LD, alt, contenuto scarso, link interni rotti con i 301 riconosciuti, doppioni, orfane);
+    - registro delle revisioni `autopilot`/`claude` dell'editor.
+  - **SEO Manager** (pannello tecnico, `seo.configure`): stato delle fonti, collegamento a Search Console (password + Authenticator), impostazioni, lavori manuali, registro dei lavori.
+  - Cron: `log` ogni ora; `nightly` per salute, Search Console e indicizzazione. Servizio `seo.summary`.
+  - Grafici e barre SVG disegnati dal server: rispettano la CSP del pannello, senza stili né script in linea.
+- Core (modifica minima): la sezione operativa **Analytics** è fornibile da un plugin, come SEO (`TWC_RUNTIME_OP_SECTIONS`, `TWC_OP_PLUGIN_SECTIONS`). `docs/tps/PLUGIN-RUNTIME.md` aggiornato.
+- Prove:
+  - `tps/plugins/tps-seo-manager/tests/PluginTest.php`, con log sintetico, Google finto che verifica la firma JWT, sito statico di prova, tutte le schede e le azioni, cron, nessun dato personale nel database;
+  - `tests/seo-manager-mysql.php`, aggiunto alla CI;
+  - `scripts/test-php.sh` verde in locale;
+  - anteprime delle schermate controllate in Chrome headless.
+- Da fare dal titolare:
+  - attivare il plugin nel pannello tecnico → Plugin;
+  - creare l'account di servizio Google e collegarlo (passi nella sezione SEO Manager).
