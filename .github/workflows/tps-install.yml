@@ -135,7 +135,7 @@ jobs:
     name: Installazione
     needs: compilazione
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     environment: cpanel-upakk
     steps:
       - uses: actions/checkout@v4
@@ -255,19 +255,20 @@ jobs:
             uapi VersionControl/create "type=git" "name=tps-${DEST//./-}" "repository_root=$repo" "source_repository=$src" "checkedout_branch=$BRANCH" >/dev/null
             sleep 10
           fi
-          # il primo clone di cPanel richiede tempo: si aspetta che finisca (nessuna attività in corso), poi un solo deploy
-          for i in $(seq 1 36); do
-            e=$(uapi VersionControl/retrieve | jq -c --arg r "$repo" '[.data[] | select(.repository_root==$r)][0] // {}')
-            [ "$(jq -r '(.tasks // []) | length' <<<"$e")" = 0 ] && [ "$(jq -r '.last_update // empty' <<<"$e")" != "" ] && break
-            echo "… clone del repository in corso su cPanel"; sleep 10
+          # il primo clone di cPanel richiede tempo e intanto cPanel accetta il deploy senza eseguirlo:
+          # si riprova finché cPanel dà il numero del deploy o la versione risulta pubblicata (fino a 12 minuti)
+          pubblicata() { [ "$(uapi Fileman/get_file_content "dir=$dr" "file=version.txt" 2>/dev/null | jq -r '.data.content // empty' | tr -d '[:space:]')" = "$SHA" ]; }
+          id=""; st=run
+          for i in $(seq 1 48); do
+            id=$(uapi VersionControlDeployment/create "repository_root=$repo" 2>/dev/null | jq -r '.data.deploy_id // empty') || true
+            [ -n "$id" ] && break
+            pubblicata && { st=ok; break; }
+            if [ $((i % 4)) = 1 ]; then
+              echo "… cPanel prepara il repository: $(uapi VersionControl/retrieve | jq -c --arg r "$repo" '[.data[] | select(.repository_root==$r)][0] | {branch, last_update, tasks: ((.tasks // []) | map(.action // .id // "task"))}')"
+            fi
+            sleep 15
           done
-          dep=$(uapi VersionControlDeployment/create "repository_root=$repo")
-          id=$(jq -r '.data.deploy_id // empty' <<<"$dep")
-          st=run
-          if [ -z "$id" ]; then
-            echo "::warning::cPanel ha accettato il deploy senza numero ($(jq -c '.data | keys? // .data' <<<"$dep")): controllo la versione pubblicata"
-            for i in $(seq 1 30); do sleep 10; v=$(uapi Fileman/get_file_content "dir=$dr" "file=version.txt" 2>/dev/null | jq -r '.data.content // empty' | tr -d '[:space:]' || true); [ "$v" = "$SHA" ] && { st=ok; break; }; done
-          else
+          if [ -n "$id" ]; then
             for i in $(seq 1 60); do
               sleep 5
               st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '[.data[] | select((.deploy_id|tostring)==$id)][0] | if . == null then "run" elif .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
