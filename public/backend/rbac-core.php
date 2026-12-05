@@ -27,6 +27,14 @@ function backendSectionPermission(string $section):?string{return [
  'home'=>'dashboard.view','profile'=>'profile.self','users'=>'users.directory','smtp'=>'smtp.manage','backup'=>'backup.manage','plugins'=>'plugins.manage','staging'=>'staging.manage','updates'=>'updates.manage','security'=>'security.manage','settings'=>'settings.technical',
  'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','ai'=>'ai.manage','commerce'=>'commerce.manage','logistics'=>'logistics.manage','products'=>'catalog.manage','stock'=>'stock.manage','promote'=>'content.promote'
  ][$section]??null;}
+/** Sezione del pannello tecnico consentita: sezioni del Core per permesso; sezioni dei plugin attivi (p-<plugin>-<id>) con il permesso del plugin. */
+function backendSectionAllowed(string $role,mixed $section,?object $runtime):bool{
+ if(!is_string($section))return false;
+ $perm=backendSectionPermission($section);
+ if($perm!==null)return roleAllows($role,$perm);
+ if(!str_starts_with($section,'p-')||$runtime===null||!isset($runtime->sections[$section])||!function_exists('twcPluginAllowed'))return false;
+ return twcPluginAllowed($role,(string)$runtime->sections[$section]['permission']);
+}
 /** Sezioni del pannello operativo: la redazione si apre con qualsiasi permesso editoriale (editor del Core, regole TPS v1.2). */
 function operationalSectionAllowed(string $role,string $section):bool{
  $any=['posts'=>['posts.manage','posts.publish','posts.review','posts.draft','posts.own.draft'],'media'=>['media.manage','media.upload']][$section]??[backendSectionPermission($section)??''];
