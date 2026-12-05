@@ -22,7 +22,10 @@ const posts = (await postsFor(lang)).filter((p) => !p.draft).slice(0, 3);
 const wa = whatsappLink(h.joinWaText);
 const p = dict(lang).portal;
 const psec: Record<string, { title: string; text: string; audience: string }> = p.sections;
-const latest = (await articles()).slice(0, 3);
+const allArticles = await articles();
+const latest = allArticles.slice(0, 3);
+// Sezioni del portale con articoli: ognuna porta alla sua pagina (tab).
+const homeSections = SECTIONS.filter((k) => allArticles.some((a) => a.data.sezione === k));
 const social = Object.entries(site.social).filter(([, u]) => u);
 const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: new URL('/', Astro.site).href, inLanguage: lang, description: h.description };
 ---
@@ -98,7 +101,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         <a href={href(lang, 'calabria')}>{p.homeAll} →</a>
       </div>
       <ul class="psecs">
-        {SECTIONS.map((k) => <li><a href={`${href(lang, 'calabria')}#${k}`}><span class="pa">{psec[k].audience}</span><span class="pt">{psec[k].title}</span><span class="pd">{psec[k].text}</span></a></li>)}
+        {homeSections.map((k) => <li><a href={href(lang, 'section', k)}><span class="pa">{psec[k].audience}</span><span class="pt">{psec[k].title}</span><span class="pd">{psec[k].text}</span></a></li>)}
       </ul>
       {latest.length > 0 && <ul class="grid platest">{latest.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul>}
     </div>

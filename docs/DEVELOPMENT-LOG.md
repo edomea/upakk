@@ -550,6 +550,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Prove: `tests/content-promote.php` (doppione eliminato con la pagina che resta: 301 anche su www) e `tests/content-cli.php` (redirect a mano, casi rifiutati, autopilot escluso); `scripts/test-php.sh` verde.
 - Dopo il merge: pubblicazione di www, poi una richiesta `redirect` per i tre indirizzi in 404 della pasta.
 
+## 2026-12-05 — Claude (chat UPAKK) — Portale /calabria/ diviso in tab (pagine di sezione)
+
+- Base `main` @ `5f9f367`, branch `feat/portale-tab`, PR #101. Richiesta del titolare: un tab per sezione, nell'indice gli ultimi articoli di ogni tab con "Naviga all'interno del nostro portale", mantenendo indicizzazione e SEO. Personalizzazione locale (nessun gate Master).
+- Nuova rotta `section` (`src/i18n/config.ts`), dati in `src/lib/sections.ts` (ordine dei tab, indirizzi IT/EN/PL registrati in `src/lib/slugs.ts`), vista `src/views/CalabriaSection.astro`, componente `src/components/SectionTabs.astro`; `CalabriaHub.astro` riscritta (ultimo articolo in evidenza + 2 per sezione), `ArticlePage.astro` con tab e BreadcrumbList a 4 livelli, `Home.astro` verso le pagine di sezione, sitemap con le sezioni. Testi e SEO delle sezioni in `src/i18n/locales/` con impronte i18n.
+- SEO: indirizzi degli articoli invariati; pagine di sezione con title/description propri, differenziati dagli articoli pilastro (tradizioni-calabresi, storia-della-calabria) per non farli concorrere; i vecchi link con ancora portano alla sezione via script.
+- Prove: build vetrina dall'export (Markdown e anteprima con i percorsi), `check-seo.mjs` OK, pagine e hreflang IT/EN/PL, sitemap, screenshot. Etichetta `cambia-html` (modifica voluta).
+- Da fare quando una sezione supera ~12 articoli: paginazione delle pagine di sezione.
 ## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — Core: le sezioni dei plugin nel pannello tecnico si aprono
 
 - Base `main` @ `5f9f367`, branch `fix/sezioni-tecniche-plugin`. Segnalazione del titolare: aprendo "SEO Manager" nel pannello tecnico di www compariva "Sezione non autorizzata".

@@ -1,0 +1,45 @@
+---
+// Pagina di una sezione (tab) del portale: tutti gli articoli della sezione, dal più recente.
+import Base from '@edomea/tps-theme/layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import SectionTabs from '../components/SectionTabs.astro';
+import NewsletterForm from '@edomea/tps-theme/components/NewsletterForm.astro';
+import { site } from '../site';
+import { articles, articleText, langsOf } from '../lib/kitchen';
+import { type Lang, LANGS, dict, href } from '../i18n/config';
+interface Props { lang: Lang; section: string }
+const { lang, section } = Astro.props;
+const t = dict(lang).portal;
+const s: { title: string; text: string; audience: string; seoTitle: string; seoDescription: string } = (t.sections as any)[section];
+const items = (await articles()).filter((a) => a.data.sezione === section);
+const canonical = href(lang, 'section', section);
+const alts = Object.fromEntries(LANGS.map((l) => [l, href(l, 'section', section)]));
+const abs = (p: string) => new URL(p, Astro.site).href;
+const list = await Promise.all(items.map(async (a) => ({ a, x: await articleText(a, lang), langs: await langsOf('calabria', a.id) })));
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', name: s.title, description: s.seoDescription, inLanguage: lang, url: abs(canonical),
+    isPartOf: { '@type': 'WebSite', name: site.name, url: abs(href(lang, 'home')) },
+    mainEntity: { '@type': 'ItemList', itemListElement: list.map(({ a, x, langs }, i) => ({ '@type': 'ListItem', position: i + 1, name: x.title,
+      url: abs(href(langs.includes(lang) ? lang : 'it', 'article', a.id)) })) } },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.name, item: abs(href(lang, 'home')) },
+    { '@type': 'ListItem', position: 2, name: t.h1, item: abs(href(lang, 'calabria')) },
+    { '@type': 'ListItem', position: 3, name: s.title, item: abs(canonical) }] }];
+---
+<Base lang={lang} title={s.seoTitle} description={s.seoDescription} path={canonical} alternates={alts} jsonLd={ld}>
+  <section class="section wrap">
+    <p class="crumbs"><a href={href(lang, 'calabria')}>{t.h1}</a> › <span aria-current="page">{s.title}</span></p>
+    <p class="up-eyebrow">{s.audience}</p>
+    <h1>{s.title}</h1>
+    <p class="lead intro">{s.text}</p>
+    <SectionTabs lang={lang} active={section} />
+    <ul class="grid">{items.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul>
+    <aside class="nlbox up-panel" data-nl-box hidden><NewsletterForm lang={lang} source={`portale:${section}`} /></aside>
+  </section>
+</Base>
+<style>
+  .crumbs { font-size: var(--text-sm); margin: 0 0 var(--space-4); color: var(--ink-muted); }
+  .intro { max-width: 66ch; }
+  .grid { list-style: none; padding: 0; margin: var(--space-8) 0 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .nlbox { margin-top: var(--space-16); }
+</style>

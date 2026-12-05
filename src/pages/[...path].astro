@@ -22,10 +22,11 @@ import IngredientPage from '../views/IngredientPage.astro';
 import Project from '../views/Project.astro';
 import Credits from '@edomea/tps-theme/views/Credits.astro';
 import CalabriaHub from '../views/CalabriaHub.astro';
+import CalabriaSection from '../views/CalabriaSection.astro';
 import ArticlePage from '../views/ArticlePage.astro';
 import Newsletter from '@edomea/tps-theme/views/Newsletter.astro';
 import PageView from '@edomea/tps-theme/views/Page.astro';
-import { recipes, pantry, articles } from '../lib/kitchen';
+import { recipes, pantry, articles, SECTIONS } from '../lib/kitchen';
 import { packs, vetrina } from '../site';
 import { LANGS, routePath, type Lang, type RouteKey } from '../i18n/config';
 import { postsFor, campaignsFor } from '../i18n/content';
@@ -47,7 +48,10 @@ export async function getStaticPaths() {
     if (!vetrina) for (const pack of packs) add(lang, 'pack', pack.id, { pack });
     for (const recipe of await recipes()) add(lang, 'recipe', recipe.id, { recipe });
     for (const item of await pantry()) add(lang, 'ingredient', item.id, { item });
-    for (const article of await articles()) add(lang, 'article', article.id, { article });
+    const arts = await articles();
+    // Tab del portale: una pagina per sezione, solo se ha articoli.
+    for (const section of SECTIONS) if (arts.some((a) => a.data.sezione === section)) add(lang, 'section', section, { section });
+    for (const article of arts) add(lang, 'article', article.id, { article });
     for (const post of await postsFor(lang)) add(lang, 'post', post.id, { post });
     if (!vetrina) for (const c of await campaignsFor(lang)) add(lang, 'campaign', c.id, { c });
     // Pagine libere del TPS Content Editor: /<slug>/ e /<lingua>/<slug>/ solo dove esiste la traduzione. Un indirizzo già usato ferma la build.
@@ -59,7 +63,7 @@ export async function getStaticPaths() {
   }
   return out;
 }
-const { lang, view, pack, post, c, recipe, item, article, page } = Astro.props as any;
+const { lang, view, pack, post, c, recipe, item, article, page, section } = Astro.props as any;
 ---
 {view === 'home' && <Home lang={lang} />}
 {view === 'recipes' && <Recipes lang={lang} />}
@@ -69,6 +73,7 @@ const { lang, view, pack, post, c, recipe, item, article, page } = Astro.props a
 {view === 'project' && <Project lang={lang} />}
 {view === 'credits' && <Credits lang={lang} />}
 {view === 'calabria' && <CalabriaHub lang={lang} />}
+{view === 'section' && <CalabriaSection lang={lang} section={section} />}
 {view === 'article' && <ArticlePage lang={lang} article={article} />}
 {view === 'newsletter' && <Newsletter lang={lang} />}
 {view === 'shop' && <Shop lang={lang} />}
