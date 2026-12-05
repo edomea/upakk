@@ -535,3 +535,17 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Prove: `tests/release.php` (installazione con impronte), nuovo `tests/release-pair.php`; suite PHP verde, CI verde.
 - Collaudo su prova.upakk.com: installazione da zero in circa 1 minuto e mezzo (run 47509893625). Controllato: versione, pagine, noindex, attivazione, collegamento rifiutato prima dell'abbinamento, chiave estranea rifiutata, abbinamento riuscito, ping firmato dopo. Problemi trovati e corretti: deploy avviato durante il primo clone (#90, #92); cPanel clona sul branch `main` ignorando il branch richiesto (#95). Pulizia completa e verificata (run 47510143866): non resta nulla.
 - Prossimo: ripristino automatico dei file; per uPakk la produzione è già installata, quindi il pannello offre solo l'aggiornamento (serve il token GitHub del titolare).
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — Core: eliminazioni dallo staging con il loro 301; richiesta `redirect`
+
+- Base `main` @ `8fdd8ef`, branch `fix/promote-redirect-eliminazioni`.
+- Problema trovato in produzione: il titolare ha eliminato sullo staging il doppione `ricette/pasta-cu-a-muddica-alici-mollica-e-peperoncino` e l'ha portato su www con "Pubblica su www". Su www il contenuto è stato cancellato **senza** il redirect alla pagina che resta, quindi i tre indirizzi (IT/EN/PL), già indicizzati, davano 404. Causa: il pacchetto della migrazione Staging → Live non portava la "pagina che resta".
+- Correzioni nel Core (`backend/content/`):
+  - `TpsContentPromote`:
+    - le eliminazioni portano `redirect_to`, ricavato dal redirect creato sullo staging;
+    - www lo controlla (indirizzo valido, pagina presente su www o nello stesso pacchetto) e lo applica con `delete(…, redirectTo)`;
+    - le eliminazioni vengono applicate per ultime;
+    - se il contenuto è già sparito, si crea solo il 301.
+  - `TpsContentStore::manualRedirect()` e operazione `redirect` delle richieste dell'editor (`TpsContentCli`, solo autore `claude`): 301 da un indirizzo che non è un contenuto vivo verso un contenuto esistente, in tutte le lingue o in una. Serve per i 404 segnalati dal SEO Manager.
+- Prove: `tests/content-promote.php` (doppione eliminato con la pagina che resta: 301 anche su www) e `tests/content-cli.php` (redirect a mano, casi rifiutati, autopilot escluso); `scripts/test-php.sh` verde.
+- Dopo il merge: pubblicazione di www, poi una richiesta `redirect` per i tre indirizzi in 404 della pasta.
