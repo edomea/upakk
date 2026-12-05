@@ -102,7 +102,8 @@ function releaseAction(PDO $pdo, TpsRelease $r, string $dir, string $act, string
     }
 }
 
-function releaseSectionHtml(TpsRelease $r, string $dir): string
+/** $view: "operations" (stato, avvio, storico), "options" (collegamento con GitHub, in Staging > Opzioni) o "all". */
+function releaseSectionHtml(TpsRelease $r, string $dir, string $view = 'all'): string
 {
     $h = static fn($s): string => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $csrf = '<input type="hidden" name="csrf" value="' . $h($_SESSION['csrf'] ?? '') . '"><input type="hidden" name="section" value="staging">';
@@ -114,11 +115,20 @@ function releaseSectionHtml(TpsRelease $r, string $dir): string
     $out = '';
     if (!empty($_SESSION['release_notice'])) { $out .= '<p role="status" class="promote-notice">' . $h($_SESSION['release_notice']) . '</p>'; unset($_SESSION['release_notice']); }
     if (!releaseIsStaging()) {
+        if ($view === 'options') return $out;
         $v = null; try { $v = $r->productionVersion(); } catch (Throwable) {}
         return $out . '<section class="panel promote"><h2>Pubblicazione del software</h2><p>Versione in produzione: <strong>' . $h($short($v)) . '</strong>.</p>'
             . '<p>Gli aggiornamenti del software si avviano dal pannello tecnico dello <strong>staging</strong>, dopo il collaudo: lì si vede la versione candidata e si conferma con password e Authenticator. I contenuti passano invece da "Pubblica su www".</p></section>';
     }
     try { $cfg = $r->config(); } catch (Throwable $e) { return $out . '<section class="panel promote"><h2>Pubblicazione</h2><p role="alert">' . $h($e->getMessage()) . '</p></section>'; }
+    // collegamento con GitHub (Staging > Opzioni)
+    $tokenHtml = '<section class="panel promote"><h2>Collegamento con GitHub</h2><p>Token GitHub <em>fine-grained</em> valido solo per il repository <strong>' . $h($cfg['repository']) . '</strong>, con i permessi "Actions: Read and write" e "Contents: Read-only". Si salva cifrato e non viene più mostrato.</p>'
+        . '<p><strong>Stato:</strong> ' . ($r->hasToken() ? 'impostato' : 'non impostato') . '</p>'
+        . '<form method="post" action="./" class="profile-forms">' . $csrf . '<label>Token GitHub<input type="password" name="github_token" autocomplete="off" spellcheck="false" required maxlength="300" placeholder="github_pat_…"></label>'
+        . '<p class="promote-buttons"><button type="submit" name="action" value="release_token_save">' . ($r->hasToken() ? 'Sostituisci il token' : 'Salva il token') . '</button>'
+        . ($r->hasToken() ? ' <button type="submit" name="action" value="release_token_remove" formnovalidate>Togli il token</button>' : '') . '</p></form></section>';
+
+    if ($view === 'options') return $out . $tokenHtml;
     $s = $r->state();
     $active = $r->busy();
     if ($active) { try { $s = $r->refresh(); $active = $r->busy(); } catch (Throwable $e) { $out .= '<p role="alert">Stato non aggiornato: ' . $h(mb_substr($e->getMessage(), 0, 200)) . '</p>'; } }
@@ -151,7 +161,7 @@ function releaseSectionHtml(TpsRelease $r, string $dir): string
 
     // controllo preliminare e avvio
     $out .= '<section class="panel promote"><h2>Versione candidata</h2>';
-    if (!$r->hasToken()) $out .= '<p>Per avviare la pubblicazione dal pannello serve un token GitHub (vedi sotto).</p>';
+    if (!$r->hasToken()) $out .= '<p>Per avviare la pubblicazione dal pannello serve un token GitHub: impostalo in <a href="./?section=staging&amp;tab=opzioni">Staging &gt; Opzioni</a>.</p>';
     else {
         $p = $r->preflight();
         $out .= '<table class="promote-table"><tbody><tr><th scope="row">Repository</th><td>' . $h($cfg['repository']) . ' · ' . $h($cfg['branch']) . '</td></tr>'
@@ -176,12 +186,7 @@ function releaseSectionHtml(TpsRelease $r, string $dir): string
     }
     $out .= '</section>';
 
-    // token
-    $out .= '<section class="panel promote"><h2>Collegamento con GitHub</h2><p>Token GitHub <em>fine-grained</em> valido solo per il repository <strong>' . $h($cfg['repository']) . '</strong>, con i permessi "Actions: Read and write" e "Contents: Read-only". Si salva cifrato e non viene più mostrato.</p>'
-        . '<p><strong>Stato:</strong> ' . ($r->hasToken() ? 'impostato' : 'non impostato') . '</p>'
-        . '<form method="post" action="./" class="profile-forms">' . $csrf . '<label>Token GitHub<input type="password" name="github_token" autocomplete="off" spellcheck="false" required maxlength="300" placeholder="github_pat_…"></label>'
-        . '<p class="promote-buttons"><button type="submit" name="action" value="release_token_save">' . ($r->hasToken() ? 'Sostituisci il token' : 'Salva il token') . '</button>'
-        . ($r->hasToken() ? ' <button type="submit" name="action" value="release_token_remove" formnovalidate>Togli il token</button>' : '') . '</p></form></section>';
+    if ($view === 'all') $out .= $tokenHtml;
 
     // storico
     $hist = $r->history();
