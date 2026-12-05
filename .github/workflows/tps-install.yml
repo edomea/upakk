@@ -237,11 +237,18 @@ jobs:
             uapi VersionControl/create "type=git" "name=tps-${DEST//./-}" "repository_root=$repo" "source_repository=$src" "checkedout_branch=$BRANCH" >/dev/null
             sleep 10
           fi
-          id=$(uapi VersionControlDeployment/create "repository_root=$repo" | jq -r '.data.deploy_id')
+          # il primo clone di cPanel richiede tempo: si attende che il repository sia pronto, poi si avvia il deploy
+          id=""
+          for i in $(seq 1 24); do
+            id=$(uapi VersionControlDeployment/create "repository_root=$repo" 2>/dev/null | jq -r '.data.deploy_id // empty') || true
+            [ -n "$id" ] && break
+            echo "… repository in preparazione su cPanel"; sleep 10
+          done
+          [ -n "$id" ] || { echo "::error::cPanel non ha avviato il deploy"; uapi VersionControlDeployment/create "repository_root=$repo" >/dev/null || true; exit 1; }
           st=run
-          for i in $(seq 1 40); do
+          for i in $(seq 1 60); do
             sleep 5
-            st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '.data[] | select((.deploy_id|tostring)==$id) | if .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
+            st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '[.data[] | select((.deploy_id|tostring)==$id)][0] | if . == null then "run" elif .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
             [ "$st" = "run" ] || break
           done
           [ "$st" = ok ] || { echo "::error::deploy non riuscito ($st)"; exit 1; }
