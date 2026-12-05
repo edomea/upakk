@@ -178,6 +178,7 @@ final class TpsSeoManager
     public function today(): string { return (new DateTimeImmutable('now', new DateTimeZone($this->settings()['timezone'])))->format('Y-m-d'); }
 
     /** Lavoro avviato dal pannello: al massimo 20 secondi, poi il resto lo fa il cron (il server web chiude le richieste lunghe). */
+    public const INDEXNOW_BATCH = 40;
     public const MANUAL_SECONDS = 20;
     public const MANUAL_INSPECT = 8;
 
@@ -298,11 +299,20 @@ final class TpsSeoManager
         $now = $h['hashes'] ?? [];
         if (!$now) return 'IndexNow: nessuna impronta delle pagine (serve prima il controllo della salute del sito)';
         $state = $this->readJson('indexnow-state.json');
-        $d = TpsSeoIndexNow::diff($now, $state['hashes'] ?? []);
-        $urls = array_merge($d['changed'], $d['removed']);
-        $sent = TpsSeoIndexNow::submit($this->http, $s['host'], $key, $urls);
-        $this->writeJson('indexnow-state.json', ['hashes' => $now, 'sent_at' => $this->now(), 'last' => array_slice($urls, 0, 50)]);
-        return $sent ? sprintf('IndexNow: %d indirizzi segnalati (%d nuovi o cambiati, %d tolti)', $sent, count($d['changed']), count($d['removed'])) : 'IndexNow: nessuna pagina cambiata';
+        $before = $state['hashes'] ?? [];
+        $d = TpsSeoIndexNow::diff($now, $before);
+        // A lotti: i motori rifiutano (HTTP 429) i primi invii troppo grandi di un sito nuovo. Il resto parte le notti seguenti.
+        $urls = array_slice(array_merge($d['changed'], $d['removed']), 0, self::INDEXNOW_BATCH);
+        $pending = count($d['changed']) + count($d['removed']) - count($urls);
+        try {
+            $sent = TpsSeoIndexNow::submit($this->http, $s['host'], $key, $urls);
+        } catch (RuntimeException $e) {
+            if (str_contains($e->getMessage(), 'HTTP 429')) throw new RuntimeException('IndexNow: il motore chiede di rallentare (HTTP 429). Nessun problema: le pagine restano in coda e partono nei prossimi giorni.');
+            throw $e;
+        }
+        foreach ($urls as $u) { if (isset($now[$u])) $before[$u] = $now[$u]; else unset($before[$u]); }
+        $this->writeJson('indexnow-state.json', ['hashes' => $before, 'sent_at' => $this->now(), 'last' => array_slice($urls, 0, 50)]);
+        return $sent ? sprintf('IndexNow: %d indirizzi segnalati%s', $sent, $pending ? ", $pending in coda per i prossimi giorni" : '') : 'IndexNow: nessuna pagina cambiata';
     }
 
     /** Pagine misurate da PageSpeed: home, sezioni e le più viste. @return list<string> */
