@@ -131,7 +131,7 @@ final class TpsSeoGsc
         return static function (string $method, string $url, array $headers, string $body): array {
             if (!str_starts_with($url, 'https://')) throw new RuntimeException('solo https');
             $c = curl_init($url);
-            curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 60, CURLOPT_CONNECTTIMEOUT => 15,
+            curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 10,
                 CURLOPT_CUSTOMREQUEST => $method, CURLOPT_HTTPHEADER => $headers, CURLOPT_PROTOCOLS => CURLPROTO_HTTPS]);
             if ($method !== 'GET') curl_setopt($c, CURLOPT_POSTFIELDS, $body);
             $out = curl_exec($c);
