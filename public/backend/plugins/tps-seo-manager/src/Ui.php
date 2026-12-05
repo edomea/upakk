@@ -42,70 +42,76 @@ final class TpsSeoUi
         return '<svg class="seo-bar ' . self::e($cls) . '" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="seo-bar-bg" width="100" height="6" rx="1"/><rect class="seo-bar-fg" width="' . round($w, 2) . '" height="6" rx="1"/></svg>';
     }
 
+    /** Tinta di una serie: s1→blu, s2→arancio, s3→acqua (o un tono esplicito). */
+    public const TONES = ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet', 'green', 'red'];
+    private static function tone(string $cls): string { return ['s1' => 'blue', 's2' => 'orange', 's3' => 'aqua'][$cls] ?? (in_array($cls, self::TONES, true) ? $cls : 'blue'); }
+
+    /** Curva morbida (Catmull-Rom → Bézier) per una lista di punti. @param list<array{0:float,1:float}> $p */
+    private static function smooth(array $p): string
+    {
+        $n = count($p);
+        if ($n === 0) return '';
+        $d = 'M' . round($p[0][0], 1) . ' ' . round($p[0][1], 1);
+        for ($i = 0; $i < $n - 1; $i++) {
+            $p0 = $p[max(0, $i - 1)]; $p1 = $p[$i]; $p2 = $p[$i + 1]; $p3 = $p[min($n - 1, $i + 2)];
+            $c1 = [$p1[0] + ($p2[0] - $p0[0]) / 6, $p1[1] + ($p2[1] - $p0[1]) / 6];
+            $c2 = [$p2[0] - ($p3[0] - $p1[0]) / 6, $p2[1] - ($p3[1] - $p1[1]) / 6];
+            $d .= ' C' . round($c1[0], 1) . ' ' . round($c1[1], 1) . ',' . round($c2[0], 1) . ' ' . round($c2[1], 1) . ',' . round($p2[0], 1) . ' ' . round($p2[1], 1);
+        }
+        return $d;
+    }
+
     /**
-     * Grafico a linee su giorni.
+     * Grafico ad area su giorni: curve morbide, riempimento sfumato, una sola scala.
      * @param list<string> $days
-     * @param array<string,array{label:string,cls:string,values:array<string,?float>}> $series una sola scala: misure diverse vanno in grafici separati
-     * @param array{invert?:bool,height?:int,format?:callable} $opt invert: asse invertito (posizione)
+     * @param list<array{label:string,cls:string,values:array<string,?float>}> $series misure diverse vanno in grafici separati
+     * @param array{invert?:bool,height?:int,width?:int,format?:callable} $opt invert: asse invertito (posizione)
      */
     public static function chart(array $days, array $series, array $opt = []): string
     {
-        $W = (int)($opt['width'] ?? 720); $H = (int)($opt['height'] ?? 220); $pl = 44; $pr = 20; $pt = 12; $pb = 26;
+        $W = (int)($opt['width'] ?? 760); $H = (int)($opt['height'] ?? 240); $pl = 46; $pr = 16; $pt = 14; $pb = 30;
         $n = count($days);
         if ($n === 0) return '';
-        $ranges = [];
-        foreach ($series as $s) {
-            $ax = $s['axis'] ?? 'left';
-            foreach ($s['values'] as $v) if ($v !== null) { $ranges[$ax][0] = min($ranges[$ax][0] ?? $v, $v); $ranges[$ax][1] = max($ranges[$ax][1] ?? $v, $v); }
-        }
         $invert = !empty($opt['invert']);
-        foreach ($ranges as $ax => &$r) {
-            if ($invert) { $r[0] = max(1, floor($r[0])); $r[1] = max($r[0] + 1, ceil($r[1])); }
-            else { $r[0] = 0; $r[1] = max(1, self::nice($r[1])); }
-        }
-        unset($r);
+        $lo = null; $hi = null;
+        foreach ($series as $s) foreach ($s['values'] as $v) if ($v !== null) { $lo = $lo === null ? $v : min($lo, $v); $hi = $hi === null ? $v : max($hi, $v); }
+        if ($lo === null) return '<p class="seo-muted">Nessun dato nel periodo.</p>';
+        if ($invert) { $lo = max(1, floor($lo)); $hi = max($lo + 1, ceil($hi)); } else { $lo = 0; $hi = max(1, self::nice($hi)); }
         $x = fn(int $i) => $pl + ($n > 1 ? $i * ($W - $pl - $pr) / ($n - 1) : ($W - $pl - $pr) / 2);
-        $y = function (float $v, string $ax) use ($ranges, $H, $pt, $pb, $invert): float {
-            [$lo, $hi] = $ranges[$ax] ?? [0, 1];
-            $f = ($v - $lo) / max(1e-9, $hi - $lo);
-            return $invert ? $pt + $f * ($H - $pt - $pb) : $H - $pb - $f * ($H - $pt - $pb);
-        };
+        $y = fn(float $v) => $invert ? $pt + ($v - $lo) / max(1e-9, $hi - $lo) * ($H - $pt - $pb) : $H - $pb - ($v - $lo) / max(1e-9, $hi - $lo) * ($H - $pt - $pb);
         $svg = '<svg class="seo-chart" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="' . self::e(implode(', ', array_column($series, 'label'))) . '">';
-        // griglia e assi
         foreach ([0, 0.25, 0.5, 0.75, 1] as $f) {
-            $gy = $pt + $f * ($H - $pt - $pb);
-            $svg .= '<line class="seo-grid" x1="' . $pl . '" x2="' . ($W - $pr) . '" y1="' . round($gy, 1) . '" y2="' . round($gy, 1) . '"/>';
-            foreach (['left' => [$pl - 6, 'end'], 'right' => [$W - $pr + 6, 'start']] as $ax => [$tx, $anchor]) {
-                if (!isset($ranges[$ax])) continue;
-                [$lo, $hi] = $ranges[$ax];
-                $val = $invert ? $lo + $f * ($hi - $lo) : $hi - $f * ($hi - $lo);
-                $svg .= '<text class="seo-axis" x="' . $tx . '" y="' . round($gy + 4, 1) . '" text-anchor="' . $anchor . '">' . self::e(self::short($val)) . '</text>';
-            }
+            $gy = round($pt + $f * ($H - $pt - $pb), 1);
+            $val = $invert ? $lo + $f * ($hi - $lo) : $hi - $f * ($hi - $lo);
+            $svg .= '<line class="seo-grid' . ($f === 1 ? ' seo-base' : '') . '" x1="' . $pl . '" x2="' . ($W - $pr) . '" y1="' . $gy . '" y2="' . $gy . '"/>'
+                . '<text class="seo-axis" x="' . ($pl - 8) . '" y="' . ($gy + 4) . '" text-anchor="end">' . self::e(self::short($invert ? round($val) : $val)) . '</text>';
         }
         $step = max(1, (int)ceil($n / 8));
-        for ($i = 0; $i < $n; $i += $step) $svg .= '<text class="seo-axis" x="' . round($x($i), 1) . '" y="' . ($H - 6) . '" text-anchor="middle">' . self::e(self::date($days[$i])) . '</text>';
-        foreach ($series as $s) {
-            $ax = $s['axis'] ?? 'left';
-            $pts = []; $dots = '';
+        for ($i = 0; $i < $n; $i += $step) $svg .= '<text class="seo-axis" x="' . round($x($i), 1) . '" y="' . ($H - 8) . '" text-anchor="middle">' . self::e(self::date($days[$i])) . '</text>';
+        $base = $invert ? $pt : $H - $pb;
+        $marks = '';
+        foreach ($series as $k => $s) {
+            $tone = self::tone($s['cls']);
+            $segs = []; $cur = [];
             foreach ($days as $i => $d) {
                 $v = $s['values'][$d] ?? ($invert ? null : 0.0);
-                if ($v === null) { if (count($pts) > 0) $pts[] = null; continue; }
-                $px = round($x($i), 1); $py = round($y((float)$v, $ax), 1);
-                $pts[] = "$px,$py";
-                if ($n <= 31) $dots .= '<circle class="seo-dot ' . self::e($s['cls']) . '" cx="' . $px . '" cy="' . $py . '" r="4"/>';
-                $dots .= '<circle class="seo-hit" cx="' . $px . '" cy="' . $py . '" r="10"><title>' . self::e(self::date($d) . ' · ' . $s['label'] . ': ' . (isset($opt['format']) ? ($opt['format'])((float)$v) : self::n((float)$v, $invert ? 1 : 0))) . '</title></circle>';
+                if ($v === null) { if ($cur) $segs[] = $cur; $cur = []; continue; }
+                $cur[] = [$x($i), $y((float)$v), $d, (float)$v];
+                $marks .= '<circle class="seo-hit" cx="' . round($x($i), 1) . '" cy="' . round($y((float)$v), 1) . '" r="11"><title>' . self::e(self::date($d) . ' · ' . $s['label'] . ': ' . (isset($opt['format']) ? ($opt['format'])((float)$v) : self::n((float)$v, $invert ? 1 : 0))) . '</title></circle>';
             }
-            // segmenti continui (un giorno senza dati interrompe la linea)
-            $seg = [];
-            foreach ($pts as $p) { if ($p === null) { if (count($seg) > 1) $svg .= '<polyline class="seo-line ' . self::e($s['cls']) . '" points="' . implode(' ', $seg) . '"/>'; $seg = []; } else $seg[] = $p; }
-            if (count($seg) > 1) $svg .= '<polyline class="seo-line ' . self::e($s['cls']) . '" points="' . implode(' ', $seg) . '"/>';
-            $svg .= $dots;
+            if ($cur) $segs[] = $cur;
+            foreach ($segs as $seg) {
+                $line = self::smooth(array_map(fn($q) => [$q[0], $q[1]], $seg));
+                if (count($seg) > 1 && !$invert) $svg .= '<path class="seo-area tone-' . $tone . (count($series) > 1 ? ' seo-area-soft' : '') . '" d="' . $line . ' L' . round(end($seg)[0], 1) . ' ' . $base . ' L' . round($seg[0][0], 1) . ' ' . $base . ' Z"/>';
+                $svg .= '<path class="seo-line tone-' . $tone . '" d="' . $line . '"/>';
+                if ($n <= 31) foreach ($seg as $q) $svg .= '<circle class="seo-dot tone-' . $tone . '" cx="' . round($q[0], 1) . '" cy="' . round($q[1], 1) . '" r="3.5"/>';
+            }
         }
-        $svg .= '</svg>';
+        $svg .= $marks . '</svg>';
         if (count($series) === 1) return '<div class="seo-chart-wrap">' . $svg . '</div>';
         $legend = '<p class="seo-legend">';
-        foreach ($series as $s) $legend .= '<span><svg viewBox="0 0 12 12" aria-hidden="true"><rect class="seo-key ' . self::e($s['cls']) . '" width="12" height="12" rx="2"/></svg> ' . self::e($s['label']) . '</span>';
-        return '<div class="seo-chart-wrap">' . $svg . $legend . '</p></div>';
+        foreach ($series as $s) $legend .= '<span><i class="seo-key tone-' . self::tone($s['cls']) . '"></i>' . self::e($s['label']) . '</span>';
+        return '<div class="seo-chart-wrap">' . $legend . '</p>' . $svg . '</div>';
     }
 
     /** Linea minima di tendenza (posizione: asse invertito). @param array<string,?float> $values */
@@ -135,41 +141,70 @@ final class TpsSeoUi
         return '<span class="seo-status ' . $cls . '"><span class="seo-status-icon" aria-hidden="true">' . $icon . '</span>' . self::e($label) . '</span>';
     }
 
+    /** Icone del cruscotto (tratto 2px, 24×24). */
+    public const ICONS = [
+        'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.3 1.9 5 4.9"/>',
+        'eye' => '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'search' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
+        'layers' => '<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 13 9.5 5 9.5-5"/>',
+        'bot' => '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/>',
+        'spark' => '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+        'alert' => '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+        'click' => '<path d="m9 9 11 4-4.5 1.5L14 19z"/><path d="M5 3.5 6 6M3.5 5 6 6M9 2.5V5"/>',
+        'target' => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+        'percent' => '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+        'shield' => '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+        'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
+        'phone' => '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+        'monitor' => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+        'share' => '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 10.9 7.4-3.8M8.3 13.1l7.4 3.8"/>',
+        'link' => '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        'mail' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>',
+        'arrow' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+        'trophy' => '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7"/>',
+    ];
+
+    public static function icon(string $name, string $tone = 'blue'): string
+    {
+        return '<span class="seo-ico tone-' . self::e($tone) . '" aria-hidden="true"><svg viewBox="0 0 24 24">' . (self::ICONS[$name] ?? self::ICONS['spark']) . '</svg></span>';
+    }
+
     /**
-     * Riquadro con numero, variazione e tendenza. $hero: numero grande, occupa due colonne.
+     * Riquadro con icona colorata, numero grande, variazione e area di tendenza.
      * @param list<?float> $trend valori giornalieri (null = giorno senza dati)
      */
-    public static function tile(string $label, string $value, string $delta = '', array $trend = [], string $note = '', bool $hero = false, bool $invert = false): string
+    public static function tile(string $label, string $value, string $delta = '', array $trend = [], string $note = '', bool $hero = false, bool $invert = false, string $tone = 'blue', string $icon = 'spark'): string
     {
-        $spark = count(array_filter($trend, fn($v) => $v !== null)) >= 2 ? self::trend($trend, $invert, $hero ? 60 : 34, $label) : '';
-        return '<section class="panel seo-tile' . ($hero ? ' seo-hero' : '') . '"><h2>' . self::e($label) . '</h2><p class="seo-tile-value">' . $value . '</p>'
+        $spark = count(array_filter($trend, fn($v) => $v !== null)) >= 2 ? self::trend($trend, $invert, $hero ? 70 : 44, $label, $tone) : '';
+        return '<section class="panel seo-tile tile-' . self::e($tone) . ($hero ? ' seo-hero' : '') . '"><header>' . self::icon($icon, $tone) . '<h2>' . self::e($label) . '</h2></header><p class="seo-tile-value">' . $value . '</p>'
             . '<p class="seo-tile-meta">' . $delta . ($note !== '' ? ' <span class="seo-muted">' . self::e($note) . '</span>' : '') . '</p>' . $spark . '</section>';
     }
 
-    /** Tendenza di un riquadro: linea 2px, punto finale, tooltip per giorno. @param list<?float> $values */
-    public static function trend(array $values, bool $invert, int $h, string $label): string
+    /** Area di tendenza di un riquadro, sfumata nel colore del riquadro. @param list<?float> $values */
+    public static function trend(array $values, bool $invert, int $h, string $label, string $tone = 'blue'): string
     {
         $vals = array_values($values);
         $ok = array_filter($vals, fn($v) => $v !== null);
         $lo = min($ok); $hi = max($ok); $n = count($vals); $W = 300;
         if ($hi - $lo < 1e-9) { $lo -= 1; $hi += 1; }
-        $pts = []; $last = null;
+        $pts = [];
         foreach ($vals as $i => $v) {
             if ($v === null) continue;
             $f = ($v - $lo) / ($hi - $lo);
-            $x = round(4 + $i * ($W - 8) / max(1, $n - 1), 1);
-            $y = round($invert ? 4 + $f * ($h - 8) : $h - 4 - $f * ($h - 8), 1);
-            $pts[] = "$x,$y"; $last = [$x, $y];
+            $pts[] = [2 + $i * ($W - 4) / max(1, $n - 1), $invert ? 4 + $f * ($h - 10) : $h - 4 - $f * ($h - 10)];
         }
+        $line = self::smooth($pts);
+        $last = end($pts);
         return '<svg class="seo-trend" viewBox="0 0 ' . $W . ' ' . $h . '" preserveAspectRatio="none" role="img" aria-label="' . self::e('Tendenza: ' . $label) . '">'
-            . '<polyline points="' . implode(' ', $pts) . '"/></svg>';
+            . '<path class="seo-area tone-' . self::e($tone) . '" d="' . $line . ' L' . round($last[0], 1) . ' ' . $h . ' L' . round($pts[0][0], 1) . ' ' . $h . ' Z"/>'
+            . '<path class="seo-line tone-' . self::e($tone) . '" d="' . $line . '"/></svg>';
     }
 
     /**
      * Barra segmentata (un intero diviso in parti), con legenda: nome, valore e quota per ogni parte.
      * @param list<array{label:string,value:float,cls:string}> $parts
      */
-    public static function segbar(array $parts, string $unit = ''): string
+    public static function segbar(array $parts, string $unit = '', bool $legend = true): string
     {
         $parts = array_values(array_filter($parts, fn($p) => $p['value'] > 0));
         $tot = array_sum(array_column($parts, 'value'));
@@ -182,6 +217,7 @@ final class TpsSeoUi
             $svg .= '<rect class="seo-seg ' . self::e($p['cls']) . '" x="' . round($x, 1) . '" y="0" width="' . round($w, 1) . '" height="28" rx="4"><title>' . self::e($p['label'] . ': ' . self::n($p['value']) . ($unit !== '' ? " $unit" : '') . ' (' . self::pct($p['value'] / $tot, 0) . ')') . '</title></rect>';
             $x += $w + $gap;
         }
+        if (!$legend) return $svg . '</svg>';
         $svg .= '</svg><ul class="seo-seglegend">';
         foreach ($parts as $p) $svg .= '<li><svg viewBox="0 0 12 12" aria-hidden="true"><rect class="seo-seg ' . self::e($p['cls']) . '" width="12" height="12" rx="3"/></svg><span>' . self::e($p['label']) . '</span><strong>' . self::pct($p['value'] / $tot, 0) . '</strong><span class="seo-muted">' . self::n($p['value']) . '</span></li>';
         return $svg . '</ul>';
@@ -199,14 +235,47 @@ final class TpsSeoUi
         return $h . '</ul>';
     }
 
-    /** Misura singola su un massimo, con stato (es. salute SEO su 100, pagine indicizzate su controllate). */
-    public static function gaugeTile(string $label, float $value, float $max, string $valueText, string $level, string $statusLabel, string $note = ''): string
+    /** Anello di misura (valore su massimo) con il numero al centro e lo stato sotto. */
+    public static function gaugeTile(string $label, float $value, float $max, string $valueText, string $level, string $statusLabel, string $note = '', string $icon = 'shield'): string
     {
-        $w = $max > 0 ? max(1, min(100, $value / $max * 100)) : 0;
+        $f = $max > 0 ? max(0, min(1, $value / $max)) : 0;
+        $r = 52; $c = 2 * M_PI * $r;
         $cls = self::STATUS[$level][1] ?? 'seo-st-warn';
-        return '<section class="panel seo-tile seo-gauge"><h2>' . self::e($label) . '</h2><p class="seo-tile-value">' . $valueText . '</p>'
-            . '<svg class="seo-meter seo-meter-big" viewBox="0 0 100 12" preserveAspectRatio="none" role="img" aria-label="' . self::e("$label: $valueText") . '"><rect class="seo-meter-track" width="100" height="12" rx="4"/><rect class="seo-meter-fill ' . $cls . '" width="' . round($w, 2) . '" height="12" rx="4"/></svg>'
-            . '<p class="seo-tile-meta">' . self::status($level, $statusLabel) . ($note !== '' ? ' <span class="seo-muted">' . self::e($note) . '</span>' : '') . '</p></section>';
+        $ring = '<svg class="seo-ring" viewBox="0 0 128 128" role="img" aria-label="' . self::e("$label: " . strip_tags($valueText)) . '">'
+            . '<circle class="seo-ring-track" cx="64" cy="64" r="' . $r . '"/>'
+            . ($f > 0 ? '<circle class="seo-ring-fill ' . $cls . '" cx="64" cy="64" r="' . $r . '" stroke-dasharray="' . round($c * $f, 1) . ' ' . round($c, 1) . '" transform="rotate(-90 64 64)"/>' : '')
+            . '<text class="seo-ring-text" x="64" y="70" text-anchor="middle">' . self::e(strip_tags(explode('<small>', $valueText)[0])) . '</text>'
+            . (str_contains($valueText, '<small>') ? '<text class="seo-ring-sub" x="64" y="90" text-anchor="middle">' . self::e(strip_tags('<small>' . explode('<small>', $valueText)[1])) . '</text>' : '')
+            . '</svg>';
+        return '<section class="panel seo-tile seo-gauge"><header>' . self::icon($icon, $level === 'good' ? 'green' : ($level === 'critical' ? 'red' : 'yellow')) . '<h2>' . self::e($label) . '</h2></header>'
+            . '<div class="seo-gauge-body">' . $ring . '<div><p class="seo-tile-meta">' . self::status($level, $statusLabel) . '</p>' . ($note !== '' ? '<p class="seo-muted">' . self::e($note) . '</p>' : '') . '</div></div></section>';
+    }
+
+    /** Elenco con icona colorata, nome, barra e valore (canali, dispositivi). @param list<array{label:string,value:float,max:float,text:string,tone:string,icon:string}> $rows */
+    public static function rankList(array $rows): string
+    {
+        if (!array_filter($rows, fn($r) => $r['value'] > 0)) return '<p class="seo-muted">Nessun dato nel periodo.</p>';
+        $h = '<ul class="seo-ranklist">';
+        foreach ($rows as $r) {
+            $w = $r['max'] > 0 ? max(0.8, min(100, $r['value'] / $r['max'] * 100)) : 0;
+            $h .= '<li>' . self::icon($r['icon'], $r['tone']) . '<div><p><span>' . self::e($r['label']) . '</span><span class="seo-rank-val">' . $r['text'] . '</span></p>'
+                . '<svg class="seo-meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="seo-meter-track" width="100" height="8" rx="4"/><rect class="seo-meter-fill tone-' . self::e($r['tone']) . '" width="' . round($w, 2) . '" height="8" rx="4"/></svg></div></li>';
+        }
+        return $h . '</ul>';
+    }
+
+    /** Testata colorata della sezione. */
+    public static function header(string $title, string $subtitle, string $nav): string
+    {
+        return self::defs() . '<section class="seo-banner"><div><p class="seo-banner-kicker">uPakk · ' . self::e(date('Y')) . '</p><h2>' . self::e($title) . '</h2><p>' . $subtitle . '</p></div>' . $nav . '</section>';
+    }
+
+    /** Sfumature per aree e tendenze (una volta per pagina). */
+    public static function defs(): string
+    {
+        $g = '';
+        foreach (self::TONES as $t) $g .= '<linearGradient id="seo-g-' . $t . '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="seo-stop tone-' . $t . '"/><stop offset="1" class="seo-stop seo-stop-end tone-' . $t . '"/></linearGradient>';
+        return '<svg class="seo-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>' . $g . '</defs></svg>';
     }
 
     private static function nice(float $v): float
