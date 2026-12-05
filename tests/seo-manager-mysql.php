@@ -39,7 +39,7 @@ ok($t['views'] === 6 && $t['visitors'] === 2 && $t['search'] === 4, 'somme con O
 $bp = $pdo->query("SELECT last_day, hits FROM {$table('botpages')} WHERE path='/dispensa/nduja/' AND bot='Google'")->fetch(PDO::FETCH_ASSOC);
 ok($bp['last_day'] === $today && (int)$bp['hits'] === 4, 'ultima visita di Googlebot con GREATEST');
 ok((int)$rep->notFound($today, $today)[0]['humans'] === 2 && $rep->notFound($today, $today)[0]['referer'] === 'altro.it', '404');
-ok(array_column($rep->channels($today, $today), 'views', 'channel') === ['Ricerca' => 4], 'canali');
+ok(array_map('intval', array_column($rep->channels($today, $today), 'views', 'channel')) === ['Ricerca' => 4], 'canali');
 ok(count($rep->dims('lang', $today, $today)) === 2, 'lingue');
 
 // Search Console con trasporto finto
