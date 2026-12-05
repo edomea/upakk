@@ -299,8 +299,12 @@ sok(str_contains($html, 'Archivio dell') || str_contains($html, 'Nessuna modific
 $ro = ['can' => fn(string $perm) => false] + $user;
 sok(!str_contains($r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'parole'], $ro), 'p_seo_kw_add'), 'senza seo.manage nessun modulo');
 $tech = $r->run('tps-seo-manager', $r->sections['p-tps-seo-manager-seo-manager']['render']);
-sok(str_contains($tech, 'example.main.it-ssl_log leggibile') && str_contains($tech, 'seo_gsc_key') && str_contains($tech, 'name="csrf" value="c"'), 'pannello tecnico');
+sok(str_contains($tech, 'example.main.it-ssl_log') && str_contains($tech, 'Stato: collegato') && str_contains($tech, 'id="fonte-bing"') && str_contains($tech, 'Ultimo tentativo') && str_contains($tech, 'seo_gsc_key') && str_contains($tech, 'name="csrf" value="c"'), 'pannello tecnico');
 sok(str_contains(tpsSeoTechAction($m, 'seo_settings', ['timezone' => 'Marte/Base']), 'Non salvate'), 'impostazione non valida rifiutata');
+sok(str_contains(tpsSeoTechAction($m, 'seo_secret', ['name' => 'bing', 'value' => "\u{00A0}BINGKEY0123456789abcdef\u{200B} "]), 'Bing collegato'), 'chiave Bing con spazi invisibili ripulita');
+tpsSeoTechAction($m, 'seo_secret', ['name' => 'psi', 'value' => 'corta']);
+$lastA = $m->readJson('last-actions.json');
+sok(($lastA['psi']['ok'] ?? true) === false && ($lastA['bing']['ok'] ?? false) === true, 'esito dell\'ultimo tentativo ricordato per fonte');
 sok(str_contains(tpsSeoTechAction($m, 'seo_run', ['job' => 'health']), 'Fatto'), 'lavoro manuale');
 // cron dal runtime: il lavoro orario del log gira (manager del runtime, stesso database)
 $m->removeGscKey(); $m->removeSecret('bing'); $m->removeSecret('psi'); $m->saveSettings(['indexnow_key' => '']); // il cron del runtime userebbe la rete vera

@@ -530,6 +530,19 @@ function tpsSeoTechForm(string $action, string $inner, string $button, bool $rea
     return '<form method="post" class="seo-form"><input type="hidden" name="csrf" value="' . TpsSeoUi::e($_SESSION['csrf'] ?? '') . '">' . $inner . $auth . '<button name="action" value="' . TpsSeoUi::e($action) . '">' . TpsSeoUi::e($button) . '</button></form>';
 }
 
+/** Riquadro a scomparsa di una fonte dati: nome, stato del collegamento, impostazioni e comandi. */
+function tpsSeoProvider(string $id, string $name, string $tone, string $state, string $note, string $body, bool $open, ?array $last): string
+{
+    $icon = ['ok' => '✓', 'warn' => '!', 'err' => '✕', 'off' => '–'][$tone] ?? '–';
+    $h = '<details class="seo-prov seo-prov-' . $tone . '" id="fonte-' . TpsSeoUi::e($id) . '"' . ($open ? ' open' : '') . '><summary>'
+        . '<span class="seo-prov-name">' . TpsSeoUi::e($name) . '</span>'
+        . '<span class="seo-pill seo-pill-' . $tone . '"><span aria-hidden="true">' . $icon . '</span> Stato: ' . TpsSeoUi::e($state) . '</span>'
+        . ($note !== '' ? '<span class="seo-prov-note">' . $note . '</span>' : '')
+        . '</summary><div class="seo-prov-body">';
+    if ($last) $h .= '<p class="seo-last seo-last-' . ($last['ok'] ? 'ok' : 'err') . '" role="status"><strong>Ultimo tentativo</strong> (' . TpsSeoUi::e(substr((string)$last['at'], 11, 5)) . ' UTC): ' . TpsSeoUi::e((string)$last['msg']) . '</p>';
+    return $h . $body . '</div></details>';
+}
+
 function tpsSeoTechnical(TpsSeoManager $m): string
 {
     $r = new TpsSeoReport($m->db);
@@ -537,46 +550,117 @@ function tpsSeoTechnical(TpsSeoManager $m): string
     $log = $m->logPath();
     $state = $m->readJson('log-state.json');
     $key = $m->gscKey();
-    $ok = fn(bool $v, string $yes, string $no) => $v ? '<span class="seo-ok">' . TpsSeoUi::e($yes) . '</span>' : '<span class="seo-warn">' . TpsSeoUi::e($no) . '</span>';
-    $h = TpsSeoUi::css() . '<div class="seo"><h2>SEO Manager</h2><p>Raccoglie i dati per le sezioni <strong>Analytics</strong> e <strong>SEO</strong> del pannello operativo. Lavori automatici con il cron del Core: log del server ogni ora; Search Console, indicizzazione e salute del sito ogni notte.</p>';
-    $h .= '<dl class="health">'
-        . '<div><dt>Sito</dt><dd>' . TpsSeoUi::e($m->base()) . '</dd></div>'
-        . '<div><dt>Log del server</dt><dd>' . ($log ? $ok(is_readable($log), basename($log) . ' leggibile', basename($log) . ' NON leggibile') : $ok(false, '', 'non trovato in ~/access-logs')) . (isset($state['read_at']) ? ' · ultima lettura ' . TpsSeoUi::e(substr((string)$state['read_at'], 0, 16)) . ' UTC' : '') . '</dd></div>'
-        . '<div><dt>Search Console</dt><dd>' . ($key ? $ok(true, 'collegato con ' . $key['client_email'], '') . ' · proprietà ' . TpsSeoUi::e($s['property']) : $ok(false, '', 'non collegato')) . '</dd></div>'
-        . '<div><dt>Dati di ricerca fino al</dt><dd>' . TpsSeoUi::e($r->gscLastDay() ?? '—') . '</dd></div>'
-        . '<div><dt>Bing Webmaster</dt><dd>' . ($m->secret('bing') ? $ok(true, 'collegato', '') . ' · sito ' . TpsSeoUi::e($s['bing_site']) : $ok(false, '', 'non collegato')) . '</dd></div>'
-        . '<div><dt>PageSpeed Insights</dt><dd>' . ($m->secret('psi') ? $ok(true, 'collegato', '') . ' · ' . (int)$s['psi_pages'] . ' pagine a settimana' : $ok(false, '', 'non collegato')) . '</dd></div>'
-        . '<div><dt>IndexNow</dt><dd>' . ($s['indexnow_key'] === '' ? $ok(false, '', 'chiave non impostata') : $ok(TpsSeoIndexNow::keyFileOk($s['docroot'], $s['indexnow_key']), 'chiave e file ' . $s['indexnow_key'] . '.txt a posto', 'file ' . $s['indexnow_key'] . '.txt mancante nella radice del sito')) . '</dd></div>'
-        . '<div><dt>Cartella del sito</dt><dd>' . TpsSeoUi::e($s['docroot']) . ' ' . $ok(is_file(rtrim($s['docroot'], '/') . '/sitemap.xml'), 'sitemap trovata', 'sitemap non trovata') . '</dd></div>'
-        . '</dl>';
-    $h .= '<h3>Aggiorna adesso</h3><div class="seo-buttons">';
-    foreach (['log' => 'Leggi il log', 'gsc' => 'Scarica Search Console', 'inspect' => 'Controlla 8 pagine su Google', 'health' => 'Controlla salute del sito', 'bing' => 'Scarica Bing', 'indexnow' => 'Segnala pagine con IndexNow', 'psi' => 'Misura velocità della home'] as $job => $label) $h .= tpsSeoTechForm('seo_run', '<input type="hidden" name="job" value="' . $job . '">', $label, false);
-    $h .= '</div>';
-    $h .= '<h3>Collega Google Search Console</h3>'
+    $lastAll = $m->readJson('last-actions.json');
+    $last = static function (string $id) use ($lastAll): ?array {
+        $x = $lastAll[$id] ?? null;
+        return is_array($x) && isset($x['at']) && strtotime((string)$x['at'] . ' UTC') > time() - 86400 ? $x : null;
+    };
+    $recent = static fn(?array $x): bool => $x !== null && strtotime((string)$x['at'] . ' UTC') > time() - 900;
+    $runs = static fn(array $jobs): string => '<div class="seo-buttons">' . implode('', array_map(fn($j, $l) => tpsSeoTechForm('seo_run', '<input type="hidden" name="job" value="' . $j . '">', $l, false), array_keys($jobs), $jobs)) . '</div>';
+    $set = static fn(string $prov, string $fields): string => tpsSeoTechForm('seo_settings', '<input type="hidden" name="prov" value="' . $prov . '">' . $fields, 'Salva impostazioni', false);
+    $in = static fn(string $label, string $name, string $value, string $extra = ''): string => '<label>' . $label . ' <input name="' . $name . '" value="' . TpsSeoUi::e($value) . '"' . $extra . '></label>';
+    $keyForm = static fn(string $name, string $label, bool $has, string $btn): string => tpsSeoTechForm('seo_secret', '<input type="hidden" name="name" value="' . $name . '"><label>' . $label . ' <input name="value" maxlength="200" required autocomplete="off" spellcheck="false"></label>', $has ? 'Sostituisci la chiave' : $btn, true);
+    $remove = static fn(string $name, string $label): string => tpsSeoTechForm('seo_secret_remove', '<input type="hidden" name="name" value="' . $name . '">', $label, true);
+
+    $h = TpsSeoUi::css() . '<div class="seo"><h2>SEO Manager</h2><p>Raccoglie i dati per le sezioni <strong>Analytics</strong> e <strong>SEO</strong> del pannello operativo. Apri una fonte per vederne le impostazioni. Lavori automatici: log del server ogni ora, tutte le altre fonti ogni notte (PageSpeed una volta a settimana).</p><div class="seo-provs">';
+
+    // Log del server
+    $logOk = $log !== null && is_readable($log);
+    $h .= tpsSeoProvider('log', 'Log del server (Analytics)', $logOk ? 'ok' : 'err', $logOk ? 'collegato' : 'non trovato',
+        $logOk ? TpsSeoUi::e(basename($log)) . (isset($state['read_at']) ? ' · ultima lettura ' . TpsSeoUi::e(substr((string)$state['read_at'], 0, 16)) . ' UTC' : '') : 'nessun log in ~/access-logs',
+        '<p class="seo-steps">Il traffico si legge dal log di Apache del sito: nessun cookie, nessuna chiave. Le visite di chi entra nel pannello sono escluse.</p>'
+        . $runs(['log' => 'Leggi il log adesso'])
+        . $set('log', $in('Host del sito', 'host', $s['host'], ' maxlength="190"')
+            . '<label>Percorso del log (vuoto = automatico) <input name="log_path" value="' . TpsSeoUi::e($m->readJson('settings.json')['log_path'] ?? '') . '" maxlength="400" placeholder="' . TpsSeoUi::e($log ?? '/home/utente/access-logs/dominio-ssl_log') . '"></label>'
+            . $in('Fuso orario dei giorni', 'timezone', $s['timezone'], ' maxlength="60"')),
+        !$logOk || $recent($last('log')), $last('log'));
+
+    // Google Search Console
+    $h .= tpsSeoProvider('gsc', 'Google Search Console', $key ? 'ok' : 'warn', $key ? 'collegato' : 'non collegato',
+        $key ? 'proprietà ' . TpsSeoUi::e($s['property']) . ' · dati fino al ' . TpsSeoUi::e($r->gscLastDay() ?? '—') : 'ricerche, posizioni e indicizzazione su Google',
+        ($key ? '<p class="seo-steps">Account di servizio <code>' . TpsSeoUi::e($key['client_email']) . '</code>.</p>' . $runs(['gsc' => 'Scarica Search Console', 'inspect' => 'Controlla 8 pagine su Google']) : '')
+        . '<details class="seo-howto"' . ($key ? '' : ' open') . '><summary>' . ($key ? 'Sostituisci la chiave' : 'Come collegarlo') . '</summary>'
         . '<ol class="seo-steps"><li>Google Cloud Console → crea (o scegli) un progetto → <em>API e servizi</em> → abilita <strong>Google Search Console API</strong>.</li>'
         . '<li><em>IAM e amministrazione → Account di servizio</em> → crea un account (es. <code>upakk-seo</code>), nessun ruolo → <em>Chiavi → Aggiungi chiave → JSON</em>: si scarica un file.</li>'
         . '<li>Search Console → proprietà <code>' . TpsSeoUi::e($s['property']) . '</code> → <em>Impostazioni → Utenti e autorizzazioni → Aggiungi utente</em>: l\'email dell\'account di servizio con permesso <strong>Limitato</strong>.</li>'
         . '<li>Incolla qui sotto il contenuto del file JSON. Viene cifrato e conservato nella cartella privata, fuori dal sito.</li></ol>'
-        . tpsSeoTechForm('seo_gsc_key', '<label>Chiave JSON dell\'account di servizio <textarea name="key" rows="6" maxlength="20000" required spellcheck="false" autocomplete="off"></textarea></label><label>Proprietà <input name="property" value="' . TpsSeoUi::e($s['property']) . '" maxlength="200"></label>', 'Verifica e collega', true);
-    if ($key) $h .= tpsSeoTechForm('seo_gsc_remove', '', 'Scollega Search Console', true);
-    $h .= '<h3>Collega Bing Webmaster Tools</h3><ol class="seo-steps"><li>bing.com/webmasters → accedi (anche con Google) → <em>Importa da Google Search Console</em>: nessuna verifica da fare.</li><li>Ingranaggio in alto → <em>API access → API Key → Generate</em>, copia la chiave e incollala qui.</li></ol>'
-        . tpsSeoTechForm('seo_secret', '<input type="hidden" name="name" value="bing"><label>Chiave API di Bing Webmaster <input name="value" maxlength="200" required autocomplete="off" spellcheck="false"></label>', $m->secret('bing') ? 'Sostituisci la chiave Bing' : 'Verifica e collega Bing', true);
-    $h .= '<h3>Collega PageSpeed Insights</h3><ol class="seo-steps"><li>Google Cloud Console (stesso progetto di Search Console) → abilita <strong>PageSpeed Insights API</strong>.</li><li><em>Credenziali → Crea credenziali → Chiave API</em>, limitata alla sola PageSpeed Insights API; incollala qui.</li></ol>'
-        . tpsSeoTechForm('seo_secret', '<input type="hidden" name="name" value="psi"><label>Chiave API di PageSpeed Insights <input name="value" maxlength="200" required autocomplete="off" spellcheck="false"></label>', $m->secret('psi') ? 'Sostituisci la chiave PageSpeed' : 'Verifica e collega PageSpeed', true);
-    $h .= '<h3>Impostazioni</h3>' . tpsSeoTechForm('seo_settings',
-        '<label>Host del sito <input name="host" value="' . TpsSeoUi::e($s['host']) . '" maxlength="190"></label>'
-        . '<label>Percorso del log (vuoto = automatico) <input name="log_path" value="' . TpsSeoUi::e($m->readJson('settings.json')['log_path'] ?? '') . '" maxlength="400" placeholder="' . TpsSeoUi::e($log ?? '/home/utente/access-logs/dominio-ssl_log') . '"></label>'
-        . '<label>Fuso orario dei giorni <input name="timezone" value="' . TpsSeoUi::e($s['timezone']) . '" maxlength="60"></label>'
-        . '<label>Lingue del sito (hreflang attesi) <input name="langs" value="' . TpsSeoUi::e($s['langs']) . '" maxlength="40"></label>'
-        . '<label>Pagine da controllare in Search Console al giorno <input type="number" name="inspect_per_day" min="0" max="500" value="' . (int)$s['inspect_per_day'] . '"></label>'
-        . '<label>Sito su Bing <input name="bing_site" value="' . TpsSeoUi::e($s['bing_site']) . '" maxlength="200"></label>'
-        . '<label>Chiave IndexNow (pubblica: il file &lt;chiave&gt;.txt deve stare nella radice del sito) <input name="indexnow_key" value="' . TpsSeoUi::e($s['indexnow_key']) . '" maxlength="128"></label>'
-        . '<label>Pagine misurate da PageSpeed ogni settimana <input type="number" name="psi_pages" min="1" max="20" value="' . (int)$s['psi_pages'] . '"></label>', 'Salva impostazioni', false);
-    $h .= '<h3>Ultimi lavori</h3>' . TpsSeoUi::table(['Quando (UTC)', 'Lavoro', 'Esito', 'Dettaglio'], array_map(fn($x) => [TpsSeoUi::e(substr((string)$x['started_at'], 0, 16)), TpsSeoUi::e($x['job']), (int)$x['ok'] ? '<span class="seo-ok">OK</span>' : '<span class="seo-err">Errore</span>', TpsSeoUi::e($x['message'])], $r->runs(20)), 'Nessun lavoro eseguito.');
+        . tpsSeoTechForm('seo_gsc_key', '<label>Chiave JSON dell\'account di servizio <textarea name="key" rows="6" maxlength="20000" required spellcheck="false" autocomplete="off"></textarea></label><label>Proprietà <input name="property" value="' . TpsSeoUi::e($s['property']) . '" maxlength="200"></label>', 'Verifica e collega', true)
+        . '</details>'
+        . $set('gsc', '<label>Pagine da controllare in Search Console al giorno <input type="number" name="inspect_per_day" min="0" max="500" value="' . (int)$s['inspect_per_day'] . '"></label>')
+        . ($key ? tpsSeoTechForm('seo_gsc_remove', '', 'Scollega Search Console', true) : ''),
+        !$key || $recent($last('gsc')), $last('gsc'));
+
+    // Bing
+    $bing = $m->secret('bing') !== null;
+    $lb = $last('bing');
+    $h .= tpsSeoProvider('bing', 'Bing Webmaster Tools', $bing ? 'ok' : ($lb && !$lb['ok'] ? 'err' : 'warn'), $bing ? 'collegato' : ($lb && !$lb['ok'] ? 'errore nel collegamento' : 'non collegato'),
+        $bing ? 'sito ' . TpsSeoUi::e($s['bing_site']) . ($r->hasBing() ? '' : ' · in attesa dei primi dati') : 'Bing, ChatGPT Search e Copilot',
+        ($bing ? $runs(['bing' => 'Scarica Bing']) : '')
+        . '<details class="seo-howto"' . ($bing ? '' : ' open') . '><summary>' . ($bing ? 'Sostituisci la chiave' : 'Come collegarlo') . '</summary>'
+        . '<ol class="seo-steps"><li>bing.com/webmasters → accedi (anche con Google) → <em>Importa da Google Search Console</em>: nessuna verifica da fare.</li><li>Ingranaggio in alto a destra → <em>API access</em> → <em>API Key</em> (o <em>Generate</em>), copia la chiave e incollala qui.</li></ol>'
+        . $keyForm('bing', 'Chiave API di Bing Webmaster', $bing, 'Verifica e collega Bing') . '</details>'
+        . $set('bing', $in('Sito su Bing (come compare in Bing Webmaster)', 'bing_site', $s['bing_site'], ' maxlength="200"'))
+        . ($bing ? $remove('bing', 'Scollega Bing') : ''),
+        !$bing || $recent($lb), $lb);
+
+    // PageSpeed
+    $psi = $m->secret('psi') !== null;
+    $lp = $last('psi');
+    $pl = $r->psiLatest();
+    $h .= tpsSeoProvider('psi', 'PageSpeed Insights', $psi ? 'ok' : ($lp && !$lp['ok'] ? 'err' : 'warn'), $psi ? 'collegato' : ($lp && !$lp['ok'] ? 'errore nel collegamento' : 'non collegato'),
+        $psi ? (int)$s['psi_pages'] . ' pagine a settimana' . ($pl ? ' · ultima misura ' . TpsSeoUi::e(substr((string)max(array_column($pl, 'run_at')), 0, 10)) : '') : 'velocità e Core Web Vitals da mobile',
+        ($psi ? $runs(['psi' => 'Misura velocità della home']) : '')
+        . '<details class="seo-howto"' . ($psi ? '' : ' open') . '><summary>' . ($psi ? 'Sostituisci la chiave' : 'Come collegarlo') . '</summary>'
+        . '<ol class="seo-steps"><li>Google Cloud Console (stesso progetto di Search Console) → abilita <strong>PageSpeed Insights API</strong>.</li><li><em>Credenziali → Crea credenziali → Chiave API</em>, limitata alla sola PageSpeed Insights API; <em>Mostra chiave</em>, copiala e incollala qui.</li></ol>'
+        . $keyForm('psi', 'Chiave API di PageSpeed Insights', $psi, 'Verifica e collega PageSpeed') . '</details>'
+        . $set('psi', '<label>Pagine misurate ogni settimana <input type="number" name="psi_pages" min="1" max="20" value="' . (int)$s['psi_pages'] . '"></label>')
+        . ($psi ? $remove('psi', 'Scollega PageSpeed') : ''),
+        !$psi || $recent($lp), $lp);
+
+    // IndexNow
+    $inOk = $s['indexnow_key'] !== '' && TpsSeoIndexNow::keyFileOk($s['docroot'], $s['indexnow_key']);
+    $h .= tpsSeoProvider('indexnow', 'IndexNow', $inOk ? 'ok' : 'warn', $inOk ? 'attivo' : ($s['indexnow_key'] === '' ? 'chiave non impostata' : 'file della chiave mancante'),
+        $inOk ? 'segnala ogni notte le pagine cambiate a Bing, Yandex, Seznam e Naver' : 'serve il file &lt;chiave&gt;.txt nella radice del sito',
+        '<p class="seo-steps">Chiave pubblica: un file <code>&lt;chiave&gt;.txt</code> con dentro la chiave, nella radice del sito. Nessuna registrazione.</p>'
+        . ($inOk ? $runs(['indexnow' => 'Segnala pagine con IndexNow']) : '')
+        . $set('indexnow', $in('Chiave IndexNow', 'indexnow_key', $s['indexnow_key'], ' maxlength="128"')),
+        !$inOk || $recent($last('indexnow')), $last('indexnow'));
+
+    // Salute del sito
+    $sm = is_file(rtrim($s['docroot'], '/') . '/sitemap.xml');
+    $h .= tpsSeoProvider('health', 'Salute del sito', $sm ? 'ok' : 'err', $sm ? 'attivo' : 'sitemap non trovata',
+        TpsSeoUi::e($s['docroot']),
+        '<p class="seo-steps">Controlla ogni notte le pagine della sitemap: titoli, descrizioni, canonical, hreflang, immagini, collegamenti.</p>'
+        . $runs(['health' => 'Controlla salute del sito'])
+        . $set('health', $in('Cartella del sito', 'docroot', $s['docroot'], ' maxlength="400"') . $in('Lingue del sito (hreflang attesi)', 'langs', $s['langs'], ' maxlength="40"')),
+        !$sm || $recent($last('health')), $last('health'));
+
+    $h .= '</div><details class="seo-prov seo-prov-off" open><summary><span class="seo-prov-name">Ultimi lavori</span></summary><div class="seo-prov-body">'
+        . TpsSeoUi::table(['Quando (UTC)', 'Lavoro', 'Esito', 'Dettaglio'], array_map(fn($x) => [TpsSeoUi::e(substr((string)$x['started_at'], 0, 16)), TpsSeoUi::e($x['job']), (int)$x['ok'] ? '<span class="seo-ok">✓ OK</span>' : '<span class="seo-err">✕ Errore</span>', TpsSeoUi::e($x['message'])], $r->runs(20)), 'Nessun lavoro eseguito.')
+        . '</div></details>';
     return $h . '</div>';
 }
 
+/** Esegue l'azione e ne ricorda l'esito nel riquadro della fonte (visibile anche dopo il ricaricamento della pagina). */
 function tpsSeoTechAction(TpsSeoManager $m, string $action, array $post): string
+{
+    $jobProv = ['log' => 'log', 'gsc' => 'gsc', 'inspect' => 'gsc', 'health' => 'health', 'bing' => 'bing', 'indexnow' => 'indexnow', 'psi' => 'psi'];
+    $prov = match ($action) {
+        'seo_run' => $jobProv[(string)($post['job'] ?? '')] ?? null,
+        'seo_secret', 'seo_secret_remove' => in_array($post['name'] ?? '', ['bing', 'psi'], true) ? (string)$post['name'] : null,
+        'seo_gsc_key', 'seo_gsc_remove' => 'gsc',
+        'seo_settings' => isset($jobProv[(string)($post['prov'] ?? '')]) ? (string)$post['prov'] : null,
+        default => null,
+    };
+    $msg = tpsSeoTechDo($m, $action, $post);
+    if ($prov !== null) {
+        $ok = !preg_match('/^(Non riuscit|Collegamento non riuscito|Chiave non valida|Non salvate|Chiave Bing valida, ma|Chiave valida, ma|Nome non valido|Azione sconosciuta)/u', $msg);
+        try { $m->writeJson('last-actions.json', [$prov => ['at' => gmdate('Y-m-d H:i:s'), 'ok' => $ok, 'msg' => mb_substr($msg, 0, 400)]] + $m->readJson('last-actions.json')); } catch (Throwable) {}
+    }
+    return $msg;
+}
+
+function tpsSeoTechDo(TpsSeoManager $m, string $action, array $post): string
 {
     switch ($action) {
         case 'seo_run':
@@ -597,8 +681,8 @@ function tpsSeoTechAction(TpsSeoManager $m, string $action, array $post): string
             } catch (Throwable $e) { return 'Collegamento non riuscito: ' . mb_substr($e->getMessage(), 0, 300); }
         case 'seo_secret':
             $name = (string)($post['name'] ?? '');
-            $value = trim((string)($post['value'] ?? ''));
-            if (!in_array($name, ['bing', 'psi'], true) || !preg_match('/^[A-Za-z0-9_\-]{16,200}$/D', $value)) return 'Chiave non valida.';
+            $value = (string)preg_replace('/[\s\x{00A0}\x{200B}-\x{200D}\x{2060}\x{FEFF}]+/u', '', (string)($post['value'] ?? ''));
+            if (!in_array($name, ['bing', 'psi'], true) || !preg_match('/^[A-Za-z0-9_\-]{16,200}$/D', $value)) return 'Chiave non valida: incolla solo la chiave (lettere, cifre, trattini; almeno 16 caratteri).';
             @set_time_limit(60);
             try {
                 if ($name === 'bing') {

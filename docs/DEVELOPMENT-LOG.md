@@ -640,3 +640,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - `NewsletterTest.php` (UTM);
   - test MySQL esteso (eseguito su SQLite in locale);
   - `scripts/test-php.sh`.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — TPS SEO Manager 0.5.1: fonti a scomparsa con stato
+
+- Richiesta del titolare: nel pannello tecnico del SEO Manager non si capiva lo stato delle fonti. Il collegamento di Bing sembrava non fare nulla, perché l'esito compariva solo in cima alla pagina.
+- Ogni fonte è ora un riquadro `<details>` con lo stato accanto al nome (icona + testo + colore). Dentro ci sono istruzioni, chiave, impostazioni e comandi della fonte. È aperto se la fonte non è collegata o se c'è stato un tentativo negli ultimi 15 minuti.
+- Esito dell'ultimo tentativo per fonte in `last-actions.json` (cartella privata del plugin; nessuna chiave salvata nel messaggio).
+- Chiavi ripulite da spazi e caratteri invisibili. Errori di Bing con codice e messaggio. BOM tolto dalle risposte.
+- Prove: `PluginTest.php` (stato, riquadri, esito ricordato, chiave con caratteri invisibili); `scripts/test-php.sh`.
