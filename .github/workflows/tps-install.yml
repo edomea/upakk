@@ -1,0 +1,325 @@
+name: TPS install
+# Prima installazione di un sito TPS su un dominio vuoto (docs/tps/RELEASE.md). La chiama "TPS release" (modalità install,
+# dal pannello tecnico dello staging) oppure si lancia a mano in modalità PROVA su un sottodominio "prova…" del dominio del
+# progetto: sito di prova mai indicizzato, collaudo automatico dell'attivazione, da cancellare poi con "TPS install - pulizia".
+#   Compilazione   build di produzione del commit (contenuti dai Markdown), pacchetto Core + plugin, branch deploy-install-<dominio>
+#   Installazione  (prova: sottodominio) cartella del dominio vuota, cartella privata 0700, database e utente con privilegi minimi,
+#                  config.php 0600 (app.key la crea il Core), token di attivazione (solo impronta), .htaccess con noindex, Git + deploy, HTTPS
+#   Verifica       versione, pagine, pannello; prova: attivazione dell'Amministratore Tecnico; installazione vera: tolto il noindex
+# Nessun account dello staging viene copiato. Password, chiavi e token non compaiono nei log (repository pubblico).
+run-name: TPS install ${{ inputs.destinazione }} ${{ inputs.sha }}${{ inputs.prova && ' (prova)' || '' }}
+on:
+  workflow_dispatch:
+    inputs:
+      destinazione:
+        description: 'Dominio (prova: prova.<dominio del progetto>)'
+        required: true
+        default: prova.upakk.com
+      sha:
+        description: Commit da installare (ultimo di main, 40 caratteri)
+        required: true
+      prova:
+        description: Installazione di prova (sottodominio creato, noindex, attivazione collaudata in automatico)
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      destinazione:
+        type: string
+        required: true
+      sha:
+        type: string
+        required: true
+      prova:
+        type: boolean
+        default: false
+      attivazione:
+        description: Impronta SHA-256 del token di attivazione (il token lo conosce solo il pannello dello staging)
+        type: string
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: tps-install
+  cancel-in-progress: false
+jobs:
+  compilazione:
+    name: Compilazione
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      private_dir: ${{ steps.dest.outputs.private_dir }}
+      db_suffix: ${{ steps.dest.outputs.db_suffix }}
+      root: ${{ steps.dest.outputs.root }}
+      branch: ${{ steps.dest.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Destinazione e regole
+        id: dest
+        env:
+          DEST: ${{ inputs.destinazione }}
+          SHA: ${{ inputs.sha }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::commit non valido"; exit 1; }
+          [ "$GITHUB_SHA" = "$SHA" ] || { echo "::error::il commit richiesto non è l'ultimo del branch ($GITHUB_SHA)"; exit 1; }
+          printf '%s' "$DEST" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' || { echo "::error::dominio non valido"; exit 1; }
+          root=$(php -r '$s=require "backend/site.php"; echo $s["domain"];')
+          prod=$(php -r '$s=require "backend/site.php"; echo $s["environments"]["production"]["host"];')
+          priv=$(php -r '$s=require "backend/site.php"; echo $s["private_dir"];')
+          suffix=$(php -r '$s=require "backend/site.php"; preg_match("~_([a-z0-9_]+)\\\$/D\$~", $s["environments"]["production"]["db_name_pattern"], $m); echo $m[1] ?? "";')
+          [ -n "$suffix" ] || { echo "::error::db_name_pattern di produzione non riconosciuto in backend/site.php"; exit 1; }
+          if [ "$PROVA" = true ]; then
+            printf '%s' "$DEST" | grep -Eq "^prova[a-z0-9-]*\.${root//./\\.}$" || { echo "::error::in prova il dominio deve essere prova….$root"; exit 1; }
+            priv="${priv}-prova"; suffix="${suffix%_*}_prova"
+          else
+            [ "$DEST" = "$prod" ] || { echo "::error::la destinazione deve essere il dominio di produzione di backend/site.php ($prod)"; exit 1; }
+          fi
+          printf 'private_dir=%s\ndb_suffix=%s\nroot=%s\nbranch=deploy-install-%s\n' "$priv" "$suffix" "$root" "${DEST//./-}" >> "$GITHUB_OUTPUT"
+          echo "Destinazione $DEST · cartella privata ~/$priv/production · database <prefisso>$suffix" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: sodium, zip, curl, mbstring
+      - run: npm install --no-audit --no-fund
+      - name: Foto da Wikimedia Commons
+        run: node scripts/fetch-photos.mjs
+      - name: Build di produzione
+        run: npm run build && node scripts/redirects-htaccess.mjs dist
+        env:
+          PUBLIC_DEPLOY_ENV: production
+          PUBLIC_SITE_MODE: vetrina
+          PUBLIC_SITE_URL: https://${{ inputs.destinazione }}
+      - name: Prova - mai indicizzata, Core puntato al dominio di prova
+        if: inputs.prova
+        env:
+          DEST: ${{ inputs.destinazione }}
+          PRIV: ${{ steps.dest.outputs.private_dir }}
+          SUFFIX: ${{ steps.dest.outputs.db_suffix }}
+        run: |
+          set -euo pipefail
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          rm -f dist/sitemap.xml
+          # backend/site.php del pacchetto: produzione = dominio di prova, cartella privata e database propri (mai quelli veri)
+          php -r '$f="backend/site.php"; $s=file_get_contents($f);
+            $s=preg_replace("~(\x27production\x27\s*=>\s*\[\s*(?://[^\n]*\n\s*)*\x27host\x27\s*=>\s*)\x27[^\x27]+\x27~", "\\1\x27".getenv("DEST")."\x27", $s, 1, $n1);
+            $s=preg_replace("~\x27private_dir\x27\s*=>\s*\x27[^\x27]+\x27~", "\x27private_dir\x27 => \x27".getenv("PRIV")."\x27", $s, 1, $n2);
+            $s=preg_replace("~(\x27production\x27.*?\x27db_name_pattern\x27\s*=>\s*)\x27[^\x27]+\x27~s", "\\1\x27/^[a-z0-9]+_".getenv("SUFFIX")."\$/D\x27", $s, 1, $n3);
+            if ($n1 !== 1 || $n2 !== 1 || $n3 !== 1) { fwrite(STDERR, "site.php non riconosciuto\n"); exit(1); }
+            file_put_contents($f, $s);'
+          php -r '$s=require "backend/site.php"; if ($s["environments"]["production"]["host"] !== getenv("DEST") || $s["private_dir"] !== getenv("PRIV")) exit(1); echo "site.php di prova: ", $s["environments"]["production"]["host"], " · ", $s["private_dir"], " · ", $s["environments"]["production"]["db_name_pattern"], "\n";'
+      - name: Pacchetto e branch di installazione
+        env:
+          DEST: ${{ inputs.destinazione }}
+          PRIV: ${{ steps.dest.outputs.private_dir }}
+          BRANCH: ${{ steps.dest.outputs.branch }}
+        run: |
+          set -euo pipefail
+          sh scripts/release-package.sh "$DEST" "$PRIV/production" "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add --orphan -b "$BRANCH" deploy && cd deploy
+          cp -a ../release/. .
+          git add -A && git commit -qm "Installazione di $DEST da ${GITHUB_SHA::7}"
+          git push -f origin "$BRANCH"
+
+  installazione:
+    name: Installazione
+    needs: compilazione
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            public
+      - name: Ambiente, database, Core e HTTPS
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DEST: ${{ inputs.destinazione }}
+          PROVA: ${{ inputs.prova }}
+          ATTIVAZIONE: ${{ inputs.attivazione }}
+          PRIV: ${{ needs.compilazione.outputs.private_dir }}
+          SUFFIX: ${{ needs.compilazione.outputs.db_suffix }}
+          ROOT: ${{ needs.compilazione.outputs.root }}
+          BRANCH: ${{ needs.compilazione.outputs.branch }}
+          REPO_URL: https://github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          . scripts/cpanel-lib.sh
+          home=$(cp_home); echo "::add-mask::$home"
+          docroot_of() { uapi DomainInfo/domains_data | jq -r --arg d "$1" '[.data.main_domain, .data.addon_domains[]?, .data.sub_domains[]?] | map(select(type=="object" and .domain==$d)) | .[0].documentroot // empty'; }
+          # 1) dominio (in prova il sottodominio si crea qui; per un'installazione vera deve già esistere)
+          dr=$(docroot_of "$DEST")
+          if [ -z "$dr" ]; then
+            if [ "$PROVA" = true ]; then
+              uapi SubDomain/addsubdomain "domain=${DEST%.$ROOT}" "rootdomain=$ROOT" "dir=$DEST" "disallowdot=0" >/dev/null
+              echo "✓ sottodominio $DEST creato"; dr=$(docroot_of "$DEST")
+            else echo "::error::$DEST non è un dominio di questo account cPanel: crealo prima"; exit 1; fi
+          fi
+          [ "$dr" = "$home/$DEST" ] || { echo "::error::la cartella di $DEST non è ~/$DEST: mi fermo per non scrivere altrove"; exit 1; }
+          # 2) cartella del dominio vuota (niente sovrascritture di un sito esistente)
+          if uapi Fileman/list_files "dir=$dr" | jq -e '.data[] | select(.file != "cgi-bin" and .file != ".well-known" and .file != ".htaccess")' >/dev/null; then
+            if [ "$PROVA" = true ] && file_exists "$dr" version.txt; then echo "Prova già installata in precedenza: aggiorno"; else echo "::error::la cartella di $DEST non è vuota: la prima installazione non sovrascrive un sito esistente"; exit 1; fi
+          fi
+          # 3) cartella privata
+          priv="$home/$PRIV"; envdir="$priv/production"
+          file_exists "$home" "$PRIV" || api2 Fileman mkdir "path=$home" "name=$PRIV" >/dev/null
+          chmod_path "$priv" 0700
+          file_exists "$priv" production || api2 Fileman mkdir "path=$priv" "name=production" >/dev/null
+          chmod_path "$envdir" 0700
+          file_exists "$envdir" plugins || api2 Fileman mkdir "path=$envdir" "name=plugins" >/dev/null
+          chmod_path "$envdir/plugins" 0700
+          echo "✓ cartella privata ~/$PRIV/production (0700)"
+          # 4) database e utente con privilegi minimi e config.php (solo se mancano)
+          prefix=$(uapi Mysql/get_restrictions | jq -r '.data.prefix'); db="${prefix}${SUFFIX}"
+          if file_exists "$envdir" config.php; then echo "✓ config.php già presente: non lo tocco"
+          else
+            if uapi Mysql/list_databases | jq -e --arg d "$db" '.data[] | select(.database==$d)' >/dev/null && [ "$PROVA" != true ]; then
+              echo "::error::il database esiste già senza config.php: controlla a mano, non lo riuso"; exit 1
+            fi
+            pass=$(openssl rand -hex 24); echo "::add-mask::$pass"
+            uapi Mysql/list_databases | jq -e --arg d "$db" '.data[] | select(.database==$d)' >/dev/null || uapi Mysql/create_database "name=$db" >/dev/null
+            if uapi Mysql/list_users | jq -e --arg u "$db" '.data[] | select(.user==$u)' >/dev/null; then uapi Mysql/set_password "user=$db" "password=$pass" >/dev/null
+            else uapi Mysql/create_user "name=$db" "password=$pass" >/dev/null; fi
+            uapi Mysql/set_privileges_on_database "user=$db" "database=$db" \
+              "privileges=SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,DROP,REFERENCES,CREATE TEMPORARY TABLES,LOCK TABLES" >/dev/null
+            cfg="<?php
+          // Generato dal workflow TPS install il $(date -u +%Y-%m-%dT%H:%MZ). Non versionare.
+          return [
+           'environment' => 'production',
+           'database' => ['name' => $(php_quote "$db"), 'user' => $(php_quote "$db"), 'password' => $(php_quote "$pass"), 'host' => 'localhost', 'port' => 3306],
+           'paypal' => ['mode' => '$( [ "$PROVA" = true ] && echo sandbox || echo live )', 'client_id' => 'INSERISCI_CLIENT_ID', 'secret' => 'INSERISCI_SECRET', 'webhook_id' => 'INSERISCI_WEBHOOK_ID'],
+          ];
+          "
+            uapi Fileman/save_file_content "dir=$envdir" "file=config.php" "content=$(sed 's/^          //' <<<"$cfg")" >/dev/null
+            echo "✓ database, utente (privilegi minimi) e config.php"
+          fi
+          chmod_path "$envdir/config.php" 0600
+          # app.key: la crea il Core (32 byte casuali, 0600) all'attivazione dell'Amministratore Tecnico
+          # 5) attivazione dell'Amministratore Tecnico: sul server solo l'impronta del token (valida 24 ore)
+          if [ "$PROVA" = true ]; then
+            raw=$(printf 'tps-install-prova|%s|%s' "$GITHUB_RUN_ID" "$DEST" | openssl dgst -sha256 -hmac "$CPANEL_TOKEN" -r | cut -c1-64); echo "::add-mask::$raw"
+            ATTIVAZIONE=$(printf '%s' "$raw" | sha256sum | cut -c1-64)
+          fi
+          printf '%s' "$ATTIVAZIONE" | grep -Eq '^[a-f0-9]{64}$' || { echo "::error::impronta del token di attivazione mancante"; exit 1; }
+          uapi Fileman/save_file_content "dir=$envdir" "file=activation.token" "content=sha256:$ATTIVAZIONE" >/dev/null
+          chmod_path "$envdir/activation.token" 0600
+          echo "✓ token di attivazione (impronta, 24 ore)"
+          # 6) .htaccess della radice (il deploy non lo tocca): quello del sito (PHP 8.4, HTTPS, 404) + noindex finché la verifica non passa
+          # (la cartella è vuota: un .htaccess già presente può essere solo quello generato da cPanel)
+          ht="$(cat public/.htaccess)
+          # BEGIN TPS install noindex
+          <IfModule mod_headers.c>
+          Header always set X-Robots-Tag \"noindex, nofollow\"
+          </IfModule>
+          # END TPS install noindex
+          "
+          uapi Fileman/save_file_content "dir=$dr" "file=.htaccess" "content=$(sed 's/^          //' <<<"$ht")" >/dev/null
+          chmod_path "$dr/.htaccess" 0644
+          echo "✓ .htaccess del sito con noindex"
+          # 7) Git Version Control e deploy del branch di installazione
+          repo="$home/repositories/tps-${DEST//./-}"
+          if uapi VersionControl/retrieve | jq -e --arg r "$repo" '.data[] | select(.repository_root==$r)' >/dev/null; then
+            uapi VersionControl/update "repository_root=$repo" "branch=$BRANCH" >/dev/null
+          else
+            src=$(jq -cn --arg u "$REPO_URL" '{remote_name:"origin", url:$u}')
+            uapi VersionControl/create "type=git" "name=tps-${DEST//./-}" "repository_root=$repo" "source_repository=$src" "checkedout_branch=$BRANCH" >/dev/null
+            sleep 10
+          fi
+          id=$(uapi VersionControlDeployment/create "repository_root=$repo" | jq -r '.data.deploy_id')
+          st=run
+          for i in $(seq 1 40); do
+            sleep 5
+            st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '.data[] | select((.deploy_id|tostring)==$id) | if .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
+            [ "$st" = "run" ] || break
+          done
+          [ "$st" = ok ] || { echo "::error::deploy non riuscito ($st)"; exit 1; }
+          echo "✓ file installati"
+          # 8) HTTPS: certificato AutoSSL se manca (fino a 15 minuti)
+          if ! curl -fsS --max-time 20 -o /dev/null "https://$DEST/version.txt"; then
+            uapi SSL/start_autossl_check >/dev/null || true
+            for i in $(seq 1 30); do sleep 30; curl -fsS --max-time 20 -o /dev/null "https://$DEST/version.txt" && break; echo "… certificato HTTPS in arrivo"; done
+          fi
+          curl -fsS --max-time 20 -o /dev/null "https://$DEST/version.txt" || { echo "::error::HTTPS non disponibile su $DEST"; exit 1; }
+          echo "✓ HTTPS"
+
+  verifica:
+    name: Verifica
+    needs: [compilazione, installazione]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Versione, pagine, pannello e noindex
+        env:
+          DEST: ${{ inputs.destinazione }}
+          SHA: ${{ inputs.sha }}
+          PROVA: ${{ inputs.prova }}
+        run: |
+          set -uo pipefail
+          ok=1; S="https://$DEST"
+          v=$(curl -fsS --max-time 20 "$S/version.txt" || true); echo "Versione: ${v:-—}"; [ "$v" = "$SHA" ] || { echo "::error::versione diversa"; ok=0; }
+          for p in / /backend/; do c=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$S$p" || echo 000); echo "$p: HTTP $c"; [ "$c" = 200 ] || { echo "::error::$p risponde $c"; ok=0; }; done
+          c=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$S/backend/tools/content-run.php" || echo 000); echo "/backend/tools/ (403): HTTP $c"; [ "$c" = 403 ] || ok=0
+          xr=$(curl -sSI --max-time 20 "$S/" | grep -i '^x-robots-tag' | tr -d '\r' || true); echo "Pagina iniziale: ${xr:-nessun X-Robots-Tag}"
+          if [ "$PROVA" = true ]; then
+            printf '%s' "$xr" | grep -qi noindex || { echo "::error::il sito di prova non è noindex"; ok=0; }
+            curl -fsS --max-time 20 "$S/robots.txt" | grep -q '^Disallow: /$' || { echo "::error::robots.txt di prova senza Disallow"; ok=0; }
+          fi
+          [ $ok = 1 ]
+      - name: Prova - attivazione dell'Amministratore Tecnico (token, Authenticator, Recovery)
+        if: inputs.prova
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DEST: ${{ inputs.destinazione }}
+        run: |
+          set -euo pipefail
+          S="https://$DEST/backend/"; J=$(mktemp)
+          raw=$(printf 'tps-install-prova|%s|%s' "$GITHUB_RUN_ID" "$DEST" | openssl dgst -sha256 -hmac "$CPANEL_TOKEN" -r | cut -c1-64); echo "::add-mask::$raw"
+          csrf() { grep -o 'name="csrf" value="[a-f0-9]*"' | head -1 | sed 's/.*value="//; s/"$//'; }
+          p=$(curl -fsS -c "$J" -b "$J" --max-time 20 "$S")
+          grep -q 'name="token"' <<<"$p" || { echo "::error::pagina del token di attivazione non trovata"; exit 1; }
+          p=$(curl -fsS -c "$J" -b "$J" --max-time 20 -L --data-urlencode "csrf=$(csrf <<<"$p")" --data-urlencode "action=token" --data-urlencode "token=$raw" "$S")
+          secret=$(grep -o 'id="totp-secret">[A-Z2-7]*<' <<<"$p" | sed 's/.*">//; s/<$//')
+          [ -n "$secret" ] || { echo "::error::token di attivazione (impronta) non accettato"; exit 1; }
+          echo "::add-mask::$secret"
+          otp=$(python3 -c 'import base64,hmac,hashlib,struct,sys,time
+          k=base64.b32decode(sys.argv[1]+"="*((8-len(sys.argv[1])%8)%8)); c=struct.pack(">Q",int(time.time())//30)
+          h=hmac.new(k,c,hashlib.sha1).digest(); o=h[-1]&15; print("%06d"%((struct.unpack(">I",h[o:o+4])[0]&0x7fffffff)%1000000))' "$secret")
+          pw=$(openssl rand -hex 16); echo "::add-mask::$pw"
+          p=$(curl -fsS -c "$J" -b "$J" --max-time 30 -L --data-urlencode "csrf=$(csrf <<<"$p")" --data-urlencode "action=enroll" \
+            --data-urlencode "username=prova-tecnico" --data-urlencode "email=prova-tecnico@$DEST" --data-urlencode "password=$pw" --data-urlencode "confirm=$pw" --data-urlencode "otp=$otp" "$S")
+          grep -q 'Scarica il file e conservalo offline' <<<"$p" || { echo "::error::attivazione non riuscita"; grep -o '<p[^>]*role="alert"[^<]*' <<<"$p" | head -2; exit 1; }
+          echo "✓ Amministratore Tecnico attivato con il token (impronta), l'Authenticator e la Recovery Key: account di prova, cancellato con la pulizia"
+          p=$(curl -fsS --max-time 20 "$S")
+          grep -q 'name="token"' <<<"$p" && { echo "::error::il pannello chiede ancora il token di attivazione dopo l'uso"; exit 1; }
+          grep -q 'name="otp"' <<<"$p" || { echo "::error::il pannello non mostra l'accesso dell'Amministratore Tecnico"; exit 1; }
+          echo "✓ token di attivazione consumato"
+          rm -f "$J"
+      - name: Installazione vera - indicizzazione accesa a verifica riuscita
+        if: ${{ !inputs.prova }}
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DEST: ${{ inputs.destinazione }}
+        run: |
+          set -euo pipefail
+          . scripts/cpanel-lib.sh
+          home=$(cp_home); echo "::add-mask::$home"
+          cur=$(uapi Fileman/get_file_content "dir=$home/$DEST" "file=.htaccess" | jq -r '.data.content')
+          new=$(printf '%s\n' "$cur" | sed '/# BEGIN TPS install noindex/,/# END TPS install noindex/d')
+          uapi Fileman/save_file_content "dir=$home/$DEST" "file=.htaccess" "content=$new" >/dev/null
+          echo "✓ noindex tolto: il sito è indicizzabile"
