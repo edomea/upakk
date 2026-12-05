@@ -1,0 +1,74 @@
+# TPS SEO Manager
+
+Plugin del TPS Core (`twc-plugin-api-1`) per misurare traffico e posizionamento del sito e trovare cosa migliorare.
+Non modifica i contenuti: le modifiche SEO restano a SEO Autopilot e alla redazione, tramite l'editor del Core.
+
+## Dove si vede
+
+| Pannello | Sezione | Permesso | Contenuto |
+|---|---|---|---|
+| Operativo | **Analytics** | `analytics.view` | Traffico dai log del server |
+| Operativo | **SEO** | `seo.manage` (moduli), `seo.manage`/`analytics.view` per vedere | Search Console, parole chiave, opportunità, indicizzazione, salute, registro |
+| Tecnico | **SEO Manager** | `seo.configure` (solo Amministratore tecnico) | Collegamenti, impostazioni, lavori manuali |
+
+## Fonti dei dati
+
+**Log di Apache del server** (`~/access-logs/<dominio>-ssl_log` su cPanel; percorso trovato in automatico o impostato a mano).
+- Lettura incrementale ogni ora; un file ruotato si riconosce e si rilegge dall'inizio.
+- Una visita conta solo se è una richiesta GET di una pagina (non file statici, non `/backend`, non `/api`) con esito 200 o 304, e se non viene da un bot.
+- Visitatori unici: impronta di 16 caratteri di IP + user agent con un sale casuale del giorno. Il sale si cancella dopo due giorni, poi l'impronta non è più riconducibile. **Non si salvano IP, user agent né query string.**
+- I bot si riconoscono dallo user agent: motori di ricerca, crawler AI, altri bot. Il riconoscimento non è verificato con il DNS inverso.
+
+**Google Search Console** (API gratuita, ambito `webmasters.readonly`).
+- Account di servizio aggiunto alla proprietà con permesso *Limitato*.
+- La chiave JSON viene cifrata (libsodium, chiave derivata da `app.key` del Core) nella cartella privata del plugin.
+- Download giornaliero:
+  - il primo giro scarica 16 mesi;
+  - poi gli ultimi 5 giorni, che Google aggiorna.
+- Dati scaricati: totali, ricerca+pagina, paese e dispositivo.
+- URL Inspection a rotazione, 40 pagine al giorno (impostabile).
+
+**File pubblicati del sito** (salute SEO).
+- Si parte dalla sitemap e si leggono le pagine dal disco, senza richieste web.
+- Controlli su ogni pagina: titolo, descrizione, H1, canonical, hreflang, noindex, JSON-LD, alt delle immagini, contenuto scarso.
+- Controlli sull'insieme del sito: link interni rotti (i redirect 301 del `.htaccess` sono riconosciuti), titoli e descrizioni doppi, pagine orfane.
+
+**Archivio dell'editor del Core** (sola lettura): revisioni di `autopilot` e `claude`, misure SEO registrate.
+
+## Dati e tabelle
+
+Tabelle `twc_p_tps_seo_manager_*` (comprese nei backup del Core):
+- `daily`, `vis`, `pages`, `sources`, `dims`, `bots`, `botpages`, `notfound`;
+- `gsc_days`, `gsc_rows`, `gsc_dims`, `gsc_index`;
+- `keywords`, `runs`.
+
+File nella cartella privata `plugin-data/tps-seo-manager/`:
+- `settings.json`
+- `gsc.key.enc`
+- `log-state.json`
+- `health.json`
+- `salts/`
+
+## Lavori (cron del Core)
+
+| Lavoro | Frequenza | Cosa fa |
+|---|---|---|
+| `log` | ogni ora | Legge le righe nuove del log |
+| `nightly` | una volta al giorno | Salute del sito → Search Console → indicizzazione |
+
+Dal pannello tecnico si può lanciare ogni lavoro subito.
+
+## Servizio per altri plugin
+
+`seo.summary` restituisce i totali di traffico e di ricerca degli ultimi 28 giorni.
+
+## Rimozione d'emergenza
+
+Cancella o rinomina `backend/plugins/tps-seo-manager/` (FTP o File Manager di cPanel). Il sito pubblico non dipende dal plugin.
+
+## Test
+
+`php tps/plugins/tps-seo-manager/tests/PluginTest.php` (eseguito anche da `scripts/test-php.sh` in CI). Il test usa:
+- un log Apache sintetico;
+- un Google finto, che verifica la firma JWT;
+- un sito statico di prova.

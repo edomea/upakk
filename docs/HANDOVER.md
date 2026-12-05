@@ -1,6 +1,6 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 04/12/2026 (editor nel Core, fase 1). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+Ultimo aggiornamento: 05/12/2026 (plugin TPS SEO Manager). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
 ## Editor nel TPS Core, fase 1 — 04/12/2026
 - **Fatto**: archivio dei contenuti nel Core (`backend/content/`, stesse tabelle e stessi dati), editor **Decap CMS** nel pannello operativo (Post, Pagine, Media: `backend/editor/`, backend `tps`, selettore foto con caricamento), plugin `tps-content-editor` **eliminato** (anche dal server a ogni pubblicazione). Regole TPS **v1.2** (§3, §9). Guida: [tps/EDITOR.md](tps/EDITOR.md).
@@ -22,6 +22,14 @@ Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-co
   - tracking e webhook, con il promemoria del giorno 2;
   - sync dei punti dalla Location API con `locationType` (blocco estivo solo per i locker all'aperto);
   - risposte di InPost su `pointId`, `HUB` e tratta IT→PL.
+
+## TPS SEO Manager (chat "Contenuti e auto-SEO") — 05/12/2026
+- Plugin `tps/plugins/tps-seo-manager` 0.1.0: sezioni **Analytics** e **SEO** del pannello operativo, **SEO Manager** del pannello tecnico ([README](../tps/plugins/tps-seo-manager/README.md)). Il traffico viene dal log di Apache del server: niente cookie, nessun dato personale. Posizionamento da Search Console con account di servizio; salute SEO dai file pubblicati.
+- Il Core ora consente ai plugin di fornire anche la sezione operativa Analytics.
+- **Prossimo punto di ripartenza**:
+  1. il titolare attiva il plugin (pannello tecnico → Plugin) e collega Search Console (SEO Manager);
+  2. verificare il primo giro del cron (log ogni ora, lavori notturni) nel registro dei lavori;
+  3. far leggere a SEO Autopilot le opportunità del plugin.
 
 ## SEO (chat "Contenuti e auto-SEO") — 03/12/2026
 Claude è SEO manager di uPakk (decisione del titolare). Search Console `sc-domain:upakk.com` collegata a OpenSEO (progetto `4c14c25b-8332-4679-8e80-ca3d688f1715`), ancora senza dati. Attività programmata **"uPakk – SEO Autopilot settimanale"** il lunedì alle 14:17 (skill `upakk-seo-autopilot`: solo `seo`/`observe`/`rollback` tramite editor). Stato completo nel documento di progetto claude.ai "Stato SEO". PR #52: traduzioni EN/PL mancanti (7 articoli, 4 ricette) e guide `/calabria/piatti-tipici-calabresi/` e `/calabria/prodotti-tipici-calabresi/` in IT/EN/PL.

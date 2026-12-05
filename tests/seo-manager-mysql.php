@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+// TPS SEO Manager su MySQL (CI: servizio mysql:8.4): migrazione ripetibile, somme e sostituzioni (ON DUPLICATE KEY), INSERT IGNORE,
+// lettura del log, sincronizzazione Search Console, interrogazioni delle dashboard (HAVING, LIKE con ESCAPE, GREATEST).
+$src = dirname(__DIR__) . '/tps/plugins/tps-seo-manager/src';
+foreach (['Db', 'AccessLog', 'SearchConsole', 'SiteHealth', 'Manager', 'Report', 'Ui'] as $f) require $src . '/' . $f . '.php';
+set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
+function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
+
+$pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', 'ci-only-password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
+$table = static fn(string $n): string => 'twc_p_tps_seo_manager_' . $n;
+foreach (['daily', 'vis', 'pages', 'sources', 'dims', 'bots', 'botpages', 'notfound', 'gsc_days', 'gsc_rows', 'gsc_dims', 'gsc_index', 'keywords', 'runs'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
+TpsSeoDb::migrate1($pdo, $table);
+TpsSeoDb::migrate1($pdo, $table); // ripetibile (indici già presenti)
+$db = new TpsSeoDb($pdo, $table);
+
+$home = sys_get_temp_dir() . '/tps-seo-my-' . bin2hex(random_bytes(4));
+mkdir($home . '/access-logs', 0700, true);
+$log = $home . '/access-logs/upakk.main.it-ssl_log';
+$day = (new DateTimeImmutable('now', new DateTimeZone('Europe/Rome')))->format('d/M/Y');
+$ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Safari/604.1';
+$bot = 'Mozilla/5.0 (compatible; Googlebot/2.1)';
+file_put_contents($log, implode('', [
+    "203.0.113.1 - - [$day:09:00:00 +0100] \"GET /dispensa/nduja/ HTTP/2\" 200 10 \"https://www.google.com/\" \"$ua\"\n",
+    "203.0.113.1 - - [$day:09:01:00 +0100] \"GET /ricette/fileja-alla-nduja/ HTTP/2\" 200 10 \"https://www.upakk.com/dispensa/nduja/\" \"$ua\"\n",
+    "203.0.113.2 - - [$day:09:02:00 +0100] \"GET /pl/przepisy/ HTTP/2\" 200 10 \"https://www.bing.com/\" \"$ua\"\n",
+    "66.249.66.1 - - [$day:09:03:00 +0100] \"GET /dispensa/nduja/ HTTP/2\" 200 10 \"-\" \"$bot\"\n",
+    "66.249.66.1 - - [$day:08:03:00 +0100] \"GET /dispensa/nduja/ HTTP/2\" 200 10 \"-\" \"$bot\"\n",
+    "203.0.113.3 - - [$day:09:04:00 +0100] \"GET /vecchia/ HTTP/2\" 404 10 \"https://altro.it/\" \"$ua\"\n",
+]));
+$al = new TpsSeoAccessLog($db, ['www.upakk.com', 'upakk.com'], 'Europe/Rome', $home . '/salts');
+$r1 = $al->ingest($log, []);
+ok($r1['views'] === 3 && $r1['bots'] === 2, 'lettura: ' . json_encode($r1));
+$r2 = $al->ingest($log, ['path' => $log, 'inode' => -1, 'offset' => 0]); // stesso file riletto da capo: le somme raddoppiano
+$rep = new TpsSeoReport($db);
+$today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Rome')))->format('Y-m-d');
+$t = $rep->trafficTotals($today, $today);
+ok($t['views'] === 6 && $t['visitors'] === 2 && $t['search'] === 4, 'somme con ON DUPLICATE KEY, visitatori con INSERT IGNORE: ' . json_encode($t));
+$bp = $pdo->query("SELECT last_day, hits FROM {$table('botpages')} WHERE path='/dispensa/nduja/' AND bot='Google'")->fetch(PDO::FETCH_ASSOC);
+ok($bp['last_day'] === $today && (int)$bp['hits'] === 4, 'ultima visita di Googlebot con GREATEST');
+ok((int)$rep->notFound($today, $today)[0]['humans'] === 2 && $rep->notFound($today, $today)[0]['referer'] === 'altro.it', '404');
+ok(array_column($rep->channels($today, $today), 'views', 'channel') === ['Ricerca' => 4], 'canali');
+ok(count($rep->dims('lang', $today, $today)) === 2, 'lingue');
+
+// Search Console con trasporto finto
+$rsa = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+openssl_pkey_export($rsa, $pem);
+$d1 = (new DateTimeImmutable($today))->modify('-3 days')->format('Y-m-d');
+$fake = function (string $m, string $url, array $h, string $body) use ($d1): array {
+    if (str_ends_with($url, '/token')) return [200, '{"access_token":"t"}'];
+    $b = json_decode($body, true);
+    $rows = match ($b['dimensions']) {
+        ['date'] => [['keys' => [$d1], 'clicks' => 3, 'impressions' => 90, 'ctr' => 0, 'position' => 7.5]],
+        ['date', 'query', 'page'] => [['keys' => [$d1, '‘nduja di spilinga 100%_x', 'https://www.upakk.com/dispensa/nduja/'], 'clicks' => 2, 'impressions' => 60, 'ctr' => 0, 'position' => 8.0],
+            ['keys' => [$d1, 'fileja', 'https://www.upakk.com/'], 'clicks' => 0, 'impressions' => 70, 'ctr' => 0, 'position' => 2.0]],
+        default => [['keys' => [$d1, 'ita'], 'clicks' => 3, 'impressions' => 90, 'ctr' => 0, 'position' => 7.5]],
+    };
+    return [200, json_encode(['rows' => $rows])];
+};
+$g = new TpsSeoGsc(['client_email' => 'a@b.iam.gserviceaccount.com', 'private_key' => $pem, 'token_uri' => 'https://oauth2.googleapis.com/token'], 'sc-domain:upakk.com', $fake);
+$g->sync($db, $d1, $d1); $g->sync($db, $d1, $d1);
+ok((int)$pdo->query("SELECT COUNT(*) FROM {$table('gsc_rows')}")->fetchColumn() === 2, 'sincronizzazione sostituisce i giorni');
+$p = TpsSeoReport::period($d1, 7);
+ok($rep->gscTotals($p['from'], $p['to'])['clicks'] === 3, 'totali');
+ok(count($rep->gscTop('query', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 50, '100%_')) === 1 && count($rep->gscTop('query', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 50, '0%x')) === 0, 'filtro LIKE con caratteri speciali');
+ok($rep->strikingDistance($p['from'], $p['to'])[0]['position'] === 8.0, 'posizioni 4–20 (HAVING)');
+ok($rep->lowCtr($p['from'], $p['to'], 50)[0]['page'] === 'https://www.upakk.com/', 'CTR basso');
+$db->insertNew('keywords', ['keyword' => '‘nduja di spilinga 100%_x', 'target' => '', 'created_at' => gmdate('Y-m-d H:i:s'), 'created_by' => 't']);
+ok(!$db->insertNew('keywords', ['keyword' => '‘nduja di spilinga 100%_x', 'target' => '', 'created_at' => gmdate('Y-m-d H:i:s'), 'created_by' => 't']), 'parola chiave doppia ignorata');
+ok(abs($rep->keywordRanks($d1)[0]['position'] - 8.0) < 0.01, 'ranking');
+ok(is_array($rep->editorLog()), 'registro dell\'editor (tabelle presenti o assenti)');
+for ($i = 0; $i < 205; $i++) $db->logRun('log', true, 'x', gmdate('Y-m-d H:i:s'));
+ok((int)$pdo->query("SELECT COUNT(*) FROM {$table('runs')}")->fetchColumn() === 200, 'registro dei lavori limitato a 200');
+
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($home, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+foreach ($it as $f) $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname()); rmdir($home);
+echo "SEO Manager su MySQL: OK\n";

@@ -14,7 +14,7 @@ function operationalFingerprint(array $a):string{return hash('sha256',json_encod
 function operationalSessionValid(array $a,array $s):bool{return staffEnabled($a)&&($a['role_id']==='operational_admin'||ordinaryRole($a['role_id']))&&is_string($s['operational_fingerprint']??null)&&hash_equals(operationalFingerprint($a),$s['operational_fingerprint']);}
 function activationFormStart():void{echo '<form method="post" action="./"><input type="hidden" name="csrf" value="'.e($_SESSION['csrf']).'">';}
 /** Sezioni del pannello operativo che i plugin possono fornire (Runtime 1.1). Post, Pagine e Media sono del Core (editor, regole TPS v1.2). */
-const TWC_OP_PLUGIN_SECTIONS=['seo'];
+const TWC_OP_PLUGIN_SECTIONS=['seo','analytics'];
 /** Runtime dei plugin per il pannello operativo (stessi controlli del pannello tecnico: integrità, quarantena, migrazioni). */
 function twcOperationalRuntime(PDO $pdo,string $dir):?TwcRuntime{
  static $rt=false;if($rt!==false)return $rt;
