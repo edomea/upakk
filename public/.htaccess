@@ -24,8 +24,11 @@ Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
 # BEGIN TPS redirect (build: indirizzi cambiati, tradotti o uniti; non modificare a mano)
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteRule ^en/calabria/ciro-crucoli-vino-e-sardella/?$ /en/calabria/ciro-wine-and-sardella-route/ [R=301,L]
+RewriteRule ^en/calabria/costa-degli-dei-pizzo-tropea-capo-vaticano/?$ /en/calabria/costa-degli-dei-food-route/ [R=301,L]
 RewriteRule ^en/calabria/emigrazione-calabrese/?$ /en/calabria/calabrian-emigration/ [R=301,L]
 RewriteRule ^en/calabria/lingue-minoritarie-calabria/?$ /en/calabria/languages-of-calabria/ [R=301,L]
+RewriteRule ^en/calabria/monte-poro-serre-nduja-pecorino/?$ /en/calabria/monte-poro-and-serre-food-route/ [R=301,L]
 RewriteRule ^en/calabria/piatti-tipici-calabresi/?$ /en/calabria/typical-calabrian-dishes/ [R=301,L]
 RewriteRule ^en/calabria/prodotti-tipici-calabresi/?$ /en/calabria/typical-calabrian-products/ [R=301,L]
 RewriteRule ^en/calabria/ritrovare-le-radici-in-calabria/?$ /en/calabria/how-to-find-your-roots-in-calabria/ [R=301,L]
@@ -45,8 +48,11 @@ RewriteRule ^en/pantry/olio-evo/?$ /en/pantry/calabrian-extra-virgin-olive-oil/ 
 RewriteRule ^en/pantry/origano/?$ /en/pantry/wild-oregano/ [R=301,L]
 RewriteRule ^en/pantry/pasta-calabrese/?$ /en/pantry/calabrian-dried-pasta/ [R=301,L]
 RewriteRule ^en/pantry/peperoncino/?$ /en/pantry/calabrian-chilli/ [R=301,L]
+RewriteRule ^pl/kalabria/ciro-crucoli-vino-e-sardella/?$ /pl/kalabria/szlak-wina-ciro-i-sardelli/ [R=301,L]
+RewriteRule ^pl/kalabria/costa-degli-dei-pizzo-tropea-capo-vaticano/?$ /pl/kalabria/costa-degli-dei-szlak-smakow/ [R=301,L]
 RewriteRule ^pl/kalabria/emigrazione-calabrese/?$ /pl/kalabria/emigracja-kalabryjska/ [R=301,L]
 RewriteRule ^pl/kalabria/lingue-minoritarie-calabria/?$ /pl/kalabria/jezyki-kalabrii/ [R=301,L]
+RewriteRule ^pl/kalabria/monte-poro-serre-nduja-pecorino/?$ /pl/kalabria/monte-poro-i-serre-szlak-smakow/ [R=301,L]
 RewriteRule ^pl/kalabria/piatti-tipici-calabresi/?$ /pl/kalabria/typowe-dania-kalabryjskie/ [R=301,L]
 RewriteRule ^pl/kalabria/prodotti-tipici-calabresi/?$ /pl/kalabria/typowe-produkty-kalabryjskie/ [R=301,L]
 RewriteRule ^pl/kalabria/ritrovare-le-radici-in-calabria/?$ /pl/kalabria/jak-odnalezc-swoje-korzenie-w-kalabrii/ [R=301,L]
