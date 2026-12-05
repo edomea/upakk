@@ -144,7 +144,10 @@ final class TpsPromotion
         foreach ($keys as $key) {
             [$type, $slug] = explode('/', $key, 2);
             if ($cands[$key]['delete']) {
-                $items[] = ['type' => $type, 'slug' => $slug, 'title' => $cands[$key]['title'], 'delete' => true,
+                // la "pagina che resta" scelta all'eliminazione viaggia con il pacchetto: su www si creano gli stessi 301
+                $to = null;
+                foreach ($this->store->redirects() as $r) if ($r['type'] === $type && $r['lang'] === '' && $r['from'] === $slug) { $to = $r['to']; break; }
+                $items[] = ['type' => $type, 'slug' => $slug, 'title' => $cands[$key]['title'], 'delete' => true, 'redirect_to' => $to,
                     'fingerprint' => self::deleteFingerprint($cands[$key]['parts'][0]['updated_at']), 'main' => null, 'translations' => []];
                 continue;
             }
@@ -232,6 +235,13 @@ final class TpsPromotion
 
     // ------------------------------------------------------------------ produzione: controllo e scrittura
 
+    /** Il pacchetto crea (o aggiorna) anche questo contenuto? */
+    private function inPackage(array $pkg, string $type, string $slug): bool
+    {
+        foreach ((array)$pkg['items'] as $x) if (($x['type'] ?? '') === $type && ($x['slug'] ?? '') === $slug && empty($x['delete']) && !empty($x['main'])) return true;
+        return false;
+    }
+
     /** Stato di un pacchetto confrontato con il database di produzione (solo lettura): new, update, delete, conflict, same, blocked. */
     public function review(array $pkg): array
     {
@@ -249,7 +259,10 @@ final class TpsPromotion
             $c = $problems ? null : $this->store->get($type, $slug);
             $changes = []; $conflict = false;
             if (!empty($it['delete'])) {
-                if ($c) { $changes[] = 'elimina'; if ($byWww($c)) $conflict = true; }
+                $to = $it['redirect_to'] ?? null;
+                if ($to !== null && (!is_string($to) || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $to) || $to === $slug)) $problems[] = 'pagina che resta non valida';
+                elseif ($to !== null && !$problems && !$this->store->get($type, $to) && !$this->inPackage($pkg, $type, $to)) $problems[] = "la pagina che resta ($to) non è su www";
+                if ($c) { $changes[] = $to !== null ? "elimina con 301 verso $to" : 'elimina'; if ($byWww($c)) $conflict = true; }
                 $pkg['items'][$i] += ['main' => null, 'translations' => []];
             } elseif (!empty($it['main'])) {
                 $m = $it['main'];
@@ -318,14 +331,17 @@ final class TpsPromotion
             }
             $copied[$mid] = $m;
         }
-        // 2. dati: tutto o niente
+        // 2. dati: tutto o niente (eliminazioni per ultime: la pagina che resta può arrivare con lo stesso pacchetto)
+        usort($chosen, fn($a, $b) => (int)!empty($a['delete']) <=> (int)!empty($b['delete']));
         $receipt = [];
         $this->store->transaction(function () use ($chosen, $copied, $by, &$receipt) {
             foreach ($copied as $mid => $m) $this->store->addMedia($mid, (string)$m['kind'], (string)$m['src'], (string)$m['alt'], (string)$m['author'], (string)$m['license'], $by);
             foreach ($chosen as $it) {
                 $parts = [];
                 if (!empty($it['delete'])) {
-                    if ($this->store->get($it['type'], $it['slug'])) $this->store->delete($it['type'], $it['slug'], $by);
+                    $to = is_string($it['redirect_to'] ?? null) ? $it['redirect_to'] : null;
+                    if ($this->store->get($it['type'], $it['slug'])) $this->store->delete($it['type'], $it['slug'], $by, $to);
+                    elseif ($to !== null) $this->store->addRedirect($it['type'], '', $it['slug'], $to);
                     $parts['_'] = (string)$it['fingerprint'];
                 }
                 if (!empty($it['main'])) {
