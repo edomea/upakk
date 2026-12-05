@@ -50,7 +50,20 @@ jobs:
           if uapi VersionControl/retrieve | jq -e --arg r "$repo" '.data[] | select(.repository_root==$r)' >/dev/null; then
             uapi VersionControl/delete "repository_root=$repo" >/dev/null; echo "✓ repository Git di cPanel tolto"
           fi
-          file_exists "$home/repositories" "tps-${DEST//./-}" && { api2 Fileman fileop "op=unlink" "sourcefiles=$repo" "doubledecode=0" >/dev/null; echo "✓ cartella del repository cancellata"; }
+          # la cartella del clone contiene file in sola lettura (.git/objects) che il File Manager non cancella:
+          # rm -rf su quel solo percorso con un'operazione programmata usa-e-getta, poi tolta
+          if file_exists "$home/repositories" "tps-${DEST//./-}"; then
+            api2 Fileman fileop "op=unlink" "sourcefiles=$repo" "doubledecode=0" >/dev/null 2>&1 || true
+            if file_exists "$home/repositories" "tps-${DEST//./-}"; then
+              case "$repo" in "$home/repositories/tps-prova"*) ;; *) echo "::error::percorso inatteso"; exit 1;; esac
+              run=$(openssl rand -hex 8)
+              api2 Cron add_line "command=: TPS-PULIZIA-$run; /bin/chmod -R u+w -- '$repo'; /bin/rm -rf -- '$repo'" "minute=*" "hour=*" "day=*" "month=*" "weekday=*" >/dev/null
+              trap 'bash scripts/cpanel-cron-remove.sh "TPS-PULIZIA-$run" || true' EXIT
+              for i in $(seq 1 15); do sleep 10; file_exists "$home/repositories" "tps-${DEST//./-}" || break; done
+              bash scripts/cpanel-cron-remove.sh "TPS-PULIZIA-$run"; trap - EXIT
+            fi
+            file_exists "$home/repositories" "tps-${DEST//./-}" || echo "✓ cartella del repository cancellata"
+          fi
           # 2) sottodominio e cartella del sito
           if uapi DomainInfo/list_domains | jq -e --arg d "$DEST" '.data.sub_domains[]? | select(.==$d)' >/dev/null; then
             api2 SubDomain delsubdomain "domain=$DEST" >/dev/null; echo "✓ sottodominio tolto"
