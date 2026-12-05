@@ -595,3 +595,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - `defs` (sfumature SVG per pagina).
 - `assets/seo.css` riscritto. Restano invariati i vincoli: niente script né stili in linea (CSP), colori validati per daltonismo, una sola scala per grafico, stati sempre con icona ed etichetta.
 - Prove: `PluginTest.php`, `scripts/test-php.sh`, anteprime in chiaro e scuro con Chrome headless.
+
+## 2026-12-05 — Claude (chat UPAKK) — Staging diviso in Operazioni e Opzioni; regola di composizione TPS v1.3
+
+- Base `main` @ `04ea247`, branch `feat/staging-opzioni`. Richiesta del titolare: le opzioni di collegamento dello staging vanno in Staging > Opzioni, altrimenti è tutto mischiato.
+- Pannello tecnico, sezione Staging: schede **Operazioni** (staging: Pubblica su www, pubblicazione del software, storico; www: arrivi dallo staging, versione) e **Opzioni** (staging: indirizzo e chiave della produzione, token GitHub; www: chiave dello staging). `promoteSectionHtml` e `releaseSectionHtml` hanno il parametro `$view`; dopo le azioni sui collegamenti si torna in Opzioni (`?section=staging&tab=opzioni`). Messaggi e rimandi aggiornati a "Staging > Opzioni". CSS rinominato `promote-v2.css` (cache).
+- Regola del titolare scritta in `docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md` v1.3 §1: un Core; plugin comuni installabili su qualsiasi Core anche se nati per un altro progetto; un tema Astro unico per ogni sito; un e-commerce uguale per tutti.
+- Prove: `tests/content-promote-http.php` (contenuto delle due schede su staging e www); suite PHP verde.

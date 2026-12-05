@@ -32,6 +32,7 @@ $dir = "$tmp/$env";
 if ($env === 'production' && $round === '0') {
     $html = promoteSectionHtml($pdo, $dir, 'staging', true);
     ok(str_contains($html, 'Collegamento:</strong> non attivo') && str_contains($html, 'name="promote_key"') && !str_contains($html, 'name="otp"'), 'www: campo per la chiave, nessuna conferma con codice');
+    ok(str_contains(promoteSectionHtml($pdo, $dir, 'staging', true, 'options'), 'name="promote_key"') && !str_contains($ops = promoteSectionHtml($pdo, $dir, 'staging', true, 'operations'), 'name="promote_key"') && str_contains($ops, 'Da staging'), 'www: chiave in Opzioni, arrivi in Operazioni');
     ok(!str_contains(promoteSectionHtml($pdo, $dir, 'promote', false), 'name="promote_key"'), 'l\'operativo non vede il campo della chiave');
     ok(str_contains(promoteAction($pdo, $dir, 'giulia', 'promote_link_save', false), 'Solo l\'Amministratore Tecnico'), 'l\'operativo non imposta il collegamento');
     $_POST = ['promote_key' => 'tpsk1_sbagliata'];
@@ -41,6 +42,8 @@ if ($env === 'production' && $round === '0') {
     $html = promoteSectionHtml($pdo, $dir, 'staging', true);
     ok(str_contains($html, 'Collegamento con la produzione') && str_contains($html, 'Salva e genera la chiave') && str_contains($html, 'Nessun contenuto da pubblicare'), 'staging vuoto, collegamento da impostare');
     ok(!str_contains(promoteSectionHtml($pdo, $dir, 'promote', false), 'Collegamento con la produzione'), 'l\'operativo non vede il collegamento');
+    $opt = promoteSectionHtml($pdo, $dir, 'staging', true, 'options'); $ops = promoteSectionHtml($pdo, $dir, 'staging', true, 'operations');
+    ok(str_contains($opt, 'name="promote_url"') && !str_contains($opt, 'Pubblica su www') && str_contains($ops, 'Pubblica su www') && !str_contains($ops, 'name="promote_url"') && str_contains($ops, 'tab=opzioni'), 'Staging > Opzioni: solo il collegamento; Operazioni: solo la pubblicazione, con rimando alle opzioni');
     $_POST = ['promote_url' => 'https://www.esempio.it'];
     ok(str_contains(promoteAction($pdo, $dir, 'giulia', 'promote_link_save', false), 'Solo l\'Amministratore Tecnico'), 'l\'operativo non genera la chiave');
     $n = promoteAction($pdo, $dir, 'antonio', 'promote_link_save', true);

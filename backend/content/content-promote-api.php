@@ -104,7 +104,7 @@ final class TpsPromoteLink
     {
         $now ??= time();
         $f = rtrim($privateDir, '/') . '/' . self::PAIRING_FILE;
-        if (!is_file($f)) return 'collegamento non attivo: incolla su www (pannello tecnico, sezione Staging) la chiave generata sullo staging';
+        if (!is_file($f)) return 'collegamento non attivo: incolla su www (pannello tecnico, Staging > Opzioni) la chiave generata sullo staging';
         if (filemtime($f) < $now - self::PAIRING_TTL) return 'abbinamento scaduto (7 giorni dall\'installazione): incolla la chiave a mano';
         try { $want = trim(bkpPrivate($f)); } catch (Throwable) { return 'file di abbinamento non valido'; }
         $key = (string)($req['key'] ?? '');

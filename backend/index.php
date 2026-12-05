@@ -156,12 +156,12 @@ try{
     $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$admin['password_hash'])?otpStep(unseal($admin['totp_cipher'],keyRead($dir)),$otp,(int)$admin['last_step']):null;
     if($step!==null){$q=$pdo->prepare('UPDATE twc_admin SET last_step=? WHERE id=1 AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$step,$admin['password_hash'],$admin['totp_cipher']]);$verified=$q->rowCount()===1;}
    }
-   $_SESSION['release_notice']=releaseAction($pdo,tpsRelease($dir),$dir,$act,preg_replace('/[^A-Za-z0-9_.@-]/','',(string)$admin['username'])?:'admin',$verified);header('Location: ./?section=staging',true,303);exit;
+   $_SESSION['release_notice']=releaseAction($pdo,tpsRelease($dir),$dir,$act,preg_replace('/[^A-Za-z0-9_.@-]/','',(string)$admin['username'])?:'admin',$verified);header('Location: ./?section=staging'.(str_starts_with($act,'release_token_')?'&tab=opzioni':''),true,303);exit;
   }
   if(in_array($act,['promote_push','promote_link_save','promote_link_test','promote_link_remove'],true)){
    // Migrazione Staging → Live (backend/content/promote-http.php): pubblicazione via API firmata, collegamento del tecnico.
    require_once __DIR__.'/content/promote-http.php';
-   $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$admin['username'],1),$act,true);header('Location: ./?section=staging',true,303);exit;
+   $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$admin['username'],1),$act,true);header('Location: ./?section=staging'.(str_starts_with($act,'promote_link_')?'&tab=opzioni':''),true,303);exit;
   }
   if($act==='plugin_toggle'){
    // Interruttore dei plugin: un clic durante la sessione di gestione plugin (password + TOTP all'ingresso, 15 minuti di inattività).
