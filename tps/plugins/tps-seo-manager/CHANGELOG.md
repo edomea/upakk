@@ -1,5 +1,11 @@
 # Changelog — TPS SEO Manager
 
+## 0.5.2 — 05/12/2026
+- **Bing**: se nell'account il sito compare senza www (proprietà di dominio importata da Search Console) o viceversa, il plugin lo adotta da solo e aggiorna *Sito su Bing*.
+- **IndexNow**:
+  - invii a lotti di 40 indirizzi; il resto parte le notti seguenti;
+  - con HTTP 429 (sito nuovo) le pagine restano in coda, con un messaggio chiaro.
+
 ## 0.5.1 — 05/12/2026
 - Pannello tecnico riordinato: ogni fonte (log, Search Console, Bing, PageSpeed, IndexNow, salute del sito) è un riquadro a scomparsa.
   - Accanto al nome compare lo stato (collegato / non collegato / errore), con icona e colore.
