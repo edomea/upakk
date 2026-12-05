@@ -70,17 +70,33 @@ final class TpsSeoAccessLog
         fseek($fh, $offset);
         $res = ['lines' => 0, 'views' => 0, 'bots' => 0, 'skipped' => 0];
         $acc = new TpsSeoAccumulator();
-        $read = 0;
+        $read = 0; $hits = [];
         while ($read < $maxBytes && ($line = fgets($fh, 16384)) !== false) {
             if (!str_ends_with($line, "\n")) break; // riga ancora in scrittura: la si legge al prossimo giro
             $read += strlen($line);
             $res['lines']++;
             $hit = $this->parse($line);
             if ($hit === null) { $res['skipped']++; continue; }
-            $kind = $this->record($hit, $acc);
-            if ($kind === 'view') $res['views']++; elseif ($kind === 'bot') $res['bots']++;
+            $hits[] = $hit;
         }
         fclose($fh);
+        // 1° giro: chi ha aperto il pannello (/backend) quel giorno è della squadra: le sue visite al sito non contano
+        $days = array_values(array_unique(array_column($hits, 'day')));
+        if ($days) {
+            $in = implode(',', array_fill(0, count($days), '?'));
+            foreach ($this->db->rows('SELECT day, h FROM ' . $this->db->t('vis') . " WHERE day IN ($in) AND h LIKE 's%'", $days) as $r) $acc->staff[(string)$r['day']][(string)$r['h']] = false;
+        }
+        foreach ($hits as $hit) {
+            if (str_starts_with(strtolower($hit['path']), '/backend') && self::bot($hit['ua']) === null) {
+                $k = $this->staffKey($hit['day'], $hit['ip']);
+                if (!isset($acc->staff[$hit['day']][$k])) $acc->staff[$hit['day']][$k] = true; // true = nuovo, da salvare
+            }
+        }
+        $res['staff'] = 0;
+        foreach ($hits as $hit) {
+            $kind = $this->record($hit, $acc);
+            if ($kind === 'view') $res['views']++; elseif ($kind === 'bot') $res['bots']++; elseif ($kind === 'staff') $res['staff']++;
+        }
         $this->flush($acc);
         return $res + ['state' => ['path' => $file, 'inode' => $inode, 'offset' => $offset + $read], 'rotated' => $rotated];
     }
@@ -181,6 +197,7 @@ final class TpsSeoAccessLog
             return 'bot';
         }
         if (!$page || !in_array($hit['method'], ['GET', 'HEAD'], true)) return 'other';
+        if (isset($acc->staff[$hit['day']][$this->staffKey($hit['day'], $hit['ip'])])) return 'staff';
         if ($s === 404) { $this->notFound($acc, $hit, true); return 'other'; }
         if ($hit['method'] !== 'GET' || ($s !== 200 && $s !== 304)) return 'other';
         $day = $hit['day'];
@@ -214,6 +231,12 @@ final class TpsSeoAccessLog
         unset($n);
     }
 
+    /** Impronta dell'indirizzo di chi usa il pannello, con il sale del giorno ('s' + 15 caratteri: non si confonde con i visitatori). */
+    private function staffKey(string $day, string $ip): string
+    {
+        return 's' . substr(hash('sha256', $this->salt($day) . "\0staff\0" . $ip), 0, 15);
+    }
+
     /** Impronta del visitatore con il sale del giorno (cancellato dopo due giorni). */
     private function visitorHash(string $day, string $ip, string $ua): string
     {
@@ -237,8 +260,9 @@ final class TpsSeoAccessLog
         $db->pdo->beginTransaction();
         try {
             foreach ($acc->visitors as $day => $set) foreach (array_keys($set) as $h) $db->insertNew('vis', ['day' => $day, 'h' => $h]);
+            foreach ($acc->staff as $day => $set) foreach ($set as $h => $new) if ($new) $db->insertNew('vis', ['day' => $day, 'h' => $h]);
             foreach ($acc->views as $day => $v) {
-                $vis = (int)$db->one('SELECT COUNT(*) FROM ' . $db->t('vis') . ' WHERE day=?', [$day]);
+                $vis = (int)$db->one('SELECT COUNT(*) FROM ' . $db->t('vis') . " WHERE day=? AND h NOT LIKE 's%'", [$day]);
                 $db->add('daily', ['day' => $day], ['views' => $v]);
                 $db->put('daily', ['day' => $day], ['visitors' => $vis]);
             }
@@ -291,5 +315,5 @@ final class TpsSeoAccessLog
 /** Aggregati in memoria di una lettura. */
 final class TpsSeoAccumulator
 {
-    public array $views = [], $visitors = [], $pages = [], $sources = [], $dims = [], $bots = [], $botPages = [], $notFound = [];
+    public array $views = [], $visitors = [], $pages = [], $sources = [], $dims = [], $bots = [], $botPages = [], $notFound = [], $staff = [];
 }
