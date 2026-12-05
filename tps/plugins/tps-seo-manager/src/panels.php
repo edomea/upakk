@@ -298,33 +298,55 @@ function tpsSeoTabBing(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base
 
 function tpsSeoTabVelocita(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base, array $q, array $user, bool $gsc): string
 {
-    $list = $r->psiLatest();
-    if (!$list) return '<section class="panel"><p class="empty">' . ($m->secret('psi') ? 'PageSpeed è collegato: la prima misura arriva con l\'aggiornamento notturno (poi una volta a settimana).' : 'PageSpeed Insights non è ancora collegato (pannello tecnico → SEO Manager).') . '</p></section>';
-    $avg = fn(string $k) => ($v = array_values(array_filter(array_map(fn($x) => $x[$k] === null ? null : (float)$x[$k], $list), fn($v) => $v !== null))) ? array_sum($v) / count($v) : null;
+    $list = $r->psiLatest('mobile');
+    $desk = [];
+    foreach ($r->psiLatest('desktop') as $x) $desk[(string)$x['url']] = $x;
+    if (!$list && !$desk) return '<section class="panel"><p class="empty">' . ($m->secret('psi') ? 'PageSpeed è collegato: la prima misura arriva con l\'aggiornamento notturno (poi una volta a settimana).' : 'PageSpeed Insights non è ancora collegato (pannello tecnico → SEO Manager).') . '</p></section>';
+    $avg = static function (array $rows, string $k): ?float {
+        $v = array_values(array_filter(array_map(fn($x) => $x[$k] === null ? null : (float)$x[$k], $rows), fn($v) => $v !== null));
+        return $v ? array_sum($v) / count($v) : null;
+    };
     $lvl = fn(?float $s) => $s === null ? 'warning' : ($s >= 90 ? 'good' : ($s >= 50 ? 'warning' : 'critical'));
     $lab = fn(?float $s) => $s === null ? '—' : ($s >= 90 ? 'Buono' : ($s >= 50 ? 'Da migliorare' : 'Scarso'));
-    $h = '<div class="seo-cockpit">';
-    foreach (['perf' => ['Prestazioni', 'spark'], 'seo' => ['SEO tecnica', 'search'], 'a11y' => ['Accessibilità', 'users'], 'bp' => ['Buone pratiche', 'shield']] as $k => [$label, $icon]) {
-        $v = $avg($k);
-        $h .= TpsSeoUi::gaugeTile($label, (float)($v ?? 0), 100, ($v === null ? '—' : (string)round($v)) . '<small>/100</small>', $lvl($v), $lab($v), 'media su ' . count($list) . ' pagine · mobile', $icon);
+    $h = '';
+    foreach (['mobile' => ['Da mobile (quello che conta per Google)', $list], 'desktop' => ['Da desktop', array_values($desk)]] as $dev => [$title, $rows]) {
+        if (!$rows) { $h .= '<section class="panel"><h2>' . $title . '</h2><p class="empty">Prima misura da ' . $dev . ' con l\'aggiornamento notturno.</p></section>'; continue; }
+        $h .= '<h3 class="seo-subhead">' . $title . '</h3><div class="seo-cockpit">';
+        foreach (['perf' => ['Prestazioni', 'spark'], 'seo' => ['SEO tecnica', 'search'], 'a11y' => ['Accessibilità', 'users'], 'bp' => ['Buone pratiche', 'shield']] as $k => [$label, $icon]) {
+            $v = $avg($rows, $k);
+            $h .= TpsSeoUi::gaugeTile($label, (float)($v ?? 0), 100, ($v === null ? '—' : (string)round($v)) . '<small>/100</small>', $lvl($v), $lab($v), 'media su ' . count($rows) . ' pagine · ' . $dev, $icon);
+        }
+        $h .= '</div>';
     }
-    $h .= '</div>';
-    $wk = $r->psiWeekly();
-    if (count($wk) >= 2) $h .= '<section class="panel"><h2>Andamento delle prestazioni</h2>' . TpsSeoUi::chart(array_keys($wk), [['label' => 'Prestazioni (media)', 'cls' => 'aqua', 'values' => $wk]], ['height' => 170]) . '</section>';
-    $g = function (string $metric, ?float $v, string $txt): string {
-        $grade = TpsSeoPsi::grade($metric, $v);
+    $wm = $r->psiWeekly(12, 'mobile'); $wd = $r->psiWeekly(12, 'desktop');
+    $days = array_values(array_unique(array_merge(array_keys($wm), array_keys($wd)))); sort($days);
+    $fill = static function (array $v) use ($days): array { $o = []; $last = null; foreach ($days as $d) { $last = $v[$d] ?? $last; if ($last !== null) $o[$d] = $last; } return $o; };
+    $wm = $fill($wm); $wd = $fill($wd);
+    if (count($days) >= 2) $h .= '<section class="panel"><h2>Andamento delle prestazioni</h2>' . TpsSeoUi::chart($days, [
+        ['label' => 'Mobile (media)', 'cls' => 'aqua', 'values' => $wm],
+        ['label' => 'Desktop (media)', 'cls' => 'violet', 'values' => $wd]], ['height' => 170]) . '</section>';
+    $g = function (string $metric, $v, string $txt): string {
+        $grade = TpsSeoPsi::grade($metric, $v === null ? null : (float)$v);
         return $grade === null ? '<span class="seo-muted">—</span>' : TpsSeoUi::status($grade, $txt);
     };
-    $ms = fn(?float $v) => $v === null ? '—' : TpsSeoUi::n($v / 1000, 1) . ' s';
-    $rows = array_map(fn($x) => [TpsSeoUi::link((string)$x['url'], $base),
-        $x['perf'] === null ? '—' : '<strong class="seo-rank ' . ((int)$x['perf'] >= 90 ? 'top3' : ((int)$x['perf'] >= 50 ? 'top20' : '')) . '">' . (int)$x['perf'] . '</strong>',
-        $g('lcp', $x['lcp'] === null ? null : (float)$x['lcp'], $ms($x['lcp'] === null ? null : (float)$x['lcp'])),
-        $g('cls', $x['cls'] === null ? null : (float)$x['cls'], $x['cls'] === null ? '—' : TpsSeoUi::n((float)$x['cls'], 2)),
-        $g('tbt', $x['tbt'] === null ? null : (float)$x['tbt'], $x['tbt'] === null ? '—' : TpsSeoUi::n((float)$x['tbt']) . ' ms'),
-        $x['f_cat'] !== '' ? TpsSeoUi::status(['FAST' => 'good', 'AVERAGE' => 'warning', 'SLOW' => 'critical'][$x['f_cat']] ?? 'warning', ['FAST' => 'Veloce', 'AVERAGE' => 'Medio', 'SLOW' => 'Lento'][$x['f_cat']] ?? $x['f_cat']) : '<span class="seo-muted">pochi dati</span>',
-        TpsSeoUi::e(substr((string)$x['run_at'], 0, 10))], $list);
-    return $h . '<section class="panel"><h2>Pagine misurate (mobile)</h2><p class="seo-note">LCP = tempo per vedere il contenuto principale (buono sotto 2,5 s). CLS = spostamenti della pagina (buono sotto 0,1). TBT = blocchi durante il caricamento (buono sotto 200 ms). "Utenti reali" = dati Chrome degli ultimi 28 giorni, quando Google ne ha abbastanza.</p>'
-        . TpsSeoUi::table(['Pagina', 'Prestazioni', 'LCP', 'CLS', 'TBT', 'Utenti reali', 'Misura'], $rows) . '</section>';
+    $ms = fn($v) => $v === null ? '—' : TpsSeoUi::n((float)$v / 1000, 1) . ' s';
+    $score = fn($v) => $v === null ? '<span class="seo-muted">—</span>' : '<strong class="seo-rank ' . ((int)$v >= 90 ? 'top3' : ((int)$v >= 50 ? 'top20' : '')) . '">' . (int)$v . '</strong>';
+    $urls = array_values(array_unique(array_merge(array_map(fn($x) => (string)$x['url'], $list), array_keys($desk))));
+    $mob = [];
+    foreach ($list as $x) $mob[(string)$x['url']] = $x;
+    $rows = array_map(function (string $u) use ($mob, $desk, $base, $g, $ms, $score) {
+        $a = $mob[$u] ?? null; $d = $desk[$u] ?? null;
+        $f = $a['f_cat'] ?? '';
+        return [TpsSeoUi::link($u, $base),
+            $score($a['perf'] ?? null), $score($d['perf'] ?? null),
+            $g('lcp', $a['lcp'] ?? null, $ms($a['lcp'] ?? null)), $g('lcp', $d['lcp'] ?? null, $ms($d['lcp'] ?? null)),
+            $g('cls', $a['cls'] ?? null, ($a['cls'] ?? null) === null ? '—' : TpsSeoUi::n((float)$a['cls'], 2)), $g('cls', $d['cls'] ?? null, ($d['cls'] ?? null) === null ? '—' : TpsSeoUi::n((float)$d['cls'], 2)),
+            $g('tbt', $a['tbt'] ?? null, ($a['tbt'] ?? null) === null ? '—' : TpsSeoUi::n((float)$a['tbt']) . ' ms'), $g('tbt', $d['tbt'] ?? null, ($d['tbt'] ?? null) === null ? '—' : TpsSeoUi::n((float)$d['tbt']) . ' ms'),
+            $f !== '' ? TpsSeoUi::status(['FAST' => 'good', 'AVERAGE' => 'warning', 'SLOW' => 'critical'][$f] ?? 'warning', ['FAST' => 'Veloce', 'AVERAGE' => 'Medio', 'SLOW' => 'Lento'][$f] ?? $f) : '<span class="seo-muted">pochi dati</span>',
+            TpsSeoUi::e(substr((string)($a['run_at'] ?? $d['run_at'] ?? ''), 0, 10))];
+    }, $urls);
+    return $h . '<section class="panel"><h2>Pagine misurate: mobile e desktop a confronto</h2><p class="seo-note">Per ogni metrica la prima colonna è mobile (📱), la seconda desktop (🖥). LCP = tempo per vedere il contenuto principale (buono sotto 2,5 s). CLS = spostamenti della pagina (buono sotto 0,1). TBT = blocchi durante il caricamento (buono sotto 200 ms). "Utenti reali" = dati Chrome degli ultimi 28 giorni da mobile, quando Google ne ha abbastanza.</p>'
+        . TpsSeoUi::table(['Pagina', '📱 Prestazioni', '🖥 Prestazioni', '📱 LCP', '🖥 LCP', '📱 CLS', '🖥 CLS', '📱 TBT', '🖥 TBT', 'Utenti reali', 'Misura'], $rows) . '</section>';
 }
 
 function tpsSeoTabAi(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base, array $q, array $user, bool $gsc): string

@@ -1,5 +1,13 @@
 # Changelog — TPS SEO Manager
 
+## 0.5.3 — 05/12/2026
+- **PageSpeed anche da desktop**: ogni pagina viene misurata da mobile e da desktop.
+- Scheda *Velocità*:
+  - indicatori separati per mobile e desktop;
+  - andamento con due linee;
+  - tabella di confronto per pagina (📱/🖥: prestazioni, LCP, CLS, TBT).
+- La colonna `device` si aggiunge da sola alla tabella `psi`; le misure precedenti restano mobile.
+
 ## 0.5.2 — 05/12/2026
 - **Bing**: se nell'account il sito compare senza www (proprietà di dominio importata da Search Console) o viceversa, il plugin lo adotta da solo e aggiorna *Sito su Bing*.
 - **IndexNow**:

@@ -64,6 +64,9 @@ final class TpsSeoDb
             'psi' => "id $id, url VARCHAR(400) NOT NULL, run_at DATETIME NOT NULL, perf INT NULL, seo INT NULL, a11y INT NULL, bp INT NULL, lcp $f, cls $f, tbt $f, fcp $f, f_lcp $f, f_inp $f, f_cls $f, f_cat VARCHAR(20) NOT NULL DEFAULT ''",
         ];
         foreach ($sql as $name => $cols) $db->exec('CREATE TABLE IF NOT EXISTS ' . $table($name) . " ($cols)$end");
+        // 0.5.3: misure PageSpeed anche da desktop (colonna aggiunta al bisogno; le misure precedenti sono mobile)
+        try { $db->query('SELECT device FROM ' . $table('psi') . ' WHERE 1=0'); }
+        catch (Throwable) { $db->exec('ALTER TABLE ' . $table('psi') . " ADD COLUMN device VARCHAR(8) NOT NULL DEFAULT 'mobile'"); }
     }
 
     /**
