@@ -885,32 +885,44 @@
       "tradizioni": {
         "title": "Tradizioni",
         "text": "Feste, riti, musica, mestieri e lingue: la Calabria che si tramanda.",
-        "audience": "Per chi vuole conoscerla davvero"
+        "audience": "Per chi vuole conoscerla davvero",
+        "seoTitle": "Feste, riti e lingue della Calabria: le tradizioni | uPakk",
+        "seoDescription": "Feste, riti, musica, mestieri e lingue minoritarie: gli articoli di uPakk sulle tradizioni che la Calabria tramanda."
       },
       "luoghi": {
         "title": "Luoghi da visitare",
         "text": "Borghi, coste, montagne e siti archeologici: dove andare e cosa vedere in Calabria.",
-        "audience": "Per chi viaggia e per chi torna"
+        "audience": "Per chi viaggia e per chi torna",
+        "seoTitle": "Luoghi da visitare in Calabria: borghi, coste e siti antichi | uPakk",
+        "seoDescription": "Borghi, spiagge, montagne e siti archeologici della Calabria: dove andare, cosa vedere e cosa assaggiare, luogo per luogo."
       },
       "percorsi": {
         "title": "Percorsi e cucina",
         "text": "Itinerari tra borghi, vigne e mercati, con i piatti tipici di ogni zona e i prodotti da portare a casa.",
-        "audience": "Per chi viaggia con la forchetta"
+        "audience": "Per chi viaggia con la forchetta",
+        "seoTitle": "Percorsi enogastronomici in Calabria: itinerari e piatti tipici | uPakk",
+        "seoDescription": "Itinerari in Calabria tra borghi, vigne e mercati, con i piatti tipici di ogni zona, cosa assaggiare e cosa portare a casa."
       },
       "storia": {
         "title": "Storia",
         "text": "Dalla Magna Grecia a oggi, i luoghi e le vicende che hanno fatto la regione.",
-        "audience": "Per curiosi e appassionati"
+        "audience": "Per curiosi e appassionati",
+        "seoTitle": "Storia e archeologia della Calabria: tutti gli articoli | uPakk",
+        "seoDescription": "Dalla Magna Grecia a oggi: gli articoli di uPakk sulla storia della Calabria, i suoi siti antichi e le vicende che l'hanno fatta."
       },
       "nel-mondo": {
         "title": "Calabresi nel mondo",
         "text": "L'emigrazione, le comunità all'estero e come ritrovare le proprie radici.",
-        "audience": "Per chi è partito e per i suoi figli"
+        "audience": "Per chi è partito e per i suoi figli",
+        "seoTitle": "Calabresi nel mondo: emigrazione, comunità e radici | uPakk",
+        "seoDescription": "L'emigrazione calabrese, le comunità all'estero e le guide per ritrovare le proprie radici in Calabria."
       },
       "vivere": {
         "title": "Vivere in Calabria",
         "text": "Guide pratiche per chi si trasferisce: documenti, casa, sanità, fisco.",
-        "audience": "Per chi ha scelto la Calabria o ci sta pensando"
+        "audience": "Per chi ha scelto la Calabria o ci sta pensando",
+        "seoTitle": "Vivere in Calabria: guide pratiche per chi arriva | uPakk",
+        "seoDescription": "Documenti, residenza, casa, sanità e fisco: le guide di uPakk per chi si trasferisce in Calabria o ci sta pensando."
       }
     },
     "all": "← Tutto il portale",
@@ -923,7 +935,12 @@
     "homeEyebrow": "Non solo cucina",
     "homeTitle": "Un portale dedicato alla Calabria",
     "homeText": "Ai calabresi, a chi è partito e ai suoi figli, a chi ha scelto di viverci o ci sta pensando.",
-    "homeAll": "Scopri il portale"
+    "homeAll": "Scopri il portale",
+    "nav": "Naviga all'interno del nostro portale",
+    "tabsLabel": "Sezioni del portale",
+    "allTab": "Tutto il portale",
+    "latest": "L'ultimo articolo",
+    "sectionMore": "Tutti gli articoli di questa sezione"
   },
   "newsletter": {
     "title": "Newsletter di uPakk: ricette e storie dalla Calabria | uPakk",

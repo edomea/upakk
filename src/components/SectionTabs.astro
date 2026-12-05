@@ -1,0 +1,27 @@
+---
+// Tab del portale /calabria/: link veri (pagine indicizzabili), non tab JavaScript. Mostra solo le sezioni con articoli.
+import { articles, SECTIONS } from '../lib/kitchen';
+import { type Lang, dict, href } from '../i18n/config';
+interface Props { lang: Lang; active?: string; heading?: boolean }
+const { lang, active = 'all', heading = false } = Astro.props;
+const t = dict(lang).portal;
+const sec: Record<string, { title: string }> = t.sections;
+const all = await articles();
+const tabs = SECTIONS.filter((k) => all.some((a) => a.data.sezione === k));
+---
+<nav class="tabs" aria-label={t.tabsLabel}>
+  {heading && <p class="nav-h">{t.nav}</p>}
+  <ul>
+    <li><a href={href(lang, 'calabria')} aria-current={active === 'all' ? 'page' : undefined}>{t.allTab}</a></li>
+    {tabs.map((k) => <li><a href={href(lang, 'section', k)} aria-current={active === k ? 'page' : undefined}>{sec[k].title}</a></li>)}
+  </ul>
+</nav>
+<style>
+  .tabs { margin: var(--space-6) 0 0; }
+  .nav-h { font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; margin: 0 0 var(--space-3); }
+  .tabs ul { list-style: none; margin: 0; padding: 0 0 2px; display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--line); }
+  .tabs li { flex: 0 0 auto; }
+  .tabs a { display: block; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md) var(--radius-md) 0 0; color: var(--ink-muted); text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; border-bottom: 3px solid transparent; }
+  .tabs a:hover { color: var(--ink); background: var(--surface); }
+  .tabs a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--peperoncino, currentColor); background: var(--surface); }
+</style>

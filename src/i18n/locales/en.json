@@ -649,7 +649,24 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "portal.nav": "a86fba3fdca1",
+      "portal.tabsLabel": "d931cae51af8",
+      "portal.allTab": "15dbe8b043ad",
+      "portal.latest": "e7dd800c4638",
+      "portal.sectionMore": "79045c766738",
+      "portal.sections.luoghi.seoTitle": "094132027189",
+      "portal.sections.luoghi.seoDescription": "de748ef18b7f",
+      "portal.sections.percorsi.seoTitle": "b38d9165cafe",
+      "portal.sections.percorsi.seoDescription": "f99fdde3ee0b",
+      "portal.sections.tradizioni.seoTitle": "003c457c40b7",
+      "portal.sections.tradizioni.seoDescription": "de5029daf964",
+      "portal.sections.storia.seoTitle": "16283bdb0cdc",
+      "portal.sections.storia.seoDescription": "e4bbe60f34b5",
+      "portal.sections.nel-mondo.seoTitle": "01223aa8b84c",
+      "portal.sections.nel-mondo.seoDescription": "68cf88e31ed1",
+      "portal.sections.vivere.seoTitle": "e591dc4ffeca",
+      "portal.sections.vivere.seoDescription": "23727c95d23d"
     }
   },
   "chrome": {
@@ -1578,32 +1595,44 @@
       "tradizioni": {
         "title": "Traditions",
         "text": "Feasts, rituals, music, crafts and languages: the Calabria that is handed down.",
-        "audience": "For those who want to really know it"
+        "audience": "For those who want to really know it",
+        "seoTitle": "Festivals, rituals and languages of Calabria: traditions | uPakk",
+        "seoDescription": "Festivals, rituals, music, crafts and minority languages: uPakk's articles on the traditions Calabria hands down."
       },
       "luoghi": {
         "title": "Places to visit",
         "text": "Villages, coastlines, mountains and archaeological sites: where to go and what to see in Calabria.",
-        "audience": "For travellers and those coming back"
+        "audience": "For travellers and those coming back",
+        "seoTitle": "Places to visit in Calabria: villages, coasts and ancient sites | uPakk",
+        "seoDescription": "Villages, beaches, mountains and archaeological sites in Calabria: where to go, what to see and what to taste, place by place."
       },
       "percorsi": {
         "title": "Food & travel routes",
         "text": "Itineraries through villages, vineyards and markets, with the typical dishes of each area and the products to take home.",
-        "audience": "For travellers who follow their taste buds"
+        "audience": "For travellers who follow their taste buds",
+        "seoTitle": "Food and travel routes in Calabria: itineraries and dishes | uPakk",
+        "seoDescription": "Itineraries in Calabria through villages, vineyards and markets, with the typical dishes of each area and what to take home."
       },
       "storia": {
         "title": "History",
         "text": "From Magna Graecia to today, the places and events that shaped the region.",
-        "audience": "For the curious and enthusiasts"
+        "audience": "For the curious and enthusiasts",
+        "seoTitle": "History and archaeology of Calabria: all articles | uPakk",
+        "seoDescription": "From Magna Graecia to today: uPakk's articles on the history of Calabria, its ancient sites and the events that shaped it."
       },
       "nel-mondo": {
         "title": "Calabrians around the world",
         "text": "Emigration, communities abroad and how to trace your roots.",
-        "audience": "For those who left and their children"
+        "audience": "For those who left and their children",
+        "seoTitle": "Calabrians around the world: emigration and roots | uPakk",
+        "seoDescription": "Calabrian emigration, communities abroad and guides to tracing your roots in Calabria."
       },
       "vivere": {
         "title": "Living in Calabria",
         "text": "Practical guides for newcomers: documents, housing, healthcare, taxes.",
-        "audience": "For those who chose Calabria or are thinking about it"
+        "audience": "For those who chose Calabria or are thinking about it",
+        "seoTitle": "Living in Calabria: practical guides for newcomers | uPakk",
+        "seoDescription": "Documents, residency, housing, healthcare and taxes: uPakk's guides for people moving to Calabria or thinking about it."
       }
     },
     "all": "← The whole portal",
@@ -1616,7 +1645,12 @@
     "homeEyebrow": "Not just food",
     "homeTitle": "A portal dedicated to Calabria",
     "homeText": "For Calabrians, for those who left and their children, for those who chose to live here or are thinking about it.",
-    "homeAll": "Discover the portal"
+    "homeAll": "Discover the portal",
+    "nav": "Explore our portal",
+    "tabsLabel": "Portal sections",
+    "allTab": "The whole portal",
+    "latest": "Latest article",
+    "sectionMore": "All articles in this section"
   },
   "newsletter": {
     "title": "uPakk newsletter: recipes and stories from Calabria | uPakk",
