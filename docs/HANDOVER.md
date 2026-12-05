@@ -81,6 +81,7 @@ Attività residue TPS: confronto commit per commit con `Trasys-it/fotovoltaico-p
 
 - Ricette: 13 (`src/content/ricette`), dispensa: 14 schede, portale Calabria: 7 articoli in 5 sezioni (tradizioni, luoghi, storia, calabresi nel mondo, vivere in Calabria).
 - Calendario editoriale autorizzato: mercoledì tradizioni, venerdì ricetta, domenica luoghi ([procedura](contenuti-programmati.md)).
+- Rubrica "Percorsi e cucina" (sezione `percorsi`, 05/12/2026, PR #88): percorsi enogastronomici su richiesta del titolare, chef solo reali e con consenso. Prossimi possibili: Sila e Cosentino (serve una foto Commons verificata), Reggino, Alto Ionio.
 
 ### Contenuti pubblicati in automatico
 
