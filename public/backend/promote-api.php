@@ -45,7 +45,7 @@ try {
     if (!$link) {
         // prima installazione: lo staging presenta la chiave la cui impronta ha lasciato l'installazione
         $req = json_decode($body, true, 8);
-        if (!is_array($req) || ($req['op'] ?? '') !== 'pair' || !TpsPromoteLink::pairingPending($dir)) $reject(403, 'collegamento non attivo: incolla su www (pannello tecnico, sezione Staging) la chiave generata sullo staging');
+        if (!is_array($req) || ($req['op'] ?? '') !== 'pair' || !TpsPromoteLink::pairingPending($dir)) $reject(403, 'collegamento non attivo: incolla su www (pannello tecnico, Staging > Opzioni) la chiave generata sullo staging');
         $why = TpsPromoteLink::pair($dir, $req, $headers, $body, contentDataDir($dir) . '/promote-nonces');
         if ($why !== null) $reject(401, $why);
         $send(200, ['ok' => true, 'paired' => true, 'site' => webCoreProjectName(), 'environment' => $env]);

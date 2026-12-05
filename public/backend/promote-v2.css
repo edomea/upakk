@@ -15,3 +15,9 @@
 .promote-check{display:flex!important;gap:8px;align-items:center;font-weight:500;margin:10px 0}
 .promote-check input{width:auto!important;margin:0}
 .promote-log{padding-left:18px}.promote-log li{margin-bottom:6px}
+
+/* Staging: Operazioni | Opzioni (sovrascrive lo stile del menu laterale "nav a") */
+.dash .promote-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.dash .promote-tabs a{display:inline-block;padding:8px 18px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;text-decoration:none;color:var(--muted);background:none;margin-bottom:-1px}
+.dash .promote-tabs a:hover{background:none;color:var(--text);text-decoration:underline}
+.dash .promote-tabs a[aria-current=page]{border-color:var(--line);background:var(--panel);color:var(--text);font-weight:650;text-decoration:none}
