@@ -25,6 +25,7 @@ RewriteRule ^en/pantry/olio-evo/?$ /en/pantry/calabrian-extra-virgin-olive-oil/ 
 RewriteRule ^en/pantry/origano/?$ /en/pantry/wild-oregano/ [R=301,L]
 RewriteRule ^en/pantry/pasta-calabrese/?$ /en/pantry/calabrian-dried-pasta/ [R=301,L]
 RewriteRule ^en/pantry/peperoncino/?$ /en/pantry/calabrian-chilli/ [R=301,L]
+RewriteRule ^en/recipes/pasta-cu-a-muddica-alici-mollica-e-peperoncino/?$ /en/recipes/pasta-ca-muddica/ [R=301,L]
 RewriteRule ^pl/kalabria/ciro-crucoli-vino-e-sardella/?$ /pl/kalabria/szlak-wina-ciro-i-sardelli/ [R=301,L]
 RewriteRule ^pl/kalabria/costa-degli-dei-pizzo-tropea-capo-vaticano/?$ /pl/kalabria/costa-degli-dei-szlak-smakow/ [R=301,L]
 RewriteRule ^pl/kalabria/emigrazione-calabrese/?$ /pl/kalabria/emigracja-kalabryjska/ [R=301,L]
@@ -36,6 +37,7 @@ RewriteRule ^pl/kalabria/ritrovare-le-radici-in-calabria/?$ /pl/kalabria/jak-odn
 RewriteRule ^pl/kalabria/storia-della-calabria/?$ /pl/kalabria/historia-kalabrii/ [R=301,L]
 RewriteRule ^pl/kalabria/tradizioni-calabresi/?$ /pl/kalabria/tradycje-kalabrii/ [R=301,L]
 RewriteRule ^pl/kalabria/trasferirsi-in-calabria/?$ /pl/kalabria/przeprowadzka-do-kalabrii/ [R=301,L]
+RewriteRule ^pl/przepisy/pasta-cu-a-muddica-alici-mollica-e-peperoncino/?$ /pl/przepisy/pasta-ca-muddica/ [R=301,L]
 RewriteRule ^pl/spizarnia/ceci-cicerchie-lenticchie/?$ /pl/spizarnia/ciecierzyca-groszek-siewny-i-soczewica/ [R=301,L]
 RewriteRule ^pl/spizarnia/cipolla-di-tropea/?$ /pl/spizarnia/czerwona-cebula-z-tropei/ [R=301,L]
 RewriteRule ^pl/spizarnia/conserve-di-mare/?$ /pl/spizarnia/przetwory-rybne/ [R=301,L]
@@ -49,5 +51,6 @@ RewriteRule ^pl/spizarnia/olio-evo/?$ /pl/spizarnia/kalabryjska-oliwa-extra-virg
 RewriteRule ^pl/spizarnia/origano/?$ /pl/spizarnia/dzikie-oregano/ [R=301,L]
 RewriteRule ^pl/spizarnia/pasta-calabrese/?$ /pl/spizarnia/kalabryjski-suchy-makaron/ [R=301,L]
 RewriteRule ^pl/spizarnia/peperoncino/?$ /pl/spizarnia/kalabryjska-papryczka-chili/ [R=301,L]
+RewriteRule ^ricette/pasta-cu-a-muddica-alici-mollica-e-peperoncino/?$ /ricette/pasta-ca-muddica/ [R=301,L]
 </IfModule>
 # END TPS redirect (build)
