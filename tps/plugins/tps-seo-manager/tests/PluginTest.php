@@ -174,6 +174,13 @@ sok(str_contains($m->job('log'), 'ruotato'), 'rotazione riconosciuta');
 sok($rep->trafficTotals($today, $today)['visitors'] === 5, 'nuovo visitatore dopo la rotazione');
 sok(count(glob($priv . '/plugin-data/tps-seo-manager/salts/*.key')) >= 1, 'sale del giorno');
 
+// visite della squadra: chi apre il pannello quel giorno non conta come visitatore (nemmeno le pagine viste prima nello stesso blocco)
+file_put_contents($log, $L('203.0.113.60', 'GET /ricette/fileja/', 200, '-', $chrome) . $L('203.0.113.60', 'GET /backend/?section=analytics', 200, '-', $chrome) . $L('203.0.113.60', 'GET /en/', 200, '-', $chrome), FILE_APPEND);
+$msg = $m->job('log');
+sok(str_contains($msg, '2 visite della squadra escluse') && $rep->trafficTotals($today, $today)['views'] === 8 && $rep->trafficTotals($today, $today)['visitors'] === 5, 'squadra esclusa: ' . $msg);
+file_put_contents($log, $L('203.0.113.60', 'GET /dispensa/', 200, '-', $iphone), FILE_APPEND);
+sok(str_contains($m->job('log'), '1 visite della squadra') && $rep->trafficTotals($today, $today)['views'] === 8, 'squadra riconosciuta anche nelle letture successive (stesso indirizzo, altro dispositivo)');
+
 // ---------------------------------------------------------------- salute del sito
 $msg = $m->job('health');
 $h = $m->readJson('health.json');

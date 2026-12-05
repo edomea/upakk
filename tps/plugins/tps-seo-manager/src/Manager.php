@@ -11,6 +11,9 @@ declare(strict_types=1);
  */
 final class TpsSeoManager
 {
+    /** Versione delle regole di conteggio del traffico: se cambia, i conteggi si ricalcolano dal log. */
+    public const TRAFFIC_VERSION = 2;
+
     public const DEFAULTS = ['host' => '', 'log_path' => '', 'timezone' => 'Europe/Rome', 'docroot' => '', 'property' => '', 'langs' => 'it,en,pl', 'inspect_per_day' => 40];
 
     /** @var callable */ private $http;
@@ -153,10 +156,17 @@ final class TpsSeoManager
         $file = $this->logPath();
         if ($file === null) throw new RuntimeException('log del sito non trovato in ~/access-logs: impostare il percorso nel pannello tecnico');
         $state = $this->readJson('log-state.json');
+        $rebuilt = false;
+        if (($state['v'] ?? 1) < self::TRAFFIC_VERSION) {
+            // regole di conteggio cambiate (0.4.0: visite della squadra escluse): si ricalcola tutto rileggendo il log da capo
+            foreach (['daily', 'vis', 'pages', 'sources', 'dims', 'bots', 'botpages', 'notfound'] as $t) $this->db->exec('DELETE FROM ' . $this->db->t($t));
+            $state = []; $rebuilt = true;
+        }
         $s = $this->settings();
         $r = (new TpsSeoAccessLog($this->db, $this->ownHosts(), $s['timezone'], $this->dataDir . '/salts'))->ingest($file, $state);
-        $this->writeJson('log-state.json', $r['state'] + ['read_at' => $this->now()]);
-        return sprintf('%s: %d righe lette, %d visualizzazioni di pagine, %d richieste di bot%s', basename($file), $r['lines'], $r['views'], $r['bots'], $r['rotated'] ? ' (file nuovo o ruotato: letto dall\'inizio)' : '');
+        $this->writeJson('log-state.json', $r['state'] + ['read_at' => $this->now(), 'v' => self::TRAFFIC_VERSION]);
+        return sprintf('%s: %d righe lette, %d visualizzazioni di pagine, %d richieste di bot, %d visite della squadra escluse%s', basename($file), $r['lines'], $r['views'], $r['bots'], $r['staff'],
+            $rebuilt ? ' (conteggi ricalcolati da capo)' : ($r['rotated'] ? ' (file nuovo o ruotato: letto dall\'inizio)' : ''));
     }
 
     private function jobGsc(): string

@@ -602,3 +602,14 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Pannello tecnico, sezione Staging: schede **Operazioni** (staging: Pubblica su www, pubblicazione del software, storico; www: arrivi dallo staging, versione) e **Opzioni** (staging: indirizzo e chiave della produzione, token GitHub; www: chiave dello staging). `promoteSectionHtml` e `releaseSectionHtml` hanno il parametro `$view`; dopo le azioni sui collegamenti si torna in Opzioni (`?section=staging&tab=opzioni`). Messaggi e rimandi aggiornati a "Staging > Opzioni". CSS rinominato `promote-v2.css` (cache).
 - Regola del titolare scritta in `docs/tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md` v1.3 §1: un Core; plugin comuni installabili su qualsiasi Core anche se nati per un altro progetto; un tema Astro unico per ogni sito; un e-commerce uguale per tutti.
 - Prove: `tests/content-promote-http.php` (contenuto delle due schede su staging e www); suite PHP verde.
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — TPS SEO Manager 0.4.0: visite della squadra escluse, cache del foglio di stile
+
+- Verifica in Chrome sul pannello operativo di www, account del titolare:
+  - il cruscotto appariva senza stili, con icone SVG enormi e nere, perché il browser usava il `seo.css` della versione precedente (indirizzo invariato);
+  - con i dati veri, il traffico risultava "Diretto" al 94% e "Computer" al 95%: compatibile con le visite di chi lavora sul sito.
+- Correzioni:
+  - `TpsSeoUi::css()` aggiunge `&v=<impronta del file>` all'indirizzo dell'asset; `serveAsset` del Core ignora il parametro;
+  - `TpsSeoAccessLog::ingest()` lavora in due giri: gli indirizzi che quel giorno chiedono `/backend` (non bot) diventano "squadra" e le loro visite al sito non si contano. Sono salvati in `vis` come `s` + 15 caratteri di impronta con il sale del giorno; i visitatori si contano escludendo `s%`;
+  - `TRAFFIC_VERSION = 2`: alla prima lettura i conteggi del traffico si azzerano e il log si rilegge da capo;
+  - grafici: tacche intere per i conteggi piccoli.
+- Prove: `PluginTest.php` (squadra esclusa nello stesso blocco e nelle letture successive), test MySQL su SQLite in locale, `scripts/test-php.sh`.

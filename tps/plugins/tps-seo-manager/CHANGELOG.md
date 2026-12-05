@@ -1,5 +1,12 @@
 # Changelog — TPS SEO Manager
 
+## 0.4.0 — 05/12/2026
+- **Visite della squadra escluse** dal traffico. Chi apre il pannello (`/backend`) da un indirizzo, quel giorno non conta come visitatore da quell'indirizzo, su qualunque dispositivo.
+  - L'indirizzo è conservato solo come impronta con il sale del giorno, come per i visitatori.
+  - Alla prima lettura dopo l'aggiornamento i conteggi del traffico vengono ricalcolati rileggendo il log da capo.
+- **Foglio di stile con l'impronta nell'indirizzo**: dopo un aggiornamento il browser non usa più la versione vecchia salvata.
+- Asse dei grafici con tacche intere per i conteggi piccoli.
+
 ## 0.3.0 — 05/12/2026
 - Nuovo aspetto del cruscotto, su richiesta del titolare:
   - testata sfumata con schede e periodo;
