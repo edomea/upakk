@@ -204,19 +204,19 @@ final class TpsSeoReport
     // ------------------------------------------------------------------ velocità (PageSpeed)
 
     /** Ultima misura per pagina. */
-    public function psiLatest(): array
+    public function psiLatest(string $device = 'mobile'): array
     {
         try {
-            return $this->db->rows('SELECT p.* FROM ' . $this->t('psi') . ' p JOIN (SELECT url, MAX(id) mid FROM ' . $this->t('psi') . ' GROUP BY url) l ON l.mid=p.id ORDER BY p.perf ASC, p.url');
+            return $this->db->rows('SELECT p.* FROM ' . $this->t('psi') . ' p JOIN (SELECT url, MAX(id) mid FROM ' . $this->t('psi') . ' WHERE device=? GROUP BY url) l ON l.mid=p.id ORDER BY p.perf ASC, p.url', [$device]);
         } catch (Throwable) { return []; }
     }
 
     /** Media del punteggio prestazioni per settimana (andamento). @return array<string,float> */
-    public function psiWeekly(int $weeks = 12): array
+    public function psiWeekly(int $weeks = 12, string $device = 'mobile'): array
     {
         $out = [];
         try {
-            foreach ($this->db->rows('SELECT run_at, perf FROM ' . $this->t('psi') . ' WHERE perf IS NOT NULL AND run_at>=? ORDER BY run_at', [gmdate('Y-m-d', time() - $weeks * 7 * 86400)]) as $r) {
+            foreach ($this->db->rows('SELECT run_at, perf FROM ' . $this->t('psi') . ' WHERE device=? AND perf IS NOT NULL AND run_at>=? ORDER BY run_at', [$device, gmdate('Y-m-d', time() - $weeks * 7 * 86400)]) as $r) {
                 $d = substr((string)$r['run_at'], 0, 10);
                 $out[$d][] = (int)$r['perf'];
             }
