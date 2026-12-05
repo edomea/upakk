@@ -581,3 +581,17 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - eliminato il doppio asse (clic e impressioni in due grafici).
 - Controllo del log sul server (workflow di diagnosi): il file è aggiornato in tempo reale. Il traffico umano del pomeriggio del 05/12 è davvero basso; le 698 visualizzazioni della prima lettura coprivano i giorni precedenti del mese.
 - Prove: `PluginTest.php`, `scripts/test-php.sh`, anteprime del cruscotto in chiaro e scuro con Chrome headless.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — TPS SEO Manager 0.3.0: nuovo aspetto del cruscotto
+
+- Richiesta del titolare: grafici più leggibili e colorati, un template moderno e accattivante.
+- Componenti nuovi o rifatti in `src/Ui.php`:
+  - `header` (testata sfumata);
+  - `tile` (icona e colore, area sfumata);
+  - `chart` (curve morbide Catmull-Rom, aree sfumate, punti di aggancio dei tooltip);
+  - `gaugeTile` (anello);
+  - `rankList` (icona + barra);
+  - `icon`;
+  - `defs` (sfumature SVG per pagina).
+- `assets/seo.css` riscritto. Restano invariati i vincoli: niente script né stili in linea (CSP), colori validati per daltonismo, una sola scala per grafico, stati sempre con icona ed etichetta.
+- Prove: `PluginTest.php`, `scripts/test-php.sh`, anteprime in chiaro e scuro con Chrome headless.
