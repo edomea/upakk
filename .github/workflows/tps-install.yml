@@ -4,7 +4,7 @@ name: TPS install
 # progetto: sito di prova mai indicizzato, collaudo automatico dell'attivazione, da cancellare poi con "TPS install - pulizia".
 #   Compilazione   build di produzione del commit (contenuti dai Markdown), pacchetto Core + plugin, branch deploy-install-<dominio>
 #   Installazione  (prova: sottodominio) cartella del dominio vuota, cartella privata 0700, database e utente con privilegi minimi,
-#                  config.php 0600 (app.key la crea il Core), token di attivazione (solo impronta), .htaccess con noindex, Git + deploy, HTTPS
+#                  config.php e app.key 0600, token di attivazione (solo impronta), .htaccess con noindex, Git + deploy, HTTPS
 #   Verifica       versione, pagine, pannello; prova: attivazione dell'Amministratore Tecnico; installazione vera: tolto il noindex
 # Nessun account dello staging viene copiato. Password, chiavi e token non compaiono nei log (repository pubblico).
 run-name: TPS install ${{ inputs.destinazione }} ${{ inputs.sha }}${{ inputs.prova && ' (prova)' || '' }}
@@ -35,6 +35,10 @@ on:
         default: false
       attivazione:
         description: Impronta SHA-256 del token di attivazione (il token lo conosce solo il pannello dello staging)
+        type: string
+        default: ''
+      collegamento:
+        description: Impronta della chiave Staging → Live (TpsPromoteLink::pairingDigest; la chiave la conosce solo lo staging)
         type: string
         default: ''
 permissions:
@@ -147,6 +151,7 @@ jobs:
           DEST: ${{ inputs.destinazione }}
           PROVA: ${{ inputs.prova }}
           ATTIVAZIONE: ${{ inputs.attivazione }}
+          COLLEGAMENTO: ${{ inputs.collegamento }}
           PRIV: ${{ needs.compilazione.outputs.private_dir }}
           SUFFIX: ${{ needs.compilazione.outputs.db_suffix }}
           ROOT: ${{ needs.compilazione.outputs.root }}
@@ -206,7 +211,9 @@ jobs:
             echo "✓ database, utente (privilegi minimi) e config.php"
           fi
           chmod_path "$envdir/config.php" 0600
-          # app.key: la crea il Core (32 byte casuali, 0600) all'attivazione dell'Amministratore Tecnico
+          # chiave d'istanza propria (serve subito per cifrare il collegamento con lo staging); mai sovrascritta
+          if ! file_exists "$envdir" app.key; then key=$(openssl rand -base64 32); echo "::add-mask::$key"; uapi Fileman/save_file_content "dir=$envdir" "file=app.key" "content=$key" >/dev/null; echo "✓ chiave d'istanza propria"; fi
+          chmod_path "$envdir/app.key" 0600
           # 5) attivazione dell'Amministratore Tecnico: sul server solo l'impronta del token (valida 24 ore)
           if [ "$PROVA" = true ]; then
             raw=$(printf 'tps-install-prova|%s|%s' "$GITHUB_RUN_ID" "$DEST" | openssl dgst -sha256 -hmac "$CPANEL_TOKEN" -r | cut -c1-64); echo "::add-mask::$raw"
@@ -216,6 +223,16 @@ jobs:
           uapi Fileman/save_file_content "dir=$envdir" "file=activation.token" "content=sha256:$ATTIVAZIONE" >/dev/null
           chmod_path "$envdir/activation.token" 0600
           echo "✓ token di attivazione (impronta, 24 ore)"
+          # collegamento Staging → Live: impronta della chiave, che lo staging presenterà a installazione finita (7 giorni, una volta)
+          if [ "$PROVA" = true ]; then
+            pk="tpsk1_$(printf 'tps-install-prova-chiave|%s|%s' "$GITHUB_RUN_ID" "$DEST" | openssl dgst -sha256 -hmac "$CPANEL_TOKEN" -binary | base64 | tr '+/' '-_' | tr -d '=')"; echo "::add-mask::$pk"
+            COLLEGAMENTO=$(printf 'tps-promote-pair|%s' "$pk" | sha256sum | cut -c1-64)
+          fi
+          if printf '%s' "$COLLEGAMENTO" | grep -Eq '^[a-f0-9]{64}$'; then
+            uapi Fileman/save_file_content "dir=$envdir" "file=promote-pairing.token" "content=sha256:$COLLEGAMENTO" >/dev/null
+            chmod_path "$envdir/promote-pairing.token" 0600
+            echo "✓ abbinamento con lo staging pronto (impronta, 7 giorni)"
+          fi
           # 6) .htaccess della radice (il deploy non lo tocca): quello del sito (PHP 8.4, HTTPS, 404) + noindex finché la verifica non passa
           # (la cartella è vuota: un .htaccess già presente può essere solo quello generato da cPanel)
           ht="$(cat public/.htaccess)
@@ -317,6 +334,39 @@ jobs:
           grep -q 'name="otp"' <<<"$p" || { echo "::error::il pannello non mostra l'accesso dell'Amministratore Tecnico"; exit 1; }
           echo "✓ token di attivazione consumato"
           rm -f "$J"
+      - name: Prova - collegamento Staging → Live attivato da solo (come fa il pannello dello staging)
+        if: inputs.prova
+        env:
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DEST: ${{ inputs.destinazione }}
+        run: |
+          set -euo pipefail
+          pk="tpsk1_$(printf 'tps-install-prova-chiave|%s|%s' "$GITHUB_RUN_ID" "$DEST" | openssl dgst -sha256 -hmac "$CPANEL_TOKEN" -binary | base64 | tr '+/' '-_' | tr -d '=')"; echo "::add-mask::$pk"
+          # richiesta firmata come TpsPromoteClient (TpsPromoteLink::headers)
+          call() {
+            python3 - "$pk" "$1" "$2" <<'PY'
+          import hashlib, hmac, json, os, sys, time, urllib.request, urllib.error
+          key, url, body = sys.argv[1], sys.argv[2], sys.argv[3]
+          t = str(int(time.time())); n = os.urandom(16).hex()
+          sig = hmac.new(key.encode(), ("tps-promote-v1\n%s\n%s\n" % (t, n) + hashlib.sha256(body.encode()).hexdigest()).encode(), hashlib.sha256).hexdigest()
+          h = {"Content-Type": "application/json", "X-TPS-Key": hashlib.sha256(("tps-promote-id|" + key).encode()).hexdigest()[:16], "X-TPS-Time": t, "X-TPS-Nonce": n, "X-TPS-Signature": sig}
+          try:
+              r = urllib.request.urlopen(urllib.request.Request(url, body.encode(), h), timeout=30); print(r.status, r.read().decode())
+          except urllib.error.HTTPError as e:
+              print(e.code, e.read().decode())
+          PY
+          }
+          api="https://$DEST/backend/promote-api.php"
+          r=$(call "$api" '{"op":"ping"}'); echo "Prima dell'abbinamento: ${r:0:160}"
+          [ "${r%% *}" = 403 ] || { echo "::error::www accetta richieste senza collegamento"; exit 1; }
+          bad="tpsk1_$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')"; echo "::add-mask::$bad"
+          r=$(call "$api" "$(python3 -c 'import json,sys; print(json.dumps({"op":"pair","key":sys.argv[1]}))' "$bad")"); echo "Chiave estranea: ${r:0:160}"
+          printf '%s' "$r" | grep -q '"paired":true' && { echo "::error::abbinata una chiave estranea"; exit 1; }
+          r=$(call "$api" "$(python3 -c 'import json,sys; print(json.dumps({"op":"pair","key":sys.argv[1]}))' "$pk")"); echo "Abbinamento: ${r:0:160}"
+          printf '%s' "$r" | grep -q '"paired":true' || { echo "::error::abbinamento non riuscito"; exit 1; }
+          r=$(call "$api" '{"op":"ping"}'); echo "Dopo: ${r:0:160}"
+          printf '%s' "$r" | grep -q '"ok":true' || { echo "::error::www non risponde con la chiave abbinata"; exit 1; }
+          echo "✓ collegamento Staging → Live attivato senza incollare la chiave; chiave estranea rifiutata"
       - name: Installazione vera - indicizzazione accesa a verifica riuscita
         if: ${{ !inputs.prova }}
         env:

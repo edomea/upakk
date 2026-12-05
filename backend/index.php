@@ -20,7 +20,7 @@ require __DIR__.'/rbac-core.php';
 require __DIR__.'/plugin-manager.php';
 require __DIR__.'/security/tps-security.php';
 /** Azioni del pannello del Core: nessun plugin può ridefinirle. */
-const TWC_CORE_ACTIONS=['release_token_save','release_token_remove','release_start','release_refresh','promote_push','promote_link_save','promote_link_test','promote_link_remove','logout','token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','tps_security_keys','tps_security_activate','tps_security_disable','plugin_activate','plugin_deactivate','plugin_update','plugin_release','plugin_unlock','plugin_toggle'];
+const TWC_CORE_ACTIONS=['release_token_save','release_token_remove','release_start','release_refresh','release_pair','promote_push','promote_link_save','promote_link_test','promote_link_remove','logout','token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','tps_security_keys','tps_security_activate','tps_security_disable','plugin_activate','plugin_deactivate','plugin_update','plugin_release','plugin_unlock','plugin_toggle'];
 final class TwcUnlockDone extends Exception{}
 require_once __DIR__.'/plugin-session.php';
 function twcPluginAllowed(string $role,string $permission):bool{$known=false;foreach(roleCatalog() as $r)if(in_array($permission,$r[1],true)){$known=true;break;}return $known?roleAllows($role,$permission):$role==='technical_admin';}
@@ -146,8 +146,8 @@ try{
    $permission=$pluginAction?$pluginAction['permission']:(is_string($act)?backendActionPermission($act):null);
    if($permission===null||!($pluginAction?twcPluginAllowed(legacyBackendRole($admin),$permission):roleAllows(legacyBackendRole($admin),$permission))){auditEvent($pdo,'authorization_denied','failure');http_response_code(403);exit('Operazione non autorizzata.');}
   }
-  if(in_array($act,['release_token_save','release_token_remove','release_start','release_refresh'],true)){
-   // Pubblicazione in produzione (backend/release/): l'avvio richiede password e codice Authenticator.
+  if(in_array($act,['release_token_save','release_token_remove','release_start','release_refresh','release_pair'],true)){
+   // Pubblicazione del software in produzione (backend/release/, sezione Staging): l'avvio richiede password e codice Authenticator.
    require_once __DIR__.'/release/release-http.php';
    $verified=false;
    if($act==='release_start'){
@@ -156,7 +156,7 @@ try{
     $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$admin['password_hash'])?otpStep(unseal($admin['totp_cipher'],keyRead($dir)),$otp,(int)$admin['last_step']):null;
     if($step!==null){$q=$pdo->prepare('UPDATE twc_admin SET last_step=? WHERE id=1 AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$step,$admin['password_hash'],$admin['totp_cipher']]);$verified=$q->rowCount()===1;}
    }
-   $_SESSION['release_notice']=releaseAction($pdo,tpsRelease($dir),$act,preg_replace('/[^A-Za-z0-9_.@-]/','',(string)$admin['username'])?:'admin',$verified);header('Location: ./?section=updates',true,303);exit;
+   $_SESSION['release_notice']=releaseAction($pdo,tpsRelease($dir),$dir,$act,preg_replace('/[^A-Za-z0-9_.@-]/','',(string)$admin['username'])?:'admin',$verified);header('Location: ./?section=staging',true,303);exit;
   }
   if(in_array($act,['promote_push','promote_link_save','promote_link_test','promote_link_remove'],true)){
    // Migrazione Staging → Live (backend/content/promote-http.php): pubblicazione via API firmata, collegamento del tecnico.

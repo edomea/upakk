@@ -2,7 +2,8 @@ name: TPS release
 # Pubblicazione in produzione avviata dal pannello tecnico dello staging (backend/release/, sezione "Pubblicazione").
 # Workflow comune TPS: legge domini e branch da backend/site.php; la pubblicazione vera la fa il workflow del progetto.
 #   update   commit collaudato sullo staging → produzione (backup, build, deploy, migrazioni, verifica)
-#   install  prima installazione della produzione: per uPakk non serve (già installata); da collaudare su un dominio di prova
+#   install  prima installazione della produzione (tps-install.yml): ambiente, database, Core, verifica, indicizzazione dopo i
+#            controlli. Dal pannello arrivano solo le impronte del token di attivazione e della chiave Staging → Live.
 # Regole: parte solo dal branch di sviluppo, solo con il commit che è l'ultimo del branch E che gira sullo staging;
 # per l'aggiornamento la produzione deve esistere, per l'installazione no. Una pubblicazione alla volta.
 run-name: TPS release ${{ inputs.mode }} ${{ inputs.sha }} [${{ inputs.request }}]
@@ -20,6 +21,12 @@ on:
       request:
         description: Identificativo della richiesta del pannello
         required: true
+      attivazione:
+        description: Prima installazione - impronta SHA-256 del token di attivazione (il token resta sullo staging)
+        default: ''
+      collegamento:
+        description: Prima installazione - impronta della chiave Staging → Live (la chiave resta sullo staging)
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -40,6 +47,8 @@ jobs:
           MODE: ${{ inputs.mode }}
           SHA: ${{ inputs.sha }}
           REQUEST: ${{ inputs.request }}
+          ATTIVAZIONE: ${{ inputs.attivazione }}
+          COLLEGAMENTO: ${{ inputs.collegamento }}
         run: |
           set -euo pipefail
           printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::commit non valido"; exit 1; }
@@ -58,6 +67,9 @@ jobs:
           echo "Produzione ($production): HTTP $code ${pv:0:40}"
           if [ "$MODE" = update ]; then printf '%s' "$pv" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::la produzione non risulta installata: serve la prima installazione"; exit 1; }; fi
           if [ "$MODE" = install ] && printf '%s' "$pv" | grep -Eq '^[0-9a-f]{40}$'; then echo "::error::la produzione è già installata: usa l'aggiornamento"; exit 1; fi
+          if [ "$MODE" = install ]; then
+            printf '%s' "$ATTIVAZIONE" | grep -Eq '^[0-9a-f]{64}$' && printf '%s' "$COLLEGAMENTO" | grep -Eq '^[0-9a-f]{64}$' || { echo "::error::prima installazione senza le impronte del pannello"; exit 1; }
+          fi
           {
             echo "### TPS release: $MODE"
             echo "- commit: \`$SHA\`"
@@ -78,15 +90,19 @@ jobs:
     name: Installazione
     needs: controllo
     if: inputs.mode == 'install'
-    runs-on: ubuntu-24.04
-    steps:
-      - run: |
-          echo "::error::Prima installazione: il percorso comune (ambiente, Core, verifica, indicizzazione dopo i controlli) si collauda su un dominio di prova prima di usarlo. uPakk è già installato: usa l'aggiornamento."
-          exit 1
+    uses: ./.github/workflows/tps-install.yml
+    with:
+      destinazione: ${{ needs.controllo.outputs.production }}
+      sha: ${{ inputs.sha }}
+      prova: false
+      attivazione: ${{ inputs.attivazione }}
+      collegamento: ${{ inputs.collegamento }}
+    secrets: inherit
 
   verifica:
     name: Verifica
     needs: [controllo, pubblicazione]
+    if: inputs.mode == 'update'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

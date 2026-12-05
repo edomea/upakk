@@ -97,7 +97,18 @@ try {
     $r2 = new TpsRelease($site, "$tmp/private", "$tmp/site", function (string $m, string $p, ?array $b) use ($http) { return str_ends_with($p, '/dispatches') ? [422, ['message' => 'Workflow does not have workflow_dispatch trigger']] : $http($m, $p, $b); }, $fetch, function () use (&$now) { return $now; });
     fails(fn() => $r2->start($head, 'antonio'), 'avvio rifiutato da GitHub', 'errore 422');
     ok($r2->state()['status'] === 'error' && !$r2->busy(), 'avvio rifiutato: niente blocco');
+    // prima installazione: solo impronte del token di attivazione e della chiave del collegamento
+    $now += 4 * 3600; $head = str_repeat('f', 40); file_put_contents("$tmp/site/version.txt", $head); $prod = null; $run = null;
+    fails(fn() => $r->start($head, 'antonio'), 'installazione senza impronte', 'impronta "attivazione" mancante');
+    fails(fn() => $r->start($head, 'antonio', ['attivazione' => str_repeat('1', 64), 'collegamento' => 'segreto-in-chiaro']), 'chiave in chiaro rifiutata', 'impronta "collegamento" mancante');
+    $calls = [];
+    $s = $r->start($head, 'antonio', ['attivazione' => str_repeat('1', 64), 'collegamento' => str_repeat('2', 64), 'altro' => 'x']);
+    $d = array_values(array_filter($calls, fn($c) => str_ends_with($c[1], '/dispatches')))[0];
+    ok($s['mode'] === 'install' && $d[2]['inputs']['mode'] === 'install' && $d[2]['inputs']['attivazione'] === str_repeat('1', 64) && $d[2]['inputs']['collegamento'] === str_repeat('2', 64) && !isset($d[2]['inputs']['altro']), 'installazione avviata con le sole impronte');
+    ok(TpsRelease::statusFrom(['status' => 'in_progress'], [['name' => 'Installazione / Compilazione', 'status' => 'in_progress']]) === 'building'
+        && TpsRelease::statusFrom(['status' => 'in_progress'], [['name' => 'Installazione / Installazione', 'status' => 'in_progress']]) === 'deploying'
+        && TpsRelease::statusFrom(['status' => 'in_progress'], [['name' => 'Installazione / Verifica', 'status' => 'in_progress']]) === 'verifying', 'fasi dell\'installazione dai job del workflow chiamato');
     $r->removeToken();
     ok(!$r->hasToken(), 'token tolto');
-    echo "Pubblicazione in produzione dal pannello: token, controllo preliminare, avvio, una alla volta, stato dal workflow, storico, errori — OK\n";
+    echo "Pubblicazione in produzione dal pannello: token, controllo preliminare, avvio, una alla volta, stato dal workflow, storico, errori, prima installazione con impronte — OK\n";
 } finally { exec('rm -rf ' . escapeshellarg($tmp)); }
