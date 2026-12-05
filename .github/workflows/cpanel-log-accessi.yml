@@ -1,7 +1,7 @@
 name: cPanel - log di accesso (sola lettura)
 # Diagnosi per il plugin TPS SEO Manager: verifica se i log di Apache del sito sono leggibili dall'account
-# (traffico misurato dal server, senza cookie né script nelle pagine). Mostra solo nomi, dimensioni e date dei file
-# e le impostazioni dei log: nessun contenuto dei log, nessun indirizzo IP.
+# (traffico misurato dal server, senza cookie né script nelle pagine). Mostra solo nomi, dimensioni, date e numero di
+# righe dei file e le impostazioni dei log: nessun contenuto dei log, nessun indirizzo IP.
 on:
   workflow_dispatch:
 permissions:
@@ -12,9 +12,11 @@ concurrency:
 jobs:
   inspect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     environment: cpanel-upakk
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts }
       - name: Log di accesso
         env:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
@@ -22,19 +24,22 @@ jobs:
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: |
           set -euo pipefail
-          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
-          echo "::add-mask::$CPANEL_HOST"
+          H=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$H"
           AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
-          u() { curl -sS --max-time 30 -H "$AUTH" -G "https://$CPANEL_HOST:2083/execute/$1" "${@:2}"; }
+          u() { curl -sS --max-time 30 -H "$AUTH" -G "https://$H:2083/execute/$1" "${@:2}"; }
           home=$(u Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
           echo "== Impostazioni dei log (LogManager) =="
           u LogManager/get_settings | jq -c '.data // .errors' || true
-          for d in access-logs logs; do
-            echo "== ~/$d =="
-            u Fileman/list_files --data-urlencode "dir=$home/$d" --data-urlencode "include_mime=0" \
-              | jq -r '.data[]? | "\(.file)\t\(.humansize // .size)\t\(.mtime|tonumber|todate)\t\(.type)"' 2>/dev/null | grep -iE 'upakk|ssl|gz|^[^\t]*\t' | head -40 || echo "(non leggibile)"
+          echo "== ~/logs (solo upakk) =="
+          u Fileman/list_files --data-urlencode "dir=$home/logs" | jq -r '.data[]? | select(.file|test("upakk")) | "\(.file)\t\(.humansize)\t\(.mtime|tonumber|todate)"' || true
+          # Prova da PHP (stessi permessi del cron del plugin): script temporaneo nella cartella privata, poi cancellato.
+          php='<?php $h=getenv("HOME")?:dirname(__DIR__);$u=get_current_user();$c=array_merge(glob($h."/access-logs/*")?:[],glob("/usr/local/apache/domlogs/".$u."/*")?:[],glob("/var/log/apache2/domlogs/".$u."/*")?:[]);echo "candidati: ".count($c)."\n";foreach($c as $f){if(!preg_match("/upakk/i",basename($f)))continue;$r=is_readable($f);$n=0;$last="";if($r&&is_file($f)&&filesize($f)<200000000){$fh=fopen($f,"r");while(($l=fgets($fh))!==false){$n++;if(preg_match("/\[([^\]]+)\]/",$l,$m))$last=$m[1];}fclose($fh);}echo basename(dirname($f))."/".basename($f)."\t".($r?"leggibile":"NON leggibile")."\t".(is_file($f)?filesize($f):"-")." byte\t".$n." righe\tultima ".$last."\n";}echo "ESITO: OK\n";'
+          r=$(curl -sS --max-time 30 -H "$AUTH" "https://$H:2083/execute/Fileman/save_file_content" --data-urlencode "dir=$home/upakk-private" --data-urlencode "file=diag-log-accessi.php" --data-urlencode "content=$php")
+          jq -e '.status==1' <<<"$r" >/dev/null || { echo "::error::script non scritto"; exit 1; }
+          rc=0; CPANEL_HOST="$H" bash scripts/cpanel-run-once.sh upakk-private/diag-log-accessi.php upakk-private/diag-log-accessi.log || rc=$?
+          for f in diag-log-accessi.php diag-log-accessi.log; do
+            curl -sS --max-time 30 -H "$AUTH" "https://$H:2083/json-api/cpanel" --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
+              --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=fileop --data-urlencode op=unlink --data-urlencode "sourcefiles=$home/upakk-private/$f" >/dev/null || true
           done
-          echo "== Statistiche disponibili (domini) =="
-          u Stats/list_stats_by_domain --data-urlencode "engine=awstats" | jq -c '[.data[]? | .domain] // .errors' 2>/dev/null | head -c 600 || true
-          echo
-          echo "ESITO: OK"
+          exit $rc
