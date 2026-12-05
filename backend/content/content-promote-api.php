@@ -81,6 +81,41 @@ final class TpsPromoteLink
         return strtolower((string)$p['scheme']) . '://' . $host . (isset($p['port']) ? ':' . (int)$p['port'] : '');
     }
 
+    // ------------------------------------------------------------------ abbinamento dopo la prima installazione (produzione)
+
+    /** File lasciato dalla prima installazione: "sha256:<impronta della chiave>", 0600, valido PAIRING_TTL secondi, usabile una volta. */
+    public const PAIRING_FILE = 'promote-pairing.token';
+    public const PAIRING_TTL = 7 * 86400;
+
+    /** Impronta da passare al workflow di installazione (la chiave vera resta sullo staging). */
+    public static function pairingDigest(string $key): string { return hash('sha256', 'tps-promote-pair|' . $key); }
+
+    public static function pairingPending(string $privateDir, ?int $now = null): bool
+    {
+        $f = rtrim($privateDir, '/') . '/' . self::PAIRING_FILE;
+        return is_file($f) && filemtime($f) >= ($now ?? time()) - self::PAIRING_TTL;
+    }
+
+    /**
+     * Produzione senza collegamento: lo staging presenta la chiave (op "pair", richiesta firmata con la stessa chiave).
+     * Accettata solo se la sua impronta è quella scritta dall'installazione; poi il file sparisce. Null = collegamento salvato.
+     */
+    public static function pair(string $privateDir, array $req, array $headers, string $body, string $nonceDir, ?int $now = null): ?string
+    {
+        $now ??= time();
+        $f = rtrim($privateDir, '/') . '/' . self::PAIRING_FILE;
+        if (!is_file($f)) return 'collegamento non attivo: incolla su www (pannello tecnico, sezione Staging) la chiave generata sullo staging';
+        if (filemtime($f) < $now - self::PAIRING_TTL) return 'abbinamento scaduto (7 giorni dall\'installazione): incolla la chiave a mano';
+        try { $want = trim(bkpPrivate($f)); } catch (Throwable) { return 'file di abbinamento non valido'; }
+        $key = (string)($req['key'] ?? '');
+        if (!preg_match('/^sha256:([a-f0-9]{64})$/D', $want, $m) || !self::valid($key) || !hash_equals($m[1], self::pairingDigest($key))) return 'chiave diversa da quella dell\'installazione';
+        $why = self::verify($key, $headers, $body, $nonceDir, $now);
+        if ($why !== null) return $why;
+        self::save($privateDir, ['key' => $key, 'created_at' => gmdate('Y-m-d H:i:s', $now), 'paired' => 'install']);
+        @unlink($f);
+        return null;
+    }
+
     // ------------------------------------------------------------------ verifica (produzione)
 
     /**

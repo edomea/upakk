@@ -1,18 +1,61 @@
 <?php
 declare(strict_types=1);
 /**
- * TPS Core — sezione "Pubblicazione" del pannello tecnico (release-core.php). Solo Amministratore Tecnico (updates.manage).
- * Sullo staging: token GitHub, controllo preliminare, avvio (password + Authenticator), stato e storico.
+ * TPS Core — pubblicazione del software nella sezione "Staging" del pannello tecnico (release-core.php). Solo Amministratore
+ * Tecnico (updates.manage). Sullo staging: token GitHub, controllo preliminare, avvio (password + Authenticator), stato e storico.
  * In produzione: versione installata e rimando al pannello dello staging.
+ *
+ * Prima installazione: lo staging genera il token di attivazione dell'Amministratore Tecnico di produzione e una nuova chiave del
+ * collegamento Staging → Live. Al workflow vanno solo le impronte; il token resta cifrato sullo staging (mostrato all'Amministratore
+ * Tecnico per 24 ore), la chiave nel collegamento "in attesa": a installazione riuscita lo staging la presenta a www (op "pair").
  */
 require_once __DIR__ . '/release-core.php';
+require_once __DIR__ . '/../content/content-core.php';
+require_once __DIR__ . '/../content/content-promote-api.php';
 
-const TPS_RELEASE_ACTIONS = ['release_token_save', 'release_token_remove', 'release_start', 'release_refresh'];
+const TPS_RELEASE_ACTIONS = ['release_token_save', 'release_token_remove', 'release_start', 'release_refresh', 'release_pair'];
+const TPS_RELEASE_TOKEN_TTL = 86400;
+
+/** Token di attivazione della produzione appena installata (cifrato sullo staging). */
+function releaseActivationSave(string $dir, string $token, int $now): void
+{
+    $d = rtrim($dir, '/') . '/release';
+    if (!is_dir($d) && !@mkdir($d, 0700, true) && !is_dir($d)) throw new RuntimeException('cartella privata della pubblicazione non disponibile');
+    $f = "$d/activation.enc";
+    file_put_contents($f, bkpSeal(json_encode(['token' => $token, 'at' => $now], JSON_THROW_ON_ERROR), bkpKey($dir)), LOCK_EX);
+    chmod($f, 0600);
+}
+
+/** @return ?array{token:string,at:int} null se assente o scaduto (24 ore, come sul server di produzione) */
+function releaseActivation(string $dir, ?int $now = null): ?array
+{
+    $f = rtrim($dir, '/') . '/release/activation.enc';
+    if (!is_file($f)) return null;
+    try { $a = json_decode(bkpUnseal(bkpPrivate($f), bkpKey($dir)), true); } catch (Throwable) { return null; }
+    if (!is_array($a) || (int)($a['at'] ?? 0) < ($now ?? time()) - TPS_RELEASE_TOKEN_TTL) { @unlink($f); return null; }
+    return ['token' => (string)$a['token'], 'at' => (int)$a['at']];
+}
+
+/**
+ * Dopo la prima installazione riuscita: presenta a www la chiave del collegamento (solo se è ancora "in attesa").
+ * @return ?string avviso (null = niente da fare)
+ */
+function releasePair(string $dir, ?Closure $transport = null): ?string
+{
+    $link = TpsPromoteLink::load($dir);
+    if (!$link || ($link['pairing'] ?? '') !== 'pending' || empty($link['url'])) return null;
+    $client = new TpsPromoteClient((string)$link['url'], (string)$link['key'], $transport);
+    $client->call('pair', ['key' => (string)$link['key']]);
+    unset($link['pairing']);
+    if ($client->movedTo) $link['url'] = $client->movedTo;
+    TpsPromoteLink::save($dir, $link);
+    return 'Collegamento Staging → Live attivato da solo: "Pubblica su www" è pronto, senza incollare la chiave.';
+}
 
 function releaseIsStaging(): bool { return defined('WEB_CORE_ENVIRONMENT') && WEB_CORE_ENVIRONMENT === 'staging'; }
 
 /** Azione del pannello. $verified: password e codice Authenticator già controllati (solo per release_start). */
-function releaseAction(PDO $pdo, TpsRelease $r, string $act, string $by, bool $verified): string
+function releaseAction(PDO $pdo, TpsRelease $r, string $dir, string $act, string $by, bool $verified, ?Closure $transport = null): string
 {
     try {
         if (!releaseIsStaging() && $act !== 'release_refresh') return 'La pubblicazione si avvia dal pannello tecnico dello staging.';
@@ -27,11 +70,27 @@ function releaseAction(PDO $pdo, TpsRelease $r, string $act, string $by, bool $v
                 return 'Token GitHub tolto: la pubblicazione dal pannello è spenta.';
             case 'release_refresh':
                 $s = $r->refresh();
-                return 'Stato aggiornato: ' . (TpsRelease::STATES[$s['status'] ?? ''] ?? '—') . '.';
+                $msg = 'Stato aggiornato: ' . (TpsRelease::STATES[$s['status'] ?? ''] ?? '—') . '.';
+                if (($s['mode'] ?? '') === 'install' && ($s['status'] ?? '') === 'done') { try { $msg .= ' ' . (releasePair($dir, $transport) ?? ''); } catch (Throwable $e) { $msg .= ' Collegamento con www non ancora attivo: ' . mb_substr($e->getMessage(), 0, 200); } }
+                return trim($msg);
+            case 'release_pair':
+                $m = releasePair($dir, $transport);
+                auditEvent($pdo, 'release_pair', 'success');
+                return $m ?? 'Il collegamento con www è già attivo.';
             case 'release_start':
                 if (!$verified) { auditEvent($pdo, 'release_start', 'failure'); return 'Password o codice Authenticator errati: nessuna pubblicazione avviata.'; }
                 if (($_POST['confirm'] ?? '') !== '1') return 'Spunta la conferma prima di avviare.';
-                $s = $r->start((string)($_POST['sha'] ?? ''), $by);
+                $sha = (string)($_POST['sha'] ?? '');
+                $install = [];
+                if ($r->preflight()['mode'] === 'install') {
+                    // segreti della nuova produzione: restano qui, al workflow solo le impronte
+                    $token = bin2hex(random_bytes(32));
+                    $key = TpsPromoteLink::generate();
+                    TpsPromoteLink::save($dir, ['url' => TpsPromoteLink::normalizeUrl($r->productionUrl()), 'key' => $key, 'created_at' => gmdate('Y-m-d H:i:s'), 'pairing' => 'pending']);
+                    releaseActivationSave($dir, $token, time());
+                    $install = ['attivazione' => hash('sha256', $token), 'collegamento' => TpsPromoteLink::pairingDigest($key)];
+                }
+                $s = $r->start($sha, $by, $install);
                 auditEvent($pdo, 'release_start_' . $s['mode'], 'success');
                 return ($s['mode'] === 'install' ? 'Prima installazione' : 'Pubblicazione') . ' della versione ' . substr($s['sha'], 0, 7) . ' avviata: segui lo stato qui sotto.';
         }
@@ -43,10 +102,10 @@ function releaseAction(PDO $pdo, TpsRelease $r, string $act, string $by, bool $v
     }
 }
 
-function releaseSectionHtml(TpsRelease $r): string
+function releaseSectionHtml(TpsRelease $r, string $dir): string
 {
     $h = static fn($s): string => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $csrf = '<input type="hidden" name="csrf" value="' . $h($_SESSION['csrf'] ?? '') . '"><input type="hidden" name="section" value="updates">';
+    $csrf = '<input type="hidden" name="csrf" value="' . $h($_SESSION['csrf'] ?? '') . '"><input type="hidden" name="section" value="staging">';
     $time = static function (?string $utc): string {
         if (!$utc) return '—';
         try { return (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Rome'))->format('d/m/Y H:i'); } catch (Throwable) { return $utc; }
@@ -56,13 +115,18 @@ function releaseSectionHtml(TpsRelease $r): string
     if (!empty($_SESSION['release_notice'])) { $out .= '<p role="status" class="promote-notice">' . $h($_SESSION['release_notice']) . '</p>'; unset($_SESSION['release_notice']); }
     if (!releaseIsStaging()) {
         $v = null; try { $v = $r->productionVersion(); } catch (Throwable) {}
-        return $out . '<section class="panel promote"><h2>Pubblicazione</h2><p>Versione in produzione: <strong>' . $h($short($v)) . '</strong>.</p>'
+        return $out . '<section class="panel promote"><h2>Pubblicazione del software</h2><p>Versione in produzione: <strong>' . $h($short($v)) . '</strong>.</p>'
             . '<p>Gli aggiornamenti del software si avviano dal pannello tecnico dello <strong>staging</strong>, dopo il collaudo: lì si vede la versione candidata e si conferma con password e Authenticator. I contenuti passano invece da "Pubblica su www".</p></section>';
     }
     try { $cfg = $r->config(); } catch (Throwable $e) { return $out . '<section class="panel promote"><h2>Pubblicazione</h2><p role="alert">' . $h($e->getMessage()) . '</p></section>'; }
     $s = $r->state();
     $active = $r->busy();
     if ($active) { try { $s = $r->refresh(); $active = $r->busy(); } catch (Throwable $e) { $out .= '<p role="alert">Stato non aggiornato: ' . $h(mb_substr($e->getMessage(), 0, 200)) . '</p>'; } }
+    // prima installazione riuscita: collegamento con www attivato da solo
+    $pairError = null;
+    if (($s['mode'] ?? '') === 'install' && ($s['status'] ?? '') === 'done') {
+        try { $m = releasePair($dir); if ($m) $out .= '<p role="status" class="promote-notice">' . $h($m) . '</p>'; } catch (Throwable $e) { $pairError = $e->getMessage(); }
+    }
 
     // stato attuale o ultimo esito
     $label = TpsRelease::STATES[$s['status'] ?? 'ready'] ?? '—';
@@ -73,6 +137,15 @@ function releaseSectionHtml(TpsRelease $r): string
             . (!empty($s['run_url']) ? '<br><a href="' . $h($s['run_url']) . '" target="_blank" rel="noopener noreferrer">Workflow su GitHub ↗</a>' : '') . '</p>'
             . (!empty($s['error']) ? '<p role="alert">' . $h($s['error']) . '</p>' : '');
         if ($active) $out .= '<form method="post" action="./">' . $csrf . '<button type="submit" name="action" value="release_refresh">Aggiorna lo stato</button></form>';
+        if (($s['mode'] ?? '') === 'install' && !in_array($s['status'] ?? '', ['error', 'restored'], true) && ($a = releaseActivation($dir))) {
+            $url = $r->productionUrl() . '/backend/';
+            $out .= '<div class="promote-key"><p><strong>Token di attivazione della produzione</strong>' . ($s['status'] === 'done' ? '' : ' (utilizzabile a installazione finita)') . ': apri <a href="' . $h($url) . '" target="_blank" rel="noopener noreferrer">' . $h($url) . '</a>, incolla il token e crea l\'Amministratore Tecnico di produzione con un nuovo Authenticator. Vale 24 ore e una sola volta; nessun account dello staging viene copiato.</p><code>' . $h($a['token']) . '</code></div>';
+        }
+        try { $link = TpsPromoteLink::load($dir); } catch (Throwable) { $link = null; }
+        if (($s['mode'] ?? '') === 'install' && ($link['pairing'] ?? '') === 'pending') {
+            $out .= '<p>Collegamento Staging → Live: ' . ($s['status'] === 'done' ? 'non ancora attivo' . ($pairError ? ' (' . $h(mb_substr($pairError, 0, 200)) . ')' : '') : 'si attiva da solo a installazione finita') . '.</p>';
+            if ($s['status'] === 'done') $out .= '<form method="post" action="./">' . $csrf . '<button type="submit" name="action" value="release_pair">Attiva il collegamento con www</button></form>';
+        }
     }
     $out .= '</section>';
 
@@ -93,7 +166,7 @@ function releaseSectionHtml(TpsRelease $r): string
         if ($p['problems']) $out .= '<p role="alert">Non si può pubblicare adesso: ' . $h(implode('; ', $p['problems'])) . '.</p>';
         else {
             $out .= '<form method="post" action="./" class="profile-forms">' . $csrf . '<input type="hidden" name="sha" value="' . $h($p['candidate']) . '">'
-                . '<p>' . ($p['mode'] === 'install' ? 'La produzione verrà installata con la versione collaudata sullo staging: ambiente, Core, verifica. L\'indicizzazione si accende solo a verifica riuscita. Nessun account dello staging viene copiato.'
+                . '<p>' . ($p['mode'] === 'install' ? 'La produzione verrà installata con la versione collaudata sullo staging: ambiente, database, Core, verifica. L\'indicizzazione si accende solo a verifica riuscita. Nessun account dello staging viene copiato: riceverai qui il token per attivare l\'Amministratore Tecnico di produzione. Il collegamento "Pubblica su www" si attiva da solo con una nuova chiave.'
                     : 'Prima si fa il backup della produzione, poi build, pubblicazione e verifica. Contenuti, media, account e impostazioni di produzione restano com\'erano.') . '</p>'
                 . '<label class="promote-check"><input type="checkbox" name="confirm" value="1" required> Ho collaudato questa versione sullo staging</label>'
                 . '<label>Password<input type="password" name="current_password" autocomplete="current-password" required></label>'
