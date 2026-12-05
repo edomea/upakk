@@ -2,6 +2,7 @@
 declare(strict_types=1);
 // TPS Core — API di www per la migrazione Staging → Live (backend/content/content-promote-api.php).
 //   POST /backend/promote-api.php   JSON firmato con la chiave generata sullo staging e incollata su www
+//   Dopo la prima installazione: op "pair" con la chiave, accettata se la sua impronta è quella lasciata dall'installazione.
 // Risponde solo in produzione e solo se il collegamento è stato attivato dall'Amministratore Tecnico. Nessuna sessione,
 // nessun cookie. Dopo 10 richieste respinte in 10 minuti lo stesso indirizzo resta fuori per il resto dei 10 minuti.
 ini_set('display_errors', '0');
@@ -37,11 +38,18 @@ try {
         $send($code, ['error' => $why]);
     };
     $link = TpsPromoteLink::load($dir);
-    if (!$link) $reject(403, 'collegamento non attivo: incolla su www (pannello tecnico, sezione Staging) la chiave generata sullo staging');
     $body = (string)file_get_contents('php://input', false, null, 0, 8 * 1024 * 1024 + 1);
     if (strlen($body) > 8 * 1024 * 1024) $send(413, ['error' => 'richiesta troppo grande']);
     $headers = [];
     foreach (['x-tps-key', 'x-tps-time', 'x-tps-nonce', 'x-tps-signature'] as $h) $headers[$h] = (string)($_SERVER['HTTP_' . strtoupper(str_replace('-', '_', $h))] ?? '');
+    if (!$link) {
+        // prima installazione: lo staging presenta la chiave la cui impronta ha lasciato l'installazione
+        $req = json_decode($body, true, 8);
+        if (!is_array($req) || ($req['op'] ?? '') !== 'pair' || !TpsPromoteLink::pairingPending($dir)) $reject(403, 'collegamento non attivo: incolla su www (pannello tecnico, sezione Staging) la chiave generata sullo staging');
+        $why = TpsPromoteLink::pair($dir, $req, $headers, $body, contentDataDir($dir) . '/promote-nonces');
+        if ($why !== null) $reject(401, $why);
+        $send(200, ['ok' => true, 'paired' => true, 'site' => webCoreProjectName(), 'environment' => $env]);
+    }
     $why = TpsPromoteLink::verify($link['key'], $headers, $body, contentDataDir($dir) . '/promote-nonces');
     if ($why !== null) $reject(401, $why);
     $req = json_decode($body, true, 64);

@@ -223,12 +223,24 @@ final class TpsRelease
         return ['mode' => $prod === null ? 'install' : 'update', 'candidate' => $staging, 'production' => $prod, 'staging' => $staging, 'head' => $head, 'problems' => $problems, 'changes' => $changes];
     }
 
-    /** Avvia la pubblicazione del commit $sha (deve essere quello del controllo preliminare mostrato). */
-    public function start(string $sha, string $by): array
+    /**
+     * Avvia la pubblicazione del commit $sha (deve essere quello del controllo preliminare mostrato).
+     * $install: per la prima installazione le impronte SHA-256 (64 esadecimali) del token di attivazione ("attivazione")
+     * e della chiave del collegamento con lo staging ("collegamento"): i segreti veri non lasciano mai lo staging.
+     */
+    public function start(string $sha, string $by, array $install = []): array
     {
         $p = $this->preflight();
         if ($p['problems']) throw new RuntimeException(implode('; ', $p['problems']));
         if ($sha !== $p['candidate']) throw new RuntimeException('la versione dello staging è cambiata: ricarica la pagina e controlla di nuovo');
+        $extra = [];
+        if ($p['mode'] === 'install') {
+            foreach (['attivazione', 'collegamento'] as $k) {
+                $v = (string)($install[$k] ?? '');
+                if (!preg_match('/^[a-f0-9]{64}$/D', $v)) throw new RuntimeException('prima installazione: impronta "' . $k . '" mancante');
+                $extra[$k] = $v;
+            }
+        }
         $c = $this->config();
         $request = gmdate('YmdHis', $this->now()) . '-' . bin2hex(random_bytes(4));
         $s = ['status' => 'authorized', 'request' => $request, 'mode' => $p['mode'], 'sha' => $sha, 'from' => $p['production'], 'by' => $by,
@@ -236,7 +248,7 @@ final class TpsRelease
         $this->saveState($s);
         try {
             [$code, $j] = $this->gh('POST', "/repos/{$c['repository']}/actions/workflows/" . rawurlencode($c['workflow']) . '/dispatches',
-                ['ref' => $c['branch'], 'inputs' => ['mode' => $p['mode'], 'sha' => $sha, 'request' => $request]]);
+                ['ref' => $c['branch'], 'inputs' => ['mode' => $p['mode'], 'sha' => $sha, 'request' => $request] + $extra]);
             if ($code !== 204) throw new RuntimeException("GitHub ha rifiutato l'avvio del workflow (errore $code " . mb_substr((string)($j['message'] ?? ''), 0, 120) . ')');
         } catch (Throwable $e) {
             $s['status'] = 'error'; $s['error'] = $e->getMessage(); $s['finished_at'] = gmdate('Y-m-d H:i:s', $this->now());

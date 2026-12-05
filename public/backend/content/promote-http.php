@@ -58,7 +58,8 @@ function promoteAction(PDO $pdo, string $dir, string $author, string $act, bool 
             $old = TpsPromoteLink::load($dir);
             $new = ($_POST['promote_newkey'] ?? '') === '1' || !$old;
             $key = $new ? TpsPromoteLink::generate() : $old['key'];
-            TpsPromoteLink::save($dir, ['url' => $url, 'key' => $key, 'created_at' => $new ? gmdate('Y-m-d H:i:s') : (string)$old['created_at']]);
+            TpsPromoteLink::save($dir, ['url' => $url, 'key' => $key, 'created_at' => $new ? gmdate('Y-m-d H:i:s') : (string)$old['created_at']]
+                + (!$new && isset($old['pairing']) ? ['pairing' => $old['pairing']] : []));
             auditEvent($pdo, 'content_promote_link_save', 'success');
             if ($new) { $_SESSION['promote_key_once'] = $key; return "Indirizzo di produzione: $url. Nuova chiave generata: copiala ora e incollala su www (pannello tecnico di www, sezione Staging). Non verrà più mostrata."; }
             return "Indirizzo di produzione aggiornato: $url (chiave invariata).";
@@ -141,11 +142,13 @@ function promoteSectionHtml(PDO $pdo, string $dir, string $section, bool $tech =
             . ($link ? '<label class="promote-check"><input type="checkbox" name="promote_newkey" value="1"> Genera una nuova chiave (quella attuale smette di funzionare)</label>' : '')
             . '<p class="promote-buttons"><button type="submit" name="action" value="promote_link_save">' . ($link ? 'Salva' : 'Salva e genera la chiave') . '</button>'
             . ($link ? ' <button type="submit" name="action" value="promote_link_test" formnovalidate>Prova il collegamento</button> <button type="submit" name="action" value="promote_link_remove" formnovalidate>Togli il collegamento</button>' : '')
-            . '</p></form>' . ($link ? '<p><small>Chiave generata il ' . $h($time($link['created_at'] ?? null)) . '.</small></p>' : '') . '</section>';
+            . '</p></form>' . ($link ? '<p><small>Chiave generata il ' . $h($time($link['created_at'] ?? null)) . '.'
+                . (($link['pairing'] ?? '') === 'pending' ? ' Chiave della prima installazione: www la riceve da sola a installazione finita (vedi "Pubblicazione in produzione" qui sotto), non serve incollarla.' : '') . '</small></p>' : '') . '</section>';
     }
     $out .= '<section class="panel promote"><h2>Pubblica su www</h2><p>Qui trovi solo i contenuti creati, modificati o eliminati sullo staging e non ancora portati su www (anche una sola traduzione). '
         . 'Quelli copiati da www e mai toccati non compaiono. Scegli e pubblica: www riceve subito, senza conferme. Lo staging non scrive mai nel database di produzione.</p>';
-    if (!$link || empty($link['url'])) $out .= '<p role="alert">Collegamento con www non impostato: ' . ($tech ? 'indica sopra l\'indirizzo di produzione e genera la chiave.' : 'chiedi all\'Amministratore Tecnico di attivarlo.') . '</p>';
+    if ($link && ($link['pairing'] ?? '') === 'pending') $out .= '<p role="alert">Collegamento con www in attesa della prima installazione: si attiva da solo quando finisce.</p>';
+    elseif (!$link || empty($link['url'])) $out .= '<p role="alert">Collegamento con www non impostato: ' . ($tech ? 'indica sopra l\'indirizzo di produzione e genera la chiave.' : 'chiedi all\'Amministratore Tecnico di attivarlo.') . '</p>';
     try { $p = contentPromotion($pdo, $dir); $cands = $p->candidates(); $last = $p->lastPromotion(); }
     catch (Throwable $e) { return $out . '<p role="alert">Elenco non disponibile: ' . $h(mb_substr($e->getMessage(), 0, 200)) . '</p></section>'; }
     if ($last) $out .= '<p><small>Ultima pubblicazione su www: ' . $h($time($last['applied_at'] ?? null)) . ' da ' . $h($last['applied_by'] ?? '') . ' (' . (int)($last['count'] ?? 0) . ' contenuti).</small></p>';

@@ -20,7 +20,7 @@ require __DIR__.'/rbac-core.php';
 require __DIR__.'/plugin-manager.php';
 require __DIR__.'/security/tps-security.php';
 /** Azioni del pannello del Core: nessun plugin può ridefinirle. */
-const TWC_CORE_ACTIONS=['release_token_save','release_token_remove','release_start','release_refresh','promote_push','promote_link_save','promote_link_test','promote_link_remove','logout','token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','tps_security_keys','tps_security_activate','tps_security_disable','plugin_activate','plugin_deactivate','plugin_update','plugin_release','plugin_unlock','plugin_toggle'];
+const TWC_CORE_ACTIONS=['release_token_save','release_token_remove','release_start','release_refresh','release_pair','promote_push','promote_link_save','promote_link_test','promote_link_remove','logout','token','enroll','login','rotate','download','confirm_recovery','change_password','change_email','mfa_begin','mfa_cancel','mfa_finish','reset_begin','reset_verify','reset_download','reset_commit','reset_cancel','master_begin','master_proof','master_cancel','revoke_others','smtp_save','smtp_test','plugin_prepare','plugin_install','plugin_remove','admin_profile_save','password_reset_begin','operational_provision','invite_save','invite_send','invite_save_send','invite_revoke','backup_keys','backup_drive_save','backup_drive_connect','backup_now','tps_security_keys','tps_security_activate','tps_security_disable','plugin_activate','plugin_deactivate','plugin_update','plugin_release','plugin_unlock','plugin_toggle'];
 final class TwcUnlockDone extends Exception{}
 require_once __DIR__.'/plugin-session.php';
 function twcPluginAllowed(string $role,string $permission):bool{$known=false;foreach(roleCatalog() as $r)if(in_array($permission,$r[1],true)){$known=true;break;}return $known?roleAllows($role,$permission):$role==='technical_admin';}
@@ -48,7 +48,11 @@ function validPrivate(string $path,int $mode):bool{return !is_link($path)&&realp
 function keyRead(string $dir):string{$p=$dir.'/app.key';if(!is_file($p)||!validPrivate($p,0600))throw new RuntimeException('key');$k=file_get_contents($p);if(!is_string($k))throw new RuntimeException('key');return webCoreDecodeKey($k);}
 function seal(string $s,string $k):string{$n=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);return base64_encode($n.sodium_crypto_secretbox($s,$n,$k));}
 function unseal(string $s,string $k):string{$v=base64_decode($s,true);if($v===false||strlen($v)<=24)throw new RuntimeException('crypto');$p=sodium_crypto_secretbox_open(substr($v,24),substr($v,0,24),$k);if($p===false)throw new RuntimeException('crypto');return $p;}
-function tokenValid(string $dir,string $input):bool{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return false;$token=trim(file_get_contents($p));return strlen($token)>=40&&strlen($token)<=128&&hash_equals($token,$input);}
+// activation.token: il token in chiaro, oppure "sha256:<impronta>" (prima installazione dal pannello dello staging: il token
+// lo conosce solo lo staging, sul server e su GitHub passa solo l'impronta). Valido 24 ore.
+function tokenValid(string $dir,string $input):bool{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return false;$token=trim(file_get_contents($p));if(preg_match('/^sha256:([a-f0-9]{64})$/D',$token,$m))return strlen($input)>=40&&strlen($input)<=128&&hash_equals($m[1],hash('sha256',$input));return strlen($token)>=40&&strlen($token)<=128&&hash_equals($token,$input);}
+/** Impronta SHA-256 del token di attivazione valido (in chiaro o già come impronta), null se manca o è scaduto. */
+function activationDigest(string $dir):?string{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return null;$token=trim(file_get_contents($p));if(preg_match('/^sha256:([a-f0-9]{64})$/D',$token,$m))return $m[1];return strlen($token)>=40&&strlen($token)<=128?hash('sha256',$token):null;}
 function authFingerprint(array $admin):string{return hash('sha256',json_encode([$admin['password_hash'],$admin['email'],$admin['totp_cipher']],JSON_THROW_ON_ERROR));}
 function recoveryMatches(array $hashes,string $key):bool{if(count($hashes)<1||count($hashes)>8||!preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{64})$/D',$key))return false;$ok=false;foreach($hashes as $hash){if(is_string($hash)&&password_verify($key,$hash))$ok=true;}return $ok;}
 function recoveryState(array $admin):string{return hash('sha256',authFingerprint($admin).$admin['recovery_hashes'].$admin['master_hash']);}
@@ -142,8 +146,8 @@ try{
    $permission=$pluginAction?$pluginAction['permission']:(is_string($act)?backendActionPermission($act):null);
    if($permission===null||!($pluginAction?twcPluginAllowed(legacyBackendRole($admin),$permission):roleAllows(legacyBackendRole($admin),$permission))){auditEvent($pdo,'authorization_denied','failure');http_response_code(403);exit('Operazione non autorizzata.');}
   }
-  if(in_array($act,['release_token_save','release_token_remove','release_start','release_refresh'],true)){
-   // Pubblicazione in produzione (backend/release/): l'avvio richiede password e codice Authenticator.
+  if(in_array($act,['release_token_save','release_token_remove','release_start','release_refresh','release_pair'],true)){
+   // Pubblicazione del software in produzione (backend/release/, sezione Staging): l'avvio richiede password e codice Authenticator.
    require_once __DIR__.'/release/release-http.php';
    $verified=false;
    if($act==='release_start'){
@@ -152,7 +156,7 @@ try{
     $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$admin['password_hash'])?otpStep(unseal($admin['totp_cipher'],keyRead($dir)),$otp,(int)$admin['last_step']):null;
     if($step!==null){$q=$pdo->prepare('UPDATE twc_admin SET last_step=? WHERE id=1 AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$step,$admin['password_hash'],$admin['totp_cipher']]);$verified=$q->rowCount()===1;}
    }
-   $_SESSION['release_notice']=releaseAction($pdo,tpsRelease($dir),$act,preg_replace('/[^A-Za-z0-9_.@-]/','',(string)$admin['username'])?:'admin',$verified);header('Location: ./?section=updates',true,303);exit;
+   $_SESSION['release_notice']=releaseAction($pdo,tpsRelease($dir),$dir,$act,preg_replace('/[^A-Za-z0-9_.@-]/','',(string)$admin['username'])?:'admin',$verified);header('Location: ./?section=staging',true,303);exit;
   }
   if(in_array($act,['promote_push','promote_link_save','promote_link_test','promote_link_remove'],true)){
    // Migrazione Staging → Live (backend/content/promote-http.php): pubblicazione via API firmata, collegamento del tecnico.
@@ -511,9 +515,9 @@ try{
    session_regenerate_id(true);$_SESSION['enroll']=bin2hex(random_bytes(20));$_SESSION['enroll_until']=time()+600;$_SESSION['token_digest']=hash('sha256',(string)$_POST['token']);$view='enroll';
   }elseif($act==='enroll'&&!$admin&&$view==='enroll'){
    $user=(string)($_POST['username']??'');$email=(string)($_POST['email']??'');$pw=(string)($_POST['password']??'');$secret=hex2bin($_SESSION['enroll']);$step=otpStep($secret,(string)($_POST['otp']??''));
-   $p=$dir.'/activation.token';$token=is_file($p)&&validPrivate($p,0600)?trim(file_get_contents($p)):'';
+   $p=$dir.'/activation.token';$digest=activationDigest($dir);
    $enrollError=match(true){
-    !tokenValid($dir,$token)||!hash_equals($_SESSION['token_digest'],hash('sha256',$token))=>'Token di attivazione scaduto o già usato. Richiedi un nuovo token.',
+    $digest===null||!hash_equals((string)$_SESSION['token_digest'],$digest)=>'Token di attivazione scaduto o già usato. Richiedi un nuovo token.',
     !preg_match('/^[A-Za-z0-9_.-]{3,64}$/D',$user)=>TWC_USERNAME_ERROR,
     !filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254=>'Email non valida.',
     mb_strlen($pw)<15||strlen($pw)>256=>'La password deve avere almeno 15 caratteri.',
@@ -524,7 +528,7 @@ try{
    else{
     $lock=fopen($dir.'/activation.lock','c+');if(!$lock||!flock($lock,LOCK_EX))throw new RuntimeException('lock');
     try{
-     if($pdo->query('SELECT COUNT(*) FROM twc_admin')->fetchColumn()!=0||!tokenValid($dir,$token))throw new RuntimeException('used');
+     if($pdo->query('SELECT COUNT(*) FROM twc_admin')->fetchColumn()!=0||activationDigest($dir)!==$digest)throw new RuntimeException('used');
      $path=$dir.'/app.key';if(!is_file($path)){$fp=fopen($path,'xb');if(!$fp)throw new RuntimeException('key');try{if(fwrite($fp,random_bytes(32))!==32)throw new RuntimeException('key');}finally{fclose($fp);}chmod($path,0600);}
      $key=keyRead($dir);$code=bin2hex(random_bytes(32));$hashes=[password_hash($code,PASSWORD_ARGON2ID)];$encodedHashes=json_encode($hashes,JSON_THROW_ON_ERROR);
      $master=bin2hex(random_bytes(32));
