@@ -709,3 +709,4 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - Workflow "Newsletter - invia le novità": solo manuale (avvio del venerdì tolto per non mandare doppioni).
 - Test: `scripts/test-php.sh` completo verde, nuovi `CampaignTest` e `PluginTest` esteso (sezione operativa, azioni, cron, fermata); rilevatore provato sulla build vetrina reale: 7 articoli Calabria, 13 ricette, 14 voci della dispensa riconosciute, indici esclusi, lingue EN/PL dagli hreflang.
 - Non verificabile qui: invio reale con `mail()` e cron orario sul server → dopo la pubblicazione premere "Controlla i nuovi contenuti e invia la coda adesso" (primo avvio: registra i contenuti esistenti) e controllare l'ora dell'ultimo controllo dopo un'ora.
+- Etichetta `cambia-html` aggiunta alla PR #112 il 05/12/2026 con l'autorizzazione del titolare (unica differenza: `api/newsletter.php`, adattatore).
