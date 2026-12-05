@@ -1,0 +1,89 @@
+name: TPS install - pulizia della prova
+# Cancella COMPLETAMENTE un'installazione di prova fatta con "TPS install" (solo domini prova….<dominio del progetto>):
+# sottodominio, cartella del sito, database e utente MySQL, cartella privata, repository Git di cPanel, branch di installazione.
+# Poi verifica che non resti nulla. Non tocca mai produzione né staging.
+run-name: TPS install - pulizia ${{ inputs.destinazione }}
+on:
+  workflow_dispatch:
+    inputs:
+      destinazione:
+        description: 'Sottodominio di prova da cancellare (prova.<dominio del progetto>)'
+        required: true
+        default: prova.upakk.com
+permissions:
+  contents: write
+concurrency:
+  group: tps-install
+  cancel-in-progress: false
+jobs:
+  pulizia:
+    name: Pulizia
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            backend/site.php
+          sparse-checkout-cone-mode: false
+      - name: Cancella sul server e verifica
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+          DEST: ${{ inputs.destinazione }}
+        run: |
+          set -euo pipefail
+          root=$(php -r '$s=require "backend/site.php"; echo $s["domain"];')
+          priv=$(php -r '$s=require "backend/site.php"; echo $s["private_dir"];')-prova
+          suffix=$(php -r '$s=require "backend/site.php"; preg_match("~_([a-z0-9_]+)\\\$/D\$~", $s["environments"]["production"]["db_name_pattern"], $m); echo $m[1] ?? "";')
+          suffix="${suffix%_*}_prova"
+          printf '%s' "$DEST" | grep -Eq "^prova[a-z0-9-]*\.${root//./\\.}$" || { echo "::error::si cancellano solo i domini prova….$root"; exit 1; }
+          [ "$suffix" != "_prova" ] && [ "$priv" != "-prova" ] || { echo "::error::site.php non riconosciuto"; exit 1; }
+          . scripts/cpanel-lib.sh
+          home=$(cp_home); echo "::add-mask::$home"
+          prefix=$(uapi Mysql/get_restrictions | jq -r '.data.prefix'); db="${prefix}${suffix}"
+          repo="$home/repositories/tps-${DEST//./-}"
+          # 1) repository Git di cPanel (e la sua cartella)
+          if uapi VersionControl/retrieve | jq -e --arg r "$repo" '.data[] | select(.repository_root==$r)' >/dev/null; then
+            uapi VersionControl/delete "repository_root=$repo" >/dev/null; echo "✓ repository Git di cPanel tolto"
+          fi
+          file_exists "$home/repositories" "tps-${DEST//./-}" && { api2 Fileman fileop "op=unlink" "sourcefiles=$repo" "doubledecode=0" >/dev/null; echo "✓ cartella del repository cancellata"; }
+          # 2) sottodominio e cartella del sito
+          if uapi DomainInfo/list_domains | jq -e --arg d "$DEST" '.data.sub_domains[]? | select(.==$d)' >/dev/null; then
+            api2 SubDomain delsubdomain "domain=$DEST" >/dev/null; echo "✓ sottodominio tolto"
+          fi
+          file_exists "$home" "$DEST" && { api2 Fileman fileop "op=unlink" "sourcefiles=$home/$DEST" "doubledecode=0" >/dev/null; echo "✓ cartella del sito cancellata"; }
+          # 3) database e utente MySQL
+          uapi Mysql/list_databases | jq -e --arg d "$db" '.data[] | select(.database==$d)' >/dev/null && { uapi Mysql/delete_database "name=$db" >/dev/null; echo "✓ database cancellato"; }
+          uapi Mysql/list_users | jq -e --arg u "$db" '.data[] | select(.user==$u)' >/dev/null && { uapi Mysql/delete_user "name=$db" >/dev/null; echo "✓ utente MySQL cancellato"; }
+          # 4) cartella privata (config, chiave, token, log)
+          file_exists "$home" "$priv" && { api2 Fileman fileop "op=unlink" "sourcefiles=$home/$priv" "doubledecode=0" >/dev/null; echo "✓ cartella privata cancellata"; }
+          # 5) cestino di cPanel: niente copie residue della prova
+          if file_exists "$home" .trash; then
+            uapi Fileman/list_files "dir=$home/.trash" | jq -r --arg a "$DEST" --arg b "$priv" --arg c "tps-${DEST//./-}" '.data[] | select(.file|startswith($a) or startswith($b) or startswith($c)) | .file' |
+              while read -r f; do api2 Fileman fileop "op=unlink" "sourcefiles=$home/.trash/$f" "doubledecode=0" >/dev/null || true; done
+            uapi Fileman/empty_trash "older_than=0" >/dev/null 2>&1 || true
+          fi
+          # Verifica: non deve restare nulla
+          ok=1
+          uapi DomainInfo/list_domains | jq -e --arg d "$DEST" '.data.sub_domains[]? | select(.==$d)' >/dev/null && { echo "::error::il sottodominio esiste ancora"; ok=0; }
+          file_exists "$home" "$DEST" && { echo "::error::la cartella del sito esiste ancora"; ok=0; }
+          file_exists "$home" "$priv" && { echo "::error::la cartella privata esiste ancora"; ok=0; }
+          file_exists "$home/repositories" "tps-${DEST//./-}" && { echo "::error::la cartella del repository esiste ancora"; ok=0; }
+          uapi VersionControl/retrieve | jq -e --arg r "$repo" '.data[] | select(.repository_root==$r)' >/dev/null && { echo "::error::il repository Git esiste ancora"; ok=0; }
+          uapi Mysql/list_databases | jq -e --arg d "$db" '.data[] | select(.database==$d)' >/dev/null && { echo "::error::il database esiste ancora"; ok=0; }
+          uapi Mysql/list_users | jq -e --arg u "$db" '.data[] | select(.user==$u)' >/dev/null && { echo "::error::l'utente MySQL esiste ancora"; ok=0; }
+          [ $ok = 1 ]
+          echo "✓ sul server non resta nulla della prova $DEST" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Branch di installazione
+        env:
+          DEST: ${{ inputs.destinazione }}
+        run: |
+          set -euo pipefail
+          b="deploy-install-${DEST//./-}"
+          if git ls-remote --exit-code --heads origin "$b" >/dev/null; then git push origin --delete "$b"; echo "✓ branch $b cancellato"; fi
+          ! git ls-remote --exit-code --heads origin "$b" >/dev/null
+          echo "✓ nessun branch di installazione residuo" | tee -a "$GITHUB_STEP_SUMMARY"

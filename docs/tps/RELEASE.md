@@ -6,7 +6,7 @@ Funzione comune del TPS Core (requisiti: [HANDOVER-TPS-FIRST-DEPLOY-2026-12-04.m
 L'Amministratore Tecnico, dopo aver collaudato una versione sullo **staging**, la pubblica in produzione dal pannello tecnico dello staging, sezione **Pubblicazione**, senza entrare in GitHub o cPanel.
 
 - **Aggiornamento**: backup della produzione (TPS Backup), build, controlli (SEO, nessuna pagina persa, HTML), deploy via API cPanel, migrazioni del database (idempotenti, eseguite dal Core), verifica finale. Contenuti, media, revisioni, SEO, account e impostazioni di produzione restano com'erano: il deploy non tocca database, cartella privata, `/media/` e `.htaccess` della radice.
-- **Prima installazione**: percorso previsto (ambiente, Core, verifica, indicizzazione solo dopo i controlli). **Non ancora abilitato**: va collaudato su un dominio di prova (vedi "Prossimi passi").
+- **Prima installazione**: workflow `tps-install.yml` (vedi sotto), collaudato su un sottodominio di prova poi cancellato. Dal pannello non ancora abilitata (vedi "Prossimi passi").
 - **Contenuti**: non fanno parte della pubblicazione del software. Passano da "Pubblica su www" (migrazione Staging → Live, [EDITOR.md](EDITOR.md)).
 
 ## Come si usa
@@ -48,7 +48,16 @@ Il workflow comune `.github/workflows/tps-release.yml` legge da qui branch e dom
 | Dati (staging) | `<privato>/release/github-token.enc`, `state.json`, `history.json` |
 | Prove | `tests/release.php` |
 
+## Prima installazione (workflow `tps-install.yml`)
+Installa il sito su un dominio **vuoto** del proprio account cPanel. Passi: build di produzione con l'indirizzo del dominio, pacchetto comune (`scripts/release-package.sh`, lo stesso di "Pubblica sito vetrina"), branch `deploy-install-<dominio>`; sul server cartella privata `~/<private_dir>/production` (0700), database e utente `<prefisso>_<suffisso>` con privilegi minimi, `config.php` 0600 (PayPal con segnaposto), `.htaccess` del sito con **noindex**, Git Version Control + deploy, certificato AutoSSL; verifica di versione, pagine, pannello e cartelle protette. `app.key` la crea il Core all'attivazione.
+
+- **Attivazione**: sul server c'è solo l'**impronta** SHA-256 del token (`activation.token` = `sha256:<hex>`, 24 ore): il token in chiaro non passa da GitHub. Il Core accetta sia il formato vecchio (token in chiaro) sia l'impronta (`tokenValid`, `activationDigest` in `backend/index.php`). Nessun account dello staging viene copiato.
+- **Rifiuti**: dominio che non è di questo account, cartella del dominio diversa da `~/<dominio>` o non vuota, database già esistente senza `config.php`, commit diverso dall'ultimo del branch.
+- **Indicizzazione**: il noindex si toglie solo a verifica riuscita (installazione vera).
+- **Prova** (`prova: true`, dominio `prova….<dominio del progetto>`): il sottodominio lo crea il workflow; `site.php` del pacchetto punta a dominio, cartella privata (`<private_dir>-prova`) e database (`…_prova`) propri, mai a quelli veri; `robots.txt` Disallow, niente sitemap, noindex sempre; la verifica attiva un Amministratore Tecnico di prova (token → Authenticator calcolato → Recovery) e controlla che il token non valga più.
+- **Pulizia della prova** (`tps-install-pulizia.yml`, solo domini `prova…`): cancella repository Git di cPanel e la sua cartella, sottodominio, cartella del sito, database, utente MySQL, cartella privata, residui nel cestino e il branch di installazione, poi verifica che non resti nulla.
+
 ## Prossimi passi
-1. **Prima installazione** su un dominio di prova: database e utente via UAPI, cartella privata, `config.php` e `app.key`, solo l'Amministratore Tecnico con link di attivazione (nessun account dello staging), deploy, verifica, poi indicizzazione.
+1. **Collegare la prima installazione al pannello**: job `Installazione` di `tps-release.yml` → `tps-install.yml`, con il token di attivazione generato dal pannello (all'Amministratore Tecnico il token, a GitHub solo l'impronta).
 2. **Ripristino automatico dei file** se la verifica fallisce: copia della radice prima del deploy e ritorno alla copia (job `Ripristino`, stato "Ripristinato" già previsto dal pannello). Oggi c'è il backup completo prima di ogni aggiornamento (TPS Backup), da ripristinare a mano.
 3. Adozione in Fotovoltaico Pro con il suo workflow di deploy.
