@@ -127,6 +127,19 @@ try {
     $res = $client->push($S, ['blog/gamma'], 'marco');
     ok($res['applied'] === ['blog/gamma'] && $prod->get('blog', 'gamma') === null && $prod->removed()[0]['slug'] === 'gamma' && $S->candidates() === [], 'eliminato su www, staging allineato');
 
+    // 7b. doppione eliminato sullo staging con la "pagina che resta": su www sparisce e il 301 arriva con lui
+    $now += 60;
+    $stage->save('blog', 'delta', $post('Delta doppione'), 'Testo.', 'marco');
+    $client->push($S, ['blog/delta'], 'marco');
+    ok($prod->get('blog', 'delta') !== null, 'doppione arrivato su www');
+    $now += 60;
+    $stage->delete('blog', 'delta', 'marco', 'alfa');
+    $pkg = $S->package(['blog/delta'], 'marco');
+    ok($pkg['items'][0]['delete'] && $pkg['items'][0]['redirect_to'] === 'alfa', 'la pagina che resta viaggia nel pacchetto');
+    $res = $client->push($S, ['blog/delta'], 'marco');
+    ok($res['applied'] === ['blog/delta'] && $prod->get('blog', 'delta') === null, 'doppione eliminato su www');
+    ok(in_array(['type' => 'blog', 'lang' => '', 'from' => 'delta', 'to' => 'alfa'], $prod->redirects(), true), 'redirect 301 creato anche su www');
+
     // 8. file alterato in arrivo: rifiutato, nessun dato scritto
     $now += 60;
     file_put_contents("$tmp/stage/media/2026/12/altro.jpg", $J2);

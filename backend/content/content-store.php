@@ -734,6 +734,26 @@ final class TpsContentStore
         $this->db->prepare('INSERT INTO ' . $this->t('redirects') . ' (type,lang,from_slug,to_slug,created_at) VALUES (?,?,?,?,?)')->execute([$type, $lang, $from, $to, $now]);
     }
 
+    /**
+     * Redirect 301 aggiunto a mano (richieste dell'editor, op "redirect"): da un indirizzo che non è un contenuto
+     * a un contenuto esistente. $lang '' = l'indirizzo in tutte le lingue che usano lo slug italiano.
+     */
+    public function manualRedirect(string $type, string $lang, string $from, string $to, string $author): string
+    {
+        if (!preg_match(self::AUTHOR, $author)) throw new InvalidArgumentException('autore non valido');
+        $this->schema($type);
+        foreach ([$from, $to] as $x) if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $x)) throw new InvalidArgumentException("indirizzo non valido: $x");
+        if ($lang !== '' && !preg_match('/^[a-z]{2}$/D', $lang)) throw new InvalidArgumentException('lingua non valida');
+        if ($from === $to) throw new InvalidArgumentException('redirect verso sé stesso');
+        if (!$this->get($type, $to)) throw new InvalidArgumentException("il contenuto di destinazione $type/$to non esiste");
+        if ($lang === '' && $this->get($type, $from)) throw new InvalidArgumentException("$type/$from è un contenuto vivo: niente redirect");
+        if ($lang !== '') foreach ($this->db->query('SELECT data_json FROM ' . $this->t('i18n') . ' WHERE lang=' . $this->db->quote($lang))->fetchAll(PDO::FETCH_COLUMN) as $j) {
+            if ((json_decode((string)$j, true)['slug'] ?? null) === $from) throw new InvalidArgumentException("$from è l'indirizzo vivo di una traduzione: niente redirect");
+        }
+        $this->tx(fn() => $this->addRedirect($type, $lang, $from, $to));
+        return 'redirect 301 ' . ($lang === '' ? '' : "[$lang] ") . "$from → $to";
+    }
+
     public function redirects(): array
     {
         return array_map(fn($r) => ['type' => $r['type'], 'lang' => (string)$r['lang'], 'from' => $r['from_slug'], 'to' => $r['to_slug']],

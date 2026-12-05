@@ -28,6 +28,7 @@ final class TpsContentCli
      *   {"op":"observe", "type", "slug", "lang", "kind": ranking|traffic|audit|change, "source", "on": "AAAA-MM-GG", "metrics": {...}, "note"?}
      *   {"op":"rename", "type", "from", "to"}
      *   {"op":"rollback", "type", "slug", "revision", "lang"?}
+     *   {"op":"redirect", "type", "from", "to", "lang"?}  redirect 301 da un indirizzo che non è più un contenuto (lang vuota = tutte le lingue con lo slug italiano)
      * SEO Autopilot può usare solo seo, observe e rollback.
      * @return list<string>
      */
@@ -55,6 +56,7 @@ final class TpsContentCli
                     'observe' => 'id ' . $store->recordSeo($s($o, 'type'), $s($o, 'slug'), $s($o, 'lang'), $s($o, 'kind'), $s($o, 'source'), $s($o, 'on'),
                         is_array($o['metrics'] ?? null) ? $o['metrics'] : [], $author, (string)($o['note'] ?? '')),
                     'rename' => (function () use ($store, $o, $s, $author) { $store->rename($s($o, 'type'), $s($o, 'from'), $s($o, 'to'), $author); return 'renamed'; })(),
+                    'redirect' => $store->manualRedirect($s($o, 'type'), (string)($o['lang'] ?? ''), $s($o, 'from'), $s($o, 'to'), $author),
                     'rollback' => $store->rollback($s($o, 'type'), $s($o, 'slug'), (int)($o['revision'] ?? 0), $author, (string)($o['lang'] ?? '')),
                     default => throw new InvalidArgumentException("operazione $i sconosciuta: $op"),
                 };

@@ -79,6 +79,17 @@ try {
     ok(str_contains(end($out), 'non consentita a SEO Autopilot') && count($s->seoReport('ricette', 'fileja-alla-nduja')) === 1, 'autopilot fuori dai suoi permessi: nessuna modifica (anche l\'osservazione)');
     $out = $apply(['author' => 'claude', 'ops' => [['op' => 'seo', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'fields' => ['description' => 'Valida e abbastanza lunga per la pagina della ricetta.']], ['op' => 'save', 'type' => 'ricette', 'slug' => 'fileja-alla-nduja', 'data' => ['title' => 'x'], 'body' => '']]]);
     ok(str_starts_with(end($out), 'ESITO: ERRORE richiesta non valida') && $s->export()['checksum'] === $before, 'richiesta con un errore: niente applicato');
+    // redirect 301 a mano (doppione eliminato senza "pagina che resta", 404 segnalato dal SEO Manager)
+    $out = $apply(['author' => 'claude', 'ops' => [['op' => 'redirect', 'type' => 'ricette', 'from' => 'pasta-doppione-sparito', 'to' => 'fileja-alla-nduja']]]);
+    ok(end($out) === 'ESITO: OK' && str_contains($out[0], 'redirect ricette/pasta-doppione-sparito: redirect 301 pasta-doppione-sparito → fileja-alla-nduja')
+        && in_array(['type' => 'ricette', 'lang' => '', 'from' => 'pasta-doppione-sparito', 'to' => 'fileja-alla-nduja'], $s->redirects(), true), 'redirect a mano: ' . implode(' | ', $out));
+    foreach ([['from' => 'fileja-alla-nduja', 'to' => 'fileja-alla-nduja'], ['from' => 'x-y', 'to' => 'non-esiste'], ['from' => 'Maiuscole', 'to' => 'fileja-alla-nduja'], ['from' => 'bergamotto-di-reggio', 'to' => 'fileja-alla-nduja', 'type' => 'calabria']] as $bad) {
+        $before = $s->export()['checksum'];
+        $out = $apply(['author' => 'claude', 'ops' => [['op' => 'redirect', 'type' => $bad['type'] ?? 'ricette'] + $bad]]);
+        ok(str_starts_with(end($out), 'ESITO: ERRORE'), 'redirect rifiutato: ' . json_encode($bad));
+    }
+    $out = $apply(['author' => 'autopilot', 'ops' => [['op' => 'redirect', 'type' => 'ricette', 'from' => 'a-b', 'to' => 'fileja-alla-nduja']]]);
+    ok(str_contains(end($out), 'non consentita a SEO Autopilot'), 'autopilot non crea redirect');
     ok(str_contains(implode('|', $apply(['author' => 'antonio', 'ops' => [['op' => 'observe']]])), 'autore non ammesso'), 'autore sconosciuto');
     ok(TpsContentCli::run($pdo, $priv, $schemas, 'apply') === ['ESITO: ERRORE nessuna richiesta'], 'nessuna richiesta');
     // seed (staging): contenuti di produzione copiati, file tolto; senza file = errore
