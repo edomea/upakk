@@ -169,8 +169,7 @@ jobs:
           # 2) cartella del dominio vuota (niente sovrascritture di un sito esistente)
           others=$(uapi Fileman/list_files "dir=$dr" | jq -r '[.data[] | select(.file != "cgi-bin" and .file != ".well-known" and .file != ".htaccess") | .file] | join(" ")')
           if [ -n "$others" ]; then
-            if [ "$created" = 1 ]; then echo "Cartella appena creata da cPanel con: $others (file predefiniti, sostituiti dal deploy)"
-            elif [ "$PROVA" = true ] && file_exists "$dr" version.txt; then echo "Prova già installata in precedenza: aggiorno"
+            if [ "$created" = 1 ] || [ "$PROVA" = true ]; then echo "Cartella di prova con: $others (sostituiti dal deploy)"
             else echo "::error::la cartella di $DEST non è vuota ($others): la prima installazione non sovrascrive un sito esistente"; exit 1; fi
           fi
           # 3) cartella privata
