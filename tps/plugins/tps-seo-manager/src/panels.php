@@ -38,14 +38,48 @@ function tpsSeoAnalytics(TpsSeoManager $m, array $q): string
         return $h . '<section class="panel"><p class="empty">Nessuna visita registrata ancora. I dati arrivano con la lettura oraria del log del server (cron del Core): se resta vuoto, controlla il log nel pannello tecnico → SEO Manager.</p></section></div>';
     }
     $ppv = fn($t) => $t['visitors'] ? $t['views'] / $t['visitors'] : 0;
-    $h .= '<div class="metrics">'
-        . TpsSeoUi::kpi('Visitatori unici', TpsSeoUi::n($now['visitors']), TpsSeoUi::delta($now['visitors'], $prev['visitors']), 'somma dei giorni')
-        . TpsSeoUi::kpi('Pagine viste', TpsSeoUi::n($now['views']), TpsSeoUi::delta($now['views'], $prev['views']))
-        . TpsSeoUi::kpi('Pagine per visitatore', TpsSeoUi::n($ppv($now), 1), TpsSeoUi::delta($ppv($now), $ppv($prev), 'up', false, 1))
-        . TpsSeoUi::kpi('Ingressi da Google e motori', TpsSeoUi::n($now['search']), TpsSeoUi::delta($now['search'], $prev['search']), $now['entries'] ? TpsSeoUi::pct($now['search'] / $now['entries'], 0) . ' degli ingressi' : '')
-        . '</div>';
     $daysList = TpsSeoReport::days($p['from'], $p['to']);
     $daily = $r->trafficDaily($p['from'], $p['to']);
+    $series = fn(string $k) => array_map(fn($d) => isset($daily[$d]) ? (float)$daily[$d][$k] : 0.0, $daysList);
+    $searchDaily = $r->channelDaily('Ricerca', $p['from'], $p['to']);
+    $gb = $r->googlebotDaily($p['from'], $p['to']);
+    $bots = $r->bots($p['from'], $p['to']);
+    $cat = [];
+    foreach (TpsSeoAccessLog::BOTS as $name => [, $c]) $cat[$name] = $c;
+    $aiHits = array_sum(array_map(fn($b) => ($cat[$b['bot']] ?? '') === 'ai' ? (int)$b['hits'] : 0, $bots));
+    $nfHumans = array_sum(array_map(fn($x) => (int)$x['humans'], $r->notFound($p['from'], $p['to'], 500)));
+
+    // ---- cruscotto
+    $h .= '<div class="seo-cockpit">'
+        . TpsSeoUi::tile('Visitatori unici', TpsSeoUi::n($now['visitors']), TpsSeoUi::delta($now['visitors'], $prev['visitors']) . ' sul periodo precedente', $series('visitors'), '', true)
+        . TpsSeoUi::tile('Pagine viste', TpsSeoUi::n($now['views']), TpsSeoUi::delta($now['views'], $prev['views']), $series('views'))
+        . TpsSeoUi::tile('Arrivi da Google e motori', TpsSeoUi::n($now['search']), TpsSeoUi::delta($now['search'], $prev['search']), array_map(fn($d) => (float)($searchDaily[$d] ?? 0), $daysList), $now['entries'] ? TpsSeoUi::pct($now['search'] / $now['entries'], 0) . ' degli ingressi' : '')
+        . TpsSeoUi::tile('Pagine per visitatore', TpsSeoUi::n($ppv($now), 1), TpsSeoUi::delta($ppv($now), $ppv($prev), 'up', false, 1))
+        . TpsSeoUi::tile('Pagine lette da Googlebot', TpsSeoUi::n(array_sum($gb)), '', array_map(fn($d) => (float)($gb[$d] ?? 0), $daysList), 'più letture = indicizzazione più rapida')
+        . TpsSeoUi::tile('Richieste dei crawler AI', TpsSeoUi::n($aiHits), '', [], 'ChatGPT, Claude, Perplexity…')
+        . '<section class="panel seo-tile"><h2>Pagine non trovate</h2><p class="seo-tile-value">' . TpsSeoUi::n($nfHumans) . '</p><p class="seo-tile-meta">'
+        . ($nfHumans === 0 ? TpsSeoUi::status('good', 'nessuna visita persa') : TpsSeoUi::status($nfHumans > 20 ? 'serious' : 'warning', 'visite finite su un 404')) . '</p></section>'
+        . '</div>';
+
+    // ---- da dove arrivano, dispositivi, lingue
+    $ch = $r->channels($p['from'], $p['to']);
+    $byCh = array_column(array_map(fn($x) => ['c' => $x['channel'], 'v' => (int)$x['views']], $ch), 'v', 'c');
+    $parts = [];
+    foreach (['Ricerca' => 'Motori di ricerca', 'Social' => 'Social', 'AI' => 'Assistenti AI', 'Siti esterni' => 'Altri siti', 'Email' => 'Email e campagne', 'Diretto' => 'Diretto'] as $k => $label) {
+        $v = ($byCh[$k] ?? 0) + ($k === 'Email' ? ($byCh['Campagne'] ?? 0) : 0);
+        $parts[] = ['label' => $label, 'value' => (float)$v, 'cls' => TPS_SEO_CHANNELS[$k]];
+    }
+    $meterRows = function (string $dim, array $labels) use ($r, $p): array {
+        $rows = $r->dims($dim, $p['from'], $p['to']);
+        $t = max(1, array_sum(array_map(fn($x) => (int)$x['views'], $rows)));
+        return array_map(fn($x) => ['label' => $labels[$x['val']] ?? $x['val'], 'value' => (float)$x['views'], 'max' => (float)$t, 'text' => '<strong>' . TpsSeoUi::pct((int)$x['views'] / $t, 0) . '</strong> <span class="seo-muted">' . TpsSeoUi::n((int)$x['views']) . '</span>'], $rows);
+    };
+    $h .= '<div class="seo-cockpit">'
+        . '<section class="panel seo-wide"><h2>Da dove arrivano</h2>' . TpsSeoUi::segbar($parts, 'ingressi') . '<p class="seo-note">Ingresso = prima pagina vista arrivando da fuori. Assistenti AI = ChatGPT, Perplexity, Gemini, Copilot, Claude.</p></section>'
+        . '<section class="panel"><h2>Dispositivi</h2>' . TpsSeoUi::meters($meterRows('device', ['mobile' => 'Smartphone', 'desktop' => 'Computer', 'tablet' => 'Tablet'])) . '</section>'
+        . '<section class="panel"><h2>Lingue</h2>' . TpsSeoUi::meters($meterRows('lang', TPS_SEO_LANGS)) . '</section>'
+        . '</div>';
+
     $h .= '<section class="panel"><h2>Andamento giornaliero</h2>' . TpsSeoUi::chart($daysList, [
         ['label' => 'Visitatori', 'cls' => 's1', 'values' => array_map(fn($d) => (float)$d['visitors'], $daily)],
         ['label' => 'Pagine viste', 'cls' => 's2', 'values' => array_map(fn($d) => (float)$d['views'], $daily)],
@@ -59,8 +93,8 @@ function tpsSeoAnalytics(TpsSeoManager $m, array $q): string
     $src = $r->sources($p['from'], $p['to'], 15);
     $smax = max(1, ...array_map(fn($x) => (int)$x['views'], $src ?: [['views' => 1]]));
     $srows = array_map(fn($x) => [TpsSeoUi::e($x['source']), TpsSeoUi::e($x['channel']), TpsSeoUi::n((int)$x['views']), TpsSeoUi::bar((int)$x['views'], $smax, TPS_SEO_CHANNELS[$x['channel']] ?? '')], $src);
-    $h .= '<div class="panels"><section class="panel"><h2>Da dove arrivano (ingressi)</h2>' . TpsSeoUi::table(['Canale', 'Ingressi', 'Quota', ''], $rows)
-        . '<p class="seo-note">Ingresso = prima pagina vista arrivando da fuori. "AI" = ChatGPT, Perplexity, Gemini, Copilot, Claude.</p></section>'
+    $h .= '<div class="panels"><section class="panel"><h2>Canali in dettaglio</h2>' . TpsSeoUi::table(['Canale', 'Ingressi', 'Quota', ''], $rows)
+        . '</section>'
         . '<section class="panel"><h2>Fonti principali</h2>' . TpsSeoUi::table(['Fonte', 'Canale', 'Ingressi', ''], $srows, 'Nessun ingresso da motori, social o altri siti nel periodo.') . '</section></div>';
 
     // pagine
@@ -69,23 +103,11 @@ function tpsSeoAnalytics(TpsSeoManager $m, array $q): string
     $prow = array_map(fn($x) => [TpsSeoUi::link((string)$x['path'], $base), TpsSeoUi::n((int)$x['views']), TpsSeoUi::n((int)$x['entries']), TpsSeoUi::n((int)$x['search']), TpsSeoUi::bar((int)$x['views'], $pmax)], $pages);
     $h .= '<section class="panel"><h2>Pagine più viste</h2>' . TpsSeoUi::table(['Pagina', 'Viste', 'Ingressi', 'Da motori di ricerca', ''], $prow) . '</section>';
 
-    // lingue e dispositivi
-    $dimTable = function (string $dim, array $labels) use ($r, $p): string {
-        $rows = $r->dims($dim, $p['from'], $p['to']);
-        $t = max(1, array_sum(array_map(fn($x) => (int)$x['views'], $rows)));
-        return TpsSeoUi::table([$dim === 'lang' ? 'Lingua' : 'Dispositivo', 'Viste', 'Quota', ''], array_map(fn($x) => [TpsSeoUi::e($labels[$x['val']] ?? $x['val']), TpsSeoUi::n((int)$x['views']), TpsSeoUi::pct((int)$x['views'] / $t, 0), TpsSeoUi::bar((int)$x['views'], $t)], $rows));
-    };
-    $h .= '<div class="panels"><section class="panel"><h2>Lingue</h2>' . $dimTable('lang', TPS_SEO_LANGS) . '</section><section class="panel"><h2>Dispositivi</h2>' . $dimTable('device', ['mobile' => 'Smartphone', 'desktop' => 'Computer', 'tablet' => 'Tablet']) . '</section></div>';
-
     // bot
-    $bots = $r->bots($p['from'], $p['to']);
-    $cat = [];
-    foreach (TpsSeoAccessLog::BOTS as $name => [, $c]) $cat[$name] = $c;
     $brow = fn(array $list) => array_map(fn($x) => ['<strong>' . TpsSeoUi::e($x['bot']) . '</strong>', TpsSeoUi::n((int)$x['hits']), TpsSeoUi::n((int)$x['pages']), TpsSeoUi::n((int)$x['s3xx']), (int)$x['s4xx'] ? '<span class="seo-warn">' . TpsSeoUi::n((int)$x['s4xx']) . '</span>' : '0', (int)$x['s5xx'] ? '<span class="seo-err">' . TpsSeoUi::n((int)$x['s5xx']) . '</span>' : '0'], $list);
     $search = array_values(array_filter($bots, fn($b) => ($cat[$b['bot']] ?? '') === 'search'));
     $ai = array_values(array_filter($bots, fn($b) => ($cat[$b['bot']] ?? '') === 'ai'));
     $other = array_values(array_filter($bots, fn($b) => ($cat[$b['bot']] ?? 'other') === 'other'));
-    $gb = $r->googlebotDaily($p['from'], $p['to']);
     $h .= '<section class="panel"><h2>Motori di ricerca che leggono il sito</h2><p>Quante volte i crawler hanno chiesto pagine e file. Errori 4xx/5xx frequenti vanno controllati.</p>'
         . TpsSeoUi::table(['Crawler', 'Richieste', 'Pagine', '3xx', '4xx', '5xx'], $brow($search), 'Nessun passaggio registrato.')
         . ($gb ? '<h3>Pagine lette da Googlebot al giorno</h3>' . TpsSeoUi::chart($daysList, [['label' => 'Googlebot', 'cls' => 's3', 'values' => array_map('floatval', $gb)]], ['height' => 150]) : '') . '</section>';
@@ -134,44 +156,59 @@ function tpsSeoPosCell(float $pos, ?float $prev): string
 function tpsSeoTabPanoramica(TpsSeoManager $m, TpsSeoReport $r, array $p, string $base, array $q, array $user, bool $gsc): string
 {
     $health = $m->readJson('health.json');
+    $daysList = TpsSeoReport::days($p['from'], $p['to']);
     $h = '';
     if ($gsc) {
         $now = $r->gscTotals($p['from'], $p['to']); $prev = $r->gscTotals($p['pfrom'], $p['pto']);
-        $h .= '<div class="metrics">'
-            . TpsSeoUi::kpi('Clic da Google', TpsSeoUi::n($now['clicks']), TpsSeoUi::delta($now['clicks'], $prev['clicks']))
-            . TpsSeoUi::kpi('Impressioni', TpsSeoUi::n($now['impressions']), TpsSeoUi::delta($now['impressions'], $prev['impressions']), 'volte in cui il sito è apparso nei risultati')
-            . TpsSeoUi::kpi('CTR medio', TpsSeoUi::pct($now['ctr']), TpsSeoUi::delta($now['ctr'], $prev['ctr']))
-            . TpsSeoUi::kpi('Posizione media', $now['impressions'] ? TpsSeoUi::n($now['position'], 1) : '—', $now['impressions'] && $prev['impressions'] ? TpsSeoUi::delta($now['position'], $prev['position'], 'down', false, 1) : '')
-            . '</div>';
-        $daysList = TpsSeoReport::days($p['from'], $p['to']);
         $d = $r->gscDaily($p['from'], $p['to']);
-        $h .= '<section class="panel"><h2>Clic e impressioni</h2>' . TpsSeoUi::chart($daysList, [
-            ['label' => 'Clic', 'cls' => 's1', 'values' => array_map(fn($x) => (float)$x['clicks'], $d)],
-            ['label' => 'Impressioni', 'cls' => 's2', 'values' => array_map(fn($x) => (float)$x['impressions'], $d), 'axis' => 'right'],
-        ]) . '</section>';
-        $h .= '<section class="panel"><h2>Posizione media</h2>' . TpsSeoUi::chart($daysList, [['label' => 'Posizione (più in alto = meglio)', 'cls' => 's3', 'values' => array_map(fn($x) => $x['impressions'] ? (float)$x['position'] : null, $d)]], ['invert' => true, 'height' => 170, 'format' => fn($v) => TpsSeoUi::n($v, 1)]) . '</section>';
-        $qs = $r->gscTop('query', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 10);
-        $ps = $r->gscTop('page', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 10);
-        $h .= '<div class="panels"><section class="panel"><h2>Ricerche principali</h2>' . TpsSeoUi::table(['Ricerca', 'Clic', 'Impr.', 'Pos.'], array_map(fn($x) => [TpsSeoUi::e($x['key']), TpsSeoUi::n($x['clicks']), TpsSeoUi::n($x['impressions']), tpsSeoPosCell($x['position'], $x['prev_position'])], $qs)) . '</section>'
-            . '<section class="panel"><h2>Pagine principali</h2>' . TpsSeoUi::table(['Pagina', 'Clic', 'Impr.', 'Pos.'], array_map(fn($x) => [TpsSeoUi::link($x['key'], $base), TpsSeoUi::n($x['clicks']), TpsSeoUi::n($x['impressions']), tpsSeoPosCell($x['position'], $x['prev_position'])], $ps)) . '</section></div>';
-        $langs = $r->gscLangs($p['from'], $p['to']);
-        $countries = $r->gscDim('country', $p['from'], $p['to'], 8);
-        $devices = $r->gscDim('device', $p['from'], $p['to']);
-        $h .= '<div class="panels"><section class="panel"><h2>Per lingua del sito</h2>' . TpsSeoUi::table(['Lingua', 'Clic', 'Impressioni'], array_map(fn($k, $x) => [TpsSeoUi::e(TPS_SEO_LANGS[$k] ?? $k), TpsSeoUi::n($x['clicks']), TpsSeoUi::n($x['impressions'])], array_keys($langs), $langs)) . '</section>'
-            . '<section class="panel"><h2>Paesi e dispositivi</h2>' . TpsSeoUi::table(['Paese', 'Clic', 'Impressioni'], array_map(fn($x) => [TpsSeoUi::e(strtoupper((string)$x['val'])), TpsSeoUi::n((int)$x['clicks']), TpsSeoUi::n((int)$x['impressions'])], $countries))
-            . TpsSeoUi::table(['Dispositivo', 'Clic', 'Impressioni'], array_map(fn($x) => [TpsSeoUi::e(['mobile' => 'Smartphone', 'desktop' => 'Computer', 'tablet' => 'Tablet'][$x['val']] ?? $x['val']), TpsSeoUi::n((int)$x['clicks']), TpsSeoUi::n((int)$x['impressions'])], $devices)) . '</section></div>';
+        $col = fn(string $k) => array_map(fn($day) => isset($d[$day]) ? (float)$d[$day][$k] : 0.0, $daysList);
+        $pos = array_map(fn($day) => isset($d[$day]) && $d[$day]['impressions'] ? (float)$d[$day]['position'] : null, $daysList);
+        $h .= '<div class="seo-cockpit">'
+            . TpsSeoUi::tile('Clic da Google', TpsSeoUi::n($now['clicks']), TpsSeoUi::delta($now['clicks'], $prev['clicks']) . ' sul periodo precedente', $col('clicks'))
+            . TpsSeoUi::tile('Impressioni', TpsSeoUi::n($now['impressions']), TpsSeoUi::delta($now['impressions'], $prev['impressions']), $col('impressions'), 'volte in cui il sito è apparso')
+            . TpsSeoUi::tile('Posizione media', $now['impressions'] ? TpsSeoUi::n($now['position'], 1) : '—', $now['impressions'] && $prev['impressions'] ? TpsSeoUi::delta($now['position'], $prev['position'], 'down', false, 1) : '', $pos, '1 = primo risultato', false, true)
+            . TpsSeoUi::tile('CTR medio', TpsSeoUi::pct($now['ctr']), TpsSeoUi::delta($now['ctr'], $prev['ctr']), [], 'clic su impressioni')
+            . '</div>';
     }
-    // riepilogo salute + parole chiave
-    $err = $warn = 0;
-    foreach ($health['counts'] ?? [] as $code => $n) { $lvl = TpsSeoHealth::LABELS[$code][1] ?? 'info'; if ($lvl === 'error') $err += $n; elseif ($lvl === 'warn') $warn += $n; }
+    // salute, indicizzazione, parole chiave
+    $hs = TpsSeoReport::healthScore($health);
+    $idx = $r->indexStatus();
+    $ok = count(array_filter($idx, fn($x) => $x['verdict'] === 'PASS'));
+    $ratio = $idx ? $ok / count($idx) : 0;
     $kw = $gsc ? $r->keywordRanks((string)$r->gscLastDay()) : [];
-    $top3 = count(array_filter($kw, fn($k) => $k['position'] !== null && $k['position'] <= 3));
-    $top10 = count(array_filter($kw, fn($k) => $k['position'] !== null && $k['position'] <= 10));
-    $h .= '<div class="metrics">'
-        . TpsSeoUi::kpi('Pagine controllate', TpsSeoUi::n((int)($health['pages'] ?? 0)), '', isset($health['checked_at']) ? 'controllo del ' . substr((string)$health['checked_at'], 0, 10) : 'controllo non ancora eseguito')
-        . TpsSeoUi::kpi('Errori SEO', '<a href="?section=seo&amp;tab=salute">' . TpsSeoUi::n($err) . '</a>', '', $warn . ' avvisi')
-        . TpsSeoUi::kpi('Parole chiave seguite', TpsSeoUi::n(count($r->keywords())), '', $gsc ? "$top3 tra le prime 3 · $top10 in prima pagina" : '')
-        . TpsSeoUi::kpi('Indicizzazione', $gsc ? TpsSeoUi::n(count(array_filter($r->indexStatus(), fn($x) => $x['verdict'] === 'PASS'))) . ' / ' . TpsSeoUi::n(count($r->indexStatus())) : '—', '', 'pagine indicizzate su controllate')
+    $band = ['Prime 3' => 0, '4–10' => 0, '11–20' => 0, 'Oltre 20' => 0, 'Non in classifica' => 0];
+    foreach ($kw as $k) { $x = $k['position']; $band[$x === null ? 'Non in classifica' : ($x <= 3 ? 'Prime 3' : ($x <= 10 ? '4–10' : ($x <= 20 ? '11–20' : 'Oltre 20')))]++; }
+    $kwParts = []; $i = 1;
+    foreach ($band as $label => $n) $kwParts[] = ['label' => $label, 'value' => (float)$n, 'cls' => 'k' . $i++];
+    $h .= '<div class="seo-cockpit">'
+        . ($health ? TpsSeoUi::gaugeTile('Salute SEO del sito', $hs['score'], 100, $hs['score'] . '<small>/100</small>', $hs['level'], $hs['label'], $hs['errors'] . ' errori · ' . $hs['warnings'] . ' avvisi su ' . (int)$health['pages'] . ' pagine')
+            : '<section class="panel seo-tile"><h2>Salute SEO del sito</h2><p class="seo-muted">Controllo non ancora eseguito.</p></section>')
+        . ($idx ? TpsSeoUi::gaugeTile('Pagine indicizzate', $ok, count($idx), $ok . '<small>/' . count($idx) . '</small>', $ratio >= 0.9 ? 'good' : ($ratio >= 0.6 ? 'warning' : 'serious'), $ratio >= 0.9 ? 'Quasi tutte su Google' : 'Parte delle pagine non è su Google', 'pagine controllate in Search Console')
+            : '<section class="panel seo-tile"><h2>Pagine indicizzate</h2><p class="seo-muted">' . ($gsc ? 'Controllo in corso (di notte).' : 'Serve Search Console.') . '</p></section>')
+        . '<section class="panel seo-wide"><h2>Parole chiave seguite: dove sono su Google</h2>'
+        . ($kw ? TpsSeoUi::segbar($kwParts, 'parole chiave') : '<p class="seo-muted">' . ($gsc ? 'Aggiungi le parole chiave nella scheda "Parole chiave".' : 'Serve Search Console.') . '</p>') . '</section>'
+        . '</div>';
+    if (!$gsc) return $h;
+    $d = $r->gscDaily($p['from'], $p['to']);
+    // una misura per grafico: clic e impressioni hanno scale diverse
+    $h .= '<div class="panels"><section class="panel"><h2>Clic al giorno</h2>' . TpsSeoUi::chart($daysList, [['label' => 'Clic', 'cls' => 's1', 'values' => array_map(fn($x) => (float)$x['clicks'], $d)]], ['height' => 190, 'width' => 440]) . '</section>'
+        . '<section class="panel"><h2>Impressioni al giorno</h2>' . TpsSeoUi::chart($daysList, [['label' => 'Impressioni', 'cls' => 's2', 'values' => array_map(fn($x) => (float)$x['impressions'], $d)]], ['height' => 190, 'width' => 440]) . '</section></div>';
+    $h .= '<section class="panel"><h2>Posizione media al giorno</h2>' . TpsSeoUi::chart($daysList, [['label' => 'Posizione (più in alto = meglio)', 'cls' => 's3', 'values' => array_map(fn($x) => $x['impressions'] ? (float)$x['position'] : null, $d)]], ['invert' => true, 'height' => 150, 'format' => fn($v) => TpsSeoUi::n($v, 1)]) . '</section>';
+    $qs = $r->gscTop('query', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 10);
+    $ps = $r->gscTop('page', $p['from'], $p['to'], $p['pfrom'], $p['pto'], 10);
+    $h .= '<div class="panels"><section class="panel"><h2>Ricerche principali</h2>' . TpsSeoUi::table(['Ricerca', 'Clic', 'Impr.', 'Pos.'], array_map(fn($x) => [TpsSeoUi::e($x['key']), TpsSeoUi::n($x['clicks']), TpsSeoUi::n($x['impressions']), tpsSeoPosCell($x['position'], $x['prev_position'])], $qs)) . '</section>'
+        . '<section class="panel"><h2>Pagine principali</h2>' . TpsSeoUi::table(['Pagina', 'Clic', 'Impr.', 'Pos.'], array_map(fn($x) => [TpsSeoUi::link($x['key'], $base), TpsSeoUi::n($x['clicks']), TpsSeoUi::n($x['impressions']), tpsSeoPosCell($x['position'], $x['prev_position'])], $ps)) . '</section></div>';
+    $langs = $r->gscLangs($p['from'], $p['to']);
+    $lt = max(1, array_sum(array_column($langs, 'impressions')));
+    $countries = $r->gscDim('country', $p['from'], $p['to'], 6);
+    $ct = max(1, array_sum(array_map(fn($x) => (int)$x['impressions'], $countries)));
+    $devices = $r->gscDim('device', $p['from'], $p['to']);
+    $dt = max(1, array_sum(array_map(fn($x) => (int)$x['impressions'], $devices)));
+    $mr = fn(string $label, int $impr, int $clicks, int $tot) => ['label' => $label, 'value' => (float)$impr, 'max' => (float)$tot, 'text' => '<strong>' . TpsSeoUi::pct($impr / $tot, 0) . '</strong> <span class="seo-muted">' . TpsSeoUi::n($impr) . ' impr. · ' . TpsSeoUi::n($clicks) . ' clic</span>'];
+    $h .= '<div class="seo-cockpit">'
+        . '<section class="panel"><h2>Lingua delle pagine</h2>' . TpsSeoUi::meters(array_map(fn($k, $x) => $mr(TPS_SEO_LANGS[$k] ?? $k, $x['impressions'], $x['clicks'], $lt), array_keys($langs), $langs)) . '</section>'
+        . '<section class="panel"><h2>Paesi</h2>' . TpsSeoUi::meters(array_map(fn($x) => $mr(strtoupper((string)$x['val']), (int)$x['impressions'], (int)$x['clicks'], $ct), $countries)) . '</section>'
+        . '<section class="panel"><h2>Dispositivi</h2>' . TpsSeoUi::meters(array_map(fn($x) => $mr(['mobile' => 'Smartphone', 'desktop' => 'Computer', 'tablet' => 'Tablet'][$x['val']] ?? $x['val'], (int)$x['impressions'], (int)$x['clicks'], $dt), $devices)) . '</section>'
         . '</div>';
     return $h;
 }
@@ -349,7 +386,7 @@ function tpsSeoTechnical(TpsSeoManager $m): string
         . '<div><dt>Cartella del sito</dt><dd>' . TpsSeoUi::e($s['docroot']) . ' ' . $ok(is_file(rtrim($s['docroot'], '/') . '/sitemap.xml'), 'sitemap trovata', 'sitemap non trovata') . '</dd></div>'
         . '</dl>';
     $h .= '<h3>Aggiorna adesso</h3><div class="seo-buttons">';
-    foreach (['log' => 'Leggi il log', 'gsc' => 'Scarica Search Console', 'inspect' => 'Controlla indicizzazione', 'health' => 'Controlla salute del sito'] as $job => $label) $h .= tpsSeoTechForm('seo_run', '<input type="hidden" name="job" value="' . $job . '">', $label, false);
+    foreach (['log' => 'Leggi il log', 'gsc' => 'Scarica Search Console', 'inspect' => 'Controlla 8 pagine su Google', 'health' => 'Controlla salute del sito'] as $job => $label) $h .= tpsSeoTechForm('seo_run', '<input type="hidden" name="job" value="' . $job . '">', $label, false);
     $h .= '</div>';
     $h .= '<h3>Collega Google Search Console</h3>'
         . '<ol class="seo-steps"><li>Google Cloud Console → crea (o scegli) un progetto → <em>API e servizi</em> → abilita <strong>Google Search Console API</strong>.</li>'
@@ -374,7 +411,8 @@ function tpsSeoTechAction(TpsSeoManager $m, string $action, array $post): string
         case 'seo_run':
             $job = (string)($post['job'] ?? '');
             if (!in_array($job, ['log', 'gsc', 'inspect', 'health'], true)) return 'Lavoro non valido.';
-            try { return 'Fatto. ' . $m->job($job); } catch (Throwable $e) { return 'Non riuscito: ' . mb_substr($e->getMessage(), 0, 300); }
+            @set_time_limit(60);
+            try { return 'Fatto. ' . $m->job($job, microtime(true) + TpsSeoManager::MANUAL_SECONDS); } catch (Throwable $e) { return 'Non riuscito: ' . mb_substr($e->getMessage(), 0, 300); }
         case 'seo_gsc_key':
             try {
                 if (trim((string)($post['property'] ?? '')) !== '') $m->saveSettings(['property' => (string)$post['property']]);

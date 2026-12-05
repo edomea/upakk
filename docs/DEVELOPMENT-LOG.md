@@ -565,3 +565,19 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - Le sezioni del Core restano invariate.
   - Le sezioni dei plugin si aprono solo se il plugin è attivo e il ruolo ha il permesso del plugin (`twcPluginAllowed`: permesso noto per ruolo, permesso sconosciuto solo all'Amministratore Tecnico).
 - Prove: `tests/rbac.php`, compresi i casi negativi (plugin assente, runtime assente, permesso operativo, nessun ruolo); `scripts/test-php.sh` verde.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — TPS SEO Manager 0.2.0: cruscotto grafico, niente più 504
+
+- Segnalazioni del titolare:
+  1. "Controlla indicizzazione" nel pannello tecnico finiva in 504 Gateway Timeout e il backend restava bloccato;
+  2. le dashboard erano testuali, serviva un cruscotto grafico.
+- Causa del 504, riprodotta da Chrome: 40 chiamate URL Inspection in sequenza dentro la richiesta del pannello (circa 5 minuti). Il proxy chiude a circa 60 s, ma PHP continua e tiene il lock della sessione, quindi le pagine successive dello stesso utente restavano in attesa.
+- Correzione: i lavori avviati dal pannello hanno 20 secondi e controllano al massimo 8 pagine; il cron notturno resta senza limite. Timeout delle chiamate a Google ridotti.
+- Cruscotto (skill dataviz, palette validata con `validate_palette.js` sulle superfici del pannello, chiaro `#ffffff` e scuro `#192e3a`):
+  - riquadri con tendenza;
+  - barra segmentata per i canali e per le fasce di posizione delle parole chiave;
+  - misure per dispositivi, lingue e paesi;
+  - punteggio di salute SEO e pagine indicizzate con stato (icona ed etichetta);
+  - eliminato il doppio asse (clic e impressioni in due grafici).
+- Controllo del log sul server (workflow di diagnosi): il file è aggiornato in tempo reale. Il traffico umano del pomeriggio del 05/12 è davvero basso; le 698 visualizzazioni della prima lettura coprivano i giorni precedenti del mese.
+- Prove: `PluginTest.php`, `scripts/test-php.sh`, anteprime del cruscotto in chiaro e scuro con Chrome headless.

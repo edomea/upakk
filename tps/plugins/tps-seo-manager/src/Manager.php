@@ -124,14 +124,18 @@ final class TpsSeoManager
     public function now(): string { return gmdate('Y-m-d H:i:s'); }
     public function today(): string { return (new DateTimeImmutable('now', new DateTimeZone($this->settings()['timezone'])))->format('Y-m-d'); }
 
-    /** Esegue un lavoro registrandone l'esito. */
-    public function job(string $name): string
+    /** Lavoro avviato dal pannello: al massimo 20 secondi, poi il resto lo fa il cron (il server web chiude le richieste lunghe). */
+    public const MANUAL_SECONDS = 20;
+    public const MANUAL_INSPECT = 8;
+
+    /** Esegue un lavoro registrandone l'esito. $deadline (microtime) per i lavori avviati dal pannello. */
+    public function job(string $name, ?float $deadline = null): string
     {
         try {
             $msg = match ($name) {
                 'log' => $this->jobLog(),
                 'gsc' => $this->jobGsc(),
-                'inspect' => $this->jobInspect(),
+                'inspect' => $this->jobInspect($deadline),
                 'health' => $this->jobHealth(),
                 default => throw new InvalidArgumentException('lavoro sconosciuto'),
             };
@@ -170,7 +174,7 @@ final class TpsSeoManager
         return sprintf('Search Console %s → %s: %d giorni, %d righe ricerca/pagina', $from->format('Y-m-d'), $today->modify('-1 day')->format('Y-m-d'), $r['days'], $r['rows']);
     }
 
-    private function jobInspect(): string
+    private function jobInspect(?float $deadline = null): string
     {
         $g = $this->gsc();
         if (!$g) return 'Search Console non collegato: indicizzazione non controllata';
@@ -180,7 +184,11 @@ final class TpsSeoManager
         foreach ($this->db->rows('SELECT url, checked_at FROM ' . $this->db->t('gsc_index')) as $r) $done[$r['url']] = $r['checked_at'];
         usort($urls, fn($a, $b) => ($done[$a] ?? '') <=> ($done[$b] ?? '')); // prima mai controllati, poi i più vecchi
         $n = 0; $errors = 0;
-        foreach (array_slice($urls, 0, (int)$this->settings()['inspect_per_day']) as $url) {
+        $limit = (int)$this->settings()['inspect_per_day'];
+        if ($deadline !== null) $limit = min($limit, self::MANUAL_INSPECT);
+        $stopped = false;
+        foreach (array_slice($urls, 0, $limit) as $url) {
+            if ($deadline !== null && microtime(true) > $deadline) { $stopped = true; break; }
             try {
                 $r = $g->inspect($url);
                 $this->db->put('gsc_index', ['uh' => sha1($url)], ['url' => mb_substr($url, 0, 400), 'verdict' => mb_substr($r['verdict'], 0, 20), 'coverage' => mb_substr($r['coverage'], 0, 120),
@@ -195,7 +203,7 @@ final class TpsSeoManager
             $keep = array_flip(array_map('sha1', $urls));
             foreach ($this->db->rows('SELECT uh FROM ' . $this->db->t('gsc_index')) as $r) if (!isset($keep[$r['uh']])) $this->db->exec('DELETE FROM ' . $this->db->t('gsc_index') . ' WHERE uh=?', [$r['uh']]);
         }
-        return "Indicizzazione: $n indirizzi controllati" . ($errors ? ", $errors errori" : '');
+        return "Indicizzazione: $n indirizzi controllati" . ($errors ? ", $errors errori" : '') . ($deadline !== null ? ' (dal pannello al massimo ' . self::MANUAL_INSPECT . ': gli altri li controlla il cron di notte)' : '') . ($stopped ? ', fermato per tempo' : '');
     }
 
     private function jobHealth(): string
