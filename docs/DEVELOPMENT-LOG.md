@@ -549,3 +549,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - `TpsContentStore::manualRedirect()` e operazione `redirect` delle richieste dell'editor (`TpsContentCli`, solo autore `claude`): 301 da un indirizzo che non è un contenuto vivo verso un contenuto esistente, in tutte le lingue o in una. Serve per i 404 segnalati dal SEO Manager.
 - Prove: `tests/content-promote.php` (doppione eliminato con la pagina che resta: 301 anche su www) e `tests/content-cli.php` (redirect a mano, casi rifiutati, autopilot escluso); `scripts/test-php.sh` verde.
 - Dopo il merge: pubblicazione di www, poi una richiesta `redirect` per i tre indirizzi in 404 della pasta.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — Core: le sezioni dei plugin nel pannello tecnico si aprono
+
+- Base `main` @ `5f9f367`, branch `fix/sezioni-tecniche-plugin`. Segnalazione del titolare: aprendo "SEO Manager" nel pannello tecnico di www compariva "Sezione non autorizzata".
+- Causa, nel Core da prima: il controllo d'accesso del pannello tecnico (`backend/index.php`) conosceva solo le sezioni del Core (`backendSectionPermission`). Le sezioni dei plugin attivi (`?section=p-<plugin>-<id>`) comparivano nel menu, ma venivano rifiutate con 403.
+- Correzione: `backendSectionAllowed()` in `backend/rbac-core.php`.
+  - Le sezioni del Core restano invariate.
+  - Le sezioni dei plugin si aprono solo se il plugin è attivo e il ruolo ha il permesso del plugin (`twcPluginAllowed`: permesso noto per ruolo, permesso sconosciuto solo all'Amministratore Tecnico).
+- Prove: `tests/rbac.php`, compresi i casi negativi (plugin assente, runtime assente, permesso operativo, nessun ruolo); `scripts/test-php.sh` verde.
