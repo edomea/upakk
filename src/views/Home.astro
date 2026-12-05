@@ -31,7 +31,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
 ---
 <Base lang={lang} title={h.title} description={h.description} alternates={alternates('home')} jsonLd={ld} ogImage={photo('tropea-spiaggia')?.src}>
   <section class="hero">
-    <Photo id="tropea-spiaggia" ratio="auto" eager class="hero-bg" credit />
+    <Photo id="tropea-spiaggia" ratio="auto" eager class="hero-bg" credit sizes="100vw" />
     <div class="wrap hero-in">
       <p class="payoff"><span aria-hidden="true">u</span> {h.payoff}</p>
       <h1>{h.h1}</h1>

@@ -63,5 +63,30 @@ try {
 }
 // Foto proprie del repository (own: true): nessun credito esterno.
 for (const [id, v] of Object.entries(manifest)) if (v.own && existsSync(`public/foto/${id}.jpg`)) out[id] = { src: `/foto/${id}.jpg`, own: true };
+// Varianti WebP più leggere (480/800/1200 px) per i telefoni: il JPG resta come ripiego.
+// Mai bloccante: senza sharp (dipendenza opzionale di Astro) le pagine usano solo il JPG.
+const WIDTHS = [480, 800, 1200];
+try {
+  const { default: sharp } = await import('sharp');
+  let made = 0;
+  for (const [id, v] of Object.entries(out)) {
+    const src = 'public' + v.src;
+    const meta = await sharp(src).metadata();
+    const set = [];
+    for (const w of WIDTHS) {
+      if (!meta.width || w > meta.width) continue;
+      const dest = `public/foto/${id}-${w}.webp`;
+      if (!existsSync(dest) || (await stat(dest)).mtimeMs < (await stat(src)).mtimeMs) {
+        await sharp(src).resize({ width: w }).webp({ quality: 72, effort: 5 }).toFile(dest);
+        made++;
+      }
+      set.push({ w, src: `/foto/${id}-${w}.webp` });
+    }
+    if (set.length) v.srcset = set;
+  }
+  console.log(`Varianti WebP: ${made} create`);
+} catch (e) {
+  console.warn('::warning::Varianti WebP non create (solo JPG):', e.message);
+}
 await writeFile('src/data/foto-credits.json', JSON.stringify(out, null, 2) + '\n');
 console.log(`Foto pronte: ${ok}/${entries.length}`);
