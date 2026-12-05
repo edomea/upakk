@@ -98,7 +98,7 @@ $fake = function (string $method, string $url, array $headers, string $body) use
     }
     if (str_contains($url, 'pagespeedonline/v5/runPagespeed')) {
         if (!str_contains($url, 'key=PSIKEY0123456789abcdef')) return [400, '{"error":{"message":"API key not valid"}}'];
-        return [200, json_encode(['lighthouseResult' => ['categories' => ['performance' => ['score' => 0.93], 'seo' => ['score' => 1], 'accessibility' => ['score' => 0.97], 'best-practices' => ['score' => 0.96]],
+        return [200, json_encode(['lighthouseResult' => ['categories' => ['performance' => ['score' => str_contains($url, 'strategy=desktop') ? 0.99 : 0.93], 'seo' => ['score' => 1], 'accessibility' => ['score' => 0.97], 'best-practices' => ['score' => 0.96]],
             'audits' => ['largest-contentful-paint' => ['numericValue' => 1900.5], 'cumulative-layout-shift' => ['numericValue' => 0.02], 'total-blocking-time' => ['numericValue' => 120], 'first-contentful-paint' => ['numericValue' => 900]]],
             'loadingExperience' => ['overall_category' => 'FAST', 'metrics' => ['LARGEST_CONTENTFUL_PAINT_MS' => ['percentile' => 2100], 'INTERACTION_TO_NEXT_PAINT' => ['percentile' => 90], 'CUMULATIVE_LAYOUT_SHIFT_SCORE' => ['percentile' => 3]]]])];
     }
@@ -245,8 +245,10 @@ sok(str_contains($msg, '1 giorni') && $rep->bingTotals($lastDay, $lastDay)['clic
 sok(str_contains(tpsSeoTechAction($m, 'seo_secret', ['name' => 'psi', 'value' => 'PSIKEY0123456789abcdef']), '93/100'), 'PageSpeed collegato con la misura della home');
 $msg = $m->job('psi');
 $psi = $rep->psiLatest();
-sok(str_contains($msg, 'pagine misurate') && count($psi) >= 4 && (int)$psi[0]['perf'] === 93 && abs((float)$psi[0]['f_cls'] - 0.03) < 1e-9 && TpsSeoPsi::grade('lcp', 1900.5) === 'good', 'PageSpeed: ' . $msg);
-sok(str_contains($m->job('psi', microtime(true) + 20), '1 pagine'), 'dal pannello solo la home');
+$psiD = $rep->psiLatest('desktop');
+sok(count($psiD) === count($psi) && (int)$psiD[0]['perf'] === 99, 'PageSpeed anche da desktop');
+sok(str_contains($msg, 'misure (mobile e desktop)') && count($psi) >= 4 && (int)$psi[0]['perf'] === 93 && abs((float)$psi[0]['f_cls'] - 0.03) < 1e-9 && TpsSeoPsi::grade('lcp', 1900.5) === 'good', 'PageSpeed: ' . $msg);
+sok(str_contains($m->job('psi', microtime(true) + 20), '2 misure'), 'dal pannello solo la home, mobile e desktop');
 sok(str_contains($m->job('indexnow'), 'non configurato'), 'IndexNow senza chiave');
 $m->saveSettings(['indexnow_key' => 'testkey12345']);
 try { $m->job('indexnow'); sok(false, 'IndexNow senza file'); } catch (RuntimeException $e) { sok(str_contains($e->getMessage(), 'testkey12345.txt'), 'file della chiave richiesto'); }
@@ -290,6 +292,8 @@ foreach (['panoramica', 'ricerche', 'pagine', 'parole', 'opportunita', 'indicizz
     sok(str_contains($html, 'aria-current="page">'), "scheda $tab");
     sok(!str_contains($html, 'style=') && !str_contains($html, '<script'), "scheda $tab senza stili o script in linea");
 }
+$vel = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'velocita'], $user);
+sok(str_contains($vel, '🖥 Prestazioni') && str_contains($vel, 'Da desktop') && str_contains($vel, '>99<'), 'scheda Velocità con mobile e desktop');
 $html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'panoramica'], $user);
 sok(str_contains($html, 'Clic da Bing') && str_contains($html, 'Velocità su mobile') && (str_contains($html, 'Citato dalle AI') || str_contains($html, 'Arrivi dalle AI')) && str_contains($html, 'Siti che linkano uPakk'), 'panoramica con le altre fonti');
 $html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'bing'], $user);

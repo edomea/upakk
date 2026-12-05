@@ -81,6 +81,15 @@ $bfake = function (string $m, string $url) use ($d1): array {
 ok($rep->bingTotals($d1, $d1)['impressions'] === 9 && count($rep->bingTop('q', $d1, $d1)) === 1 && $rep->bingTop('q', $d1, $d1)[0]['position'] === 3.0, 'Bing su MySQL');
 foreach ([[60, '2026-12-01 01:00:00'], [80, '2026-12-08 01:00:00']] as [$perf, $at]) $db->exec('INSERT INTO ' . $table('psi') . ' (url,run_at,perf,seo,a11y,bp,lcp,cls,tbt,fcp,f_lcp,f_inp,f_cls,f_cat) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ['https://www.upakk.com/', $at, $perf, 100, 95, 96, 2000.0, 0.01, 100.0, 900.0, null, null, null, '']);
 ok(count($rep->psiLatest()) === 1 && (int)$rep->psiLatest()[0]['perf'] === 80, 'ultima misura PageSpeed per pagina');
+$db->exec('INSERT INTO ' . $table('psi') . " (url,device,run_at,perf) VALUES ('https://www.upakk.com/','desktop','2026-12-08 01:00:00',97)");
+ok((int)$rep->psiLatest('desktop')[0]['perf'] === 97 && (int)$rep->psiLatest()[0]['perf'] === 80 && count($rep->psiWeekly(520, 'desktop')) === 1, 'PageSpeed desktop separato da mobile');
+// tabella psi della 0.5.0 (senza device): la colonna si aggiunge al bisogno, le misure restano mobile
+$pdo->exec('DROP TABLE ' . $table('psi'));
+$pdo->exec('CREATE TABLE ' . $table('psi') . ' (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, url VARCHAR(400) NOT NULL, run_at DATETIME NOT NULL, perf INT NULL, seo INT NULL, a11y INT NULL, bp INT NULL, lcp DOUBLE NULL, cls DOUBLE NULL, tbt DOUBLE NULL, fcp DOUBLE NULL, f_lcp DOUBLE NULL, f_inp DOUBLE NULL, f_cls DOUBLE NULL, f_cat VARCHAR(20) NOT NULL DEFAULT \'\') ENGINE=InnoDB');
+$pdo->exec('INSERT INTO ' . $table('psi') . " (url,run_at,perf) VALUES ('https://www.upakk.com/','2026-12-05 19:51:00',69)");
+TpsSeoDb::ensure2($pdo, $table);
+TpsSeoDb::ensure2($pdo, $table);
+ok((int)$rep->psiLatest()[0]['perf'] === 69 && $rep->psiLatest('desktop') === [], 'colonna device aggiunta a una tabella esistente');
 $db->put('sources', ['day' => $today, 'channel' => 'Email', 'source' => 'newsletter · natale'], ['views' => 3]);
 ok($rep->campaigns($today, $today)[0]['source'] === 'newsletter · natale', 'campagne UTM');
 for ($i = 0; $i < 205; $i++) $db->logRun('log', true, 'x', gmdate('Y-m-d H:i:s'));

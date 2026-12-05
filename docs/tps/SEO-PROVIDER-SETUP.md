@@ -69,7 +69,7 @@ Nel pannello tecnico (**SEO Manager**) ogni fonte è un riquadro a scomparsa, co
 3. Copia la chiave: **Credenziali →** riga della chiave **→ Mostra chiave → copia**.
 4. Pannello tecnico → **SEO Manager →** riquadro **PageSpeed Insights**: incolla la chiave, poi password e codice Authenticator. Il plugin misura subito la home per verificarla: ci vogliono 15–30 secondi.
    - Premi il pulsante **una volta sola** e aspetta. Un secondo clic riusa lo stesso codice Authenticator, che è già stato consumato: l'azione viene rifiutata ("Autenticazione errata"), anche se il primo invio è andato a buon fine. Controlla lo stato nel riquadro.
-5. Misure: home, sezioni e pagine più viste, **una volta a settimana** (impostabile, 1–20 pagine).
+5. Misure da **mobile e da desktop**: home, sezioni e pagine più viste, **una volta a settimana** (impostabile, 1–20 pagine).
    - Quota gratuita: 25.000 richieste al giorno.
 
 ## 4. Bing Webmaster Tools (Bing, ChatGPT Search, Copilot, DuckDuckGo, Ecosia, Yahoo) — gratis

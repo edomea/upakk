@@ -667,3 +667,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - il 429 di IndexNow al primo invio;
   - "0 giorni" di Bing nei primi giorni.
 - **Prove**: `PluginTest.php` (sito Bing senza www adottato; 429 di IndexNow con la coda); `scripts/test-php.sh`.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — SEO Manager 0.5.3: PageSpeed anche da desktop
+
+- **Richiesta del titolare**: vedere anche il desktop, per scoprire eventuali criticità. Google valuta il mobile, ma il desktop serve per la diagnosi.
+- **Misure**: ogni pagina è misurata da mobile e da desktop, ogni settimana. Dal pannello si misura solo la home, e il desktop solo se resta tempo.
+- **Scheda Velocità**: indicatori mobile e desktop, andamento con due linee, tabella di confronto 📱/🖥.
+- **Database**: colonna `device` aggiunta con `ALTER TABLE` al bisogno (`ensure2`), senza "Aggiorna database". `psiLatest()` e `psiWeekly()` filtrano per dispositivo.
+- **Prove**:
+  - `PluginTest.php`: desktop separato, scheda con le due colonne, home dal pannello con 2 misure;
+  - test MySQL: desktop separato e aggiunta della colonna a una tabella 0.5.0 esistente.

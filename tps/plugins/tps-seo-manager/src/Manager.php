@@ -334,18 +334,19 @@ final class TpsSeoManager
         if (!$p) return 'PageSpeed non collegato: nessuna misura';
         $urls = $deadline !== null ? [$this->base() . '/'] : $this->psiUrls(); // dal pannello solo la home (una misura dura 10–30 s)
         $n = 0; $err = [];
-        foreach ($urls as $u) {
+        foreach ($urls as $u) foreach (['mobile', 'desktop'] as $dev) {
+            if ($deadline !== null && $dev === 'desktop' && microtime(true) > $deadline) continue; // dal pannello il desktop solo se resta tempo
             try {
-                $r = $p->run($u);
-                $this->db->exec('INSERT INTO ' . $this->db->t('psi') . ' (url,run_at,perf,seo,a11y,bp,lcp,cls,tbt,fcp,f_lcp,f_inp,f_cls,f_cat) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    [$u, $this->now(), $r['perf'], $r['seo'], $r['a11y'], $r['bp'], $r['lcp'], $r['cls'], $r['tbt'], $r['fcp'], $r['f_lcp'], $r['f_inp'], $r['f_cls'], mb_substr((string)$r['f_cat'], 0, 20)]);
+                $r = $p->run($u, $dev);
+                $this->db->exec('INSERT INTO ' . $this->db->t('psi') . ' (url,device,run_at,perf,seo,a11y,bp,lcp,cls,tbt,fcp,f_lcp,f_inp,f_cls,f_cat) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    [$u, $dev, $this->now(), $r['perf'], $r['seo'], $r['a11y'], $r['bp'], $r['lcp'], $r['cls'], $r['tbt'], $r['fcp'], $r['f_lcp'], $r['f_inp'], $r['f_cls'], mb_substr((string)$r['f_cat'], 0, 20)]);
                 $n++;
-            } catch (Throwable $e) { $err[] = $e->getMessage(); if (count($err) >= 2) break; }
+            } catch (Throwable $e) { $err[] = $e->getMessage(); if (count($err) >= 2) break 2; }
         }
         $old = (new DateTimeImmutable())->modify('-400 days')->format('Y-m-d H:i:s');
         $this->db->exec('DELETE FROM ' . $this->db->t('psi') . ' WHERE run_at<?', [$old]);
         if (!$n && $err) throw new RuntimeException($err[0]);
-        return "PageSpeed: $n pagine misurate (mobile)" . ($err ? ', ' . count($err) . ' errori' : '');
+        return "PageSpeed: $n misure (mobile e desktop)" . ($err ? ', ' . count($err) . ' errori' : '');
     }
 
     /** Ultima esecuzione riuscita di un lavoro (UTC) o null. */

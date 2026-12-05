@@ -162,3 +162,4 @@ body[data-theme=dark] .seo-rank.top3{background:#1f5a3c;color:#e6fff1}body[data-
 .seo-howto{margin:10px 0}.seo-howto>summary{cursor:pointer;font-weight:650;color:var(--blue)}
 .seo-last{padding:8px 12px;border-radius:9px;margin:12px 0 4px;font-size:14px;border:1px solid var(--line)}
 .seo-last-ok{border-color:var(--ok)}.seo-last-err{border-color:var(--err)}
+.seo-subhead{margin:18px 0 6px;font-size:15px;color:var(--muted);font-weight:700}
