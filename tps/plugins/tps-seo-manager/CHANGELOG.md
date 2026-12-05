@@ -1,5 +1,15 @@
 # Changelog — TPS SEO Manager
 
+## 0.3.0 — 05/12/2026
+- Nuovo aspetto del cruscotto, su richiesta del titolare:
+  - testata sfumata con schede e periodo;
+  - riquadri con colore e icona propri, variazioni in etichette colorate, tendenza come area sfumata;
+  - grafici ad area con curve morbide;
+  - anelli per salute SEO e pagine indicizzate;
+  - canali, dispositivi e lingue con icona e barra colorata;
+  - tabelle più ariose.
+- Tutto resta SVG e CSS disegnati dal server (CSP del pannello rispettata), con colori validati in tema chiaro e scuro.
+
 ## 0.2.0 — 05/12/2026
 - **Cruscotto grafico** in cima ad Analytics e alla Panoramica SEO:
   - riquadri con numero grande, variazione e tendenza;
