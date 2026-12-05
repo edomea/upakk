@@ -132,7 +132,7 @@ const calabria = defineCollection({
   schema: tpsType('calabria', z.object({
     title: z.string().max(80),
     description: z.string().max(160),
-    sezione: z.enum(['tradizioni', 'luoghi', 'storia', 'nel-mondo', 'vivere']),
+    sezione: z.enum(['tradizioni', 'luoghi', 'percorsi', 'storia', 'nel-mondo', 'vivere']),
     published: z.coerce.date(),
     updated: z.coerce.date().optional(),
     foto: z.string().optional(),

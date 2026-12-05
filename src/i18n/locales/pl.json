@@ -588,6 +588,9 @@
       "portal.sections.luoghi.title": "ff006cfdac96",
       "portal.sections.luoghi.text": "8b85296e7c0f",
       "portal.sections.luoghi.audience": "2a1068ae85bf",
+      "portal.sections.percorsi.title": "442a1b130d5b",
+      "portal.sections.percorsi.text": "c1ca127fe61b",
+      "portal.sections.percorsi.audience": "bdd3a725a567",
       "portal.sections.storia.title": "bacf6b73f91d",
       "portal.sections.storia.text": "9f1b6f000af5",
       "portal.sections.storia.audience": "826ff4cedf6d",
@@ -1581,6 +1584,11 @@
         "title": "Miejsca do odwiedzenia",
         "text": "Miasteczka, wybrzeża, góry i stanowiska archeologiczne: dokąd jechać i co zobaczyć w Kalabrii.",
         "audience": "Dla podróżnych i tych, którzy wracają"
+      },
+      "percorsi": {
+        "title": "Szlaki i kuchnia",
+        "text": "Trasy przez miasteczka, winnice i targi, z typowymi daniami każdej okolicy i produktami, które warto przywieźć do domu.",
+        "audience": "Dla tych, którzy podróżują dla smaku"
       },
       "storia": {
         "title": "Historia",

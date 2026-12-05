@@ -32,6 +32,15 @@ Una festa, un rito, un mestiere, una musica, una lingua o un'usanza della Calabr
 
 Un borgo, una costa, un parco, un sito archeologico o un museo: perché andarci, storia in breve, cosa vedere, quando andare, come arrivare, un piatto o un prodotto tipico del posto (con link alla ricetta o alla scheda se esiste). Orari e prezzi solo se verificati, sempre con l'invito a controllare le fonti ufficiali.
 
+## Rubrica "Percorsi e cucina" (sezione `percorsi`, dal 05/12/2026)
+
+Percorsi enogastronomici richiesti dal titolare: un itinerario in tappe (borghi, vigne, mercati) con i piatti tipici di ogni zona, cosa assaggiare, cosa portare a casa e consigli pratici. Non è un appuntamento settimanale: si pubblica su richiesta.
+
+- `sezione: percorsi` nel portale /calabria/ ("Percorsi e cucina", EN "Food & travel routes", PL "Szlaki i kuchnia").
+- Collegamenti alle ricette e alle schede della dispensa della zona; nelle traduzioni EN/PL usare le ricette (slug uguale in tutte le lingue) o l'indice `/en/calabria/` e `/pl/kalabria/`.
+- **Chef e ristoratori**: solo persone vere che hanno dato il consenso scritto (nome, foto, testi). Mai inventarli. Finché non ci sono contributi, ogni percorso chiude con l'invito a scrivere a info@upakk.com.
+- Le foto dei piatti forniti dagli chef sono loro (`own: true` o caricamento nell'editor), con il credito indicato.
+
 ## Procedura (dal 03/12/2026, tramite il TPS Content Editor)
 
 1. Branch `contenuti/AAAA-MM-GG-<slug>` da `main`. Se serve una foto nuova, aggiungerla in `src/data/foto.json` nello stesso branch.

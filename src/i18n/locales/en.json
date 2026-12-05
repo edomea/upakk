@@ -588,6 +588,9 @@
       "portal.sections.luoghi.title": "ff006cfdac96",
       "portal.sections.luoghi.text": "8b85296e7c0f",
       "portal.sections.luoghi.audience": "2a1068ae85bf",
+      "portal.sections.percorsi.title": "442a1b130d5b",
+      "portal.sections.percorsi.text": "c1ca127fe61b",
+      "portal.sections.percorsi.audience": "bdd3a725a567",
       "portal.sections.storia.title": "bacf6b73f91d",
       "portal.sections.storia.text": "9f1b6f000af5",
       "portal.sections.storia.audience": "826ff4cedf6d",
@@ -1581,6 +1584,11 @@
         "title": "Places to visit",
         "text": "Villages, coastlines, mountains and archaeological sites: where to go and what to see in Calabria.",
         "audience": "For travellers and those coming back"
+      },
+      "percorsi": {
+        "title": "Food & travel routes",
+        "text": "Itineraries through villages, vineyards and markets, with the typical dishes of each area and the products to take home.",
+        "audience": "For travellers who follow their taste buds"
       },
       "storia": {
         "title": "History",

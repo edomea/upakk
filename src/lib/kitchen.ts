@@ -87,4 +87,4 @@ export async function articleText(a: Article, lang: Lang) {
     title: t?.data.title ?? a.data.title, description: t?.data.description ?? a.data.description };
 }
 
-export const SECTIONS = ['tradizioni', 'luoghi', 'storia', 'nel-mondo', 'vivere'] as const;
+export const SECTIONS = ['tradizioni', 'luoghi', 'percorsi', 'storia', 'nel-mondo', 'vivere'] as const;

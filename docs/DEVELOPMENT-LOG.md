@@ -488,3 +488,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Problemi trovati e corretti: file predefinito di cPanel (`php.ini`) nella cartella del sottodominio nuovo (#84); primo clone di cPanel non immediato, deploy avviato troppo presto (#85); cartella del clone Git non cancellabile dal File Manager, cancellata con un'operazione programmata usa-e-getta poi tolta (#86).
 - Pulizia (run riuscito dopo #86): repository Git di cPanel e cartella, sottodominio, cartella del sito, database, utente MySQL, cartella privata, cestino, branch `deploy-install-prova-upakk-com`: verificato che non resta nulla. Produzione e staging mai toccati.
 - Prossimo: collegare `tps-install.yml` al pannello (job `Installazione` di `tps-release.yml`, token generato dal pannello); ripristino automatico dei file.
+
+## 2026-12-05 — Claude (chat UPAKK) — Nuova sezione del portale "Percorsi e cucina"
+
+- Base `main` @ `b1052a2`, branch `feat/percorsi-e-cucina`. Richiesta del titolare: rubrica di percorsi enogastronomici con i piatti tipici, in futuro con i contributi degli chef della zona. Personalizzazione locale (nessun gate Master): Core e plugin invariati.
+- `sezione` degli articoli Calabria: nuovo valore `percorsi` (`src/content.config.ts`, `src/lib/kitchen.ts`, foto della sezione nell'indice `src/views/CalabriaHub.astro`), etichette IT/EN/PL in `src/i18n/locales/` con impronte i18n, schema dell'editor rigenerato (`backend/content-schemas/calabria.schema.json`). Criteri della rubrica in `docs/contenuti-programmati.md`.
+- Prove: `php scripts/check-content-requests.php` con la richiesta dei primi 3 percorsi, build vetrina dall'export di anteprima e `check-seo.mjs` (SEO preflight OK), pagine presenti in IT/EN/PL con hreflang.
+- Ordine di pubblicazione: prima questo codice su www (lo schema del server deve conoscere `percorsi`), poi la richiesta all'editor con i contenuti.
