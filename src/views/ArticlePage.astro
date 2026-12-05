@@ -2,6 +2,7 @@
 import Base from '@edomea/tps-theme/layouts/Base.astro';
 import Photo from '@edomea/tps-theme/components/Photo.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import SectionTabs from '../components/SectionTabs.astro';
 import NewsletterForm from '@edomea/tps-theme/components/NewsletterForm.astro';
 import { render } from 'astro:content';
 import Blocks from '@edomea/tps-theme/components/Blocks.astro';
@@ -35,11 +36,13 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: site.name, item: new URL(href(lang, 'home'), Astro.site).href },
     { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href(lang, 'calabria'), Astro.site).href },
-    { '@type': 'ListItem', position: 3, name: x.title, item: new URL(canonical, Astro.site).href }] }];
+    { '@type': 'ListItem', position: 3, name: sec[a.data.sezione].title, item: new URL(href(lang, 'section', a.data.sezione), Astro.site).href },
+    { '@type': 'ListItem', position: 4, name: x.title, item: new URL(canonical, Astro.site).href }] }];
 ---
 <Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={ld} ogType="article" ogImage={img?.src}><Scripts slot="head" list={scripts} placement="head" />
   <article class="wrap art" lang={x.lang} data-tps-content={`calabria/${a.id}`}>
-    <p class="back" lang={lang}><a href={href(lang, 'calabria')}>{t.all}</a> · <a href={`${href(lang, 'calabria')}#${a.data.sezione}`}>{sec[a.data.sezione].title}</a></p>
+    <p class="back" lang={lang}><a href={href(lang, 'calabria')}>{t.h1}</a> › <a href={href(lang, 'section', a.data.sezione)}>{sec[a.data.sezione].title}</a></p>
+    <div class="tabsw" lang={lang}><SectionTabs lang={lang} active={a.data.sezione} /></div>
     <header class="head">
       <div>
         <p class="up-eyebrow" lang={lang} data-tps-f="sezione" data-tps-fmt="map" data-tps-map={JSON.stringify(Object.fromEntries(Object.entries(sec).map(([k, v]) => [k, v.title])))}>{sec[a.data.sezione].title}</p>
@@ -63,7 +66,9 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
 </Base>
 <style>
   .art { padding-top: var(--space-8); padding-bottom: var(--space-12); }
-  .back { font-size: var(--text-sm); margin: 0 0 var(--space-4); }
+  .back { font-size: var(--text-sm); margin: 0 0 var(--space-2); }
+  .tabsw { margin-bottom: var(--space-8); }
+  .tabsw :global(.tabs) { margin-top: 0; }
   .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--space-12); align-items: center; }
   .meta { color: var(--ink-muted); font-size: var(--text-sm); }
   .verified { margin: var(--space-8) 0 0; max-width: 70ch; background: var(--mare-soft); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: 14px; }

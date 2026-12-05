@@ -649,7 +649,24 @@
       "catalog.dispensa-di-calabria.short": "598f680e11de",
       "catalog.dispensa-di-calabria.items_label": "c7c638912e88",
       "catalog.dispensa-di-calabria.serves": "6b01d4faaae2",
-      "catalog.dispensa-di-calabria.contents": "21adb8789764"
+      "catalog.dispensa-di-calabria.contents": "21adb8789764",
+      "portal.nav": "a86fba3fdca1",
+      "portal.tabsLabel": "d931cae51af8",
+      "portal.allTab": "15dbe8b043ad",
+      "portal.latest": "e7dd800c4638",
+      "portal.sectionMore": "79045c766738",
+      "portal.sections.luoghi.seoTitle": "094132027189",
+      "portal.sections.luoghi.seoDescription": "de748ef18b7f",
+      "portal.sections.percorsi.seoTitle": "b38d9165cafe",
+      "portal.sections.percorsi.seoDescription": "f99fdde3ee0b",
+      "portal.sections.tradizioni.seoTitle": "003c457c40b7",
+      "portal.sections.tradizioni.seoDescription": "de5029daf964",
+      "portal.sections.storia.seoTitle": "16283bdb0cdc",
+      "portal.sections.storia.seoDescription": "e4bbe60f34b5",
+      "portal.sections.nel-mondo.seoTitle": "01223aa8b84c",
+      "portal.sections.nel-mondo.seoDescription": "68cf88e31ed1",
+      "portal.sections.vivere.seoTitle": "e591dc4ffeca",
+      "portal.sections.vivere.seoDescription": "23727c95d23d"
     }
   },
   "chrome": {
@@ -1578,32 +1595,44 @@
       "tradizioni": {
         "title": "Tradycje",
         "text": "Święta, obrzędy, muzyka, rzemiosło i języki: Kalabria przekazywana z pokolenia na pokolenie.",
-        "audience": "Dla tych, którzy chcą ją naprawdę poznać"
+        "audience": "Dla tych, którzy chcą ją naprawdę poznać",
+        "seoTitle": "Święta, obrzędy i języki Kalabrii: tradycje | uPakk",
+        "seoDescription": "Święta, obrzędy, muzyka, rzemiosło i języki mniejszości: artykuły uPakk o tradycjach przekazywanych w Kalabrii."
       },
       "luoghi": {
         "title": "Miejsca do odwiedzenia",
         "text": "Miasteczka, wybrzeża, góry i stanowiska archeologiczne: dokąd jechać i co zobaczyć w Kalabrii.",
-        "audience": "Dla podróżnych i tych, którzy wracają"
+        "audience": "Dla podróżnych i tych, którzy wracają",
+        "seoTitle": "Miejsca do zwiedzenia w Kalabrii: miasteczka, wybrzeża, zabytki | uPakk",
+        "seoDescription": "Miasteczka, plaże, góry i stanowiska archeologiczne Kalabrii: dokąd jechać, co zobaczyć i czego spróbować."
       },
       "percorsi": {
         "title": "Szlaki i kuchnia",
         "text": "Trasy przez miasteczka, winnice i targi, z typowymi daniami każdej okolicy i produktami, które warto przywieźć do domu.",
-        "audience": "Dla tych, którzy podróżują dla smaku"
+        "audience": "Dla tych, którzy podróżują dla smaku",
+        "seoTitle": "Szlaki kulinarne po Kalabrii: trasy i typowe dania | uPakk",
+        "seoDescription": "Trasy po Kalabrii przez miasteczka, winnice i targi, z typowymi daniami każdej okolicy i produktami do przywiezienia."
       },
       "storia": {
         "title": "Historia",
         "text": "Od Wielkiej Grecji do dziś: miejsca i wydarzenia, które ukształtowały region.",
-        "audience": "Dla ciekawych i pasjonatów"
+        "audience": "Dla ciekawych i pasjonatów",
+        "seoTitle": "Historia i archeologia Kalabrii: wszystkie artykuły | uPakk",
+        "seoDescription": "Od Wielkiej Grecji do dziś: artykuły uPakk o historii Kalabrii, jej starożytnych miejscach i wydarzeniach."
       },
       "nel-mondo": {
         "title": "Kalabryjczycy na świecie",
         "text": "Emigracja, społeczności za granicą i jak odnaleźć swoje korzenie.",
-        "audience": "Dla tych, którzy wyjechali, i ich dzieci"
+        "audience": "Dla tych, którzy wyjechali, i ich dzieci",
+        "seoTitle": "Kalabryjczycy na świecie: emigracja i korzenie | uPakk",
+        "seoDescription": "Emigracja z Kalabrii, społeczności za granicą i poradniki, jak odnaleźć swoje korzenie w Kalabrii."
       },
       "vivere": {
         "title": "Życie w Kalabrii",
         "text": "Praktyczne poradniki dla przyjezdnych: dokumenty, mieszkanie, opieka zdrowotna, podatki.",
-        "audience": "Dla tych, którzy wybrali Kalabrię lub o tym myślą"
+        "audience": "Dla tych, którzy wybrali Kalabrię lub o tym myślą",
+        "seoTitle": "Życie w Kalabrii: praktyczne poradniki dla przyjezdnych | uPakk",
+        "seoDescription": "Dokumenty, meldunek, mieszkanie, opieka zdrowotna i podatki: poradniki uPakk dla osób przeprowadzających się do Kalabrii."
       }
     },
     "all": "← Cały portal",
@@ -1616,7 +1645,12 @@
     "homeEyebrow": "Nie tylko kuchnia",
     "homeTitle": "Portal poświęcony Kalabrii",
     "homeText": "Dla Kalabryjczyków, dla tych, którzy wyjechali, i ich dzieci, dla tych, którzy postanowili tu zamieszkać lub o tym myślą.",
-    "homeAll": "Poznaj portal"
+    "homeAll": "Poznaj portal",
+    "nav": "Odkryj nasz portal",
+    "tabsLabel": "Działy portalu",
+    "allTab": "Cały portal",
+    "latest": "Najnowszy artykuł",
+    "sectionMore": "Wszystkie artykuły w tym dziale"
   },
   "newsletter": {
     "title": "Newsletter uPakk: przepisy i historie z Kalabrii | uPakk",

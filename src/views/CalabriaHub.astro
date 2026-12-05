@@ -1,34 +1,55 @@
 ---
+// Indice del portale /calabria/: tab verso le pagine di sezione, l'ultimo articolo in evidenza e gli ultimi articoli di ogni sezione.
 import Base from '@edomea/tps-theme/layouts/Base.astro';
 import Photo from '@edomea/tps-theme/components/Photo.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import SectionTabs from '../components/SectionTabs.astro';
 import NewsletterForm from '@edomea/tps-theme/components/NewsletterForm.astro';
-import { articles, SECTIONS } from '../lib/kitchen';
+import { articles, articleText, SECTIONS } from '../lib/kitchen';
+import { HUB_PER_SECTION } from '../lib/sections';
 import { type Lang, dict, href, alternates } from '../i18n/config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = dict(lang).portal;
 const sec: Record<string, { title: string; text: string; audience: string }> = t.sections;
 const all = await articles();
-const groups = SECTIONS.map((k) => ({ k, items: all.filter((a) => a.data.sezione === k) }));
-const photos: Record<string, string> = { tradizioni: 'ciro-castello', luoghi: 'tropea-spiaggia', percorsi: 'cipolla-tropea', storia: 'punta-alice', 'nel-mondo': 'ciro-marina', vivere: 'tropea-borgo' };
-const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.h1, description: t.description, inLanguage: lang };
+const latest = all[0];
+// Per ogni sezione gli articoli più recenti, senza ripetere quello in evidenza (se è l'unico della sezione, resta).
+const groups = SECTIONS.map((k) => {
+  const items = all.filter((a) => a.data.sezione === k);
+  const rest = items.filter((a) => a.id !== latest?.id);
+  return { k, items, shown: (rest.length ? rest : items).slice(0, HUB_PER_SECTION) };
+}).filter((g) => g.items.length);
+const lx = latest ? await articleText(latest, lang) : undefined;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.h1, description: t.description, inLanguage: lang,
+  hasPart: groups.map((g) => ({ '@type': 'CollectionPage', name: sec[g.k].title, url: abs(href(lang, 'section', g.k)) })) };
+// Vecchi collegamenti con l'ancora (/calabria/#tradizioni) → pagina della sezione.
+const anchors = Object.fromEntries(groups.map((g) => [g.k, href(lang, 'section', g.k)]));
 ---
 <Base lang={lang} title={t.title} description={t.description} alternates={alternates('calabria')} jsonLd={ld}>
+  <script is:inline define:vars={{ anchors }}>{(() => { const k = decodeURIComponent(location.hash.slice(1)); if (k && anchors[k]) location.replace(anchors[k]); })();}</script>
   <section class="section wrap">
     <p class="up-eyebrow">{t.eyebrow}</p>
     <h1>{t.h1}</h1>
     <p class="lead intro">{t.lead}</p>
-    <ul class="secs">
-      {SECTIONS.map((k) => (
-        <li><a href={`#${k}`}><Photo id={photos[k]} ratio="16 / 9" credit={false} /><span class="b"><span class="a">{sec[k].audience}</span><span class="t">{sec[k].title}</span><span class="d">{sec[k].text}</span></span></a></li>
-      ))}
-    </ul>
+    <SectionTabs lang={lang} heading />
+    {latest && lx && (
+      <a class="hero" href={href(lx.lang, 'article', latest.id)} lang={lx.lang}>
+        <Photo id={latest.data.foto} ratio="16 / 9" credit={false} />
+        <span class="hb"><span class="a" lang={lang}>{t.latest} · {sec[latest.data.sezione].title}</span><span class="ht">{lx.title}</span><span class="hd">{lx.description}</span></span>
+      </a>
+    )}
     {groups.map((g) => (
       <section class="group" id={g.k} aria-labelledby={`h-${g.k}`}>
-        <h2 id={`h-${g.k}`}>{sec[g.k].title}</h2>
-        <p class="gtext">{sec[g.k].text}</p>
-        {g.items.length ? <ul class="grid">{g.items.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul> : <p>{t.empty}</p>}
+        <div class="gh">
+          <div>
+            <h2 id={`h-${g.k}`}><a href={href(lang, 'section', g.k)}>{sec[g.k].title}</a></h2>
+            <p class="gtext">{sec[g.k].text}</p>
+          </div>
+          <a class="more" href={href(lang, 'section', g.k)}>{t.sectionMore} →</a>
+        </div>
+        <ul class="grid">{g.shown.map((a) => <li><ArticleCard article={a} lang={lang} /></li>)}</ul>
       </section>
     ))}
     <aside class="nlbox up-panel" data-nl-box hidden><NewsletterForm lang={lang} source="portale" /></aside>
@@ -36,17 +57,21 @@ const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 
 </Base>
 <style>
   .intro { max-width: 66ch; }
-  .secs { list-style: none; padding: 0; margin: var(--space-8) 0 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-  .secs a { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; color: var(--ink); text-decoration: none; }
-  .secs a:hover { box-shadow: var(--shadow-pop); }
-  .secs a :global(.up-photo) { border-radius: 0; }
-  .b { display: grid; gap: var(--space-1); padding: var(--space-4); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); margin-top: var(--space-8); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; color: var(--ink); text-decoration: none; }
+  .hero:hover { box-shadow: var(--shadow-pop); }
+  .hero :global(.up-photo) { border-radius: 0; height: 100%; }
+  .hb { display: grid; align-content: center; gap: var(--space-3); padding: var(--space-8); }
   .a { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--peperoncino-ink); }
-  .t { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; }
-  .d { font-size: 14px; color: var(--ink-muted); }
+  .ht { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.2; }
+  .hd { color: var(--ink-muted); }
   .group { margin-top: var(--space-16); scroll-margin-top: 90px; }
+  .gh { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); }
   .group h2 { font-size: var(--h3); margin-bottom: var(--space-2); }
-  .gtext { color: var(--ink-muted); margin-bottom: var(--space-6); }
+  .group h2 a { color: inherit; text-decoration: none; }
+  .group h2 a:hover { text-decoration: underline; }
+  .gtext { color: var(--ink-muted); margin: 0; }
+  .more { font-weight: 600; white-space: nowrap; }
   .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
   .nlbox { margin-top: var(--space-16); }
+  @media (max-width: 799px) { .hero { grid-template-columns: 1fr; } .hb { padding: var(--space-6); } }
 </style>
