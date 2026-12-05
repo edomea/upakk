@@ -19,7 +19,17 @@ final class TpsNewsletter
     confirmed_at TEXT, unsubscribed_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)',
         'CREATE TABLE IF NOT EXISTS attempts (ip_hash TEXT NOT NULL, at INTEGER NOT NULL)',
         'CREATE TABLE IF NOT EXISTS sends (id INTEGER PRIMARY KEY, subject TEXT, recipients INTEGER, test INTEGER, at TEXT)',
+        // 0.2.0 — email del pannello e invii automatici: campagne, consegne (una per iscritto), contenuti già visti, stato.
+        'CREATE TABLE IF NOT EXISTS campaigns (id INTEGER PRIMARY KEY, public_id TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, ref TEXT UNIQUE,
+    status TEXT NOT NULL, subject_json TEXT NOT NULL, body_json TEXT NOT NULL, source_json TEXT, send_after TEXT, note TEXT,
+    created_by TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, started_at TEXT, sent_at TEXT, recipients INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0)',
+        'CREATE TABLE IF NOT EXISTS deliveries (campaign_id INTEGER NOT NULL, subscriber_id INTEGER NOT NULL, status TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (campaign_id, subscriber_id))',
+        'CREATE TABLE IF NOT EXISTS known_pages (path TEXT PRIMARY KEY, first_seen TEXT NOT NULL, campaign_id INTEGER)',
+        'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)',
     ];
+
+    /** Stati di una campagna: bozza, programmata (parte dopo send_after), in invio, inviata, fermata. */
+    public const STATUSES = ['draft' => 'Bozza', 'scheduled' => 'Programmata', 'sending' => 'In invio', 'sent' => 'Inviata', 'stopped' => 'Fermata'];
 
     /** @var array<string,mixed> */ public readonly array $cfg;
     private ?PDO $pdo = null;
@@ -37,7 +47,7 @@ final class TpsNewsletter
             if (empty($cfg[$k])) throw new InvalidArgumentException('newsletter: configurazione mancante ' . $k);
         }
         if (!str_starts_with((string)$cfg['base'], 'https://') && !str_starts_with((string)$cfg['base'], 'http://localhost')) throw new InvalidArgumentException('newsletter: base deve essere https');
-        $this->cfg = $cfg + ['from_name' => 'Newsletter', 'batch' => 40, 'endpoint' => '/api/newsletter.php', 'max_attempts' => 5, 'confirm_days' => 7, 'brand' => (string)($cfg['from_name'] ?? 'Newsletter'), 'accent' => '#b3261e', 'env' => ''];
+        $this->cfg = $cfg + ['from_name' => 'Newsletter', 'batch' => 40, 'per_run' => 100, 'endpoint' => '/api/newsletter.php', 'max_attempts' => 5, 'confirm_days' => 7, 'brand' => (string)($cfg['from_name'] ?? 'Newsletter'), 'accent' => '#b3261e', 'env' => '', 'ui' => []];
         $this->mailer = $mailer ?? [$this, 'phpMail'];
         $this->clock = $clock ?? 'time';
     }
@@ -88,7 +98,7 @@ final class TpsNewsletter
     public function pageUrl(string $lang, string $state): string
     {
         $pages = $this->cfg['pages'];
-        return $this->cfg['base'] . ($pages[$lang] ?? reset($pages)) . '?stato=' . rawurlencode($state);
+        return $this->cfg['base'] . ($pages[$lang] ?? reset($pages)) . ($state !== '' ? '?stato=' . rawurlencode($state) : '');
     }
 
     public function endpointUrl(string $action, string $token): string
@@ -220,6 +230,246 @@ final class TpsNewsletter
         $next = $test ? null : ($offset + count($list) < $total ? $offset + count($list) : null);
         if ($test || $next === null) $pdo->prepare('INSERT INTO sends (subject, recipients, test, at) VALUES (?, ?, ?, ?)')->execute([(string)$in['subject'][$first], $test ? $sent : $total, $test ? 1 : 0, $this->now()]);
         return ['code' => 200, 'body' => ['sent' => $sent, 'failed' => $failed, 'total' => $total, 'next_offset' => $next]];
+    }
+
+    // ------------------------------------------------------------ stato, iscritti
+
+    public function meta(string $k): ?string
+    {
+        $q = $this->db()->prepare('SELECT v FROM meta WHERE k=?'); $q->execute([$k]);
+        $v = $q->fetchColumn();
+        return $v === false ? null : (string)$v;
+    }
+    public function setMeta(string $k, string $v): void
+    {
+        $this->db()->prepare('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v')->execute([$k, $v]);
+    }
+
+    /**
+     * Elenco iscritti per il pannello. $f: q (parte dell'email), status, lang, page (da 1). 50 per pagina.
+     * @return array{rows:list<array<string,mixed>>,total:int,page:int,pages:int}
+     */
+    public function subscribers(array $f = []): array
+    {
+        $where = []; $args = [];
+        if (($f['q'] ?? '') !== '') { $where[] = "email LIKE ? ESCAPE '!'"; $args[] = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], strtolower(trim((string)$f['q']))) . '%'; }
+        if (isset(self::SUB_STATUS[$f['status'] ?? ''])) { $where[] = 'status=?'; $args[] = $f['status']; }
+        if (($f['lang'] ?? '') !== '' && in_array($f['lang'], $this->cfg['langs'], true)) { $where[] = 'lang=?'; $args[] = $f['lang']; }
+        $w = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        $c = $this->db()->prepare('SELECT COUNT(*) FROM subscribers' . $w); $c->execute($args); $total = (int)$c->fetchColumn();
+        $pages = max(1, (int)ceil($total / 50)); $page = min($pages, max(1, (int)($f['page'] ?? 1)));
+        $q = $this->db()->prepare('SELECT email, lang, status, source, consent_version, created_at, confirmed_at, unsubscribed_at FROM subscribers' . $w . ' ORDER BY id DESC LIMIT 50 OFFSET ' . (($page - 1) * 50));
+        $q->execute($args);
+        return ['rows' => $q->fetchAll(), 'total' => $total, 'page' => $page, 'pages' => $pages];
+    }
+    public const SUB_STATUS = ['confirmed' => 'Confermato', 'pending' => 'In attesa di conferma', 'unsubscribed' => 'Cancellato'];
+
+    // ------------------------------------------------------------ campagne (email del pannello e invii automatici)
+
+    /**
+     * Nuova campagna. $subject e $body per lingua (body = HTML interno, già sicuro); la prima lingua è obbligatoria.
+     * $ref unico (es. "page:/ricette/x/"): una seconda campagna con lo stesso riferimento non viene creata (restituisce null).
+     */
+    public function createCampaign(string $kind, array $subject, array $body, string $status, ?string $sendAfter, string $by, ?string $ref = null, ?array $source = null, string $note = ''): ?int
+    {
+        $first = (string)$this->cfg['langs'][0];
+        if (trim((string)($subject[$first] ?? '')) === '' || trim((string)($body[$first] ?? '')) === '') throw new InvalidArgumentException("servono oggetto e testo in $first");
+        if (!isset(self::STATUSES[$status]) || in_array($status, ['sending', 'sent'], true)) throw new InvalidArgumentException('stato non valido');
+        $now = $this->now();
+        $q = $this->db()->prepare('INSERT OR IGNORE INTO campaigns (public_id, kind, ref, status, subject_json, body_json, source_json, send_after, note, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+        $q->execute([bin2hex(random_bytes(8)), $kind, $ref, $status, self::json($this->onlyLangs($subject)), self::json($this->onlyLangs($body)), $source === null ? null : self::json($source), $sendAfter, $note, $by, $now, $now]);
+        return $q->rowCount() === 1 ? (int)$this->db()->lastInsertId() : null;
+    }
+
+    public function updateDraft(int $id, array $subject, array $body, array $source): void
+    {
+        $c = $this->campaign($id);
+        if (!$c || !in_array($c['status'], ['draft', 'scheduled', 'stopped'], true)) throw new RuntimeException('si modificano solo email non ancora partite');
+        $first = (string)$this->cfg['langs'][0];
+        if (trim((string)($subject[$first] ?? '')) === '' || trim((string)($body[$first] ?? '')) === '') throw new InvalidArgumentException("servono oggetto e testo in $first");
+        $this->db()->prepare('UPDATE campaigns SET subject_json=?, body_json=?, source_json=?, updated_at=? WHERE id=?')
+            ->execute([self::json($this->onlyLangs($subject)), self::json($this->onlyLangs($body)), self::json($source), $this->now(), $id]);
+    }
+
+    /** Programma l'invio (adesso o a un'ora UTC "Y-m-d\TH:i:s\Z"). */
+    public function schedule(int $id, ?string $when = null): void
+    {
+        $c = $this->campaign($id);
+        if (!$c || !in_array($c['status'], ['draft', 'scheduled', 'stopped'], true)) throw new RuntimeException('email già inviata o in invio');
+        $this->db()->prepare('UPDATE campaigns SET status=\'scheduled\', send_after=?, updated_at=? WHERE id=?')->execute([$when ?? $this->now(), $this->now(), $id]);
+    }
+
+    /** Ferma una campagna programmata o in invio (chi l'ha già ricevuta resta registrato). */
+    public function stop(int $id, string $note = ''): void
+    {
+        $c = $this->campaign($id);
+        if (!$c || !in_array($c['status'], ['scheduled', 'sending'], true)) throw new RuntimeException('si fermano solo email programmate o in invio');
+        $this->db()->prepare('UPDATE campaigns SET status=\'stopped\', note=?, updated_at=? WHERE id=?')->execute([$note !== '' ? $note : (string)$c['note'], $this->now(), $id]);
+    }
+
+    public function deleteDraft(int $id): void
+    {
+        $q = $this->db()->prepare('DELETE FROM campaigns WHERE id=? AND status IN (\'draft\',\'stopped\') AND id NOT IN (SELECT campaign_id FROM deliveries)');
+        $q->execute([$id]);
+        if ($q->rowCount() !== 1) throw new RuntimeException('si eliminano solo bozze o email fermate mai consegnate a nessuno');
+    }
+
+    /** @return array<string,mixed>|null */
+    public function campaign(int $id): ?array
+    {
+        $q = $this->db()->prepare('SELECT * FROM campaigns WHERE id=?'); $q->execute([$id]);
+        $r = $q->fetch();
+        return $r ? $this->decode($r) : null;
+    }
+    /** Campagna inviata, per l'archivio pubblico. */
+    public function publicCampaign(string $publicId): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{16}$/D', $publicId)) return null;
+        $q = $this->db()->prepare('SELECT * FROM campaigns WHERE public_id=? AND status=\'sent\''); $q->execute([$publicId]);
+        $r = $q->fetch();
+        return $r ? $this->decode($r) : null;
+    }
+    /** @return list<array<string,mixed>> */
+    public function campaigns(?string $status = null, int $limit = 100): array
+    {
+        $sql = 'SELECT * FROM campaigns' . ($status ? ' WHERE status=?' : '') . ' ORDER BY COALESCE(sent_at, send_after, created_at) DESC, id DESC LIMIT ' . max(1, min(500, $limit));
+        $q = $this->db()->prepare($sql); $q->execute($status ? [$status] : []);
+        return array_map(fn($r) => $this->decode($r), $q->fetchAll());
+    }
+
+    private function decode(array $r): array
+    {
+        foreach (['subject', 'body', 'source'] as $k) $r[$k] = json_decode((string)($r[$k . '_json'] ?? 'null'), true) ?: [];
+        $r['id'] = (int)$r['id'];
+        return $r;
+    }
+    private function onlyLangs(array $a): array
+    {
+        $out = [];
+        foreach ($this->cfg['langs'] as $l) if (isset($a[$l]) && trim((string)$a[$l]) !== '') $out[$l] = (string)$a[$l];
+        return $out;
+    }
+    private static function json(mixed $v): string { return json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR); }
+
+    /** Lingua della campagna per un iscritto: la sua se l'email è tradotta, altrimenti la prima. */
+    public function campaignLang(array $c, string $lang): string
+    {
+        return isset($c['subject'][$lang], $c['body'][$lang]) ? $lang : (string)$this->cfg['langs'][0];
+    }
+
+    public function readOnlineUrl(array $c, string $lang): string
+    {
+        return $this->cfg['base'] . $this->cfg['endpoint'] . '?action=leggi&n=' . $c['public_id'] . '&l=' . $lang;
+    }
+    public function archiveUrl(string $lang): string
+    {
+        return $this->cfg['base'] . $this->cfg['endpoint'] . '?action=archivio&l=' . $lang;
+    }
+
+    /**
+     * Email completa per un destinatario: corpo + "leggi online" + piè di pagina con cancellazione.
+     * Senza token (archivio pubblico e anteprima) il link di cancellazione non c'è.
+     * @return array{subject:string,html:string,text:string,lang:string,unsub:?string}
+     */
+    public function renderCampaign(array $c, string $lang, ?string $token = null): array
+    {
+        $l = $this->campaignLang($c, $lang);
+        $t = $this->text($l);
+        $ui = $this->ui($l);
+        $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        $online = $this->readOnlineUrl($c, $l);
+        $unsub = $token !== null ? $this->endpointUrl('unsubscribe', $token) : null;
+        $top = $token !== null ? '<p style="font-size:12px;color:#6b625a;margin:0 0 12px;text-align:right"><a href="' . $h($online) . '" style="color:#6b625a">' . $h($ui['online']) . '</a></p>' : '';
+        $footer = $h($t['footer']) . '<br><a href="' . $h($this->archiveUrl($l)) . '" style="color:#6b625a">' . $h($ui['archive']) . '</a>'
+            . ($unsub ? ' · <a href="' . $h($unsub) . '" style="color:#6b625a">' . $h($t['unsub']) . '</a>' : '');
+        $body = (string)$c['body'][$l];
+        $text = trim(html_entity_decode(strip_tags((string)preg_replace(['~<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>~s', '~</p>|<br\s*/?>|</h[1-4]>|</div>~'], ['$2 ($1)', "\n\n"], $body)), ENT_QUOTES, 'UTF-8'));
+        $text = preg_replace("/\n{3,}/", "\n\n", $text) . "\n\n" . $ui['online'] . ': ' . $online . "\n" . $t['footer'] . ($unsub ? "\n" . $t['unsub'] . ': ' . $unsub : '');
+        return ['subject' => (string)$c['subject'][$l], 'html' => $this->layout($l, $top . $body, $footer), 'text' => $text, 'lang' => $l, 'unsub' => $unsub];
+    }
+
+    /** Testi dell'interfaccia delle email (leggi online, archivio, leggi) con valori predefiniti. @return array<string,string> */
+    public function ui(string $lang): array
+    {
+        $d = ['online' => 'Leggi online', 'archive' => 'Archivio newsletter', 'read' => 'Leggi', 'archive_title' => 'Archivio della newsletter', 'archive_empty' => 'Nessuna newsletter inviata finora.', 'back' => 'Torna al sito'];
+        return (array)($this->cfg['ui'][$lang] ?? []) + (array)($this->cfg['ui'][$this->cfg['langs'][0]] ?? []) + $d;
+    }
+
+    /**
+     * Invia la coda: le campagne programmate e scadute passano "in invio"; ogni iscritto confermato riceve ogni campagna
+     * una sola volta (tabella deliveries). Al massimo $limit email per chiamata (limite orario dell'hosting).
+     * @return array{sent:int,failed:int,done:list<int>}
+     */
+    public function processQueue(?int $limit = null): array
+    {
+        $pdo = $this->db();
+        $limit ??= (int)$this->cfg['per_run'];
+        $now = $this->now();
+        $pdo->prepare('UPDATE campaigns SET status=\'sending\', started_at=?, updated_at=? WHERE status=\'scheduled\' AND send_after<=?')->execute([$now, $now, $now]);
+        $sent = 0; $failed = 0; $done = [];
+        foreach ($pdo->query('SELECT * FROM campaigns WHERE status=\'sending\' ORDER BY id')->fetchAll() as $row) {
+            $c = $this->decode($row);
+            $q = $pdo->prepare('SELECT id, email, lang, token FROM subscribers WHERE status=\'confirmed\' AND id NOT IN (SELECT subscriber_id FROM deliveries WHERE campaign_id=?) ORDER BY id LIMIT ' . max(0, $limit - $sent - $failed));
+            $q->execute([$c['id']]);
+            $list = $limit - $sent - $failed > 0 ? $q->fetchAll() : [];
+            foreach ($list as $s) {
+                $m = $this->renderCampaign($c, (string)$s['lang'], (string)$s['token']);
+                $ok = ($this->mailer)((string)$s['email'], $m['subject'], $m['html'], $m['text'], $m['unsub']);
+                $ok ? $sent++ : $failed++;
+                $pdo->prepare('INSERT OR IGNORE INTO deliveries (campaign_id, subscriber_id, status, at) VALUES (?,?,?,?)')->execute([$c['id'], $s['id'], $ok ? 'sent' : 'failed', $this->now()]);
+            }
+            $left = $pdo->prepare('SELECT COUNT(*) FROM subscribers WHERE status=\'confirmed\' AND id NOT IN (SELECT subscriber_id FROM deliveries WHERE campaign_id=?)');
+            $left->execute([$c['id']]);
+            $n = $pdo->prepare('SELECT SUM(status=\'sent\'), SUM(status=\'failed\') FROM deliveries WHERE campaign_id=?'); $n->execute([$c['id']]);
+            [$ok, $ko] = array_map('intval', $n->fetch(PDO::FETCH_NUM));
+            if ((int)$left->fetchColumn() === 0) {
+                $pdo->prepare('UPDATE campaigns SET status=\'sent\', sent_at=?, recipients=?, failed=?, updated_at=? WHERE id=?')->execute([$this->now(), $ok, $ko, $this->now(), $c['id']]);
+                $pdo->prepare('INSERT INTO sends (subject, recipients, test, at) VALUES (?, ?, 0, ?)')->execute([(string)$c['subject'][$this->cfg['langs'][0]], $ok, $this->now()]);
+                $done[] = $c['id'];
+            } else {
+                $pdo->prepare('UPDATE campaigns SET recipients=?, failed=?, updated_at=? WHERE id=?')->execute([$ok, $ko, $this->now(), $c['id']]);
+            }
+            if ($sent + $failed >= $limit) break;
+        }
+        return ['sent' => $sent, 'failed' => $failed, 'done' => $done];
+    }
+
+    /** Prova di una campagna a un indirizzo (di solito il mittente), in una lingua. Non entra nelle consegne. */
+    public function testCampaign(int $id, string $lang, ?string $to = null): bool
+    {
+        $c = $this->campaign($id);
+        if (!$c) throw new RuntimeException('email non trovata');
+        $m = $this->renderCampaign($c, $lang, 'prova');
+        $ok = ($this->mailer)($to ?? (string)$this->cfg['from'], '[PROVA] ' . $m['subject'], $m['html'], $m['text'], null);
+        $this->db()->prepare('INSERT INTO sends (subject, recipients, test, at) VALUES (?, 1, 1, ?)')->execute(['[PROVA] ' . $m['subject'], $this->now()]);
+        return $ok;
+    }
+
+    /**
+     * Testo dell'editor → HTML sicuro per le email. Tutto viene escapato; poi: riga vuota = nuovo paragrafo,
+     * "## " titolo, "- " elenco, **grassetto**, [testo](https://…) e indirizzi https://… diventano link.
+     */
+    public static function markdownLite(string $src, string $accent = '#b3261e'): string
+    {
+        $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        $inline = static function (string $s) use ($h, $accent): string {
+            $s = $h($s);
+            $s = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $s);
+            $s = preg_replace_callback('~\[([^\]]{1,200})\]\((https://[^\s)<>"]{1,500})\)~u', static fn($m) => '<a href="' . $m[2] . '" style="color:' . $accent . ';font-weight:bold">' . $m[1] . '</a>', $s);
+            return preg_replace_callback('~(?<![">=])(https://[^\s<>"]{1,500})~u', static fn($m) => '<a href="' . $m[1] . '" style="color:' . $accent . '">' . $m[1] . '</a>', $s);
+        };
+        $out = '';
+        foreach (preg_split("/\R{2,}/", trim(str_replace("\r", '', $src))) as $block) {
+            $lines = array_values(array_filter(array_map('rtrim', explode("\n", $block)), static fn($l) => $l !== ''));
+            if (!$lines) continue;
+            if (str_starts_with($lines[0], '## ')) { $out .= '<h2 style="font-size:20px;margin:18px 0 8px">' . $inline(substr($lines[0], 3)) . '</h2>'; array_shift($lines); if (!$lines) continue; }
+            if (count(array_filter($lines, static fn($l) => str_starts_with($l, '- '))) === count($lines)) {
+                $out .= '<ul>' . implode('', array_map(static fn($l) => '<li>' . $inline(substr($l, 2)) . '</li>', $lines)) . '</ul>';
+            } else {
+                $out .= '<p>' . implode('<br>', array_map($inline, $lines)) . '</p>';
+            }
+        }
+        return $out;
     }
 
     // ------------------------------------------------------------ email

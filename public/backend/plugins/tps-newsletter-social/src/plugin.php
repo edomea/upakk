@@ -8,7 +8,9 @@ declare(strict_types=1);
 // Caricati una sola volta anche se un'altra copia del plugin (es. nel repository) è già stata inclusa.
 if (!class_exists('TpsNewsletter', false)) require_once __DIR__ . '/Newsletter.php';
 if (!function_exists('socialRules')) require_once __DIR__ . '/Social.php';
-if (!function_exists('tpsNlPanel')) require_once __DIR__ . '/panel.php'; // funzioni di supporto in un file separato: l'entrypoint può essere eseguito più volte per richiesta
+if (!class_exists('TpsNewsletterAuto', false)) require_once __DIR__ . '/Auto.php';
+if (!function_exists('tpsNlPanel')) require_once __DIR__ . '/panel.php';
+if (!function_exists('tpsNlOpRender')) require_once __DIR__ . '/operational.php'; // funzioni di supporto in un file separato: l'entrypoint può essere eseguito più volte per richiesta
 
 return static function (TwcPluginApi $tps): void {
     // ---------------------------------------------------------------- Newsletter
@@ -79,6 +81,14 @@ return static function (TwcPluginApi $tps): void {
             return 'Pacchetto non valido: ' . mb_substr($e->getMessage(), 0, 200);
         }
     }, reauth: false);
+
+    // ---------------------------------------------------------------- Dashboard operativa (0.2.0)
+    $tps->opSection('newsletter', 'Newsletter', static fn(array $q, array $user): string => tpsNlOpRender($tps, $q, $user));
+    foreach (['p_nl_save', 'p_nl_test', 'p_nl_now', 'p_nl_stop', 'p_nl_delete', 'p_nl_unsub', 'p_nl_tick'] as $act) {
+        $tps->opAction($act, ['newsletter.manage'], static fn(array $post, array $files, array $user): array => tpsNlOpAction($tps, $act, $post, $user));
+    }
+    // Ogni ora: nuovi contenuti → email programmate; coda di invio a blocchi (limite orario dell'hosting).
+    $tps->cron('newsletter', 'hourly', static function () use ($tps): void { tpsNlTick($tps); });
 
     // Servizio per altri plugin (es. dashboard SEO): conteggi della newsletter, senza indirizzi.
     $tps->service('newsletter.stats', static fn() => static fn(): array => tpsNlPanel($tps)->stats());
