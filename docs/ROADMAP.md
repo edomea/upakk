@@ -20,7 +20,7 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 5g | **TPS Accedi con Google** (plugin, per clienti e iscritti; staff sempre con password + TOTP; app Google per marchio) | 5f, area clienti | proposto, dopo il Content Editor |
 | 5d | **TPS Backup** (nel Core, decisione 02/12/2026) su Google Drive (quotidiano con 7 copie, automatico prima di ogni aggiornamento, manuale): primo plugin da installare — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | — | **attivo** su www.upakk.com (Drive collegato, verificato 02/12/2026) |
 | 5c | **TPS SEO Manager** (controllo sito, Search Console, OpenSEO, autopilot AI) — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | Core in produzione, account di servizio Google | proposto |
-| 5j | **TPS Release** — pubblicazione in produzione e prima installazione dal pannello (handover di Fotovoltaico Pro) — [guida](tps/RELEASE.md) | 5e | aggiornamento fatto (04/12/2026); prima installazione e ripristino automatico da collaudare |
+| 5j | **TPS Release** — pubblicazione in produzione e prima installazione dal pannello (handover di Fotovoltaico Pro) — [guida](tps/RELEASE.md) | 5e | aggiornamento fatto (04/12/2026); prima installazione collaudata su un sottodominio di prova poi cancellato (05/12/2026, workflow `tps-install.yml`); da collegare al pannello; ripristino automatico da fare |
 | 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare |
 
 ## Piano di attuazione del gate (TPS Master Validator) — proposta
