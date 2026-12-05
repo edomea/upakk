@@ -20,8 +20,8 @@ declare(strict_types=1);
 const TWC_RUNTIME_API = 'twc-plugin-api-1';
 const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam'];
 /** Sezioni del pannello operativo che un plugin può fornire (Runtime 1.1). */
-// Post, Pagine e Media sono del Core dal 04/12/2026 (editor integrato, regole TPS v1.2): un plugin può fornire solo la sezione SEO.
-const TWC_RUNTIME_OP_SECTIONS = ['seo'];
+// Post, Pagine e Media sono del Core dal 04/12/2026 (editor integrato, regole TPS v1.2): un plugin può fornire le sezioni SEO e Analytics (05/12/2026).
+const TWC_RUNTIME_OP_SECTIONS = ['seo', 'analytics'];
 const TWC_RUNTIME_CRON = ['hourly' => 3300, 'daily' => 82800];
 
 final class TwcPluginCapabilityError extends RuntimeException {}
@@ -58,7 +58,7 @@ final class TwcPluginApi
     }
     /**
      * Runtime 1.1 — sezione del pannello OPERATIVO (redazione, media, SEO) al posto del segnaposto del Core.
-     * $coreSection: seo (Post, Pagine e Media sono del Core); la visibilità segue i permessi del Core per quella sezione.
+     * $coreSection: seo, analytics (Post, Pagine e Media sono del Core); la visibilità segue i permessi del Core per quella sezione.
      * render(array $query, array $user): string HTML. $user = id, username, role, csrf, can(permesso).
      */
     public function opSection(string $coreSection, string $label, callable $render): void

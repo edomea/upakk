@@ -11,3 +11,4 @@ deployment:
     - /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/backend/tools/content-run.php htaccess --env=staging >> $HOME/upakk-private/staging/htaccess.log 2>&1 || true
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-newsletter-social/ $DEPLOYPATH/backend/plugins/tps-newsletter-social/
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-security/ $DEPLOYPATH/backend/plugins/tps-security/
+    - /usr/bin/rsync -a --delete public/backend/plugins/tps-seo-manager/ $DEPLOYPATH/backend/plugins/tps-seo-manager/

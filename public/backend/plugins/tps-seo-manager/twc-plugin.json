@@ -1,0 +1,20 @@
+{
+  "id": "tps-seo-manager",
+  "name": "TPS SEO Manager",
+  "version": "0.1.0",
+  "api": "twc-plugin-api-1",
+  "requires_core": ">=0.1.0",
+  "entrypoint": "src/plugin.php",
+  "capabilities": [
+    "panel.section",
+    "panel.action",
+    "panel.operational",
+    "cron",
+    "db.own-tables",
+    "http.outbound",
+    "service"
+  ],
+  "permissions": {
+    "seo.configure": "Configurare il SEO Manager (Search Console, log del server)"
+  }
+}
