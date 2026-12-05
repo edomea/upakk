@@ -525,3 +525,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Da fare dal titolare:
   - attivare il plugin nel pannello tecnico → Plugin;
   - creare l'account di servizio Google e collegarlo (passi nella sezione SEO Manager).
+
+## 2026-12-05 — Claude (chat UPAKK) — Prima installazione dal pannello (sezione Staging) e collegamento Staging → Live automatico
+
+- Base `main` @ `b1052a2` → PR #89 (`05260c2`), correzioni #90, #92, #95 (`c3f1797`). Richiesta del titolare: installazione dal pannello tecnico, sezione Staging, e chiave API trasferita senza incollarla.
+- Pannello: la sezione **Staging** raccoglie collegamento con la produzione, "Pubblica su www" e pubblicazione del software; la voce "Pubblicazione" è stata tolta (`?section=updates` porta a Staging). Con la produzione non installata il pulsante è "Installa sito in produzione".
+- Segreti: lo staging genera il token di attivazione (cifrato, mostrato 24 ore) e una nuova chiave del collegamento (`pairing: pending`); a `tps-release.yml` → `tps-install.yml` vanno solo le impronte (input `attivazione`, `collegamento`). L'installazione scrive `activation.token` e `promote-pairing.token` (`sha256:…`, 0600) e `app.key` propria.
+- Abbinamento: `promote-api.php` op `pair` accettata solo se l'impronta della chiave coincide, entro 7 giorni, una volta (`TpsPromoteLink::pair`); lo staging la presenta da solo a installazione riuscita (`releasePair`), con pulsante di riserva.
+- Prove: `tests/release.php` (installazione con impronte), nuovo `tests/release-pair.php`; suite PHP verde, CI verde.
+- Collaudo su prova.upakk.com: installazione da zero in circa 1 minuto e mezzo (run 47509893625). Controllato: versione, pagine, noindex, attivazione, collegamento rifiutato prima dell'abbinamento, chiave estranea rifiutata, abbinamento riuscito, ping firmato dopo. Problemi trovati e corretti: deploy avviato durante il primo clone (#90, #92); cPanel clona sul branch `main` ignorando il branch richiesto (#95). Pulizia completa e verificata (run 47510143866): non resta nulla.
+- Prossimo: ripristino automatico dei file; per uPakk la produzione è già installata, quindi il pannello offre solo l'aggiornamento (serve il token GitHub del titolare).
