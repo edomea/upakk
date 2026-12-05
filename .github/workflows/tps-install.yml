@@ -152,6 +152,7 @@ jobs:
           PROVA: ${{ inputs.prova }}
           ATTIVAZIONE: ${{ inputs.attivazione }}
           COLLEGAMENTO: ${{ inputs.collegamento }}
+          SHA: ${{ inputs.sha }}
           PRIV: ${{ needs.compilazione.outputs.private_dir }}
           SUFFIX: ${{ needs.compilazione.outputs.db_suffix }}
           ROOT: ${{ needs.compilazione.outputs.root }}
@@ -254,20 +255,25 @@ jobs:
             uapi VersionControl/create "type=git" "name=tps-${DEST//./-}" "repository_root=$repo" "source_repository=$src" "checkedout_branch=$BRANCH" >/dev/null
             sleep 10
           fi
-          # il primo clone di cPanel richiede tempo: si attende che il repository sia pronto, poi si avvia il deploy
-          id=""
-          for i in $(seq 1 24); do
-            id=$(uapi VersionControlDeployment/create "repository_root=$repo" 2>/dev/null | jq -r '.data.deploy_id // empty') || true
-            [ -n "$id" ] && break
-            echo "… repository in preparazione su cPanel"; sleep 10
+          # il primo clone di cPanel richiede tempo: si aspetta che finisca (nessuna attività in corso), poi un solo deploy
+          for i in $(seq 1 36); do
+            e=$(uapi VersionControl/retrieve | jq -c --arg r "$repo" '[.data[] | select(.repository_root==$r)][0] // {}')
+            [ "$(jq -r '(.tasks // []) | length' <<<"$e")" = 0 ] && [ "$(jq -r '.last_update // empty' <<<"$e")" != "" ] && break
+            echo "… clone del repository in corso su cPanel"; sleep 10
           done
-          [ -n "$id" ] || { echo "::error::cPanel non ha avviato il deploy"; uapi VersionControlDeployment/create "repository_root=$repo" >/dev/null || true; exit 1; }
+          dep=$(uapi VersionControlDeployment/create "repository_root=$repo")
+          id=$(jq -r '.data.deploy_id // empty' <<<"$dep")
           st=run
-          for i in $(seq 1 60); do
-            sleep 5
-            st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '[.data[] | select((.deploy_id|tostring)==$id)][0] | if . == null then "run" elif .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
-            [ "$st" = "run" ] || break
-          done
+          if [ -z "$id" ]; then
+            echo "::warning::cPanel ha accettato il deploy senza numero ($(jq -c '.data | keys? // .data' <<<"$dep")): controllo la versione pubblicata"
+            for i in $(seq 1 30); do sleep 10; v=$(uapi Fileman/get_file_content "dir=$dr" "file=version.txt" 2>/dev/null | jq -r '.data.content // empty' | tr -d '[:space:]' || true); [ "$v" = "$SHA" ] && { st=ok; break; }; done
+          else
+            for i in $(seq 1 60); do
+              sleep 5
+              st=$(uapi VersionControlDeployment/retrieve | jq -r --arg id "$id" '[.data[] | select((.deploy_id|tostring)==$id)][0] | if . == null then "run" elif .timestamps.succeeded then "ok" elif .timestamps.failed then "ko" else "run" end')
+              [ "$st" = "run" ] || break
+            done
+          fi
           [ "$st" = ok ] || { echo "::error::deploy non riuscito ($st)"; exit 1; }
           echo "✓ file installati"
           # 8) HTTPS: certificato AutoSSL se manca (fino a 15 minuti)
