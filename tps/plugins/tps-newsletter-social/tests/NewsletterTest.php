@@ -106,5 +106,10 @@ $broken = new TpsNewsletter(['dir' => $dir . '/file/sub'] + $cfg, $mailer);
 $e = tpsNewsletterHandle($broken, $req('POST', [], ['action' => 'subscribe', 'email' => 'z@b.it', 'consent' => '1']));
 nlok($e['code'] === 500 && $e['json'] === ['state' => 'errore'], 'cartella non disponibile');
 
+// UTM automatici sui link al sito (TPS SEO Manager li riconosce come canale Email, campagna per campagna)
+nlok(TpsNewsletter::campaignSlug('', 'Ricette di Natale: turdilli!', '2026-12-05') === '2026-12-05-ricette-di-natale-turdilli', 'nome campagna');
+$u = TpsNewsletter::withUtm('<a href="https://www.upakk.com/ricette/turdilli/#passo-2">x</a> <a href="https://upakk.com/?a=1">y</a> <a href="https://altro.it/">z</a> <a href="https://www.upakk.com/x?utm_source=fb">w</a>', 'www.upakk.com', 'natale');
+nlok(str_contains($u, 'href="https://www.upakk.com/ricette/turdilli/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=natale#passo-2"') && str_contains($u, '/?a=1&amp;utm_source=newsletter') && str_contains($u, 'href="https://altro.it/"') && str_contains($u, 'x?utm_source=fb"'), 'UTM sui link del sito: ' . $u);
+
 foreach (glob($dir . '/*') as $f) unlink($f); rmdir($dir);
 echo "newsletter OK\n";

@@ -48,6 +48,25 @@ final class TpsSeoDb
     }
 
     /**
+     * Schema 2 (0.5.0: Bing, PageSpeed). Creato al bisogno con IF NOT EXISTS: non serve "Aggiorna database",
+     * perché le tabelle nuove non toccano quelle esistenti.
+     */
+    public static function ensure2(PDO $db, callable $table): void
+    {
+        $my = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+        $id = $my ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $end = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin' : '';
+        $n = 'INT NOT NULL DEFAULT 0';
+        $f = 'DOUBLE NULL';
+        $sql = [
+            'bing_days' => "day DATE NOT NULL PRIMARY KEY, clicks $n, impressions $n",
+            'bing_rows' => "id $id, day DATE NOT NULL, kind CHAR(1) NOT NULL, k VARCHAR(400) NOT NULL, clicks $n, impressions $n, position DOUBLE NOT NULL DEFAULT 0",
+            'psi' => "id $id, url VARCHAR(400) NOT NULL, run_at DATETIME NOT NULL, perf INT NULL, seo INT NULL, a11y INT NULL, bp INT NULL, lcp $f, cls $f, tbt $f, fcp $f, f_lcp $f, f_inp $f, f_cls $f, f_cat VARCHAR(20) NOT NULL DEFAULT ''",
+        ];
+        foreach ($sql as $name => $cols) $db->exec('CREATE TABLE IF NOT EXISTS ' . $table($name) . " ($cols)$end");
+    }
+
+    /**
      * Inserisce o somma: chiave → riga nuova, altrimenti colonne $add sommate.
      * @param array<string,scalar> $key @param array<string,int> $add
      */

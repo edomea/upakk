@@ -3,13 +3,13 @@ declare(strict_types=1);
 // TPS SEO Manager su MySQL (CI: servizio mysql:8.4): migrazione ripetibile, somme e sostituzioni (ON DUPLICATE KEY), INSERT IGNORE,
 // lettura del log, sincronizzazione Search Console, interrogazioni delle dashboard (HAVING, LIKE con ESCAPE, GREATEST).
 $src = dirname(__DIR__) . '/tps/plugins/tps-seo-manager/src';
-foreach (['Db', 'AccessLog', 'SearchConsole', 'SiteHealth', 'Manager', 'Report', 'Ui'] as $f) require $src . '/' . $f . '.php';
+foreach (['Db', 'AccessLog', 'SearchConsole', 'SiteHealth', 'Providers', 'Manager', 'Report', 'Ui'] as $f) require $src . '/' . $f . '.php';
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 
 $pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', 'ci-only-password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
 $table = static fn(string $n): string => 'twc_p_tps_seo_manager_' . $n;
-foreach (['daily', 'vis', 'pages', 'sources', 'dims', 'bots', 'botpages', 'notfound', 'gsc_days', 'gsc_rows', 'gsc_dims', 'gsc_index', 'keywords', 'runs'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
+foreach (['daily', 'vis', 'pages', 'sources', 'dims', 'bots', 'botpages', 'notfound', 'gsc_days', 'gsc_rows', 'gsc_dims', 'gsc_index', 'keywords', 'runs', 'bing_days', 'bing_rows', 'psi'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $table($n));
 TpsSeoDb::migrate1($pdo, $table);
 TpsSeoDb::migrate1($pdo, $table); // ripetibile (indici già presenti)
 $db = new TpsSeoDb($pdo, $table);
@@ -69,6 +69,20 @@ $db->insertNew('keywords', ['keyword' => '‘nduja di spilinga 100%_x', 'target'
 ok(!$db->insertNew('keywords', ['keyword' => '‘nduja di spilinga 100%_x', 'target' => '', 'created_at' => gmdate('Y-m-d H:i:s'), 'created_by' => 't']), 'parola chiave doppia ignorata');
 ok(abs($rep->keywordRanks($d1)[0]['position'] - 8.0) < 0.01, 'ranking');
 ok(is_array($rep->editorLog()), 'registro dell\'editor (tabelle presenti o assenti)');
+// schema 2: Bing e PageSpeed (IF NOT EXISTS, ripetibile)
+TpsSeoDb::ensure2($pdo, $table); TpsSeoDb::ensure2($pdo, $table);
+$bfake = function (string $m, string $url) use ($d1): array {
+    $ms = strtotime($d1 . ' 00:00:00 UTC') * 1000;
+    if (str_contains($url, 'GetRankAndTrafficStats')) return [200, json_encode(['d' => [['Clicks' => 1, 'Impressions' => 9, 'Date' => "/Date($ms-0800)/"]]])];
+    return [200, json_encode(['d' => [['Query' => 'Nduja', 'Clicks' => 1, 'Impressions' => 9, 'AvgImpressionPosition' => 3.0, 'Date' => "/Date($ms)/"]]])];
+};
+(new TpsSeoBing('k', 'https://www.upakk.com/', $bfake))->sync($db);
+(new TpsSeoBing('k', 'https://www.upakk.com/', $bfake))->sync($db);
+ok($rep->bingTotals($d1, $d1)['impressions'] === 9 && count($rep->bingTop('q', $d1, $d1)) === 1 && $rep->bingTop('q', $d1, $d1)[0]['position'] === 3.0, 'Bing su MySQL');
+foreach ([[60, '2026-12-01 01:00:00'], [80, '2026-12-08 01:00:00']] as [$perf, $at]) $db->exec('INSERT INTO ' . $table('psi') . ' (url,run_at,perf,seo,a11y,bp,lcp,cls,tbt,fcp,f_lcp,f_inp,f_cls,f_cat) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', ['https://www.upakk.com/', $at, $perf, 100, 95, 96, 2000.0, 0.01, 100.0, 900.0, null, null, null, '']);
+ok(count($rep->psiLatest()) === 1 && (int)$rep->psiLatest()[0]['perf'] === 80, 'ultima misura PageSpeed per pagina');
+$db->put('sources', ['day' => $today, 'channel' => 'Email', 'source' => 'newsletter · natale'], ['views' => 3]);
+ok($rep->campaigns($today, $today)[0]['source'] === 'newsletter · natale', 'campagne UTM');
 for ($i = 0; $i < 205; $i++) $db->logRun('log', true, 'x', gmdate('Y-m-d H:i:s'));
 ok((int)$pdo->query("SELECT COUNT(*) FROM {$table('runs')}")->fetchColumn() === 200, 'registro dei lavori limitato a 200');
 

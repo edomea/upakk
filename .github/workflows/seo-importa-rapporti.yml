@@ -1,0 +1,46 @@
+name: SEO - importa rapporti
+# Copia i rapporti mensili (seo-reports/*.json: backlink, visibilità AI) nella cartella privata del plugin TPS SEO Manager
+# su www.upakk.com, fuori dal sito. Parte da solo quando cambia un rapporto su main, oppure a mano.
+on:
+  push:
+    branches: [main]
+    paths: ['seo-reports/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel-upakk
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: seo-reports }
+      - name: Rapporti nella cartella privata del plugin
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          H=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$H"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          home=$(curl -sS --max-time 30 -H "$AUTH" "https://$H:2083/execute/Variables/get_user_information" | jq -r '.data.home'); echo "::add-mask::$home"
+          dir="$home/upakk-private/production/plugin-data/tps-seo-manager"
+          # la cartella del plugin esiste solo se il plugin è stato attivato
+          curl -sS --max-time 30 -H "$AUTH" -G "https://$H:2083/execute/Fileman/list_files" --data-urlencode "dir=$dir" | jq -e '.status==1' >/dev/null \
+            || { echo "::error::Cartella del plugin assente: attiva TPS SEO Manager su www"; exit 1; }
+          curl -sS --max-time 30 -H "$AUTH" "https://$H:2083/json-api/cpanel" --data-urlencode "cpanel_jsonapi_user=$CPANEL_USER" --data-urlencode cpanel_jsonapi_apiversion=2 \
+            --data-urlencode cpanel_jsonapi_module=Fileman --data-urlencode cpanel_jsonapi_func=mkdir --data-urlencode "path=$dir" --data-urlencode "name=imports" --data-urlencode "permissions=0700" >/dev/null || true
+          n=0
+          for f in seo-reports/*.json; do
+            jq -e 'type=="object" and (.generated_at|type=="string")' "$f" >/dev/null || { echo "::error::$f non valido"; exit 1; }
+            r=$(curl -sS --max-time 30 -H "$AUTH" "https://$H:2083/execute/Fileman/save_file_content" --data-urlencode "dir=$dir/imports" --data-urlencode "file=$(basename "$f")" --data-urlencode "content@$f")
+            jq -e '.status==1' <<<"$r" >/dev/null || { echo "::error::$(basename "$f") non scritto"; exit 1; }
+            echo "✓ $(basename "$f")"; n=$((n+1))
+          done
+          echo "ESITO: OK ($n rapporti)"

@@ -88,6 +88,25 @@ $fake = function (string $method, string $url, array $headers, string $body) use
         if ($claims['scope'] !== TpsSeoGsc::SCOPE) return [400, '{"error":"scope"}'];
         return [200, '{"access_token":"tok","expires_in":3600}'];
     }
+    if (str_contains($url, 'ssl.bing.com/webmaster/api.svc/json/')) {
+        if (!str_contains($url, 'apikey=BINGKEY0123456789abcdef')) return [401, '{"ErrorCode":3,"Message":"InvalidApiKey"}'];
+        $ms = (strtotime($lastDay . ' 00:00:00 UTC') * 1000);
+        if (str_contains($url, 'GetUserSites')) return [200, json_encode(['d' => [['Url' => 'https://www.example.test/', 'IsVerified' => true]]])];
+        if (str_contains($url, 'GetRankAndTrafficStats')) return [200, json_encode(['d' => [['Clicks' => 2, 'Impressions' => 30, 'Date' => "/Date($ms-0800)/"]]])];
+        if (str_contains($url, 'GetQueryStats')) return [200, json_encode(['d' => [['Query' => 'Nduja Calabrese', 'Clicks' => 2, 'Impressions' => 20, 'AvgImpressionPosition' => 4.5, 'AvgClickPosition' => 3, 'Date' => "/Date($ms)/"]]])];
+        if (str_contains($url, 'GetPageStats')) return [200, json_encode(['d' => [['Query' => 'https://www.example.test/ricette/fileja/', 'Clicks' => 2, 'Impressions' => 25, 'AvgImpressionPosition' => 5, 'Date' => "/Date($ms)/"]]])];
+    }
+    if (str_contains($url, 'pagespeedonline/v5/runPagespeed')) {
+        if (!str_contains($url, 'key=PSIKEY0123456789abcdef')) return [400, '{"error":{"message":"API key not valid"}}'];
+        return [200, json_encode(['lighthouseResult' => ['categories' => ['performance' => ['score' => 0.93], 'seo' => ['score' => 1], 'accessibility' => ['score' => 0.97], 'best-practices' => ['score' => 0.96]],
+            'audits' => ['largest-contentful-paint' => ['numericValue' => 1900.5], 'cumulative-layout-shift' => ['numericValue' => 0.02], 'total-blocking-time' => ['numericValue' => 120], 'first-contentful-paint' => ['numericValue' => 900]]],
+            'loadingExperience' => ['overall_category' => 'FAST', 'metrics' => ['LARGEST_CONTENTFUL_PAINT_MS' => ['percentile' => 2100], 'INTERACTION_TO_NEXT_PAINT' => ['percentile' => 90], 'CUMULATIVE_LAYOUT_SHIFT_SCORE' => ['percentile' => 3]]]])];
+    }
+    if ($url === 'https://api.indexnow.org/IndexNow') {
+        $b = json_decode($body, true);
+        $GLOBALS['indexnow'][] = $b;
+        return ($b['key'] ?? '') === 'testkey12345' && ($b['keyLocation'] ?? '') === 'https://www.example.test/testkey12345.txt' ? [202, ''] : [403, 'chiave'];
+    }
     if (!in_array('Authorization: Bearer tok', $headers, true)) return [401, '{"error":{"message":"no auth"}}'];
     if (str_ends_with($url, '/webmasters/v3/sites')) return [200, json_encode(['siteEntry' => [['siteUrl' => 'sc-domain:example.test', 'permissionLevel' => 'siteRestrictedUser']]])];
     if (str_contains($url, '/searchAnalytics/query')) {
@@ -215,6 +234,33 @@ sok($rep->strikingDistance($p['from'], $p['to'])[0]['query'] === 'fileja nduja',
 sok($rep->lowCtr($p['from'], $p['to'], 50)[0]['page'] === 'https://www.example.test/', 'CTR basso in posizione 3');
 sok(in_array('https://www.example.test/ricette/orfana/', $rep->noImpressions($h['urls'], $p['from'], $p['to']), true), 'pagine senza impressioni');
 
+// ---------------------------------------------------------------- Bing, PageSpeed, IndexNow
+sok(str_contains(tpsSeoTechAction($m, 'seo_secret', ['name' => 'bing', 'value' => 'BINGKEYSBAGLIATA0000']), 'non riuscito'), 'chiave Bing errata rifiutata');
+$x = tpsSeoTechAction($m, 'seo_secret', ['name' => 'bing', 'value' => 'BINGKEY0123456789abcdef']); sok(str_contains($x, 'Bing collegato'), 'Bing collegato: ' . $x);
+sok(!str_contains((string)file_get_contents($priv . '/plugin-data/tps-seo-manager/bing.key.enc'), 'BINGKEY'), 'chiave Bing cifrata');
+$msg = $m->job('bing');
+sok(str_contains($msg, '1 giorni') && $rep->bingTotals($lastDay, $lastDay)['clicks'] === 2 && $rep->bingTop('q', $lastDay, $lastDay)[0]['key'] === 'nduja calabrese', 'Bing: ' . $msg);
+sok(str_contains(tpsSeoTechAction($m, 'seo_secret', ['name' => 'psi', 'value' => 'PSIKEY0123456789abcdef']), '93/100'), 'PageSpeed collegato con la misura della home');
+$msg = $m->job('psi');
+$psi = $rep->psiLatest();
+sok(str_contains($msg, 'pagine misurate') && count($psi) >= 4 && (int)$psi[0]['perf'] === 93 && abs((float)$psi[0]['f_cls'] - 0.03) < 1e-9 && TpsSeoPsi::grade('lcp', 1900.5) === 'good', 'PageSpeed: ' . $msg);
+sok(str_contains($m->job('psi', microtime(true) + 20), '1 pagine'), 'dal pannello solo la home');
+sok(str_contains($m->job('indexnow'), 'non configurato'), 'IndexNow senza chiave');
+$m->saveSettings(['indexnow_key' => 'testkey12345']);
+try { $m->job('indexnow'); sok(false, 'IndexNow senza file'); } catch (RuntimeException $e) { sok(str_contains($e->getMessage(), 'testkey12345.txt'), 'file della chiave richiesto'); }
+file_put_contents($site . '/testkey12345.txt', "testkey12345\n");
+$msg = $m->job('indexnow');
+sok(str_contains($msg, '3 indirizzi') && count($GLOBALS['indexnow'][0]['urlList']) === 3 && $GLOBALS['indexnow'][0]['host'] === 'www.example.test', 'IndexNow prima volta: ' . $msg);
+sok(str_contains($m->job('indexnow'), 'nessuna pagina cambiata'), 'IndexNow: nulla di nuovo');
+file_put_contents($site . '/ricette/fileja/index.html', str_replace('<h1>Fileja</h1>', '<h1>Fileja</h1><p>Aggiunta</p>', (string)file_get_contents($site . '/ricette/fileja/index.html')));
+$m->job('health');
+$msg = $m->job('indexnow');
+sok(str_contains($msg, '1 indirizzi') && end($GLOBALS['indexnow'])['urlList'] === ['https://www.example.test/ricette/fileja/'], 'IndexNow solo la pagina cambiata: ' . $msg);
+// rapporti importati (OpenSEO)
+@mkdir($priv . '/plugin-data/tps-seo-manager/imports', 0700, true);
+file_put_contents($priv . '/plugin-data/tps-seo-manager/imports/ai-visibility.json', json_encode(['generated_at' => '2026-12-07', 'summary' => ['mention_rate' => 0.25], 'prompts' => [['prompt' => 'dove comprare nduja', 'engines' => ['chatgpt' => ['mentioned' => true, 'cited' => true], 'perplexity' => ['mentioned' => false]]]], 'competitors' => [['domain' => 'giuincalabria.com', 'mentions' => 3]]]));
+file_put_contents($priv . '/plugin-data/tps-seo-manager/imports/backlinks.json', json_encode(['generated_at' => '2026-12-07', 'summary' => ['referring_domains' => 3, 'backlinks' => 7], 'top' => [['domain' => 'prolocociro.it', 'url' => 'https://prolocociro.it/x', 'anchor' => 'uPakk', 'first_seen' => '2026-12-01']], 'new' => [], 'lost' => []]));
+
 // ---------------------------------------------------------------- parole chiave (azioni operative)
 $user = ['id' => 1, 'username' => 'antonio', 'role' => 'operational_admin', 'csrf' => 'c', 'can' => fn(string $perm) => true];
 $res = $r->run('tps-seo-manager', $r->opActions['p_seo_kw_add']['handler'], ['keywords' => "Fileja Nduja\n  nduja  \nfileja nduja\n", 'target' => 'https://www.example.test/ricette/fileja/'], [], $user);
@@ -231,11 +277,19 @@ $_SESSION = ['csrf' => 'c'];
 $html = $r->run('tps-seo-manager', $r->opSections['analytics']['render'], ['days' => '7'], $user);
 foreach (['Visitatori unici', 'seo-chart', 'Ricerca', 'ChatGPT', 'Googlebot', 'OpenAI', '/pagina-sparita/', 'plugin_asset=tps-seo-manager/seo.css'] as $s) sok(str_contains($html, $s), "analytics contiene $s");
 sok(!str_contains($html, 'style=') && !str_contains($html, '<script'), 'niente stili o script in linea (CSP)');
-foreach (['panoramica', 'ricerche', 'pagine', 'parole', 'opportunita', 'indicizzazione', 'salute', 'registro'] as $tab) {
+foreach (['panoramica', 'ricerche', 'pagine', 'parole', 'opportunita', 'indicizzazione', 'bing', 'velocita', 'ai', 'salute', 'registro'] as $tab) {
     $html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => $tab, 'days' => '28'], $user);
     sok(str_contains($html, 'aria-current="page">'), "scheda $tab");
     sok(!str_contains($html, 'style=') && !str_contains($html, '<script'), "scheda $tab senza stili o script in linea");
 }
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'panoramica'], $user);
+sok(str_contains($html, 'Clic da Bing') && str_contains($html, 'Velocità su mobile') && (str_contains($html, 'Citato dalle AI') || str_contains($html, 'Arrivi dalle AI')) && str_contains($html, 'Siti che linkano uPakk'), 'panoramica con le altre fonti');
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'bing'], $user);
+sok(str_contains($html, 'nduja calabrese') && str_contains($html, 'ChatGPT Search'), 'scheda Bing');
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'velocita'], $user);
+sok(str_contains($html, 'Prestazioni') && str_contains($html, '1,9 s') && str_contains($html, 'Veloce'), 'scheda velocità');
+$html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'ai'], $user);
+sok(str_contains($html, 'dove comprare nduja') && str_contains($html, 'giuincalabria.com') && str_contains($html, 'prolocociro.it') && str_contains($html, 'OpenAI'), 'scheda AI e backlink');
 $html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'parole'], $user);
 sok(str_contains($html, 'fileja nduja') && str_contains($html, 'seo-rank') && str_contains($html, 'p_seo_kw_remove') && str_contains($html, 'pasta calabrese'), 'scheda parole chiave');
 $html = $r->run('tps-seo-manager', $r->opSections['seo']['render'], ['tab' => 'salute'], $user);
@@ -249,7 +303,7 @@ sok(str_contains($tech, 'example.main.it-ssl_log leggibile') && str_contains($te
 sok(str_contains(tpsSeoTechAction($m, 'seo_settings', ['timezone' => 'Marte/Base']), 'Non salvate'), 'impostazione non valida rifiutata');
 sok(str_contains(tpsSeoTechAction($m, 'seo_run', ['job' => 'health']), 'Fatto'), 'lavoro manuale');
 // cron dal runtime: il lavoro orario del log gira (manager del runtime, stesso database)
-$m->removeGscKey(); // il cron del runtime userebbe la rete vera
+$m->removeGscKey(); $m->removeSecret('bing'); $m->removeSecret('psi'); $m->saveSettings(['indexnow_key' => '']); // il cron del runtime userebbe la rete vera
 $out = $r->runCron(time() + 7200);
 sok(($out['tps-seo-manager:log'] ?? '') === 'ok' && ($out['tps-seo-manager:nightly'] ?? '') === 'ok', 'cron: ' . json_encode($out));
 $res = $r->run('tps-seo-manager', $r->opActions['p_seo_kw_remove']['handler'], ['id' => (string)$ranks['nduja']['id']], [], $user);

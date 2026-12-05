@@ -26,6 +26,7 @@ Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-co
 ## TPS SEO Manager (chat "Contenuti e auto-SEO") — 05/12/2026
 - Plugin `tps/plugins/tps-seo-manager` 0.1.0: sezioni **Analytics** e **SEO** del pannello operativo, **SEO Manager** del pannello tecnico ([README](../tps/plugins/tps-seo-manager/README.md)). Il traffico viene dal log di Apache del server: niente cookie, nessun dato personale. Posizionamento da Search Console con account di servizio; salute SEO dai file pubblicati.
 - Il Core ora consente ai plugin di fornire anche la sezione operativa Analytics.
+- 0.5.0: fonti Bing (+ChatGPT Search/Copilot), IndexNow, PageSpeed, newsletter/UTM, backlink OpenSEO mensili. Registrazioni e chiavi per tutti i progetti: [docs/tps/SEO-PROVIDER-SETUP.md](tps/SEO-PROVIDER-SETUP.md). Chiavi Bing e PageSpeed da incollare in SEO Manager (titolare).
 - **Prossimo punto di ripartenza**:
   1. il titolare attiva il plugin (pannello tecnico → Plugin) e collega Search Console (SEO Manager);
   2. verificare il primo giro del cron (log ogni ora, lavori notturni) nel registro dei lavori;
