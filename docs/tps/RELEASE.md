@@ -65,5 +65,5 @@ Installa il sito su un dominio **vuoto** del proprio account cPanel. Passi: buil
 5. L'Amministratore Tecnico apre `https://<produzione>/backend/`, incolla il token e crea il proprio accesso con un nuovo Authenticator.
 
 ## Prossimi passi
-2. **Ripristino automatico dei file** se la verifica fallisce: copia della radice prima del deploy e ritorno alla copia (job `Ripristino`, stato "Ripristinato" già previsto dal pannello). Oggi c'è il backup completo prima di ogni aggiornamento (TPS Backup), da ripristinare a mano.
-3. Adozione in Fotovoltaico Pro con il suo workflow di deploy.
+1. **Ripristino automatico dei file** se la verifica fallisce: copia della radice prima del deploy e ritorno alla copia (job `Ripristino`, stato "Ripristinato" già previsto dal pannello). Oggi c'è il backup completo prima di ogni aggiornamento (TPS Backup), da ripristinare a mano.
+2. Adozione in Fotovoltaico Pro con il suo workflow di deploy.
