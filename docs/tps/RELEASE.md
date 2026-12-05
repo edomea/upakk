@@ -3,16 +3,16 @@
 Funzione comune del TPS Core (requisiti: [HANDOVER-TPS-FIRST-DEPLOY-2026-12-04.md](HANDOVER-TPS-FIRST-DEPLOY-2026-12-04.md), da Fotovoltaico Pro). Prima versione del 04/12/2026 nel master uPakk.
 
 ## Cosa fa
-L'Amministratore Tecnico, dopo aver collaudato una versione sullo **staging**, la pubblica in produzione dal pannello tecnico dello staging, sezione **Staging** (riquadro "Pubblicazione in produzione", sotto il collegamento con la produzione e "Pubblica su www"; dal 05/12/2026 non c'è più una voce "Pubblicazione" separata), senza entrare in GitHub o cPanel.
+L'Amministratore Tecnico, dopo aver collaudato una versione sullo **staging**, la pubblica in produzione dal pannello tecnico dello staging, sezione **Staging**, scheda **Operazioni** (riquadro "Pubblicazione in produzione"; le impostazioni dei collegamenti, cioè indirizzo e chiave della produzione e token GitHub, sono nella scheda **Opzioni**, dal 05/12/2026), senza entrare in GitHub o cPanel.
 
 - **Aggiornamento**: backup della produzione (TPS Backup), build, controlli (SEO, nessuna pagina persa, HTML), deploy via API cPanel, migrazioni del database (idempotenti, eseguite dal Core), verifica finale. Contenuti, media, revisioni, SEO, account e impostazioni di produzione restano com'erano: il deploy non tocca database, cartella privata, `/media/` e `.htaccess` della radice.
 - **Prima installazione**: dal pannello quando la produzione non risponde con una versione (workflow `tps-install.yml`, vedi sotto). Il collegamento "Pubblica su www" si attiva da solo, senza incollare la chiave.
 - **Contenuti**: non fanno parte della pubblicazione del software. Passano da "Pubblica su www" (migrazione Staging → Live, [EDITOR.md](EDITOR.md)).
 
 ## Come si usa
-1. Una volta: crea su GitHub un token *fine-grained* (Settings → Developer settings → Fine-grained tokens) con **Repository access: Only select repositories** → il repository del sito, permessi **Actions: Read and write** e **Contents: Read-only**, scadenza a scelta. Incollalo nel pannello tecnico dello staging → Staging → *Collegamento con GitHub*. Si salva cifrato e non viene più mostrato.
+1. Una volta: crea su GitHub un token *fine-grained* (Settings → Developer settings → Fine-grained tokens) con **Repository access: Only select repositories** → il repository del sito, permessi **Actions: Read and write** e **Contents: Read-only**, scadenza a scelta. Incollalo nel pannello tecnico dello staging → Staging → **Opzioni** → *Collegamento con GitHub*. Si salva cifrato e non viene più mostrato.
 2. Pubblica e collauda lo staging come sempre.
-3. Pannello tecnico dello staging → **Staging** → *Pubblicazione in produzione*: si vedono versione in produzione, versione collaudata sullo staging e le modifiche fra le due. Spunta "Ho collaudato questa versione", inserisci password e codice Authenticator, premi **Pubblica aggiornamento in produzione**.
+3. Pannello tecnico dello staging → **Staging** → **Operazioni** → *Pubblicazione in produzione*: si vedono versione in produzione, versione collaudata sullo staging e le modifiche fra le due. Spunta "Ho collaudato questa versione", inserisci password e codice Authenticator, premi **Pubblica aggiornamento in produzione**.
 4. Lo stato si aggiorna nella pagina: Autorizzato → In compilazione → In pubblicazione → In verifica → **Pubblicato** (oppure Errore, con il passo non riuscito e il link al workflow).
 
 ## Regole di sicurezza
@@ -33,7 +33,7 @@ L'Amministratore Tecnico, dopo aver collaudato una versione sullo **staging**, l
 Il workflow comune `.github/workflows/tps-release.yml` legge da qui branch e domini; il job **Pubblicazione** chiama il workflow di deploy del progetto (`workflow_call`, input `conferma: PUBBLICA`). Per uPakk è `deploy-vetrina.yml`.
 
 ### Adozione in un progetto derivato (es. Fotovoltaico Pro)
-1. Aggiornare il Core dal master (`backend/release/`, riquadro "Pubblicazione in produzione" della sezione Staging, permesso `updates.manage`).
+1. Aggiornare il Core dal master (`backend/release/`, riquadro "Pubblicazione in produzione" in Staging > Operazioni, permesso `updates.manage`).
 2. Aggiungere `release` in `backend/site.php`.
 3. Copiare `.github/workflows/tps-release.yml` e far puntare il job `pubblicazione` al workflow di deploy del progetto; a quel workflow aggiungere il trigger `workflow_call` con l'input `conferma` e usare `inputs.conferma` nelle condizioni.
 4. Il deploy deve scrivere `version.txt` con il commit, in staging e in produzione.
@@ -58,7 +58,7 @@ Installa il sito su un dominio **vuoto** del proprio account cPanel. Passi: buil
 - **Pulizia della prova** (`tps-install-pulizia.yml`, solo domini `prova…`): cancella repository Git di cPanel e la sua cartella, sottodominio, cartella del sito, database, utente MySQL, cartella privata, residui nel cestino e il branch di installazione, poi verifica che non resti nulla.
 
 ### Dal pannello (05/12/2026)
-1. Pannello tecnico dello staging → Staging: se la produzione (`site.php` → `environments.production.host`) non è installata, il pulsante è **Installa sito in produzione** (conferma, password, Authenticator).
+1. Pannello tecnico dello staging → Staging → Operazioni: se la produzione (`site.php` → `environments.production.host`) non è installata, il pulsante è **Installa sito in produzione** (conferma, password, Authenticator).
 2. Lo staging genera il **token di attivazione** (cifrato in `<privato>/release/activation.enc`, mostrato per 24 ore) e una **nuova chiave** del collegamento Staging → Live, salvata con `pairing: pending`. A `tps-release.yml` (input `attivazione`, `collegamento`) e quindi a `tps-install.yml` vanno solo le impronte: SHA-256 del token, `TpsPromoteLink::pairingDigest(chiave)`.
 3. L'installazione scrive `activation.token` (`sha256:…`, 24 ore) e `promote-pairing.token` (`sha256:…`, 0600, 7 giorni) nella cartella privata di produzione, più `app.key` propria.
 4. A installazione riuscita il pannello dello staging presenta la chiave a www (`promote-api.php`, op `pair`, richiesta firmata con la stessa chiave): www la accetta solo se l'impronta coincide, la salva cifrata e cancella il file. Se www non risponde: pulsante **Attiva il collegamento con www**; resta sempre possibile incollare la chiave a mano.
