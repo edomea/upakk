@@ -1,0 +1,8 @@
+{
+  "author": "claude",
+  "note": "301 del doppione eliminato senza rimando: pasta-cu-a-muddica-alici-mollica-e-peperoncino -> pasta-ca-muddica (IT, EN, PL)",
+  "publish": true,
+  "ops": [
+    {"op": "redirect", "type": "ricette", "from": "pasta-cu-a-muddica-alici-mollica-e-peperoncino", "to": "pasta-ca-muddica"}
+  ]
+}
