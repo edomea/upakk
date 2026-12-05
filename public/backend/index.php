@@ -48,7 +48,11 @@ function validPrivate(string $path,int $mode):bool{return !is_link($path)&&realp
 function keyRead(string $dir):string{$p=$dir.'/app.key';if(!is_file($p)||!validPrivate($p,0600))throw new RuntimeException('key');$k=file_get_contents($p);if(!is_string($k))throw new RuntimeException('key');return webCoreDecodeKey($k);}
 function seal(string $s,string $k):string{$n=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);return base64_encode($n.sodium_crypto_secretbox($s,$n,$k));}
 function unseal(string $s,string $k):string{$v=base64_decode($s,true);if($v===false||strlen($v)<=24)throw new RuntimeException('crypto');$p=sodium_crypto_secretbox_open(substr($v,24),substr($v,0,24),$k);if($p===false)throw new RuntimeException('crypto');return $p;}
-function tokenValid(string $dir,string $input):bool{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return false;$token=trim(file_get_contents($p));return strlen($token)>=40&&strlen($token)<=128&&hash_equals($token,$input);}
+// activation.token: il token in chiaro, oppure "sha256:<impronta>" (prima installazione dal pannello dello staging: il token
+// lo conosce solo lo staging, sul server e su GitHub passa solo l'impronta). Valido 24 ore.
+function tokenValid(string $dir,string $input):bool{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return false;$token=trim(file_get_contents($p));if(preg_match('/^sha256:([a-f0-9]{64})$/D',$token,$m))return strlen($input)>=40&&strlen($input)<=128&&hash_equals($m[1],hash('sha256',$input));return strlen($token)>=40&&strlen($token)<=128&&hash_equals($token,$input);}
+/** Impronta SHA-256 del token di attivazione valido (in chiaro o già come impronta), null se manca o è scaduto. */
+function activationDigest(string $dir):?string{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return null;$token=trim(file_get_contents($p));if(preg_match('/^sha256:([a-f0-9]{64})$/D',$token,$m))return $m[1];return strlen($token)>=40&&strlen($token)<=128?hash('sha256',$token):null;}
 function authFingerprint(array $admin):string{return hash('sha256',json_encode([$admin['password_hash'],$admin['email'],$admin['totp_cipher']],JSON_THROW_ON_ERROR));}
 function recoveryMatches(array $hashes,string $key):bool{if(count($hashes)<1||count($hashes)>8||!preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{64})$/D',$key))return false;$ok=false;foreach($hashes as $hash){if(is_string($hash)&&password_verify($key,$hash))$ok=true;}return $ok;}
 function recoveryState(array $admin):string{return hash('sha256',authFingerprint($admin).$admin['recovery_hashes'].$admin['master_hash']);}
@@ -511,9 +515,9 @@ try{
    session_regenerate_id(true);$_SESSION['enroll']=bin2hex(random_bytes(20));$_SESSION['enroll_until']=time()+600;$_SESSION['token_digest']=hash('sha256',(string)$_POST['token']);$view='enroll';
   }elseif($act==='enroll'&&!$admin&&$view==='enroll'){
    $user=(string)($_POST['username']??'');$email=(string)($_POST['email']??'');$pw=(string)($_POST['password']??'');$secret=hex2bin($_SESSION['enroll']);$step=otpStep($secret,(string)($_POST['otp']??''));
-   $p=$dir.'/activation.token';$token=is_file($p)&&validPrivate($p,0600)?trim(file_get_contents($p)):'';
+   $p=$dir.'/activation.token';$digest=activationDigest($dir);
    $enrollError=match(true){
-    !tokenValid($dir,$token)||!hash_equals($_SESSION['token_digest'],hash('sha256',$token))=>'Token di attivazione scaduto o già usato. Richiedi un nuovo token.',
+    $digest===null||!hash_equals((string)$_SESSION['token_digest'],$digest)=>'Token di attivazione scaduto o già usato. Richiedi un nuovo token.',
     !preg_match('/^[A-Za-z0-9_.-]{3,64}$/D',$user)=>TWC_USERNAME_ERROR,
     !filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>254=>'Email non valida.',
     mb_strlen($pw)<15||strlen($pw)>256=>'La password deve avere almeno 15 caratteri.',
@@ -524,7 +528,7 @@ try{
    else{
     $lock=fopen($dir.'/activation.lock','c+');if(!$lock||!flock($lock,LOCK_EX))throw new RuntimeException('lock');
     try{
-     if($pdo->query('SELECT COUNT(*) FROM twc_admin')->fetchColumn()!=0||!tokenValid($dir,$token))throw new RuntimeException('used');
+     if($pdo->query('SELECT COUNT(*) FROM twc_admin')->fetchColumn()!=0||activationDigest($dir)!==$digest)throw new RuntimeException('used');
      $path=$dir.'/app.key';if(!is_file($path)){$fp=fopen($path,'xb');if(!$fp)throw new RuntimeException('key');try{if(fwrite($fp,random_bytes(32))!==32)throw new RuntimeException('key');}finally{fclose($fp);}chmod($path,0600);}
      $key=keyRead($dir);$code=bin2hex(random_bytes(32));$hashes=[password_hash($code,PASSWORD_ARGON2ID)];$encodedHashes=json_encode($hashes,JSON_THROW_ON_ERROR);
      $master=bin2hex(random_bytes(32));
