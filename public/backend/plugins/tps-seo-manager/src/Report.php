@@ -176,6 +176,62 @@ final class TpsSeoReport
         return $out;
     }
 
+    // ------------------------------------------------------------------ Bing
+
+    public function hasBing(): bool { try { return (bool)$this->db->one('SELECT COUNT(*) FROM ' . $this->t('bing_days')); } catch (Throwable) { return false; } }
+
+    public function bingTotals(string $from, string $to): array
+    {
+        $r = $this->db->rows('SELECT COALESCE(SUM(clicks),0) c, COALESCE(SUM(impressions),0) i FROM ' . $this->t('bing_days') . ' WHERE day>=? AND day<=?', [$from, $to])[0];
+        return ['clicks' => (int)$r['c'], 'impressions' => (int)$r['i']];
+    }
+
+    /** @return array<string,array{clicks:int,impressions:int}> */
+    public function bingDaily(string $from, string $to): array
+    {
+        $out = [];
+        foreach ($this->db->rows('SELECT day, clicks, impressions FROM ' . $this->t('bing_days') . ' WHERE day>=? AND day<=?', [$from, $to]) as $r) $out[(string)$r['day']] = ['clicks' => (int)$r['clicks'], 'impressions' => (int)$r['impressions']];
+        return $out;
+    }
+
+    /** Ricerche ('q') o pagine ('p') su Bing nel periodo. */
+    public function bingTop(string $kind, string $from, string $to, int $limit = 50): array
+    {
+        return array_map(fn($r) => ['key' => (string)$r['k'], 'clicks' => (int)$r['c'], 'impressions' => (int)$r['i'], 'position' => (int)$r['i'] ? (float)$r['pw'] / (int)$r['i'] : 0.0],
+            $this->db->rows('SELECT k, SUM(clicks) c, SUM(impressions) i, SUM(position*impressions) pw FROM ' . $this->t('bing_rows') . ' WHERE kind=? AND day>=? AND day<=? GROUP BY k ORDER BY c DESC, i DESC LIMIT ' . (int)$limit, [$kind, $from, $to]));
+    }
+
+    // ------------------------------------------------------------------ velocità (PageSpeed)
+
+    /** Ultima misura per pagina. */
+    public function psiLatest(): array
+    {
+        try {
+            return $this->db->rows('SELECT p.* FROM ' . $this->t('psi') . ' p JOIN (SELECT url, MAX(id) mid FROM ' . $this->t('psi') . ' GROUP BY url) l ON l.mid=p.id ORDER BY p.perf ASC, p.url');
+        } catch (Throwable) { return []; }
+    }
+
+    /** Media del punteggio prestazioni per settimana (andamento). @return array<string,float> */
+    public function psiWeekly(int $weeks = 12): array
+    {
+        $out = [];
+        try {
+            foreach ($this->db->rows('SELECT run_at, perf FROM ' . $this->t('psi') . ' WHERE perf IS NOT NULL AND run_at>=? ORDER BY run_at', [gmdate('Y-m-d', time() - $weeks * 7 * 86400)]) as $r) {
+                $d = substr((string)$r['run_at'], 0, 10);
+                $out[$d][] = (int)$r['perf'];
+            }
+        } catch (Throwable) { return []; }
+        return array_map(fn($l) => array_sum($l) / count($l), $out);
+    }
+
+    // ------------------------------------------------------------------ campagne (UTM)
+
+    /** Campagne con UTM (newsletter, social, altre): sorgente · campagna. */
+    public function campaigns(string $from, string $to, int $limit = 15): array
+    {
+        return $this->db->rows('SELECT channel, source, SUM(views) views FROM ' . $this->t('sources') . " WHERE day>=? AND day<=? AND channel IN ('Email','Social','Campagne') AND source LIKE ? GROUP BY channel, source ORDER BY views DESC LIMIT " . (int)$limit, [$from, $to, '%·%']);
+    }
+
     // ------------------------------------------------------------------ parole chiave
 
     public function keywords(): array

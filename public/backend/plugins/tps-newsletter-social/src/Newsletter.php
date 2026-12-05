@@ -205,13 +205,16 @@ final class TpsNewsletter
             : $pdo->query('SELECT email, lang, token FROM subscribers WHERE status=\'confirmed\' ORDER BY id LIMIT ' . $batch . ' OFFSET ' . $offset)->fetchAll();
         $sent = 0; $failed = 0;
         $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+        // UTM automatici sui link al sito: ogni invio è una campagna riconoscibile in Analytics (TPS SEO Manager)
+        $campaign = self::campaignSlug((string)($in['campaign'] ?? ''), (string)$in['subject'][$first], substr($this->now(), 0, 10));
         foreach ($list as $r) {
             $l = isset($in['subject'][$r['lang']], $in['html'][$r['lang']]) ? $r['lang'] : $first;
             $t = $this->text($l);
             $unsub = $this->endpointUrl('unsubscribe', $r['token']);
             $footer = $h($t['footer']) . '<br><a href="' . $h($unsub) . '" style="color:#6b625a">' . $h($t['unsub']) . '</a>';
             $text = ($in['text'][$l] ?? strip_tags((string)$in['html'][$l])) . "\n\n" . $t['footer'] . "\n" . $t['unsub'] . ': ' . $unsub;
-            ($this->mailer)($r['email'], (string)$in['subject'][$l], $this->layout($l, (string)$in['html'][$l], $footer), $text, $unsub) ? $sent++ : $failed++;
+            $body = self::withUtm((string)$in['html'][$l], (string)parse_url((string)$this->cfg['base'], PHP_URL_HOST), $campaign);
+            ($this->mailer)($r['email'], (string)$in['subject'][$l], $this->layout($l, $body, $footer), $text, $unsub) ? $sent++ : $failed++;
         }
         $total = (int)$pdo->query('SELECT COUNT(*) FROM subscribers WHERE status=\'confirmed\'')->fetchColumn();
         $next = $test ? null : ($offset + count($list) < $total ? $offset + count($list) : null);
@@ -220,6 +223,29 @@ final class TpsNewsletter
     }
 
     // ------------------------------------------------------------ email
+
+    /** Nome della campagna: quello dato, altrimenti data + oggetto (minuscolo, trattini). */
+    public static function campaignSlug(string $given, string $subject, string $date): string
+    {
+        $base = $given !== '' ? $given : $date . '-' . $subject;
+        $slug = trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $base))), '-');
+        return substr($slug !== '' ? $slug : 'newsletter', 0, 60);
+    }
+
+    /** Aggiunge utm_source=newsletter, utm_medium=email, utm_campaign ai link verso il sito (non tocca quelli che hanno già utm_). */
+    public static function withUtm(string $html, string $host, string $campaign): string
+    {
+        $bare = preg_replace('/^www\./', '', strtolower($host));
+        if ($bare === '') return $html;
+        return (string)preg_replace_callback('/href="(https?:\/\/(?:www\.)?' . preg_quote($bare, '/') . '(?:[\/?#][^"]*)?)"/i', static function (array $m) use ($campaign): string {
+            $url = html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
+            if (str_contains($url, 'utm_') || str_contains($url, '/backend') || str_contains($url, 'action=unsubscribe')) return $m[0];
+            $frag = '';
+            if (($p = strpos($url, '#')) !== false) { $frag = substr($url, $p); $url = substr($url, 0, $p); }
+            $url .= (str_contains($url, '?') ? '&' : '?') . 'utm_source=newsletter&utm_medium=email&utm_campaign=' . rawurlencode($campaign);
+            return 'href="' . htmlspecialchars($url . $frag, ENT_QUOTES, 'UTF-8') . '"';
+        }, $html);
+    }
 
     public function layout(string $lang, string $inner, string $footer): string
     {

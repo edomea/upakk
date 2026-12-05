@@ -86,7 +86,7 @@ final class TpsSeoHealth
     {
         $urls = $this->sitemapUrls();
         $issues = [];
-        $titles = $descs = $linksTo = [];
+        $titles = $descs = $linksTo = $hashes = [];
         $redir = $this->redirected();
         $add = function (string $code, string $url, string $detail = '') use (&$issues): void { $issues[$code][] = ['url' => $url, 'detail' => mb_substr($detail, 0, 300)]; };
         foreach ($urls as $url) {
@@ -94,6 +94,7 @@ final class TpsSeoHealth
             $f = $this->file($path);
             if ($f === null) { $add('missing', $url); continue; }
             $p = self::page((string)file_get_contents($f));
+            $hashes[$url] = $p['hash'];
             $tl = mb_strlen($p['title']); $dl = mb_strlen($p['description']);
             if ($tl === 0) $add('title_missing', $url); elseif ($tl < 25) $add('title_short', $url, $p['title']); elseif ($tl > 65) $add('title_long', $url, "$tl caratteri: " . $p['title']);
             if ($dl === 0) $add('desc_missing', $url); elseif ($dl < 70) $add('desc_short', $url, "$dl caratteri"); elseif ($dl > 165) $add('desc_long', $url, "$dl caratteri");
@@ -126,7 +127,7 @@ final class TpsSeoHealth
             if (!isset($linksTo[$path]) && !isset($linksTo[rtrim($path, '/')])) $add('orphan', $url);
         }
         $counts = array_map('count', $issues);
-        return ['checked_at' => $now, 'pages' => count($urls), 'urls' => $urls, 'issues' => $issues, 'counts' => $counts];
+        return ['checked_at' => $now, 'pages' => count($urls), 'urls' => $urls, 'issues' => $issues, 'counts' => $counts, 'hashes' => $hashes];
     }
 
     /** Percorso interno di un collegamento, o null se esterno/ancora/file. */
@@ -148,7 +149,7 @@ final class TpsSeoHealth
     /** Elementi SEO di una pagina HTML. */
     public static function page(string $html): array
     {
-        $out = ['title' => '', 'description' => '', 'canonical' => '', 'h1' => 0, 'noindex' => false, 'hreflang' => [], 'jsonld' => [], 'jsonld_bad' => 0, 'img_noalt' => 0, 'words' => 0, 'links' => []];
+        $out = ['title' => '', 'description' => '', 'canonical' => '', 'h1' => 0, 'noindex' => false, 'hreflang' => [], 'jsonld' => [], 'jsonld_bad' => 0, 'img_noalt' => 0, 'words' => 0, 'links' => [], 'hash' => ''];
         $prev = libxml_use_internal_errors(true);
         $d = new DOMDocument();
         $d->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
@@ -179,6 +180,8 @@ final class TpsSeoHealth
             $out['words'] = count(preg_split('/[\s\p{P}]+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY));
         }
         foreach ($x->query('//a[@href]') as $a) $out['links'][] = $a->getAttribute('href');
+        // impronta del contenuto (titolo, descrizione, canonical, testo principale): cambia solo se cambia la pagina, non a ogni pubblicazione
+        $out['hash'] = sha1($out['title'] . "\n" . $out['description'] . "\n" . $out['canonical'] . "\n" . preg_replace('/\s+/u', ' ', $main ? $main->textContent : ''));
         return $out;
     }
 }
