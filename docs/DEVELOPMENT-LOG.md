@@ -677,3 +677,22 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Prove**:
   - `PluginTest.php`: desktop separato, scheda con le due colonne, home dal pannello con 2 misure;
   - test MySQL: desktop separato e aggiunta della colonna a una tabella 0.5.0 esistente.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — Velocità da mobile: foto WebP, salto del menu, cache del browser
+
+- **Misura di partenza** (PageSpeed mobile, home, 21:19): punteggio 58.
+  - FCP 1,1 s e TBT 0 ms: buoni.
+  - LCP 6,6 s: la foto di Tropea è un JPG di 995 KB, a 1400 px anche sui telefoni.
+  - CLS 0,392: il menu mobile appariva aperto e lo script lo chiudeva dopo, spostando tutta la pagina.
+  - Nessuna intestazione di cache.
+- **Foto**:
+  - `scripts/fetch-photos.mjs` crea varianti WebP da 480, 800 e 1200 px con `sharp`, dipendenza già presente con Astro; mai bloccante;
+  - `Photo.astro` usa `<picture>` con `srcset`/`sizes` quando le varianti ci sono (JPG come ripiego); la foto principale della home ha `sizes="100vw"`;
+  - le foto caricate nell'editor e i modelli del Core restano invariati.
+- **Menu mobile** (`Base.astro`): `html.js` impostato in testa alla pagina; con JavaScript il menu mobile parte chiuso già al primo disegno. Senza JavaScript resta visibile come prima.
+- **Cache** (`public/.htaccess`; `/backend/` escluso):
+  - `/_astro/` un anno, immutable;
+  - foto, font e icone 30 giorni;
+  - CSS e JS 7 giorni;
+  - pagine `no-cache`.
+- **Prova "HTML identico"**: la PR cambia le pagine di proposito, quindi porta l'etichetta `cambia-html`.

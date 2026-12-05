@@ -20,3 +20,11 @@ Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
 </IfModule>
+# Cache del browser (non per /backend/): file di build con impronta nel nome (/_astro/) per un anno; foto, font e icone per 30 giorni;
+# CSS/JS fuori da /_astro/ per una settimana (cambiano nome a ogni versione); pagine sempre ricontrollate.
+<IfModule mod_headers.c>
+Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#^/_astro/#"
+Header set Cache-Control "public, max-age=2592000" "expr=%{REQUEST_URI} !~ m#^/(_astro|backend)/# && %{REQUEST_URI} =~ m#\.(jpe?g|png|webp|avif|svg|gif|ico|woff2?)$#"
+Header set Cache-Control "public, max-age=604800" "expr=%{REQUEST_URI} !~ m#^/(_astro|backend)/# && %{REQUEST_URI} =~ m#\.(css|js)$#"
+Header set Cache-Control "no-cache" "expr=%{REQUEST_URI} !~ m#^/backend/# && (%{REQUEST_URI} =~ m#/$# || %{REQUEST_URI} =~ m#\.html$#)"
+</IfModule>

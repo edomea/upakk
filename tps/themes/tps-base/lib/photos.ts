@@ -5,7 +5,7 @@ import manifest from '@project/data/foto.json';
 import { exportMedia } from './content-source';
 import { T } from './model';
 
-export interface Photo { id: string; src: string; alt: string; width?: number; height?: number; author?: string; license?: string; licenseUrl?: string; source?: string; own?: boolean }
+export interface Photo { id: string; src: string; alt: string; width?: number; height?: number; author?: string; license?: string; licenseUrl?: string; source?: string; own?: boolean; srcset?: { w: number; src: string }[] }
 
 const credits: Record<string, Omit<Photo, 'id' | 'alt'>> = existsSync('src/data/foto-credits.json')
   ? JSON.parse(readFileSync('src/data/foto-credits.json', 'utf8'))
