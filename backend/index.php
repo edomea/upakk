@@ -188,7 +188,8 @@ try{
     $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$admin['password_hash'])?otpStep(unseal($admin['totp_cipher'],keyRead($dir)),$otp,(int)$admin['last_step']):null;
     if($step!==null){$q=$pdo->prepare('UPDATE twc_admin SET last_step=? WHERE id=1 AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$step,$admin['password_hash'],$admin['totp_cipher']]);$authOk=$q->rowCount()===1;}
    }
-   $back='./?section=plugins';
+   // Se la riautenticazione di un'azione di plugin fallisce si torna comunque alla sezione del plugin (con l'avviso), non alla gestione plugin.
+   $back=$pluginAction&&$twcRuntime?'./?section='.rawurlencode((string)array_key_first(array_filter($twcRuntime->sections,fn($s)=>$s['plugin']===$pluginAction['plugin'])) ?: 'plugins'):'./?section=plugins';
    if($authOk){
     try{
      if(!$twcRuntime)throw new RuntimeException('runtime non disponibile');

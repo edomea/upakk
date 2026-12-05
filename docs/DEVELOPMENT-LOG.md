@@ -648,3 +648,22 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Esito dell'ultimo tentativo per fonte in `last-actions.json` (cartella privata del plugin; nessuna chiave salvata nel messaggio).
 - Chiavi ripulite da spazi e caratteri invisibili. Errori di Bing con codice e messaggio. BOM tolto dalle risposte.
 - Prove: `PluginTest.php` (stato, riquadri, esito ricordato, chiave con caratteri invisibili); `scripts/test-php.sh`.
+
+## 2026-12-05 — Claude (chat "Contenuti e auto-SEO") — SEO Manager 0.5.2 e Core: collegamenti delle fonti
+
+- **Collegamenti fatti dal titolare**:
+  - Bing collegato dopo aver impostato il sito `https://upakk.com/`. Bing importa la proprietà di dominio di Search Console senza www.
+  - PageSpeed collegato: la home misura 59/100 da mobile.
+- **Plugin 0.5.2**:
+  - Bing: adotta da solo il sito dell'account che differisce solo per il www;
+  - IndexNow: invii a lotti di 40, coda per le notti seguenti;
+  - IndexNow: messaggio chiaro con HTTP 429. Il primo invio di 160 indirizzi era stato respinto con 429, senza perdita di stato.
+- **Core** (`backend/index.php`): se la riautenticazione di un'azione di plugin fallisce, si torna alla sezione del plugin con l'avviso, non alla gestione plugin.
+  - Caso: un doppio clic su "Verifica e collega PageSpeed". Il primo invio era andato a buon fine; il secondo riusava lo stesso codice TOTP e veniva rifiutato.
+- **Guida** `docs/tps/SEO-PROVIDER-SETUP.md`:
+  - riquadri con lo stato e "Ultimo tentativo";
+  - il www di Bing;
+  - un solo clic con il TOTP;
+  - il 429 di IndexNow al primo invio;
+  - "0 giorni" di Bing nei primi giorni.
+- **Prove**: `PluginTest.php` (sito Bing senza www adottato; 429 di IndexNow con la coda); `scripts/test-php.sh`.

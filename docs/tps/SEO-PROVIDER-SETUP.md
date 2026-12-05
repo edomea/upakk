@@ -8,6 +8,9 @@ Guida comune a tutti i progetti TPS per collegare al plugin **TPS SEO Manager** 
 
 ## 0. Regole comuni (valgono per ogni fonte)
 
+Nel pannello tecnico (**SEO Manager**) ogni fonte è un riquadro a scomparsa, con lo stato accanto al nome (**✓ collegato**, **! non collegato**, **✕ errore**). Dentro ci sono istruzioni, chiave, impostazioni e pulsanti della fonte. Alla voce **"Ultimo tentativo"** resta l'esito dell'ultima operazione, con il motivo se non è riuscita: è il primo posto da guardare.
+
+
 1. **Account del titolare del progetto.** Tutte le registrazioni si fanno con l'account Google o Microsoft del cliente o titolare, mai con account personali di chi sviluppa. Per uPakk: `aloisiostore.it@gmail.com`.
 2. **Un progetto Google Cloud per cliente**, riusato per tutte le API Google: Search Console, PageSpeed e, se c'è, il backup su Drive. Per uPakk: `tps-backup-516516` ("TPS Backup").
 3. **Permessi minimi.**
@@ -63,8 +66,10 @@ Guida comune a tutti i progetti TPS per collegare al plugin **TPS SEO Manager** 
 2. **Credenziali → Crea credenziali → Chiave API**:
    - nome `<progetto>-pagespeed`;
    - **Limitazioni dell'API: solo PageSpeed Insights API**.
-3. Pannello tecnico → **SEO Manager → Collega PageSpeed Insights**: incolla la chiave, poi password e codice Authenticator. Il plugin misura subito la home per verificarla.
-4. Misure: home, sezioni e pagine più viste, **una volta a settimana** (impostabile, 1–20 pagine).
+3. Copia la chiave: **Credenziali →** riga della chiave **→ Mostra chiave → copia**.
+4. Pannello tecnico → **SEO Manager →** riquadro **PageSpeed Insights**: incolla la chiave, poi password e codice Authenticator. Il plugin misura subito la home per verificarla: ci vogliono 15–30 secondi.
+   - Premi il pulsante **una volta sola** e aspetta. Un secondo clic riusa lo stesso codice Authenticator, che è già stato consumato: l'azione viene rifiutata ("Autenticazione errata"), anche se il primo invio è andato a buon fine. Controlla lo stato nel riquadro.
+5. Misure: home, sezioni e pagine più viste, **una volta a settimana** (impostabile, 1–20 pagine).
    - Quota gratuita: 25.000 richieste al giorno.
 
 ## 4. Bing Webmaster Tools (Bing, ChatGPT Search, Copilot, DuckDuckGo, Ecosia, Yahoo) — gratis
@@ -72,8 +77,11 @@ Guida comune a tutti i progetti TPS per collegare al plugin **TPS SEO Manager** 
 1. https://www.bing.com/webmasters → **Sign in** con l'account Google del titolare (va bene "Accedi con Google").
 2. **Import from Google Search Console** → autorizza la sola lettura → seleziona il sito → **Import**. Non serve un'altra verifica.
 3. **Sitemaps → Submit sitemap** → `https://www.esempio.it/sitemap.xml`.
-4. Ingranaggio in alto a destra → **Settings → API access → API Key → Generate API Key**.
-5. Pannello tecnico → **SEO Manager → Collega Bing Webmaster Tools**: incolla la chiave, poi password e codice Authenticator. Il plugin controlla che il sito (`https://www.esempio.it/`) sia nell'account.
+4. Ingranaggio in alto a destra → **Settings → API access → API Key** (la prima volta **Generate API Key**) → copia.
+5. Pannello tecnico → **SEO Manager →** riquadro **Bing Webmaster Tools**: incolla la chiave, poi password e codice Authenticator. Il plugin controlla che il sito sia nell'account.
+   - **Attenzione al www.** Se in Search Console c'è una proprietà **di dominio** (`sc-domain:esempio.it`), Bing la importa come `https://esempio.it/`, **senza www**, anche se il sito canonico è `https://www.esempio.it/`. Il dominio comprende anche www, quindi va bene così.
+   - Dalla versione 0.5.2 il plugin sceglie da solo il sito dell'account che differisce solo per il www e aggiorna il campo *Sito su Bing*. Con versioni precedenti l'errore è "Chiave Bing valida, ma il sito … non è nell'account. Siti: https://esempio.it/": scrivi in *Sito su Bing* esattamente l'indirizzo elencato, salva e ricollega.
+   - Lo stato diventa **✓ collegato**. I dati di un sito appena aggiunto arrivano dopo alcuni giorni: fino ad allora "Scarica Bing" riporta "0 giorni", ed è normale.
 6. Da consultare a mano: **AI Performance** (beta), con le citazioni del sito nelle risposte di Copilot e Bing.
 
 ## 5. IndexNow (avviso immediato delle pagine nuove o cambiate) — gratis, nessun account
@@ -83,6 +91,9 @@ Guida comune a tutti i progetti TPS per collegare al plugin **TPS SEO Manager** 
    - È pubblica per protocollo: nessun segreto.
 3. Pubblica il sito. Il plugin trova la chiave da solo (file `<32 esadecimali>.txt` che contiene il proprio nome) oppure la si imposta in *Impostazioni*.
 4. Ogni notte il plugin confronta l'impronta del contenuto delle pagine della sitemap e invia a `api.indexnow.org` solo quelle nuove, cambiate o tolte. IndexNow raggiunge Bing, Yandex, Seznam e Naver; Google non usa IndexNow.
+5. **Primo invio di un sito nuovo**: i motori rispondono spesso **HTTP 429 (TooManyRequests)** se arrivano tante pagine insieme da una chiave mai vista.
+   - Dalla 0.5.2 il plugin invia al massimo 40 indirizzi per volta. Ciò che non è partito resta in coda per le notti seguenti; con il 429 non si perde nulla.
+   - Non serve insistere a mano: la sitemap è già inviata a Bing, IndexNow serve per gli aggiornamenti.
 
 ## 6. Newsletter e social (pubblico e campagne) — nessuna registrazione
 

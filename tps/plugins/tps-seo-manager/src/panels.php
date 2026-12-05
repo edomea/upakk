@@ -688,9 +688,14 @@ function tpsSeoTechDo(TpsSeoManager $m, string $action, array $post): string
                 if ($name === 'bing') {
                     $sites = $m->bingWith($value)->sites();
                     $want = rtrim($m->settings()['bing_site'], '/');
+                    if (!in_array($want, array_map(fn($x) => rtrim($x, '/'), $sites), true)) {
+                        // Sito importato da Search Console come dominio: su Bing compare senza www (o con www). Si usa quello.
+                        $bare = fn(string $u) => preg_replace('#^https?://(www\.)?#', '', rtrim($u, '/'));
+                        foreach ($sites as $x) if ($bare($x) === $bare($want)) { $m->saveSettings(['bing_site' => rtrim($x, '/') . '/']); $want = rtrim($x, '/'); break; }
+                    }
                     if (!in_array($want, array_map(fn($x) => rtrim($x, '/'), $sites), true)) return 'Chiave Bing valida, ma il sito ' . $want . ' non è nell\'account. Siti: ' . (implode(', ', $sites) ?: 'nessuno') . '.';
                     $m->saveSecret('bing', $value);
-                    return 'Bing collegato. I dati arrivano con "Scarica Bing" o di notte.';
+                    return 'Bing collegato (sito ' . $want . '/). I dati arrivano con "Scarica Bing" o di notte.';
                 }
                 $r = $m->psiWith($value)->run($m->base() . '/');
                 $m->saveSecret('psi', $value);

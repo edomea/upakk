@@ -105,6 +105,7 @@ $fake = function (string $method, string $url, array $headers, string $body) use
     if ($url === 'https://api.indexnow.org/IndexNow') {
         $b = json_decode($body, true);
         $GLOBALS['indexnow'][] = $b;
+        if (!empty($GLOBALS['indexnow429'])) return [429, '{"errorCode":"TooManyRequests"}'];
         return ($b['key'] ?? '') === 'testkey12345' && ($b['keyLocation'] ?? '') === 'https://www.example.test/testkey12345.txt' ? [202, ''] : [403, 'chiave'];
     }
     if (!in_array('Authorization: Bearer tok', $headers, true)) return [401, '{"error":{"message":"no auth"}}'];
@@ -236,7 +237,8 @@ sok(in_array('https://www.example.test/ricette/orfana/', $rep->noImpressions($h[
 
 // ---------------------------------------------------------------- Bing, PageSpeed, IndexNow
 sok(str_contains(tpsSeoTechAction($m, 'seo_secret', ['name' => 'bing', 'value' => 'BINGKEYSBAGLIATA0000']), 'non riuscito'), 'chiave Bing errata rifiutata');
-$x = tpsSeoTechAction($m, 'seo_secret', ['name' => 'bing', 'value' => 'BINGKEY0123456789abcdef']); sok(str_contains($x, 'Bing collegato'), 'Bing collegato: ' . $x);
+$m->saveSettings(['bing_site' => 'https://example.test/']);
+$x = tpsSeoTechAction($m, 'seo_secret', ['name' => 'bing', 'value' => 'BINGKEY0123456789abcdef']); sok(str_contains($x, 'Bing collegato') && $m->settings()['bing_site'] === 'https://www.example.test/', 'Bing collegato, sito dell\'account adottato (www/senza www): ' . $x);
 sok(!str_contains((string)file_get_contents($priv . '/plugin-data/tps-seo-manager/bing.key.enc'), 'BINGKEY'), 'chiave Bing cifrata');
 $msg = $m->job('bing');
 sok(str_contains($msg, '1 giorni') && $rep->bingTotals($lastDay, $lastDay)['clicks'] === 2 && $rep->bingTop('q', $lastDay, $lastDay)[0]['key'] === 'nduja calabrese', 'Bing: ' . $msg);
@@ -256,6 +258,12 @@ file_put_contents($site . '/ricette/fileja/index.html', str_replace('<h1>Fileja<
 $m->job('health');
 $msg = $m->job('indexnow');
 sok(str_contains($msg, '1 indirizzi') && end($GLOBALS['indexnow'])['urlList'] === ['https://www.example.test/ricette/fileja/'], 'IndexNow solo la pagina cambiata: ' . $msg);
+file_put_contents($site . '/ricette/fileja/index.html', str_replace('<p>Aggiunta</p>', '<p>Aggiunta due</p>', (string)file_get_contents($site . '/ricette/fileja/index.html')));
+$m->job('health');
+$GLOBALS['indexnow429'] = true;
+try { $m->job('indexnow'); sok(false, 'IndexNow 429'); } catch (RuntimeException $e) { sok(str_contains($e->getMessage(), 'rallentare'), 'IndexNow 429 spiegato'); }
+$GLOBALS['indexnow429'] = false;
+sok(str_contains($m->job('indexnow'), '1 indirizzi'), 'dopo il 429 la pagina resta in coda e riparte');
 // rapporti importati (OpenSEO)
 @mkdir($priv . '/plugin-data/tps-seo-manager/imports', 0700, true);
 file_put_contents($priv . '/plugin-data/tps-seo-manager/imports/ai-visibility.json', json_encode(['generated_at' => '2026-12-07', 'summary' => ['mention_rate' => 0.25], 'prompts' => [['prompt' => 'dove comprare nduja', 'engines' => ['chatgpt' => ['mentioned' => true, 'cited' => true], 'perplexity' => ['mentioned' => false]]]], 'competitors' => [['domain' => 'giuincalabria.com', 'mentions' => 3]]]));
