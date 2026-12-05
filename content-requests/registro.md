@@ -50,3 +50,5 @@
   - op 6 save calabria/monte-poro-serre-nduja-pecorino: created
   - op 7 translation calabria/monte-poro-serre-nduja-pecorino [en]: created
   - op 8 translation calabria/monte-poro-serre-nduja-pecorino [pl]: created
+- 2026-12-05T13:52:19Z · `20261205-1500-redirect-doppione-pasta.json` · claude — 301 del doppione eliminato senza rimando: pasta-cu-a-muddica-alici-mollica-e-peperoncino -> pasta-ca-muddica (IT, EN, PL)
+  - op 0 redirect ricette/pasta-cu-a-muddica-alici-mollica-e-peperoncino: redirect 301 pasta-cu-a-muddica-alici-mollica-e-peperoncino → pasta-ca-muddica
