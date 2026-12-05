@@ -1,0 +1,40 @@
+name: cPanel - log di accesso (sola lettura)
+# Diagnosi per il plugin TPS SEO Manager: verifica se i log di Apache del sito sono leggibili dall'account
+# (traffico misurato dal server, senza cookie né script nelle pagine). Mostra solo nomi, dimensioni e date dei file
+# e le impostazioni dei log: nessun contenuto dei log, nessun indirizzo IP.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel-upakk
+    steps:
+      - name: Log di accesso
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          u() { curl -sS --max-time 30 -H "$AUTH" -G "https://$CPANEL_HOST:2083/execute/$1" "${@:2}"; }
+          home=$(u Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          echo "== Impostazioni dei log (LogManager) =="
+          u LogManager/get_settings | jq -c '.data // .errors' || true
+          for d in access-logs logs; do
+            echo "== ~/$d =="
+            u Fileman/list_files --data-urlencode "dir=$home/$d" --data-urlencode "include_mime=0" \
+              | jq -r '.data[]? | "\(.file)\t\(.humansize // .size)\t\(.mtime|tonumber|todate)\t\(.type)"' 2>/dev/null | grep -iE 'upakk|ssl|gz|^[^\t]*\t' | head -40 || echo "(non leggibile)"
+          done
+          echo "== Statistiche disponibili (domini) =="
+          u Stats/list_stats_by_domain --data-urlencode "engine=awstats" | jq -c '[.data[]? | .domain] // .errors' 2>/dev/null | head -c 600 || true
+          echo
+          echo "ESITO: OK"
