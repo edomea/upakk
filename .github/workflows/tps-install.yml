@@ -263,8 +263,11 @@ jobs:
             id=$(uapi VersionControlDeployment/create "repository_root=$repo" 2>/dev/null | jq -r '.data.deploy_id // empty') || true
             [ -n "$id" ] && break
             pubblicata && { st=ok; break; }
+            # cPanel clona sul branch predefinito (main, senza .cpanel.yml): si passa al branch di installazione appena il clone c'è
+            cur=$(uapi VersionControl/retrieve | jq -r --arg r "$repo" '[.data[] | select(.repository_root==$r)][0].branch // empty')
+            if [ -n "$cur" ] && [ "$cur" != "$BRANCH" ]; then uapi VersionControl/update "repository_root=$repo" "branch=$BRANCH" >/dev/null 2>&1 && echo "✓ repository di cPanel sul branch $BRANCH" || true; fi
             if [ $((i % 4)) = 1 ]; then
-              echo "… cPanel prepara il repository: $(uapi VersionControl/retrieve | jq -c --arg r "$repo" '[.data[] | select(.repository_root==$r)][0] | {branch, last_update, tasks: ((.tasks // []) | map(.action // .id // "task"))}')"
+              echo "… cPanel prepara il repository: $(uapi VersionControl/retrieve | jq -c --arg r "$repo" '[.data[] | select(.repository_root==$r)][0] | {branch, tasks: ((.tasks // []) | length)}')"
             fi
             sleep 15
           done
