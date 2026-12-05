@@ -158,17 +158,20 @@ jobs:
           home=$(cp_home); echo "::add-mask::$home"
           docroot_of() { uapi DomainInfo/domains_data | jq -r --arg d "$1" '[.data.main_domain, .data.addon_domains[]?, .data.sub_domains[]?] | map(select(type=="object" and .domain==$d)) | .[0].documentroot // empty'; }
           # 1) dominio (in prova il sottodominio si crea qui; per un'installazione vera deve già esistere)
-          dr=$(docroot_of "$DEST")
+          dr=$(docroot_of "$DEST"); created=0
           if [ -z "$dr" ]; then
             if [ "$PROVA" = true ]; then
               uapi SubDomain/addsubdomain "domain=${DEST%.$ROOT}" "rootdomain=$ROOT" "dir=$DEST" "disallowdot=0" >/dev/null
-              echo "✓ sottodominio $DEST creato"; dr=$(docroot_of "$DEST")
+              echo "✓ sottodominio $DEST creato"; dr=$(docroot_of "$DEST"); created=1
             else echo "::error::$DEST non è un dominio di questo account cPanel: crealo prima"; exit 1; fi
           fi
           [ "$dr" = "$home/$DEST" ] || { echo "::error::la cartella di $DEST non è ~/$DEST: mi fermo per non scrivere altrove"; exit 1; }
           # 2) cartella del dominio vuota (niente sovrascritture di un sito esistente)
-          if uapi Fileman/list_files "dir=$dr" | jq -e '.data[] | select(.file != "cgi-bin" and .file != ".well-known" and .file != ".htaccess")' >/dev/null; then
-            if [ "$PROVA" = true ] && file_exists "$dr" version.txt; then echo "Prova già installata in precedenza: aggiorno"; else echo "::error::la cartella di $DEST non è vuota: la prima installazione non sovrascrive un sito esistente"; exit 1; fi
+          others=$(uapi Fileman/list_files "dir=$dr" | jq -r '[.data[] | select(.file != "cgi-bin" and .file != ".well-known" and .file != ".htaccess") | .file] | join(" ")')
+          if [ -n "$others" ]; then
+            if [ "$created" = 1 ]; then echo "Cartella appena creata da cPanel con: $others (file predefiniti, sostituiti dal deploy)"
+            elif [ "$PROVA" = true ] && file_exists "$dr" version.txt; then echo "Prova già installata in precedenza: aggiorno"
+            else echo "::error::la cartella di $DEST non è vuota ($others): la prima installazione non sovrascrive un sito esistente"; exit 1; fi
           fi
           # 3) cartella privata
           priv="$home/$PRIV"; envdir="$priv/production"
