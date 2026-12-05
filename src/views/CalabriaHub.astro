@@ -11,7 +11,7 @@ const t = dict(lang).portal;
 const sec: Record<string, { title: string; text: string; audience: string }> = t.sections;
 const all = await articles();
 const groups = SECTIONS.map((k) => ({ k, items: all.filter((a) => a.data.sezione === k) }));
-const photos: Record<string, string> = { tradizioni: 'ciro-castello', luoghi: 'tropea-spiaggia', storia: 'punta-alice', 'nel-mondo': 'ciro-marina', vivere: 'tropea-borgo' };
+const photos: Record<string, string> = { tradizioni: 'ciro-castello', luoghi: 'tropea-spiaggia', percorsi: 'cipolla-tropea', storia: 'punta-alice', 'nel-mondo': 'ciro-marina', vivere: 'tropea-borgo' };
 const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.h1, description: t.description, inLanguage: lang };
 ---
 <Base lang={lang} title={t.title} description={t.description} alternates={alternates('calabria')} jsonLd={ld}>
