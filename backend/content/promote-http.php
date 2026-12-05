@@ -26,7 +26,7 @@ function promoteAuthor(string $username, int $id = 0): string
 function promoteClient(string $dir, ?Closure $transport = null): TpsPromoteClient
 {
     $link = TpsPromoteLink::load($dir);
-    if (!$link || empty($link['url'])) throw new RuntimeException('collegamento con www non impostato: l\'Amministratore Tecnico deve indicare l\'indirizzo di produzione e generare la chiave (sezione Staging)');
+    if (!$link || empty($link['url'])) throw new RuntimeException('collegamento con www non impostato: l\'Amministratore Tecnico deve indicare l\'indirizzo di produzione e generare la chiave (Staging > Opzioni)');
     return new TpsPromoteClient((string)$link['url'], (string)$link['key'], $transport);
 }
 
@@ -61,7 +61,7 @@ function promoteAction(PDO $pdo, string $dir, string $author, string $act, bool 
             TpsPromoteLink::save($dir, ['url' => $url, 'key' => $key, 'created_at' => $new ? gmdate('Y-m-d H:i:s') : (string)$old['created_at']]
                 + (!$new && isset($old['pairing']) ? ['pairing' => $old['pairing']] : []));
             auditEvent($pdo, 'content_promote_link_save', 'success');
-            if ($new) { $_SESSION['promote_key_once'] = $key; return "Indirizzo di produzione: $url. Nuova chiave generata: copiala ora e incollala su www (pannello tecnico di www, sezione Staging). Non verrà più mostrata."; }
+            if ($new) { $_SESSION['promote_key_once'] = $key; return "Indirizzo di produzione: $url. Nuova chiave generata: copiala ora e incollala su www (pannello tecnico di www, Staging > Opzioni). Non verrà più mostrata."; }
             return "Indirizzo di produzione aggiornato: $url (chiave invariata).";
         }
         if ($act === 'promote_link_test') {
@@ -96,7 +96,8 @@ function promoteAction(PDO $pdo, string $dir, string $author, string $act, bool 
 }
 
 /** HTML della sezione (pannello tecnico e operativo). $section: valore di ?section= per i moduli. $tech: Amministratore Tecnico. */
-function promoteSectionHtml(PDO $pdo, string $dir, string $section, bool $tech = false): string
+/** $view: "operations" (arrivi o Pubblica su www), "options" (collegamento con l'altro ambiente, in Staging > Opzioni) o "all". */
+function promoteSectionHtml(PDO $pdo, string $dir, string $section, bool $tech = false, string $view = 'all'): string
 {
     $h = static fn($s): string => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $csrf = '<input type="hidden" name="csrf" value="' . $h($_SESSION['csrf'] ?? '') . '"><input type="hidden" name="section" value="' . $h($section) . '">';
@@ -112,15 +113,21 @@ function promoteSectionHtml(PDO $pdo, string $dir, string $section, bool $tech =
 
     if (promoteIsProduction()) {
         // ---------------------------------------------------------------- produzione: riceve dallo staging
-        $out .= '<section class="panel promote"><h2>Da staging</h2><p>I contenuti arrivano dallo staging quando lì si preme "Pubblica su www": non serve nessuna conferma qui. '
-            . 'Un contenuto modificato anche su www dopo l\'ultima copia nello staging non viene sovrascritto, salvo scelta esplicita sullo staging.</p>';
-        $out .= '<p><strong>Collegamento:</strong> ' . ($link ? 'attivo dal ' . $h($time($link['created_at'] ?? null)) : 'non attivo') . '.</p>';
-        if ($tech) {
+        if ($view === 'options') {
+            if (!$tech) return $out;
+            $out .= '<section class="panel promote"><h2>Collegamento con lo staging</h2><p><strong>Collegamento:</strong> ' . ($link ? 'attivo dal ' . $h($time($link['created_at'] ?? null)) . (($link['paired'] ?? '') === 'install' ? ' (attivato dalla prima installazione)' : '') : 'non attivo') . '.</p>';
+        } else {
+            $out .= '<section class="panel promote"><h2>Da staging</h2><p>I contenuti arrivano dallo staging quando lì si preme "Pubblica su www": non serve nessuna conferma qui. '
+                . 'Un contenuto modificato anche su www dopo l\'ultima copia nello staging non viene sovrascritto, salvo scelta esplicita sullo staging.</p>';
+            $out .= '<p><strong>Collegamento:</strong> ' . ($link ? 'attivo dal ' . $h($time($link['created_at'] ?? null)) : 'non attivo' . ($tech ? ': chiave in <a href="./?section=staging&amp;tab=opzioni">Staging &gt; Opzioni</a>' : '')) . '.</p>';
+        }
+        if ($tech && $view !== 'operations') {
             $out .= '<form method="post" action="./" class="profile-forms promote-link">' . $csrf
                 . '<label>Chiave generata sullo staging<input name="promote_key" autocomplete="off" spellcheck="false" required maxlength="60" pattern="tpsk1_[A-Za-z0-9_\\-]{43}" placeholder="tpsk1_…"></label>'
                 . '<p class="promote-buttons"><button type="submit" name="action" value="promote_link_save">' . ($link ? 'Sostituisci la chiave' : 'Attiva il collegamento') . '</button>'
                 . ($link ? ' <button type="submit" name="action" value="promote_link_remove" formnovalidate>Togli il collegamento</button>' : '') . '</p></form>';
         }
+        if ($view === 'options') return $out . '</section>';
         $log = TpsPromoteReceiver::readLog($dir);
         if ($log) {
             $out .= '<h3>Ultimi arrivi dallo staging</h3><ul class="promote-log">';
@@ -132,23 +139,24 @@ function promoteSectionHtml(PDO $pdo, string $dir, string $section, bool $tech =
     }
 
     // -------------------------------------------------------------------- staging: collegamento e pubblicazione
-    if ($tech) {
+    if ($tech && $view !== 'operations') {
         $key = $_SESSION['promote_key_once'] ?? null;
         unset($_SESSION['promote_key_once']);
         $out .= '<section class="panel promote"><h2>Collegamento con la produzione</h2>';
-        if (is_string($key)) $out .= '<div class="promote-key"><p><strong>Chiave da incollare su www</strong> (pannello tecnico di www, sezione Staging). Copiala adesso: non verrà più mostrata.</p><code>' . $h($key) . '</code></div>';
+        if (is_string($key)) $out .= '<div class="promote-key"><p><strong>Chiave da incollare su www</strong> (pannello tecnico di www, Staging &gt; Opzioni). Copiala adesso: non verrà più mostrata.</p><code>' . $h($key) . '</code></div>';
         $out .= '<form method="post" action="./" class="profile-forms promote-link">' . $csrf
             . '<label>Indirizzo del sito di produzione<input name="promote_url" type="url" required maxlength="200" value="' . $h($link['url'] ?? '') . '" placeholder="https://www.miosito.it"></label>'
             . ($link ? '<label class="promote-check"><input type="checkbox" name="promote_newkey" value="1"> Genera una nuova chiave (quella attuale smette di funzionare)</label>' : '')
             . '<p class="promote-buttons"><button type="submit" name="action" value="promote_link_save">' . ($link ? 'Salva' : 'Salva e genera la chiave') . '</button>'
             . ($link ? ' <button type="submit" name="action" value="promote_link_test" formnovalidate>Prova il collegamento</button> <button type="submit" name="action" value="promote_link_remove" formnovalidate>Togli il collegamento</button>' : '')
             . '</p></form>' . ($link ? '<p><small>Chiave generata il ' . $h($time($link['created_at'] ?? null)) . '.'
-                . (($link['pairing'] ?? '') === 'pending' ? ' Chiave della prima installazione: www la riceve da sola a installazione finita (vedi "Pubblicazione in produzione" qui sotto), non serve incollarla.' : '') . '</small></p>' : '') . '</section>';
+                . (($link['pairing'] ?? '') === 'pending' ? ' Chiave della prima installazione: www la riceve da sola a installazione finita (vedi "Pubblicazione in produzione" in Staging &gt; Operazioni), non serve incollarla.' : '') . '</small></p>' : '') . '</section>';
     }
+    if ($view === 'options') return $out;
     $out .= '<section class="panel promote"><h2>Pubblica su www</h2><p>Qui trovi solo i contenuti creati, modificati o eliminati sullo staging e non ancora portati su www (anche una sola traduzione). '
         . 'Quelli copiati da www e mai toccati non compaiono. Scegli e pubblica: www riceve subito, senza conferme. Lo staging non scrive mai nel database di produzione.</p>';
     if ($link && ($link['pairing'] ?? '') === 'pending') $out .= '<p role="alert">Collegamento con www in attesa della prima installazione: si attiva da solo quando finisce.</p>';
-    elseif (!$link || empty($link['url'])) $out .= '<p role="alert">Collegamento con www non impostato: ' . ($tech ? 'indica sopra l\'indirizzo di produzione e genera la chiave.' : 'chiedi all\'Amministratore Tecnico di attivarlo.') . '</p>';
+    elseif (!$link || empty($link['url'])) $out .= '<p role="alert">Collegamento con www non impostato: ' . ($tech ? 'indica l\'indirizzo di produzione e genera la chiave in <a href="./?section=staging&amp;tab=opzioni">Staging &gt; Opzioni</a>.' : 'chiedi all\'Amministratore Tecnico di attivarlo.') . '</p>';
     try { $p = contentPromotion($pdo, $dir); $cands = $p->candidates(); $last = $p->lastPromotion(); }
     catch (Throwable $e) { return $out . '<p role="alert">Elenco non disponibile: ' . $h(mb_substr($e->getMessage(), 0, 200)) . '</p></section>'; }
     if ($last) $out .= '<p><small>Ultima pubblicazione su www: ' . $h($time($last['applied_at'] ?? null)) . ' da ' . $h($last['applied_by'] ?? '') . ' (' . (int)($last['count'] ?? 0) . ' contenuti).</small></p>';

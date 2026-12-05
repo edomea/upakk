@@ -1,8 +1,8 @@
 # TPS Core — Shared Development & Integration Rules
 
 **Progetto:** Trasys Project Studio (TPS)  
-**Versione documento:** 1.2  
-**Data:** 4 dicembre 2026 (v1.1: 2 dicembre 2026)  
+**Versione documento:** 1.3  
+**Data:** 5 dicembre 2026 (v1.2: 4 dicembre 2026; v1.1: 2 dicembre 2026)  
 **Destinatari:** tutti i provider AI, sviluppatori e manutentori dei progetti TPS  
 **Validità:** direttive comuni di sviluppo; le decisioni implementative ancora aperte sono esplicitamente indicate.
 
@@ -20,6 +20,13 @@ Le seguenti regole sono vincolanti per le attività future:
 - Ogni installazione rimane autonoma, con database, utenti, credenziali, contenuti, configurazioni e backup propri.
 - Le personalizzazioni del singolo progetto rimangono separate dal codice comune.
 - Preservare il lavoro già svolto: consolidare, non ricostruire indiscriminatamente.
+
+**Regola di composizione di ogni progetto TPS (v1.3, decisione del titolare, 5 dicembre 2026):**
+
+1. **Un Core**: lo stesso TPS Core per tutti i progetti.
+2. **Plugin comuni**: ogni plugin si deve poter installare su qualsiasi Core, anche se è nato per le esigenze di un altro progetto TPS. Niente plugin legati a un solo sito.
+3. **Un tema Astro unico per ogni sito**: ogni sito ha il proprio tema Astro, sviluppato apposta. È l'unica parte propria del progetto, insieme a contenuti e configurazione.
+4. **Un e-commerce uguale per tutti**: lo stesso e-commerce in ogni progetto; le differenze passano da configurazione e tema, non da varianti del codice.
 
 ## 2. Architettura di riferimento
 
