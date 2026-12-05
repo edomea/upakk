@@ -1,7 +1,8 @@
 name: Newsletter - invia le novità
 # Raccoglie i contenuti pubblicati dopo l'ultimo invio (newsletter/ultimo-invio.json) e li manda agli iscritti confermati
 # tramite www.upakk.com/api/newsletter.php. Prima di tutto si fa sempre una PROVA (arriva solo a info@upakk.com).
-# Invio automatico settimanale (venerdì mattina) solo se la variabile del repository NEWSLETTER_AUTO vale "si".
+# Dal 05/12/2026 ogni nuovo contenuto parte da solo dal plugin TPS Newsletter e Social (dashboard operativa → Newsletter):
+# questo riepilogo resta solo manuale; l'avvio settimanale è stato tolto per non mandare doppioni.
 on:
   workflow_dispatch:
     inputs:
@@ -12,8 +13,6 @@ on:
       dal:
         description: 'Includi i contenuti pubblicati dopo questa data (AAAA-MM-GG). Vuoto = dopo l''ultimo invio'
         required: false
-  schedule:
-    - cron: '23 8 * * 5'
 permissions:
   contents: write
 concurrency:
@@ -23,7 +22,6 @@ env:
   SITE_URL: https://www.upakk.com
 jobs:
   send:
-    if: github.event_name == 'workflow_dispatch' || vars.NEWSLETTER_AUTO == 'si'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: cpanel-upakk

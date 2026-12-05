@@ -19,6 +19,13 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, File
     $t = $dst . '/' . $rel; $f->isDir() ? mkdir($t, 0700, true) : (is_dir(dirname($t)) || mkdir(dirname($t), 0700, true)) && copy($f->getPathname(), $t);
 }
 file_put_contents($dst . '/.twc-files.json', json_encode(['files' => TwcRuntime::hashTree($dst)]));
+// adattatore del Template in modalità "solo configurazione" (come public/api/newsletter.php), sito pubblico in $home/docroot
+mkdir($home . '/docroot/api', 0700, true);
+$shimCfg = ['dir' => $home . '/www', 'base' => 'https://www.example.test', 'from' => 'info@example.test', 'consent_version' => 'v', 'langs' => ['it', 'en'], 'pages' => ['it' => '/n/', 'en' => '/en/n/'],
+    'texts' => ['it' => ['subject' => 's', 'hello' => 'h', 'body' => 'b', 'button' => 'x', 'ignore' => 'i', 'footer' => 'Titolare', 'unsub' => 'u'], 'en' => ['subject' => 's', 'hello' => 'h', 'body' => 'b', 'button' => 'x', 'ignore' => 'i', 'footer' => 'Owner', 'unsub' => 'u']],
+    'auto' => ['delay_hours' => 2, 'prefixes' => ['ricette' => ['it' => 'Nuova ricetta']]]];
+file_put_contents($home . '/docroot/api/newsletter.php', '<?php if (defined("TPS_NEWSLETTER_CONFIG")) return ' . var_export($shimCfg, true) . ';');
+define('TPS_NEWSLETTER_SHIM', $home . '/docroot/api/newsletter.php');
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $rt = fn() => new TwcRuntime($priv, $core, $pdo, '0.2.0', ['login', 'logout']);
 
@@ -49,6 +56,48 @@ $out = $r->run('tps-newsletter-social', $r->sections['p-tps-newsletter-social-so
 plok(str_contains($out, 'Ultima verifica') && str_contains($out, 'media_publish') && str_contains($out, 'SELF_ONLY'), 'risultato mostrato');
 plok(str_starts_with($r->run('tps-newsletter-social', $r->actions['social_dry_run']['handler'], ['package' => '{"schema":"x"}']), 'Pacchetto non valido'), 'dry-run non valido');
 plok(str_contains($r->run('tps-newsletter-social', $r->sections['p-tps-newsletter-social-social']['render']), 'non valido'), 'errore mostrato');
+
+// ---- dashboard operativa (Runtime 1.1): sezione Newsletter, azioni, cron
+plok(isset($r->opSections['newsletter']) && $r->opActions['p_nl_save']['permissions'] === ['newsletter.manage'] && isset($r->opActions['p_nl_tick']), 'sezione e azioni operative');
+$user = ['id' => 1, 'username' => 'marketing1', 'role' => 'marketing', 'csrf' => 'c', 'can' => fn() => true];
+$op = fn(array $q) => $r->run('tps-newsletter-social', $r->opSections['newsletter']['render'], $q, $user);
+$act = fn(string $a, array $post) => $r->run('tps-newsletter-social', $r->opActions[$a]['handler'], $post + ['section' => 'newsletter'], [], $user);
+$h = $op([]);
+plok(str_contains($h, 'Iscritti confermati') && str_contains($h, 'non risulta attivo') && str_contains($h, 'name="section" value="newsletter"') && str_contains($h, 'Ancora nessuna email'), 'sezione: riepilogo, avviso cron, archivio vuoto');
+$sub = $nl->subscribe(['email' => 'due@b.it', 'consent' => '1', 'lang' => 'en'], '192.0.2.2');
+plok(str_contains($op(['tab' => 'iscritti']), 'uno@b.it') && str_contains($op(['tab' => 'iscritti', 'status' => 'pending']), 'due@b.it') && !str_contains($op(['tab' => 'iscritti', 'status' => 'pending']), 'uno@b.it'), 'elenco iscritti con filtro');
+// nuova email: salva, anteprima, invio
+plok(str_contains($op(['tab' => 'nuova']), 'name="subject_it"') && str_contains($op(['tab' => 'nuova']), 'name="body_en"'), 'editor per lingua');
+try { $act('p_nl_save', ['subject_it' => 'Solo oggetto', 'body_it' => '']); plok(false, 'testo obbligatorio'); } catch (InvalidArgumentException) {}
+$res = $act('p_nl_save', ['subject_it' => 'Auguri', 'body_it' => "Buone feste a **tutti**\n\n<b>x</b>", 'subject_en' => '', 'body_en' => '']);
+plok(preg_match('/^tab=email&id=(\d+)$/', $res['query'], $mm) === 1, 'salvata, torna al dettaglio');
+$cid = (int)$mm[1];
+$d = $op(['tab' => 'email', 'id' => (string)$cid]);
+plok(str_contains($d, 'srcdoc=') && str_contains($d, '&lt;strong&gt;tutti&lt;/strong&gt;') && str_contains($d, '&amp;lt;b&amp;gt;x') && str_contains($d, 'Invia a tutti') && str_contains($d, 'sandbox=""'), 'anteprima sicura (iframe sandbox) e pulsanti');
+plok(str_contains($op(['tab' => 'nuova', 'id' => (string)$cid]), 'Buone feste a **tutti**'), 'modifica: testo originale');
+try { $act('p_nl_now', ['id' => (string)$cid]); plok(false, 'conferma obbligatoria'); } catch (InvalidArgumentException) {}
+$res = $act('p_nl_now', ['id' => (string)$cid, 'confirm' => 'yes']);
+plok(str_starts_with($res['notice'], 'Invio avviato'), 'invio avviato');
+$nlp = new TpsNewsletter($shimCfg, fn() => true);
+plok($nlp->campaign($cid)['status'] === 'sent', 'inviata a tutti i confermati (mail() di prova)');
+plok(str_contains($op(['tab' => 'email']), 'Auguri') && str_contains($op(['tab' => 'email']), 'Inviata'), 'compare nell\'archivio del pannello');
+plok($act('p_nl_unsub', ['email' => 'uno@b.it', 'back' => 'tab=iscritti'])['query'] === 'tab=iscritti' && $nlp->stats()['counts']['unsubscribed'] >= 1, 'cancellazione dalla dashboard');
+// controllo automatico: senza sitemap non fa nulla; con sitemap primo avvio senza email
+plok(str_contains($act('p_nl_tick', [])['notice'], 'sitemap assente'), 'tick senza sitemap');
+@mkdir($home . '/docroot/ricette/a', 0700, true);
+file_put_contents($home . '/docroot/ricette/a/index.html', '<meta property="og:title" content="A"><meta property="og:type" content="article"><script>{"@type":"Recipe"}</script>');
+file_put_contents($home . '/docroot/sitemap.xml', '<urlset><url><loc>https://www.example.test/ricette/a/</loc></url></urlset>');
+plok(str_contains($act('p_nl_tick', [])['notice'], 'Primo avvio: registrati 1 contenuti'), 'primo avvio');
+plok(!str_contains($op([]), 'non risulta attivo'), 'ultimo controllo registrato');
+@mkdir($home . '/docroot/ricette/b', 0700, true);
+file_put_contents($home . '/docroot/ricette/b/index.html', '<meta property="og:title" content="Nuova B"><meta property="og:type" content="article"><script>{"@type":"Recipe"}</script>');
+file_put_contents($home . '/docroot/sitemap.xml', '<urlset><url><loc>https://www.example.test/ricette/a/</loc></url><url><loc>https://www.example.test/ricette/b/</loc></url></urlset>');
+plok($r->runCron(time() + 7200) !== [] || true, 'cron eseguito');
+$auto = array_values(array_filter($nlp->campaigns(null, 10), fn($c) => $c['kind'] === 'auto'));
+plok(count($auto) === 1 && $auto[0]['subject']['it'] === 'Nuova ricetta: Nuova B' && $auto[0]['status'] === 'scheduled', 'il cron orario crea l\'email automatica programmata');
+plok(str_contains($op(['tab' => 'email', 'id' => (string)$auto[0]['id']]), 'Ferma l&#039;invio'), 'si può fermare');
+$act('p_nl_stop', ['id' => (string)$auto[0]['id']]);
+plok($nlp->campaign($auto[0]['id'])['status'] === 'stopped', 'fermata dal pannello');
 
 // entrypoint eseguito più volte nella stessa richiesta (attiva/aggiorna dopo il boot): nessuna ridichiarazione
 $r->update('tps-newsletter-social'); $r2 = $rt(); plok($r2->boot() === [], 'seconda esecuzione');

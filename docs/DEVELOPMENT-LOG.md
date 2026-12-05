@@ -696,3 +696,16 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - CSS e JS 7 giorni;
   - pagine `no-cache`.
 - **Prova "HTML identico"**: la PR cambia le pagine di proposito, quindi porta l'etichetta `cambia-html`.
+
+## 2026-12-05 — Claude (chat Newsletter e social) — Newsletter nella dashboard operativa, invio automatico, archivio (plugin 0.2.0)
+
+- Base: `main` @ `b5c601d`, branch `feat/newsletter-operativa`. Dichiarazione §15 fatta al titolare prima delle modifiche.
+- Perché (titolare, 05/12/2026): nella dashboard operatore mancavano iscritti ed editor; ogni nuovo articolo (ricette, itinerari, percorsi, cibo…) deve partire per email con un modello apposito a tutti gli iscritti; le email inviate vanno in un archivio visualizzabile. Scelte del titolare: attesa di 2 ore prima dell'invio automatico. Archivio: nessuna risposta → pannello + pagine pubbliche noindex.
+- Classificazione: plugin comune `tps-newsletter-social` 0.2.0 + Core (sezione operativa e permesso) + adattatore uPakk.
+- Cosa:
+  - Plugin: `src/Newsletter.php` (campagne, coda con consegne uniche, iscritti con filtri, archivio, editor `markdownLite`), `src/Auto.php` (nuovi contenuti da sitemap e pagine online, modello "articolo", primo avvio senza email, pagina tolta → fermata), `src/operational.php` (sezione Newsletter: email, nuova email, iscritti; azioni `p_nl_*`), cron orario, `action=leggi|archivio` in `src/http.php`. Manifest: capacità `panel.operational`, `cron`.
+  - Core: `newsletter` in `TWC_RUNTIME_OP_SECTIONS` e `TWC_OP_PLUGIN_SECTIONS`, voce di menu nella dashboard operativa, permesso `newsletter.manage` (Amministratore Tecnico, Amministratore Operativo, Marketing), sezione → permesso in `backendSectionPermission`.
+  - Adattatore `public/api/newsletter.php`: configurazione in `upakkNewsletterConfig()` (stessi valori, consenso `2026-12-03` invariato) restituita quando incluso con `TPS_NEWSLETTER_CONFIG`; funzioni rinominate `upakkNewsletter*` (niente nomi generici nel Core); testi `ui` e `auto` (prefissi ricette/calabria/dispensa/blog, attesa 2 ore).
+  - Workflow "Newsletter - invia le novità": solo manuale (avvio del venerdì tolto per non mandare doppioni).
+- Test: `scripts/test-php.sh` completo verde, nuovi `CampaignTest` e `PluginTest` esteso (sezione operativa, azioni, cron, fermata); rilevatore provato sulla build vetrina reale: 7 articoli Calabria, 13 ricette, 14 voci della dispensa riconosciute, indici esclusi, lingue EN/PL dagli hreflang.
+- Non verificabile qui: invio reale con `mail()` e cron orario sul server → dopo la pubblicazione premere "Controlla i nuovi contenuti e invia la coda adesso" (primo avvio: registra i contenuti esistenti) e controllare l'ora dell'ultimo controllo dopo un'ora.
