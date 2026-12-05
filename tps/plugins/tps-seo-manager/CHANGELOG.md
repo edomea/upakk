@@ -1,5 +1,12 @@
 # Changelog — TPS SEO Manager
 
+## 0.5.1 — 05/12/2026
+- Pannello tecnico riordinato: ogni fonte (log, Search Console, Bing, PageSpeed, IndexNow, salute del sito) è un riquadro a scomparsa.
+  - Accanto al nome compare lo stato (collegato / non collegato / errore), con icona e colore.
+  - Dentro ci sono istruzioni, chiave, impostazioni e comandi della sola fonte.
+- L'esito dell'ultimo tentativo resta scritto nel riquadro della fonte, anche dopo il ricaricamento della pagina.
+- Chiavi incollate ripulite da spazi e caratteri invisibili. Messaggi d'errore di Bing più chiari (HTTP, messaggio di Bing, server non raggiungibile). Tolto l'eventuale BOM dalle risposte di Bing.
+
 ## 0.5.0 — 05/12/2026
 - **Bing Webmaster Tools** (chiave API cifrata): clic, impressioni, ricerche e pagine su Bing, che è anche il motore di ChatGPT Search e Copilot. Nuova scheda *Bing e Copilot*.
 - **IndexNow**: ogni notte segnala a Bing, Yandex, Seznam e Naver solo le pagine nuove, cambiate o tolte (impronta del contenuto). La chiave pubblica `<chiave>.txt` nella radice del sito viene riconosciuta da sola.

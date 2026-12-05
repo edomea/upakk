@@ -22,10 +22,16 @@ final class TpsSeoBing
         return gmdate('Y-m-d', intdiv((int)$m[1], 1000));
     }
 
+    /** JSON di Bing: toglie l'eventuale BOM UTF-8 in testa. */
+    private static function json(string $raw): mixed
+    {
+        return json_decode(str_starts_with($raw, "\xEF\xBB\xBF") ? substr($raw, 3) : $raw, true);
+    }
+
     private function get(string $method): array
     {
         [$code, $raw] = ($this->http)('GET', self::API . $method . '?siteUrl=' . rawurlencode($this->siteUrl) . '&apikey=' . rawurlencode($this->apiKey), ['Accept: application/json'], '');
-        $j = json_decode($raw, true);
+        $j = self::json((string)$raw);
         if ($code !== 200 || !is_array($j)) {
             $msg = is_array($j) ? (string)($j['Message'] ?? $j['ErrorCode'] ?? '') : '';
             throw new RuntimeException('Bing ' . $method . ': HTTP ' . $code . ($msg !== '' ? ' — ' . mb_substr($msg, 0, 200) : ''));
@@ -37,8 +43,11 @@ final class TpsSeoBing
     public function sites(): array
     {
         [$code, $raw] = ($this->http)('GET', self::API . 'GetUserSites?apikey=' . rawurlencode($this->apiKey), ['Accept: application/json'], '');
-        $j = json_decode($raw, true);
-        if ($code !== 200 || !is_array($j)) throw new RuntimeException('Bing: chiave non accettata (HTTP ' . $code . ')');
+        $j = self::json((string)$raw);
+        if ($code !== 200 || !is_array($j)) {
+            $msg = is_array($j) ? (string)($j['Message'] ?? $j['ErrorCode'] ?? '') : mb_substr(trim(strip_tags((string)$raw)), 0, 160);
+            throw new RuntimeException($code === 0 ? 'Bing non raggiungibile dal server (' . $msg . ')' : 'Bing: chiave non accettata (HTTP ' . $code . ($msg !== '' ? ' — ' . $msg : '') . ')');
+        }
         return array_values(array_map(fn($s) => (string)($s['Url'] ?? ''), (array)($j['d'] ?? [])));
     }
 
