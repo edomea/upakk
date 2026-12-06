@@ -21,5 +21,7 @@ export function modelDate(name: string): Date {
 export const isModelDate = (d: unknown): d is { __tps: string } => !!d && typeof d === 'object' && typeof (d as any).__tps === 'string';
 
 /** Forme della foto nel catalogo dei frammenti (lib/photos.ts riconosce gli id "__tps_photo_<forma>__"). */
-export const PHOTO_FORMS = ['own', 'own-nodim', 'wiki', 'wiki-nourl', 'wiki-nolic', 'missing'] as const;
+// "-ss": con varianti WebP (<picture>); "-ss-avif": AVIF + WebP. Senza dimensioni (own-nodim) niente varianti.
+const SRCSET_FORMS = ['own', 'wiki', 'wiki-nourl', 'wiki-nolic'].flatMap((f) => [`${f}-ss`, `${f}-ss-avif`]);
+export const PHOTO_FORMS = ['own', 'own-nodim', 'wiki', 'wiki-nourl', 'wiki-nolic', 'missing', ...SRCSET_FORMS] as const;
 export const photoModelId = (form: string) => `__tps_photo_${form}__`;

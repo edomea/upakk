@@ -100,6 +100,7 @@ jobs:
           php tests/shipping-mysql.php
           php tests/content-mysql.php
           php tests/seo-manager-mysql.php
+          php tests/image-optimizer-mysql.php
           php tests/catalog-mysql.php
           php tests/identity-copy-mysql.php
           php tests/backup-drive-mysql.php

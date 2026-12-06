@@ -19,6 +19,7 @@ try {
     $env = in_array('--env=staging', $argv, true) ? 'staging' : 'production';
     if ($env === 'staging' && !in_array($argv[1] ?? '', ['seed', 'pages', 'search', 'htaccess'], true)) { echo "ESITO: ERRORE sullo staging sono ammessi solo seed, pages e search\n"; exit(1); }
     $dir = webCorePrivateDir($env);
+    TpsImageVariants::configure($dir); // varianti delle foto nell'export, se il plugin che le crea è acceso
     if (!is_file($dir . '/config.php')) { echo "ESITO: NON CONFIGURATO configurazione privata mancante\n"; exit(3); }
     $pdo = webCorePdo(webCoreDatabaseConfig(require $dir . '/config.php', $env));
     if (($argv[1] ?? '') === 'htaccess') {

@@ -14,6 +14,19 @@ $r = $store->import($export);
 if ($r['errors']) { fwrite(STDERR, implode("\n", $r['errors']) . "\n"); exit(1); }
 $media = [];
 foreach ($export['media'] ?? [] as $m) $media[$m['id']] = ['kind' => $m['kind'], 'src' => $m['src'], 'alt' => $m['alt'], 'width' => (int)($m['width'] ?? 0), 'height' => (int)($m['height'] ?? 0)];
+// Varianti responsive (contratto images.variants): file veri su disco e un plugin finto con la capacità, acceso.
+// Il Core le riscopre dai file, come in produzione; l'export le porta già (srcset, avif) per la build di Astro.
+$ivPriv = $work . '/iv-privato'; $ivPlugins = $work . '/iv-plugins/prova';
+mkdir($ivPriv, 0700, true); mkdir($ivPlugins, 0700, true);
+file_put_contents($ivPlugins . '/twc-plugin.json', json_encode(['id' => 'prova', 'capabilities' => ['images.variants']]));
+file_put_contents($ivPriv . '/plugin-runtime.json', json_encode(['plugins' => ['prova' => ['enabled' => true]]])); chmod($ivPriv . '/plugin-runtime.json', 0600);
+TpsImageVariants::configure($ivPriv, dirname($ivPlugins));
+foreach ($export['media'] ?? [] as $m) {
+    $orig = $work . $m['src'];
+    @mkdir(dirname($orig), 0755, true);
+    touch($orig, time() - 60);
+    foreach (array_merge($m['srcset'] ?? [], $m['avif'] ?? []) as $v) file_put_contents($work . $v['src'], 'variante');
+}
 $models = new TpsPageModels($dist . '/_tps/modelli');
 $gen = new TpsPageGenerator($models, $store, $media);
 $checked = 0; $absent = 0; $bad = [];

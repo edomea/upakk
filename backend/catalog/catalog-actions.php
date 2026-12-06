@@ -80,8 +80,9 @@ function catalogDispatch(PDO $pdo, string $dir, array $a, string $act): never {
     }
     try { catalogProductSave($pdo, $p, $images, $user, $isNew); }
     catch (Throwable $e) { if (isset($new)) @unlink($dir.'/catalog/media/'.$new); throw $e; }
-    foreach (array_diff($old['images'] ?? [], $images) as $f) if (catalogImageValidName($f)) @unlink($dir.'/catalog/media/'.$f);
+    foreach (array_diff($old['images'] ?? [], $images) as $f) if (catalogImageValidName($f)) { catalogImageVariantsRemove($dir.'/catalog/media/'.$f); @unlink($dir.'/catalog/media/'.$f); }
     auditEvent($pdo, 'catalog_product_save', 'success');
+    if (isset($new)) catalogImageUploaded($pdo, $dir, $dir.'/catalog/media/'.$new);
     $c = catalogCompleteness($p + ['images' => $images]);
     $_SESSION['op_notice'] = 'Prodotto «'.$p['id'].'» salvato.'.($c['warnings'] ? ' Da completare: '.count($c['warnings']).' punti.' : '').' Ricorda di pubblicare per aggiornare lo shop.';
     header('Location: ./?section=products&edit='.rawurlencode($p['id']), true, 303); exit;

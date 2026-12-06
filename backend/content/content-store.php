@@ -303,10 +303,23 @@ final class TpsContentStore
         return $src;
     }
 
-    /** Media per l'export (ordinati per id): letti dal tema per mostrare le foto e i video caricati. */
+    /**
+     * Varianti responsive di un file caricato (WebP "srcset", AVIF "avif"), solo quelle che esistono davvero e solo se un
+     * plugin con la capacità images.variants è acceso (backend/image-variants.php). Vuoto altrimenti.
+     * @return array{srcset?:list<array{w:int,src:string}>,avif?:list<array{w:int,src:string}>}
+     */
+    public function mediaVariants(string $src): array
+    {
+        $p = $this->mediaFile($src);
+        if ($p === null || !class_exists('TpsImageVariants')) return [];
+        try { return TpsImageVariants::forUrl($p, $src); } catch (Throwable) { return []; }
+    }
+
+    /** Media per l'export (ordinati per id): letti dal tema per mostrare le foto e i video caricati, con le varianti se ci sono. */
     public function mediaExport(): array
     {
-        $m = array_map(fn($x) => ['id' => $x['id'], 'kind' => $x['kind'], 'src' => $x['src'], 'alt' => $x['alt']] + ($x['width'] ? ['width' => $x['width'], 'height' => $x['height']] : []) + ['author' => $x['author'], 'license' => $x['license']], $this->listMedia());
+        $m = array_map(fn($x) => ['id' => $x['id'], 'kind' => $x['kind'], 'src' => $x['src'], 'alt' => $x['alt']] + ($x['width'] ? ['width' => $x['width'], 'height' => $x['height']] : []) + ['author' => $x['author'], 'license' => $x['license']]
+            + ($x['kind'] === 'image' && $x['width'] ? $this->mediaVariants($x['src']) : []), $this->listMedia());
         usort($m, fn($a, $b) => strcmp($a['id'], $b['id']));
         return $m;
     }

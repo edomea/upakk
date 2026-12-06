@@ -195,15 +195,35 @@ final class TpsPageGenerator
     {
         if (isset($this->media[$id]) && $this->media[$id]['kind'] === 'image') {
             $m = $this->media[$id];
-            $src = str_starts_with($m['src'], '/media/') ? ($this->models->index['mediaOrigin'] ?? '') . $m['src'] : $m['src'];
-            return [$m['width'] ? 'own' : 'own-nodim', ['photo_src' => $src, 'photo_alt' => $m['alt'], 'photo_w' => (string)$m['width'], 'photo_h' => (string)$m['height'], 'photo_id' => $id]];
+            $origin = str_starts_with($m['src'], '/media/') ? ($this->models->index['mediaOrigin'] ?? '') : '';
+            $vals = ['photo_src' => $origin . $m['src'], 'photo_alt' => $m['alt'], 'photo_w' => (string)$m['width'], 'photo_h' => (string)$m['height'], 'photo_id' => $id];
+            if (!$m['width']) return ['own-nodim', $vals];
+            // varianti responsive (WebP, AVIF) create dal plugin images.variants: solo quelle presenti sul server
+            $v = $this->store->mediaVariants($m['src']);
+            $pre = fn(array $l) => array_map(fn($x) => ['w' => $x['w'], 'src' => $origin . $x['src']], $l);
+            return self::withSrcset('own', $vals, $pre($v['srcset'] ?? []), $pre($v['avif'] ?? []));
         }
         $p = $this->models->index['photos'][$id] ?? null;
         if (!$p) return ['missing', []];
         $vals = ['photo_src' => $p['src'], 'photo_alt' => $p['alt'], 'photo_w' => (string)($p['width'] ?? ''), 'photo_h' => (string)($p['height'] ?? ''), 'photo_id' => $id,
             'photo_author' => (string)($p['author'] ?? ''), 'photo_source' => (string)($p['source'] ?? ''), 'photo_license' => (string)($p['license'] ?? ''), 'photo_license_url' => (string)($p['licenseUrl'] ?? '')];
-        if (!empty($p['own'])) return [isset($p['width']) ? 'own' : 'own-nodim', $vals];
-        return [!empty($p['license']) ? (!empty($p['licenseUrl']) ? 'wiki' : 'wiki-nourl') : 'wiki-nolic', $vals];
+        $form = !empty($p['own']) ? (isset($p['width']) ? 'own' : 'own-nodim')
+            : (!empty($p['license']) ? (!empty($p['licenseUrl']) ? 'wiki' : 'wiki-nourl') : 'wiki-nolic');
+        // foto del manifesto: varianti WebP (e AVIF) scritte dalla build del tema (foto-credits.json), come lib/photos.ts
+        return $form === 'own-nodim' ? [$form, $vals] : self::withSrcset($form, $vals, (array)($p['srcset'] ?? []), (array)($p['avif'] ?? []));
+    }
+
+    /**
+     * Forma con le varianti, come components/Photo.astro: "<forma>-ss" con il solo WebP, "<forma>-ss-avif" con AVIF e WebP
+     * (l'AVIF senza WebP non si usa: il WebP è il ripiego di chi non conosce l'AVIF). Senza WebP resta la forma semplice.
+     */
+    private static function withSrcset(string $form, array $vals, array $webp, array $avif): array
+    {
+        if (!$webp) return [$form, $vals];
+        $vals['photo_srcset'] = TpsImageVariants::srcset($webp);
+        if (!$avif) return ["$form-ss", $vals];
+        $vals['photo_avifset'] = TpsImageVariants::srcset($avif);
+        return ["$form-ss-avif", $vals];
     }
 
     private function photo(string $lang, string $id, string $ratio, bool $eager): string

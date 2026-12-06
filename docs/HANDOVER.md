@@ -23,6 +23,25 @@ Fase A completata in `feature/content-editor-fase-a`: plugin `tps/plugins/tps-co
   - sync dei punti dalla Location API con `locationType` (blocco estivo solo per i locker all'aperto);
   - risposte di InPost su `pointId`, `HUB` e tratta IT→PL.
 
+## TPS Image Optimizer (chat dedicata) — 06/12/2026
+- Plugin `tps/plugins/tps-image-optimizer` 0.1.0 ([README](../tps/plugins/tps-image-optimizer/README.md)). Crea le varianti WebP 480/800/1200/1600, più AVIF se il server lo sa scrivere:
+  - per le foto dell'editor (`/media/`);
+  - per le foto dei prodotti dell'e-commerce.
+
+  Le varianti stanno accanto all'originale, che non si tocca mai.
+- **Quando lavora**:
+  - subito dopo ogni caricamento;
+  - ogni ora a lotti;
+  - ogni notte: controllo delle regole Google sulle pagine.
+
+  Pannello tecnico → **Foto**.
+- **Contratto nel Core** `images.variants` ([docs/tps/IMMAGINI.md](tps/IMMAGINI.md)): export `srcset`/`avif`, forme `-ss`/`-ss-avif` dei frammenti foto del generatore, shop `&w=`. Con il plugin spento tutto resta come prima.
+- **Tema**: `Photo.astro` con AVIF come primo `<source>`. Le pagine rigenerate dal Core ora hanno `<picture>` anche per le foto Wikimedia, uguali ad Astro.
+- **Prossimo punto di ripartenza**:
+  1. attivare il plugin su www (pannello tecnico → Plugin), poi **Foto** → "Ottimizza adesso";
+  2. PageSpeed da mobile, prima e dopo, su una pagina con foto dell'editor; il giorno dopo, scheda SEO → Velocità;
+  3. segnalazioni delle foto della build (tema): vanno corrette nella build, non dal plugin.
+
 ## TPS SEO Manager (chat "Contenuti e auto-SEO") — 05/12/2026
 - Plugin `tps/plugins/tps-seo-manager` 0.1.0: sezioni **Analytics** e **SEO** del pannello operativo, **SEO Manager** del pannello tecnico ([README](../tps/plugins/tps-seo-manager/README.md)). Il traffico viene dal log di Apache del server: niente cookie, nessun dato personale. Posizionamento da Search Console con account di servizio; salute SEO dai file pubblicati.
 - Il Core ora consente ai plugin di fornire anche la sezione operativa Analytics.

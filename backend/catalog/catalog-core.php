@@ -578,4 +578,35 @@ function catalogImageStore(array $file, string $privateDir, string $productId): 
  return $name;
 }
 
+/** Varianti responsive di una foto (contratto images.variants del Core): cancellate con la foto. */
+function catalogImageVariantsRemove(string $file): void {
+ require_once dirname(__DIR__).'/image-variants.php';
+ TpsImageVariants::remove($file);
+}
+
+/** Foto appena caricata: il plugin delle varianti, se acceso, le crea subito (errori non bloccanti: ci riprova il cron). */
+function catalogImageUploaded(PDO $pdo, string $privateDir, string $file): void {
+ require_once dirname(__DIR__).'/image-variants.php';
+ TpsImageVariants::configure($privateDir);
+ if (!TpsImageVariants::active() || !function_exists('twcOperationalRuntime') || !is_file($file)) return;
+ TpsImageVariants::notify(twcOperationalRuntime($pdo, $privateDir), $file);
+}
+
+/**
+ * Larghezze delle varianti WebP di ogni foto del catalogo (solo se il plugin delle varianti è acceso).
+ * @param list<string> $files @return array<string,list<int>>
+ */
+function catalogImageVariantWidths(string $privateDir, array $files): array {
+ require_once dirname(__DIR__).'/image-variants.php';
+ TpsImageVariants::configure($privateDir);
+ if (!TpsImageVariants::active()) return [];
+ $out = [];
+ foreach (array_unique($files) as $f) {
+  if (!is_string($f) || !catalogImageValidName($f)) continue;
+  $w = array_column(TpsImageVariants::files(catalogDir($privateDir, 'media').'/'.$f)['webp'] ?? [], 'w');
+  if ($w) $out[$f] = $w;
+ }
+ return $out;
+}
+
 function catalogImageValidName(string $f): bool { return (bool)preg_match('/^[a-z0-9-]{3,60}-[a-f0-9]{12}\.(jpg|png|webp)$/D', $f); }

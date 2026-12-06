@@ -21,7 +21,8 @@ export const EXPORT_FORMAT = 'tps-content-export';
 export const EXPORT_VERSION = 1;
 
 interface ExportEntry { id: string; data: Record<string, unknown>; body?: string }
-export interface ExportMedia { id: string; kind: 'image' | 'video'; src: string; alt: string; width?: number; height?: number; author?: string; license?: string }
+/** srcset (WebP) e avif: varianti responsive create sul server dal plugin images.variants, solo quelle che esistono (backend/image-variants.php). */
+export interface ExportMedia { id: string; kind: 'image' | 'video'; src: string; alt: string; width?: number; height?: number; author?: string; license?: string; srcset?: { w: number; src: string }[]; avif?: { w: number; src: string }[] }
 export interface ExportRedirect { type: string; lang?: string; from: string; to: string }
 interface ExportFile { format: string; version: number; collections: Record<string, ExportEntry[]>; checksum: string; media?: ExportMedia[]; redirects?: ExportRedirect[] }
 
