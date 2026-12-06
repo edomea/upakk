@@ -8,7 +8,9 @@ import { registry, shopHrefForKey } from '../lib/correlations';
 export const GET: APIRoute = async () => {
   if (vetrina) return new Response(JSON.stringify({ on: false }), { headers: { 'Content-Type': 'application/json' } });
   const reg = await registry();
-  const keys = [...new Set(reg.terms.map((t) => t.key))];
+  // Ordine stabile: il file non deve cambiare con l'ordine delle traduzioni (Markdown o database dei contenuti).
+  const terms = [...new Map(reg.terms.map((t) => [`${t.key}|${t.term}`, t])).values()].sort((a, b) => a.key.localeCompare(b.key) || a.term.localeCompare(b.term));
+  const keys = [...new Set(terms.map((t) => t.key))];
   const hrefs = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(keys.map((k) => [k, shopHrefForKey(k, l)]).filter(([, h]) => h))]));
-  return new Response(JSON.stringify({ on: true, terms: reg.terms, hrefs }), { headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify({ on: true, terms, hrefs }), { headers: { 'Content-Type': 'application/json' } });
 };
