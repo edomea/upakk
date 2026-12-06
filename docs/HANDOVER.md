@@ -5,6 +5,9 @@ Ultimo aggiornamento: 05/12/2026 (plugin TPS SEO Manager). Regole: [AGENTS.md](.
 ## TPS E-commerce (chat e-commerce) — 06/12/2026
 Decisioni del titolare: niente Medusa né PrestaShop; TPS E-commerce in PHP sul Core, come futura parte online di **TMP** (derivato da EMP, AGPL). I Core non si uniscono; TMP vendor e multivendor non si fanno ora; dopo uPakk, progetto di migrazione di Edomea su TPS e TMP. Piano e regole sulla protezione dei dati dei clienti: [ECOMMERCE-ROADMAP.md](tps/ECOMMERCE-ROADMAP.md). Prossimo passo: **F0** (inventario dei dati, cassaforte di cifratura, registro degli accessi, modello `store_id` / `seller_id` / `channel`).
 
+## Correlazioni sito ↔ shop (chat e-commerce) — 06/12/2026
+Ogni prodotto o box presente nel sito è collegato allo shop e viceversa, per variante (anello: variante → altre varianti → ricette e articoli → shop). Ogni ricetta in vendita genera il box **«Int' u Pakk – <ricetta>»**. Pagine `/shop/prodotti|box|ingredienti/`, riquadri «Nello shop», link nel testo su tutte le pagine (solo staging/sito completo). Collegamenti nell'anagrafica (*Collegamenti con il sito*). Dettagli: [shop-correlazioni.md](shop-correlazioni.md). Per la chat Contenuti/SEO: nominare un prodotto o un ingrediente in vendita basta a collegarlo, niente link manuali allo shop.
+
 ## Chat TPS Core — passaggio a una nuova chat (06/12/2026)
 Stato, regole, mappa del Core e prossimo punto di ripartenza in [HANDOVER-CORE.md](HANDOVER-CORE.md).
 

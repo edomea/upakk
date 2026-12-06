@@ -1,0 +1,36 @@
+---
+// Riquadro "Nello shop" sulle pagine del sito: box e prodotti correlati alla pagina (registro delle correlazioni).
+// Non mostra nulla sul sito vetrina o se la pagina non ha correlazioni.
+import ShopItemCard from './ShopItemCard.astro';
+import { type Lang, dict, href, fmt } from '../../i18n/config';
+import { env } from '../../site';
+import { type PageRef, shopItemsFor, boxName } from '../../lib/correlations';
+interface Props { lang: Lang; page: PageRef; title?: string; lead?: string; band?: boolean }
+const { lang, page, title, lead, band = true } = Astro.props;
+const t = dict(lang).shopLinks;
+const cats = dict(lang).shop.cats as Record<string, string>;
+const { boxes, products } = await shopItemsFor(page);
+const boxNames = Object.fromEntries(await Promise.all(boxes.map(async (b) => [b.id, await boxName(b, lang)])));
+const provisional = env !== 'production';
+---
+{(boxes.length > 0 || products.length > 0) && (
+  <section class:list={['shop-rel', { band }]} aria-labelledby={`shop-rel-${page.id}`} data-shop-related>
+    <div class="wrap">
+      <h2 id={`shop-rel-${page.id}`}>{title ?? t.inShop}</h2>
+      <p class="lead-s">{lead ?? t.inShopLead}</p>
+      <ul class="sr-grid">
+        {boxes.map((b) => <li><ShopItemCard lang={lang} box href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(dict(lang).shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={provisional && !b.price_confirmed} image={b.images[0]} /></li>)}
+        {products.map((p) => { const x = p.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', p.id)} name={x.name} eyebrow={cats[p.cat] ?? p.cat} sub={x.format} price_cents={p.price_cents} provisional={provisional && !p.price_confirmed} image={p.images[0]} pack={p.pack} cat={p.cat} /></li>; })}
+      </ul>
+      {provisional && <p class="note-s">* {t.provisional}</p>}
+    </div>
+  </section>
+)}
+<style>
+  .shop-rel { padding-block: var(--space-12); }
+  .shop-rel.band { background: var(--kraft-soft); }
+  .shop-rel h2 { margin-bottom: var(--space-2); }
+  .lead-s { color: var(--ink-muted); margin: 0 0 var(--space-6); max-width: 60ch; }
+  .sr-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .note-s { margin: var(--space-4) 0 0; font-size: 13px; color: var(--ink-muted); }
+</style>

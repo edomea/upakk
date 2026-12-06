@@ -17,10 +17,13 @@ $in=['id'=>'nduja-200','status'=>'draft','kind'=>'food','category_id'=>'conserve
  'nutrition'=>['energy_kj'=>'1950','energy_kcal'=>'470','fat'=>'45','saturates'=>'16','carbs'=>'2','sugars'=>'1','protein'=>'14','salt'=>'3'],'t'=>['it'=>['name'=>"'Nduja",'ingredients'=>'Suino, peperoncino, sale.']]];
 $p=catalogProductInput($in,$catIds,true);catalogProductSave($pdo,$p,[],'tester',true);
 invalid(fn()=>catalogProductSave($pdo,$p,[],'tester',true),'id','codice duplicato');
-$in['status']='active';$p=catalogProductInput($in,$catIds,false);catalogProductSave($pdo,$p,['nduja-200-0123456789ab.jpg'],'tester',false);
+$in['status']='active';$in['dispensa_ref']='nduja';$in['alias']=['it'=>"'nduja calabrese, nduja calabrese",'en'=>''];$in['t']['it']['variant']='classica';$p=catalogProductInput($in,$catIds,false);catalogProductSave($pdo,$p,['nduja-200-0123456789ab.jpg'],'tester',false);
 $got=catalogProduct($pdo,'nduja-200');
 check($got['status']==='active'&&$got['version']===2&&$got['price_cents']===690&&$got['images']===['nduja-200-0123456789ab.jpg']&&$got['nutrition']['fat']===45,'prodotto salvato e riletto');
 check(catalogCompleteness($got)['blocking']===[],'prodotto completo dal database');
+check($got['dispensa_ref']==='nduja'&&$got['alias']===['it'=>["'nduja calabrese",'nduja calabrese']]&&$got['texts']['it']['variant']==='classica','correlazioni salvate e rilette');
+invalid(fn()=>catalogProductInput(['dispensa_ref'=>'Nduja Calabra!']+$in,$catIds,false),'dispensa_ref','scheda dispensa non valida');
+invalid(fn()=>catalogProductInput(['alias'=>['it'=>'<b>nduja</b>']]+$in,$catIds,false),'alias_it','nome nei testi non valido');
 // Lotti, movimenti, FEFO e giacenza vendibile
 $l1=catalogLotAdd($pdo,catalogLotInput(['lot_code'=>'A1','expiry'=>'2027-09-01','received_at'=>'2026-11-01','qty'=>'10','supplier_doc'=>'DDT 1'],$got,'2026-11-30')['data'],'mag');
 $l2=catalogLotAdd($pdo,catalogLotInput(['lot_code'=>'B2','expiry'=>'2027-02-01','received_at'=>'2026-11-20','qty'=>'4'],$got,'2026-11-30')['data'],'mag');
@@ -34,11 +37,11 @@ $moves=catalogLotMoves($pdo,'nduja-200');
 check(array_column($moves,'kind')===['blocked','rettifica','carico','carico']&&(int)$moves[1]['delta']===-3,'registro movimenti: '.json_encode(array_column($moves,'kind')));
 // Ricette: la distinta modificata alza bom_version
 $prods=catalogProducts($pdo);
-$r=catalogRecipeInput(['id'=>'aperitivo','status'=>'active','serves'=>'6','minutes'=>'10','price'=>'17,90','line'=>[['product'=>'nduja-200','qty'=>'1']],'t'=>['it'=>['name'=>'Aperitivo']]],$prods);
+$r=catalogRecipeInput(['id'=>'aperitivo','recipe_ref'=>'fileja-alla-nduja','status'=>'active','serves'=>'6','minutes'=>'10','price'=>'17,90','line'=>[['product'=>'nduja-200','qty'=>'1']],'t'=>['it'=>['name'=>'Aperitivo']]],$prods);
 catalogRecipeSave($pdo,$r,'tester',true);catalogRecipeSave($pdo,$r,'tester',false);
 check(catalogRecipes($pdo)['aperitivo']['bom_version']===1,'stessa distinta: versione invariata');
 $r['lines']=['nduja-200'=>2];catalogRecipeSave($pdo,$r,'tester',false);
-$rr=catalogRecipes($pdo)['aperitivo'];check($rr['bom_version']===2&&$rr['lines']===['nduja-200'=>2]&&$rr['version']===3,'distinta cambiata: nuova versione');
+$rr=catalogRecipes($pdo)['aperitivo'];check($rr['bom_version']===2&&$rr['lines']===['nduja-200'=>2]&&$rr['version']===3&&$rr['recipe_ref']==='fileja-alla-nduja','distinta cambiata: nuova versione');
 // Pubblicazione: file privato 0600, nessun dato riservato, valido per lo shop
 $dir=sys_get_temp_dir().'/twc-cat-'.bin2hex(random_bytes(4));mkdir($dir,0700);
 $res=catalogPublish($pdo,$dir,shopCatalog(),'tester');
@@ -46,6 +49,7 @@ $file=$dir.'/catalog/published.json';
 check($res['products']===1&&$res['recipes']===1&&(fileperms($file)&0777)===0600,'pubblicazione');
 $raw=(string)file_get_contents($file);check(!str_contains($raw,'Fornitore Riservato')&&!str_contains($raw,'317'),'nessun dato riservato pubblicato');
 $c=shopCatalogFor($dir);check($c['source']==='anagrafica'&&$c['version']===$res['version'],'lo shop usa l\'anagrafica');
+check($c['products'][0]['dispensa']==='nduja'&&$c['products'][0]['alias']['it'][0]==="'nduja calabrese"&&$c['recipes'][0]['ricetta']==='fileja-alla-nduja','correlazioni nell\'istantanea per lo shop');
 check(catalogPublish($pdo,$dir,shopCatalog(),'tester')['version']===$res['version']+1,'versione crescente');
 $pdo->exec("UPDATE twc_cat_products SET status='draft'");
 invalid(fn()=>catalogPublish($pdo,$dir,shopCatalog(),'tester'),'publish','niente da pubblicare');

@@ -140,9 +140,9 @@
      "type": "recipe",
      "id": "fileja-nduja",
      "qty": 1,
-     "unit_cents": 1690,
-     "total_cents": 1690,
-     "bom_version": 1
+     "unit_cents": 2290,
+     "total_cents": 2290,
+     "bom_version": 2
     },
     {
      "type": "recipe",
@@ -189,23 +189,28 @@
      ]
     },
     {
-     "sku": "pomodorini-latta-400",
-     "qty": 2,
-     "from": [
-      {
-       "type": "recipe",
-       "id": "fileja-nduja",
-       "qty": 2
-      }
-     ]
-    },
-    {
-     "sku": "peperoncino-macinato",
+     "sku": "cipolla-tropea-essiccata",
      "qty": 1,
      "from": [
       {
        "type": "recipe",
        "id": "fileja-nduja",
+       "qty": 1
+      }
+     ]
+    },
+    {
+     "sku": "olio-evo-bio-500",
+     "qty": 2,
+     "from": [
+      {
+       "type": "recipe",
+       "id": "fileja-nduja",
+       "qty": 1
+      },
+      {
+       "type": "product",
+       "id": "olio-evo-bio-500",
        "qty": 1
       }
      ]
@@ -231,29 +236,18 @@
        "qty": 1
       }
      ]
-    },
-    {
-     "sku": "olio-evo-bio-500",
-     "qty": 1,
-     "from": [
-      {
-       "type": "product",
-       "id": "olio-evo-bio-500",
-       "qty": 1
-      }
-     ]
     }
    ],
-   "volume_ml": 18789,
+   "volume_ml": 18459,
    "usable_ml": 74592,
-   "residual_ml": 55803,
+   "residual_ml": 56133,
    "fill_pct": 25,
-   "gross_g": 3710,
+   "gross_g": 3390,
    "box": "medium",
    "shops_only": true,
-   "subtotal_cents": 4470,
+   "subtotal_cents": 5070,
    "shipping_cents": 690,
-   "total_cents": 5160,
+   "total_cents": 5760,
    "confirmed": false,
    "reasons": []
   }
@@ -671,9 +665,9 @@
      "type": "recipe",
      "id": "fileja-nduja",
      "qty": 1,
-     "unit_cents": 1690,
-     "total_cents": 1690,
-     "bom_version": 1
+     "unit_cents": 2290,
+     "total_cents": 2290,
+     "bom_version": 2
     },
     {
      "type": "product",
@@ -712,18 +706,18 @@
      ]
     },
     {
-     "sku": "pomodorini-latta-400",
-     "qty": 2,
+     "sku": "cipolla-tropea-essiccata",
+     "qty": 1,
      "from": [
       {
        "type": "recipe",
        "id": "fileja-nduja",
-       "qty": 2
+       "qty": 1
       }
      ]
     },
     {
-     "sku": "peperoncino-macinato",
+     "sku": "olio-evo-bio-500",
      "qty": 1,
      "from": [
       {
@@ -734,16 +728,16 @@
      ]
     }
    ],
-   "volume_ml": 5032,
+   "volume_ml": 4702,
    "usable_ml": 74592,
-   "residual_ml": 69560,
-   "fill_pct": 7,
-   "gross_g": 1990,
-   "box": "medium",
+   "residual_ml": 69890,
+   "fill_pct": 6,
+   "gross_g": 1670,
+   "box": "regular",
    "shops_only": true,
-   "subtotal_cents": 2380,
-   "shipping_cents": 690,
-   "total_cents": 3070,
+   "subtotal_cents": 2980,
+   "shipping_cents": 590,
+   "total_cents": 3570,
    "confirmed": false,
    "reasons": [
     {

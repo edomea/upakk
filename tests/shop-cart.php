@@ -31,5 +31,5 @@ $bad=$c;$bad['capacity']['boxes']=array_reverse($bad['capacity']['boxes']);file_
 $bad=$c;$bad['products'][1]['id']=$bad['products'][0]['id'];file_put_contents($tmp,json_encode($bad));throws(fn()=>shopCatalog($tmp),'SKU duplicato');
 unlink($tmp);
 // Etichetta ordine senza dati personali
-$q=shopQuote($c,$ok,'IT','staging');check(str_starts_with(shopOrderLabel($q),'UPAKK medium su misura'),'etichetta ordine');
+$q=shopQuote($c,$ok,'IT','staging');check(shopOrderLabel($q)==='UPAKK '.$q['box'].' su misura - 1 articoli'&&!preg_match('/@|\d{6,}/',shopOrderLabel($q)),'etichetta ordine');
 echo "shop cart OK\n";

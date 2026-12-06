@@ -75,6 +75,9 @@ jobs:
             echo "TPS_CONTENT_SOURCE=export" >> "$GITHUB_ENV"; echo "TPS_CONTENT_EXPORT=/tmp/content/content-export.json" >> "$GITHUB_ENV"
             echo "Contenuti: database dei contenuti del Core"
           else echo "::warning::Contenuti: Markdown"; fi
+      - name: Catalogo dello shop dall'anagrafica
+        # Pagine dei prodotti e dei box e correlazioni sito ↔ shop con i dati pubblicati dal Core (fail-soft: altrimenti i prodotti del repository).
+        run: node scripts/shop-catalog-fetch.mjs https://staging.upakk.com
       - name: Build Astro (staging)
         # redirect 301 dei contenuti (indirizzi tradotti, cambiati, uniti) nel .htaccess del sito
         run: npm run build && node scripts/redirects-htaccess.mjs dist

@@ -15,6 +15,11 @@ import Campaign from '../views/Campaign.astro';
 import OrderResult from '../views/OrderResult.astro';
 import Pickup from '../views/Pickup.astro';
 import Shop from '../views/Shop.astro';
+import ShopProduct from '../views/ShopProduct.astro';
+import ShopBox from '../views/ShopBox.astro';
+import ShopFamily from '../views/ShopFamily.astro';
+import { productsOnSale, boxesOnSale } from '../lib/shop-catalog';
+import { familiesOnSale } from '../lib/correlations';
 import Recipes from '../views/Recipes.astro';
 import RecipeView from '../views/Recipe.astro';
 import Pantry from '../views/Pantry.astro';
@@ -46,6 +51,12 @@ export async function getStaticPaths() {
       : ['home', 'recipes', 'pantry', 'calabria', 'newsletter', 'project', 'credits', 'search', 'shop', 'packs', 'how', 'pickup', 'privacy', 'terms', 'blog', 'campaigns', 'thanks', 'cancelled'];
     for (const v of views) add(lang, v);
     if (!vetrina) for (const pack of packs) add(lang, 'pack', pack.id, { pack });
+    // Shop: una pagina per prodotto in vendita, per box Int' u Pakk e per ingrediente con varianti (correlazioni sito ↔ shop).
+    if (!vetrina) {
+      for (const product of productsOnSale()) add(lang, 'shopProduct', product.id, { product });
+      for (const box of boxesOnSale()) add(lang, 'shopBox', box.id, { box });
+      for (const family of await familiesOnSale()) add(lang, 'shopFamily', family, { family });
+    }
     for (const recipe of await recipes()) add(lang, 'recipe', recipe.id, { recipe });
     for (const item of await pantry()) add(lang, 'ingredient', item.id, { item });
     const arts = await articles();
@@ -63,7 +74,7 @@ export async function getStaticPaths() {
   }
   return out;
 }
-const { lang, view, pack, post, c, recipe, item, article, page, section } = Astro.props as any;
+const { lang, view, pack, post, c, recipe, item, article, page, section, product, box, family } = Astro.props as any;
 ---
 {view === 'home' && <Home lang={lang} />}
 {view === 'recipes' && <Recipes lang={lang} />}
@@ -77,6 +88,9 @@ const { lang, view, pack, post, c, recipe, item, article, page, section } = Astr
 {view === 'article' && <ArticlePage lang={lang} article={article} />}
 {view === 'newsletter' && <Newsletter lang={lang} />}
 {view === 'shop' && <Shop lang={lang} />}
+{view === 'shopProduct' && <ShopProduct lang={lang} product={product} />}
+{view === 'shopBox' && <ShopBox lang={lang} box={box} />}
+{view === 'shopFamily' && <ShopFamily lang={lang} family={family} />}
 {view === 'packs' && <Packs lang={lang} />}
 {view === 'pickup' && <Pickup lang={lang} />}
 {view === 'pack' && <PackView lang={lang} pack={pack} />}
