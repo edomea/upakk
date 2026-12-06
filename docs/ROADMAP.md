@@ -21,7 +21,8 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 5d | **TPS Backup** (nel Core, decisione 02/12/2026) su Google Drive (quotidiano con 7 copie, automatico prima di ogni aggiornamento, manuale): primo plugin da installare — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | — | **attivo** su www.upakk.com (Drive collegato, verificato 02/12/2026) |
 | 5c | **TPS SEO Manager** (controllo sito, Search Console, OpenSEO, autopilot AI) — [piano](tps/PIANO-CONTENT-EDITOR-E-SEO.md) | Core in produzione, account di servizio Google | proposto |
 | 5j | **TPS Release** — pubblicazione in produzione e prima installazione dal pannello (handover di Fotovoltaico Pro) — [guida](tps/RELEASE.md) | 5e | aggiornamento fatto (04/12/2026); prima installazione dal pannello (sezione Staging) con collegamento Staging → Live automatico, collaudata su un sottodominio di prova poi cancellato (05/12/2026); ripristino automatico da fare. Passaggio alla nuova chat del Core: [HANDOVER-CORE](HANDOVER-CORE.md) (06/12/2026) |
-| 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare |
+| 6e | **TPS E-commerce** (base online del futuro TMP, decisioni 06/12/2026) — [roadmap](tps/ECOMMERCE-ROADMAP.md): F0 protezione dei dati → F1 ordini → F2 tasse e fatture → G1 controllo prima della vendita → F3–F6 → F7 plugin | — | da avviare (F0) |
+| 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare: è la fase F7 della [roadmap e-commerce](tps/ECOMMERCE-ROADMAP.md) |
 
 ## Piano di attuazione del gate (TPS Master Validator) — proposta
 
