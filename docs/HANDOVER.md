@@ -5,6 +5,9 @@ Ultimo aggiornamento: 05/12/2026 (plugin TPS SEO Manager). Regole: [AGENTS.md](.
 ## TPS E-commerce (chat e-commerce) — 06/12/2026
 Decisioni del titolare: niente Medusa né PrestaShop; TPS E-commerce in PHP sul Core, come futura parte online di **TMP** (derivato da EMP, AGPL). I Core non si uniscono; TMP vendor e multivendor non si fanno ora; dopo uPakk, progetto di migrazione di Edomea su TPS e TMP. Piano e regole sulla protezione dei dati dei clienti: [ECOMMERCE-ROADMAP.md](tps/ECOMMERCE-ROADMAP.md). Prossimo passo: **F0** (inventario dei dati, cassaforte di cifratura, registro degli accessi, modello `store_id` / `seller_id` / `channel`).
 
+## E-commerce: editor degli articoli e loop sito ↔ shop per tutti i siti (06/12/2026)
+Decisione del titolare in [ECOMMERCE-ROADMAP.md](tps/ECOMMERCE-ROADMAP.md) §1, «Catalogo e sito».
+
 ## Chat TPS Core — passaggio a una nuova chat (06/12/2026)
 Stato, regole, mappa del Core e prossimo punto di ripartenza in [HANDOVER-CORE.md](HANDOVER-CORE.md).
 

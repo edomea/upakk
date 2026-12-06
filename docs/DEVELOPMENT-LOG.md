@@ -784,3 +784,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Cosa**: nuovo `docs/tps/ECOMMERCE-ROADMAP.md`. Contiene le decisioni del titolare del 06/12/2026 (niente Medusa né PrestaShop, Core separati, TMP derivato da EMP con licenza AGPL, oggi solo TPS E-commerce), i principi di predisposizione per TMP, le fasi F0–F7 con stime, il controllo G1 prima della vendita reale e il riferimento sulla protezione dei dati dei clienti. Righe in ROADMAP (6e, 6). Solo documentazione, nessun codice.
 - **Test**: CI della PR.
 
+
+## 2026-12-06 — Claude (chat TPS Core) — E-commerce: editor degli articoli e loop sito ↔ shop
+
+- **Base**: `main` @ `e817c2f`. Branch `docs/ecommerce-editor-loop`.
+- **Cosa**: registrata la decisione del titolare in `docs/tps/ECOMMERCE-ROADMAP.md` §1: editor degli articoli dell'e-commerce per completare le foto dei prodotti nati con l'icona; loop sito ↔ shop valido per tutti i siti TPS. Solo documentazione.
+- **Test**: CI della PR.
