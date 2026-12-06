@@ -757,3 +757,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Base**: `main` @ `d28290c` (merge della PR #114). Branch `fix/image-optimizer-htaccess`.
 - **Problema**: la pubblicazione su www (run 47619293959) si è fermata in `release-package.sh`, perché ogni cartella di plugin deve avere il suo `.htaccess` con `Require all denied` e mancava. Il sito non è stato toccato: il job cPanel è stato saltato.
 - **Correzione**: aggiunto `tps/plugins/tps-image-optimizer/.htaccess`. Il `PluginTest` ora verifica che ci sia.
+
+## 2026-12-06 — Claude (chat TPS Core) — Handover per la nuova chat del Core
+
+- **Base**: `main` @ `f4fcbd4`. Branch `docs/handover-core`.
+- **Cosa**: nuovo `docs/HANDOVER-CORE.md` (regole, mappa del Core, stato verificato, particolarità cPanel, prossimo punto di ripartenza); collegamenti in HANDOVER e ROADMAP. Solo documentazione, nessun codice.
+- **Test**: CI della PR.

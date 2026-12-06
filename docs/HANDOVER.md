@@ -2,6 +2,9 @@
 
 Ultimo aggiornamento: 05/12/2026 (plugin TPS SEO Manager). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
+## Chat TPS Core — passaggio a una nuova chat (06/12/2026)
+Stato, regole, mappa del Core e prossimo punto di ripartenza in [HANDOVER-CORE.md](HANDOVER-CORE.md).
+
 ## Editor nel TPS Core, fase 1 — 04/12/2026
 - **Fatto**: archivio dei contenuti nel Core (`backend/content/`, stesse tabelle e stessi dati), editor **Decap CMS** nel pannello operativo (Post, Pagine, Media: `backend/editor/`, backend `tps`, selettore foto con caricamento), plugin `tps-content-editor` **eliminato** (anche dal server a ogni pubblicazione). Regole TPS **v1.2** (§3, §9). Guida: [tps/EDITOR.md](tps/EDITOR.md).
 - Pubblicazione ancora con la build Astro: richiesta in `<privato>/content/publish-request.json` (il workflow legge anche il vecchio percorso del plugin). Richieste di Claude (`content-requests/`) e SEO Autopilot invariate, ora sul Core.
