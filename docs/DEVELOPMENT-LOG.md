@@ -763,3 +763,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Base**: `main` @ `f4fcbd4`. Branch `docs/handover-core`.
 - **Cosa**: nuovo `docs/HANDOVER-CORE.md` (regole, mappa del Core, stato verificato, particolarità cPanel, prossimo punto di ripartenza); collegamenti in HANDOVER e ROADMAP. Solo documentazione, nessun codice.
 - **Test**: CI della PR.
+
+## 2026-12-06 — Claude (chat TPS Core) — Pannello Plugin: colonna Azioni più ordinata
+
+- **Base**: `main` @ `e66c66e`. Branch `ui/plugin-activate`. Richiesta del titolare: attivazione dei plugin più elegante, per la prossima release.
+- **Cosa**: in `backend/dashboard-view.php` le azioni della tabella Plugin (Attiva, Aggiorna database, Togli dalla quarantena) usano un modulo `.plugin-actions`: consenso «Approvo le capacità richieste» in un riquadro con bordo (si colora quando è spuntato), pulsante compatto sotto, attenuato finché il consenso manca. Foglio `plugin-switch-v1.css` → `plugin-switch-v2.css` (nome nuovo per non restare nella cache). Stessi campi, stesse azioni, stesso CSRF: nessun cambio di comportamento.
+- **Test**: `tests/plugin-dashboard.php` verde in locale; `php -l` ok; suite completa in CI della PR (in locale mancano i pacchetti Node).
+- **Release**: su staging con il deploy da `main`; su www con la prossima pubblicazione del software.
