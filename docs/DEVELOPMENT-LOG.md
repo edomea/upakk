@@ -710,3 +710,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Test: `scripts/test-php.sh` completo verde, nuovi `CampaignTest` e `PluginTest` esteso (sezione operativa, azioni, cron, fermata); rilevatore provato sulla build vetrina reale: 7 articoli Calabria, 13 ricette, 14 voci della dispensa riconosciute, indici esclusi, lingue EN/PL dagli hreflang.
 - Non verificabile qui: invio reale con `mail()` e cron orario sul server → dopo la pubblicazione premere "Controlla i nuovi contenuti e invia la coda adesso" (primo avvio: registra i contenuti esistenti) e controllare l'ora dell'ultimo controllo dopo un'ora.
 - Etichetta `cambia-html` aggiunta alla PR #112 il 05/12/2026 con l'autorizzazione del titolare (unica differenza: `api/newsletter.php`, adattatore).
+
+## 2026-12-06 — Claude (chat Newsletter e social) — Correzione: sezione Newsletter non autorizzata nella dashboard operativa
+
+- Base: `main` @ `3158cf6`, branch `fix/newsletter-sezione-operativa`.
+- Problema (segnalato dal titolare, accesso come Amministratore Operativo): "Sezione non autorizzata" su `?section=newsletter`. Causa: il punto d'ingresso della dashboard operativa (`backend/operational-auth.php`) aveva un secondo elenco di sezioni scritto a mano, non aggiornato nella PR #112; i test provavano il plugin nel runtime, non l'ingresso HTTP.
+- Correzione: l'elenco dell'ingresso include sempre `TWC_OP_PLUGIN_SECTIONS`. Nuovo test `tests/operational-sections.php` (ingresso, permesso, runtime e menu allineati per ogni sezione dei plugin): fallisce sul codice precedente, passa con la correzione. `scripts/test-php.sh` verde.
