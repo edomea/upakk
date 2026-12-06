@@ -770,3 +770,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Cosa**: in `backend/dashboard-view.php` le azioni della tabella Plugin (Attiva, Aggiorna database, Togli dalla quarantena) usano un modulo `.plugin-actions`: consenso «Approvo le capacità richieste» in un riquadro con bordo (si colora quando è spuntato), pulsante compatto sotto, attenuato finché il consenso manca. Foglio `plugin-switch-v1.css` → `plugin-switch-v2.css` (nome nuovo per non restare nella cache). Stessi campi, stesse azioni, stesso CSRF: nessun cambio di comportamento.
 - **Test**: `tests/plugin-dashboard.php` verde in locale; `php -l` ok; suite completa in CI della PR (in locale mancano i pacchetti Node).
 - **Release**: su staging con il deploy da `main`; su www con la prossima pubblicazione del software.
+
+## 2026-12-06 — Claude (contenuti programmati) — Domenica: Rossano, la Bizantina
+
+- **Base**: `main` @ `e66c66e`. Branch `contenuti/2026-12-06-rossano-la-bizantina`, PR #118 (merge `e967ae9`).
+- **Cosa**: richiesta all'editor `20261206-0821-rossano-la-bizantina.json` (save calabria `luoghi` + traduzioni EN/PL), foto esistente `liquirizia`; nessun codice né `foto.json` modificati.
+- **Test**: check-content-requests ok; build staging e vetrina dall'export + check-seo ok in locale; CI della PR verde; workflow "Contenuti - richieste all'editor" e "Pubblica sito vetrina (www.upakk.com)" riusciti (backup pre-aggiornamento verificato, pagine nuove nel pacchetto IT/EN/PL), Deploy staging riuscito. Risposta HTTP della pagina non verificabile dalla sessione (dominio non raggiungibile dal proxy).
+- **Prossimo**: articolo del mercoledì (tradizioni).
