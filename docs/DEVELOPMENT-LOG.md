@@ -716,3 +716,38 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Base: `main` @ `3158cf6`, branch `fix/newsletter-sezione-operativa`.
 - Problema (segnalato dal titolare, accesso come Amministratore Operativo): "Sezione non autorizzata" su `?section=newsletter`. Causa: il punto d'ingresso della dashboard operativa (`backend/operational-auth.php`) aveva un secondo elenco di sezioni scritto a mano, non aggiornato nella PR #112; i test provavano il plugin nel runtime, non l'ingresso HTTP.
 - Correzione: l'elenco dell'ingresso include sempre `TWC_OP_PLUGIN_SECTIONS`. Nuovo test `tests/operational-sections.php` (ingresso, permesso, runtime e menu allineati per ogni sezione dei plugin): fallisce sul codice precedente, passa con la correzione. `scripts/test-php.sh` verde.
+
+## 2026-12-06 — Claude (chat Image Optimizer) — Plugin TPS Image Optimizer 0.1.0 e contratto "images.variants"
+
+- **Base**: `main` @ `03708bf` (iniziato su `b5c601d`, riallineato). Branch `feat/tps-image-optimizer`. Dichiarazione §15 al titolare prima delle modifiche.
+- **Perché** (titolare, 05/12/2026): un plugin che trova le foto presenti all'installazione e tutte le foto future in ogni area del sito, e-commerce compreso, e le ridimensiona e comprime secondo le regole di Google. Gli originali non si toccano. Handover della chat "Contenuti e auto-SEO".
+- **Classificazione**: plugin comune nuovo; contratto nel Core; tema base; vista dello shop.
+- **Plugin** `tps/plugins/tps-image-optimizer`:
+  - `src/Encoder.php`: varianti GD, scrittura atomica, memoria, rotazione EXIF, prova vera di scrittura WebP/AVIF;
+  - `src/Optimizer.php`: aree `media`/`catalog`/`site`, lotti con scadenza, indice, orfane, servizio;
+  - `src/Audit.php`: regole Google sui file statici;
+  - `src/panels.php`: riquadri a scomparsa;
+  - `assets/images.css`;
+  - `src/Db.php`: tabelle `files`, `runs`.
+- **Core**:
+  - `backend/image-variants.php` (nuovo): attivo solo con un plugin `images.variants` acceso; usa solo i file esistenti, non vuoti, non superati;
+  - capacità `images.variants` nel runtime;
+  - export `srcset`/`avif` (`TpsContentStore::mediaVariants`); `content-run.php` configura la cartella privata;
+  - generatore: forme `-ss` e `-ss-avif`, anche per le foto Wikimedia con `srcset`;
+  - dopo il caricamento (editor, anagrafica prodotti): `notify`;
+  - cancellazione delle varianti con la foto;
+  - shop: `img_variants` e `&w=`.
+- **Tema**:
+  - `Photo.astro`: AVIF, poi WebP, poi `<img>`;
+  - `photos.ts`: varianti dell'export; forme del modello;
+  - `content-source.ts`, `model.ts`.
+- **Shop**: `Shop.astro` con `<picture>` sulle foto dei prodotti.
+- **Documentazione**: `docs/tps/IMMAGINI.md` (nuovo), `PLUGIN-RUNTIME.md`.
+- **Test eseguiti**:
+  - `scripts/test-php.sh` completo, verde, con il nuovo `tests/image-variants.php` e `tps-image-optimizer/tests/PluginTest.php`;
+  - `tests/image-optimizer-mysql.php`, provato qui su SQLite; MySQL in CI;
+  - `tests/e2e/pages-identity.mjs` verde, con fixture nuove: foto dell'editor con AVIF+WebP, solo WebP, Wikimedia con `srcset`;
+  - build staging prima e dopo: differenze solo nel CSS in linea (regola `picture` dello shop) e negli hash `astro-cid`, nessuna differenza nel markup delle foto.
+
+  La PR porta quindi l'etichetta `cambia-html`.
+- **Prossimo passo**: pubblicazione, attivazione del plugin su www, "Ottimizza adesso", PageSpeed prima e dopo.

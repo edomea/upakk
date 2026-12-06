@@ -10,10 +10,14 @@ interface Props { id?: string; alt?: string; ratio?: string; eager?: boolean; cr
 const { id, alt, ratio = '3 / 2', eager = false, credit = true, class: cls = '', zone, field, sizes = '(max-width: 760px) 100vw, 50vw' } = Astro.props;
 const p = photo(id);
 const fallback = config.brand.photoFallback;
+// varianti responsive: AVIF (primo <source>), poi WebP, poi l'<img> originale di ripiego
+const set = (l?: { w: number; src: string }[]) => (l?.length ? l.map((x) => `${x.src} ${x.w}w`).join(', ') : undefined);
+const webp = p ? (p.srcsetAttr ?? set(p.srcset)) : undefined;
+const avif = webp && p ? (p.avifAttr ?? set(p.avif)) : undefined;
 ---
 {zone && <Fragment set:html={open(zone)} />}<figure class:list={['up-photo', cls]} style={`--ratio: ${ratio}`} data-tps-photo={field}>
-  {p ? (p.srcset?.length ? (
-    <picture><source type="image/webp" srcset={p.srcset.map((x) => `${x.src} ${x.w}w`).join(', ')} sizes={sizes} /><img src={p.src} alt={alt ?? p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} /></picture>
+  {p ? (webp ? (
+    <picture>{avif && <source type="image/avif" srcset={avif} sizes={sizes} />}<source type="image/webp" srcset={webp} sizes={sizes} /><img src={p.src} alt={alt ?? p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} /></picture>
   ) : (
     <img src={p.src} alt={alt ?? p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
   )) : (

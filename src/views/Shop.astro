@@ -429,7 +429,13 @@ const deliveryRows = shipTo.map((cc) => {
     // Catalogo dall'anagrafica prodotti (dashboard), se pubblicato: sostituisce i prodotti di prova della pagina statica.
     const TI = T.info;
     const tx = (item: any, k: string) => item.texts?.[D.lang]?.[k] || item.texts?.it?.[k] || '';
-    const imgUrl = (f: string) => `${D.api}?action=img&f=${encodeURIComponent(f)}`;
+    const imgUrl = (f: string, w?: number) => `${D.api}?action=img&f=${encodeURIComponent(f)}${w ? `&w=${w}` : ''}`;
+    // Foto con varianti WebP (create sul server dal plugin delle varianti): <picture> con srcset, l'originale di ripiego.
+    let variants: Record<string, number[]> = {};
+    const pic = (f: string, img: string, sizes: string) => {
+      const w = variants[f];
+      return w?.length ? `<picture><source type="image/webp" srcset="${esc(w.map((x) => `${imgUrl(f, x)} ${x}w`).join(', '))}" sizes="${sizes}">${img}</picture>` : img;
+    };
     const bold = (s: string) => esc(s).replace(/\*([^*\n]{1,80})\*/g, '<strong>$1</strong>');
     const avail = (sku: string) => { const p = D.shop.products.find((x: any) => x.id === sku); return !p || p.stock_mode !== 'lots' || !stock ? Infinity : (stock[sku] ?? 0); };
     const recipeAvail = (r: any) => Math.min(...r.bom.map((b: any) => Math.floor(avail(b.sku) / b.qty)));
@@ -458,6 +464,7 @@ const deliveryRows = shipTo.map((cc) => {
     function applyCatalog(c: any) {
       D.shop = { currency: c.currency, limits: c.limits, capacity: c.capacity, shipping: c.shipping, products: c.products, recipes: c.recipes };
       stock = c.stock ?? {};
+      variants = c.img_variants ?? {};
       D.names = Object.fromEntries([...c.products, ...c.recipes].map((x: any) => [x.id, tx(x, 'name') || x.id]));
       const catName = (id: string) => { const k = c.categories.find((x: any) => x.id === id); return k?.names?.[D.lang] || k?.names?.it || id; };
       const sold = c.products.filter((p: any) => p.purchasable);
@@ -469,7 +476,7 @@ const deliveryRows = shipTo.map((cc) => {
       $('[data-list="recipe"]').innerHTML = c.recipes.map((r: any) => {
         const key = 'recipe:' + r.id; const procure = tx(r, 'procure').split('\n').map((x: string) => x.trim()).filter(Boolean);
         return `<li data-kind="recipe" data-cat="recipe"><article class="shop-card shop-recipe" data-item="${key}">` +
-          `<div class="shop-recipe-media"><img src="${r.images?.[0] ? imgUrl(r.images[0]) : '/illustrations/pacco-ricette.svg'}" alt="" width="400" height="500" loading="lazy" decoding="async"></div>` +
+          `<div class="shop-recipe-media">${r.images?.[0] ? pic(r.images[0], `<img src="${esc(imgUrl(r.images[0]))}" alt="" width="400" height="500" loading="lazy" decoding="async">`, '(max-width: 760px) 100vw, 400px') : `<img src="/illustrations/pacco-ricette.svg" alt="" width="400" height="500" loading="lazy" decoding="async">`}</div>` +
           `<div class="shop-card-body"><p class="up-eyebrow">${esc(T.recipeLine)} · ${esc(fill(T.serves, { n: r.serves }))} · ${esc(fill(T.minutes, { n: r.minutes }))}</p>` +
           `<h3 class="shop-card-title">${esc(D.names[r.id])}</h3><p class="shop-card-text">${esc(tx(r, 'desc'))}</p>` +
           `<div class="shop-bom"><div><h4>${esc(T.included)}</h4><ul>${r.bom.map((b: any) => { const p = c.products.find((x: any) => x.id === b.sku); return `<li><span class="up-tabular">${b.qty}×</span> ${esc(D.names[b.sku])} <small>${esc(p ? tx(p, 'format') : '')}</small></li>`; }).join('')}</ul></div>` +
@@ -480,7 +487,7 @@ const deliveryRows = shipTo.map((cc) => {
       $('[data-list="product"]').innerHTML = sold.map((p: any) => {
         const key = 'product:' + p.id;
         return `<li data-kind="product" data-cat="cat:${esc(p.cat)}"><article class="shop-card" data-item="${key}">` +
-          `<div class="shop-card-media${p.images?.length ? ' has-photo' : ''}">${p.images?.length ? `<img src="${imgUrl(p.images[0])}" alt="${esc(D.names[p.id])}" loading="lazy" decoding="async">` : ''}</div>` +
+          `<div class="shop-card-media${p.images?.length ? ' has-photo' : ''}">${p.images?.length ? pic(p.images[0], `<img src="${esc(imgUrl(p.images[0]))}" alt="${esc(D.names[p.id])}" loading="lazy" decoding="async">`, '(max-width: 760px) 100vw, 360px') : ''}</div>` +
           `<div class="shop-card-body"><p class="up-eyebrow">${esc(catName(p.cat))}</p><h3 class="shop-card-title">${esc(D.names[p.id])}</h3>` +
           `<p class="shop-card-format">${esc(tx(p, 'format'))}</p><p class="shop-card-text">${esc(tx(p, 'desc'))}</p>${infoHtml(p)}</div>` +
           foot(key, p.price_cents, avail(p.id)) + `</article></li>`;
@@ -535,6 +542,7 @@ const deliveryRows = shipTo.map((cc) => {
   .shop-card-foot .up-btn[hidden], .shop-qty[hidden] { display: none; }
   .shop-card-media.has-photo { padding: 0; background: var(--surface); }
   .shop-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .shop-card-media picture, .shop-recipe-media picture { display: contents; }
   .shop-out { margin: 0; font-weight: 700; color: var(--ink-muted); }
   .shop-few { flex-basis: 100%; margin: 0; font-size: 13px; font-weight: 600; color: var(--peperoncino-ink); }
   .shop-info { margin-top: var(--space-2); font-size: 13px; }

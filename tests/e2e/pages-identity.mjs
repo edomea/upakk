@@ -29,7 +29,8 @@ const allBlocks = [
   { type: 'text', md: 'Un blocco di **testo** dopo il corpo.' },
   { type: 'photo', photo: 'foto-mia', caption: 'La nostra foto & la didascalia', wide: true },
   { type: 'photo', photo: 'mare' },
-  { type: 'gallery', photos: ['borgo', 'senza-dim', 'castello', 'inesistente'], caption: 'Una galleria' },
+  { type: 'gallery', photos: ['borgo', 'senza-dim', 'castello', 'inesistente', 'solo-webp', 'mare'], caption: 'Una galleria' },
+  { type: 'photo', photo: 'con-varianti', caption: 'Varianti AVIF e WebP', wide: true },
   { type: 'youtube', id: 'aqz-KE-bpKQ', title: 'Video "di prova"', caption: 'Si carica al clic.', start: 30 },
   { type: 'vimeo', id: '76979871', title: 'Il frantoio' },
   { type: 'video', src: '/media/2026/12/clip.mp4', title: 'La raccolta', caption: 'Clip nostra', poster: 'foto-mia' },
@@ -41,6 +42,7 @@ const pages = [
   { id: 'solo-italiano', data: { title: 'Città & "mare" <prova> \'apici\'', description: 'Descrizione con & e "virgolette"', published: '2026-11-01', draft: false, noindex: true }, body: 'Solo testo.' },
   { id: 'traduzione-automatica', data: { title: 'Tradotta in automatico', description: 'Foto mancante e solo video.', published: '2026-10-15', draft: false, photo: 'inesistente', blocks: [allBlocks[5]] }, body: 'Testo originale.' },
   { id: 'bozza-pagina', data: { title: 'Bozza', description: 'Non deve uscire', published: '2026-12-01', draft: true }, body: 'Bozza.' },
+  { id: 'con-varianti', data: { title: 'Con varianti responsive', description: 'Foto in testata con AVIF e WebP create sul server.', published: '2026-12-05', draft: false, photo: 'con-varianti', blocks: [allBlocks[3]] }, body: 'Foto leggere.' },
   { id: 'foto-propria', data: { title: 'Con foto propria', description: 'Foto senza dimensioni in testata.', published: '2026-09-09', draft: false, photo: 'senza-dim', blocks: [allBlocks[0], allBlocks[2]] }, body: '' }
 ];
 const blog = [
@@ -59,7 +61,12 @@ const translations = [
 const collections = { blog: blog.sort((a, b) => a.id.localeCompare(b.id)), pages: pages.sort((a, b) => a.id.localeCompare(b.id)), translations };
 const exp = { format: 'tps-content-export', version: 1, source: 'tps-content-editor', collections, checksum: createHash('sha256').update(canonical(collections)).digest('hex'),
   media: [{ id: 'foto-mia', kind: 'image', src: '/media/2026/12/foto-mia.jpg', alt: 'La nostra foto', width: 1200, height: 800, author: '', license: '' },
-          { id: 'senza-dim', kind: 'image', src: '/media/2026/12/senza-dim.webp', alt: 'Foto senza dimensioni', author: '', license: '' }] };
+          { id: 'senza-dim', kind: 'image', src: '/media/2026/12/senza-dim.webp', alt: 'Foto senza dimensioni', author: '', license: '' },
+          // varianti responsive create sul server dal plugin images.variants (il Core le riscopre dai file: tests/e2e/pages-identity.php)
+          { id: 'con-varianti', kind: 'image', src: '/media/2026/12/con-varianti-a1b2c3.jpg', alt: 'Foto con varianti', width: 1600, height: 1067, author: '', license: '',
+            srcset: [480, 800, 1200].map((w) => ({ w, src: `/media/2026/12/con-varianti-a1b2c3-${w}.webp` })), avif: [480, 800, 1200].map((w) => ({ w, src: `/media/2026/12/con-varianti-a1b2c3-${w}.avif` })) },
+          { id: 'solo-webp', kind: 'image', src: '/media/2026/12/solo-webp-d4e5f6.png', alt: 'Solo WebP', width: 900, height: 600, author: '', license: '',
+            srcset: [480, 800].map((w) => ({ w, src: `/media/2026/12/solo-webp-d4e5f6-${w}.webp` })) }] };
 const exportFile = join(work, 'export.json');
 writeFileSync(exportFile, JSON.stringify(exp));
 
@@ -72,7 +79,8 @@ const hadFoto = existsSync(fotoDir);
 try {
   writeFileSync(manifestFile, JSON.stringify({ photos: { mare: { file: 'a.jpg', alt: 'Il mare & le barche' }, borgo: { file: 'b.jpg', alt: 'Il borgo' }, castello: { file: 'c.jpg', alt: 'Il castello' } } }));
   writeFileSync(creditsFile, JSON.stringify({
-    mare: { src: '/foto/mare.jpg', width: 1600, height: 1067, author: 'Mario Rossi', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:a.jpg' },
+    mare: { src: '/foto/mare.jpg', width: 1600, height: 1067, author: 'Mario Rossi', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:a.jpg',
+      srcset: [480, 800, 1200].map((w) => ({ w, src: `/foto/mare-${w}.webp` })) },
     borgo: { src: '/foto/borgo.jpg', width: 1200, height: 800, author: 'Lucia & Co', license: 'Pubblico dominio', source: 'https://commons.wikimedia.org/wiki/File:b.jpg' },
     castello: { src: '/foto/castello.jpg', width: 900, height: 600, author: 'Ignoto', source: 'https://commons.wikimedia.org/wiki/File:c.jpg' } }));
   mkdirSync(fotoDir, { recursive: true });
