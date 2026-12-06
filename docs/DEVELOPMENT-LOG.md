@@ -777,3 +777,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Cosa**: richiesta all'editor `20261206-0821-rossano-la-bizantina.json` (save calabria `luoghi` + traduzioni EN/PL), foto esistente `liquirizia`; nessun codice né `foto.json` modificati.
 - **Test**: check-content-requests ok; build staging e vetrina dall'export + check-seo ok in locale; CI della PR verde; workflow "Contenuti - richieste all'editor" e "Pubblica sito vetrina (www.upakk.com)" riusciti (backup pre-aggiornamento verificato, pagine nuove nel pacchetto IT/EN/PL), Deploy staging riuscito. Risposta HTTP della pagina non verificabile dalla sessione (dominio non raggiungibile dal proxy).
 - **Prossimo**: articolo del mercoledì (tradizioni).
+
+## 2026-12-06 — Claude (chat e-commerce) — Roadmap di TPS E-commerce
+
+- **Base**: `main` @ `eeb5d13`. Branch `docs/ecommerce-roadmap`.
+- **Cosa**: nuovo `docs/tps/ECOMMERCE-ROADMAP.md`. Contiene le decisioni del titolare del 06/12/2026 (niente Medusa né PrestaShop, Core separati, TMP derivato da EMP con licenza AGPL, oggi solo TPS E-commerce), i principi di predisposizione per TMP, le fasi F0–F7 con stime, il controllo G1 prima della vendita reale e il riferimento sulla protezione dei dati dei clienti. Righe in ROADMAP (6e, 6). Solo documentazione, nessun codice.
+- **Test**: CI della PR.
+
