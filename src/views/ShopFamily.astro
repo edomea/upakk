@@ -1,0 +1,45 @@
+---
+// Pagina di un ingrediente nello shop: /shop/ingredienti/<id>/ (id = scheda della dispensa). Elenca le varianti in vendita,
+// i box che le contengono e tutte le pagine del sito che ne parlano. È la destinazione dei nomi generici nei testi ("'nduja").
+import Base from '@edomea/tps-theme/layouts/Base.astro';
+import ShopItemCard from '../components/shop/ShopItemCard.astro';
+import TalkedAbout from '../components/shop/TalkedAbout.astro';
+import { env } from '../site';
+import { type Lang, dict, fmt, href, alternates } from '../i18n/config';
+import { variantsOf, boxesOnSale } from '../lib/shop-catalog';
+import { pagesAbout, boxName, familyName } from '../lib/correlations';
+interface Props { lang: Lang; family: string }
+const { lang, family } = Astro.props;
+const d = dict(lang);
+const t = d.shopLinks;
+const cats = d.shop.cats as Record<string, string>;
+const name = await familyName(family, lang);
+const variants = variantsOf(family);
+const ids = new Set(variants.map((v) => v.id));
+const boxes = boxesOnSale().filter((b) => b.bom.some((l) => ids.has(l.sku)));
+const boxNames = Object.fromEntries(await Promise.all(boxes.map(async (b) => [b.id, await boxName(b, lang)])));
+const pages = await pagesAbout({ family });
+const canonical = href(lang, 'shopFamily', family);
+const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: fmt(t.family, { name }), url: new URL(canonical, Astro.site).href,
+  itemListElement: variants.map((v, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(href(lang, 'shopProduct', v.id), Astro.site).href, name: v.text(lang).name })) };
+---
+<Base lang={lang} title={fmt(t.productTitle, { name: fmt(t.family, { name }) })} description={fmt(t.familyLead, { name })} path={canonical} alternates={alternates('shopFamily', family)} jsonLd={ld}>
+  <article class="wrap sf" data-shop-page="family">
+    <p class="back"><a href={href(lang, 'shop')}>{d.shop.h1}</a></p>
+    <h1>{fmt(t.family, { name })}</h1>
+    <p class="lead">{fmt(t.familyLead, { name })} <a href={href(lang, 'ingredient', family)}>{t.pantryCard} →</a></p>
+    <section aria-labelledby="v-h"><h2 id="v-h">{t.variants}</h2>
+      <ul class="cards">{variants.map((v) => { const vx = v.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', v.id)} name={vx.name} eyebrow={vx.variant ?? (cats[v.cat] ?? v.cat)} sub={vx.format} price_cents={v.price_cents} provisional={env !== 'production' && !v.price_confirmed} image={v.images[0]} pack={v.pack} cat={v.cat} /></li>; })}</ul>
+    </section>
+    {boxes.length > 0 && <section aria-labelledby="b-h"><h2 id="b-h">{t.inBoxes}</h2><ul class="cards">{boxes.map((b) => <li><ShopItemCard lang={lang} box href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(d.shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={env !== 'production' && !b.price_confirmed} image={b.images[0]} /></li>)}</ul></section>}
+    <TalkedAbout lang={lang} pages={pages} />
+  </article>
+</Base>
+<style>
+  .sf { padding-block: var(--space-8) var(--space-16); display: grid; gap: var(--space-8); }
+  .back { font-size: var(--text-sm); margin: 0; }
+  .sf h1 { margin: 0; }
+  .lead { margin: 0; max-width: 65ch; }
+  .sf h2 { font-size: var(--h4, 1.25rem); margin-bottom: var(--space-3); }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+</style>

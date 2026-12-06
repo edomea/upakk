@@ -2,6 +2,9 @@
 import Base from '@edomea/tps-theme/layouts/Base.astro';
 import Photo from '@edomea/tps-theme/components/Photo.astro';
 import RecipeCard from '../components/RecipeCard.astro';
+import ShopRelated from '../components/shop/ShopRelated.astro';
+import { shopItemsFor, boxName } from '../lib/correlations';
+import { variantsOf } from '../lib/shop-catalog';
 import { render } from 'astro:content';
 import { site } from '../site';
 import { photo } from '@edomea/tps-theme/lib/photos';
@@ -45,6 +48,12 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   { '@type': 'ListItem', position: 1, name: site.name, item: new URL('/', Astro.site).href },
   { '@type': 'ListItem', position: 2, name: t.h1, item: new URL(href(lang, 'recipes'), Astro.site).href },
   { '@type': 'ListItem', position: 3, name: x.title, item: new URL(canonical, Astro.site).href }] };
+// Shop: il box nato da questa ricetta e le varianti in vendita di ogni ingrediente della dispensa (correlazioni).
+const shopItems = await shopItemsFor({ kind: 'ricette', id: r.id });
+const ownBox = shopItems.boxes.find((b) => b.recipe === r.id);
+const ownBoxName = ownBox ? await boxName(ownBox, lang) : '';
+const tl = dict(lang).shopLinks;
+const shopFor = (fam?: string) => { if (!fam) return null; const v = variantsOf(fam); return v.length === 1 ? href(lang, 'shopProduct', v[0].id) : v.length > 1 ? href(lang, 'shopFamily', fam) : null; };
 const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : fmt(t.minutes, { n: m }));
 ---
 <Base lang={lang} title={`${x.title} | uPakk`} description={x.description} path={canonical} alternates={alts} jsonLd={[ld, crumbs]} ogType="article" ogImage={img?.src}>
@@ -76,15 +85,22 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' 
         <p class="serves" lang={lang} data-tps-f="persone" data-tps-fmt="pattern" data-tps-pattern={t.serves}>{fmt(t.serves, { n: d.persone })}</p>
         <ul data-tps-list="ingredienti">
           {x.ingredienti.map((i) => (
-            <li><span class="q" data-tps-f="qta">{i.qta}</span> <span><span data-tps-f="nome">{i.nome}</span>{i.dispensa && ing.has(i.dispensa) && <span data-tps-if="dispensa"> · <a href={href(lang, 'ingredient', i.dispensa)} lang={lang}>{t.pantryLink}</a></span>}</span></li>
+            <li><span class="q" data-tps-f="qta">{i.qta}</span> <span><span data-tps-f="nome">{i.nome}</span>{i.dispensa && ing.has(i.dispensa) && <span data-tps-if="dispensa"> · <a href={href(lang, 'ingredient', i.dispensa)} lang={lang}>{t.pantryLink}</a></span>}{shopFor(i.dispensa) && <span> · <a href={shopFor(i.dispensa)!} lang={lang} data-shop-link>{tl.inShop}</a></span>}</span></li>
           ))}
         </ul>
         <h3 lang={lang}>{t.fromHome}</h3>
         <p class="home" data-tps-f="da_casa" data-tps-empty={t.nothingFromHome}>{x.da_casa.length ? x.da_casa.join(', ') : <span lang={lang}>{t.nothingFromHome}</span>}</p>
-        <div class="teaser" lang={lang}>
-          <p>{t.packTeaser}</p>
-          <a href={href(lang, 'project')}>{t.packTeaserLink} →</a>
-        </div>
+        {ownBox ? (
+          <div class="teaser box-cta" lang={lang} data-shop-box={ownBox.id}>
+            <p><strong>{ownBoxName}</strong></p>
+            <a class="up-btn up-btn-primary" href={href(lang, 'shopBox', ownBox.id)}>{tl.buyBox} →</a>
+          </div>
+        ) : (
+          <div class="teaser" lang={lang}>
+            <p>{t.packTeaser}</p>
+            <a href={href(lang, 'project')}>{t.packTeaserLink} →</a>
+          </div>
+        )}
       </aside>
 
       <div class="main">
@@ -100,6 +116,7 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' 
     </div>
   </article>
 
+  <ShopRelated lang={lang} page={{ kind: 'ricette', id: r.id }} band={false} />
   <section class="section-tight band" aria-labelledby="rel-h">
     <div class="wrap">
       <h2 id="rel-h">{t.related}</h2>
@@ -138,6 +155,8 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' 
   .home { margin: 0; font-size: 15px; }
   .teaser { margin-top: var(--space-6); background: var(--kraft-soft); border-radius: var(--radius-md); padding: var(--space-4); font-size: 14px; }
   .teaser p { margin: 0 0 var(--space-2); }
+  .box-cta { background: var(--surface); border: 2px solid var(--peperoncino); }
+  .box-cta .up-btn { width: 100%; justify-content: center; }
   .main h2 { font-size: var(--h3); }
   .steps { counter-reset: s; list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; gap: var(--space-4); }
   .steps li { counter-increment: s; position: relative; padding: var(--space-4) var(--space-4) var(--space-4) 64px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); line-height: 1.6; }
@@ -155,7 +174,7 @@ const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' 
     .ing { position: static; }
   }
   @media print {
-    :global(.up-header), :global(.up-footer), :global(.env-banner), .band, .tools, .teaser, .back, :global(#upk-info) { display: none !important; }
+    :global(.up-header), :global(.up-footer), :global(.env-banner), .band, .tools, .teaser, .back, :global(#upk-info), :global([data-shop-related]), .box-cta, [data-shop-link] { display: none !important; }
     .ing { position: static; border: 0; }
   }
 </style>

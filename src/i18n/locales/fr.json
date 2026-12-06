@@ -898,10 +898,10 @@
     },
     "fileja-nduja": {
       "name": "Fileja à la 'nduja",
-      "desc": "Pâtes faites main, sauce tomates cerises et 'nduja : relevé, prêt en une demi-heure.",
+      "desc": "La box de la recette du Monte Poro : fileja, 'nduja de Spilinga, oignon de Tropea séché et huile d'olive vierge extra. Prête en une demi-heure.",
       "procure": [
-        "1 oignon",
-        "pecorino à râper"
+        "coulis de tomate (400 g)",
+        "pecorino à râper (facultatif)"
       ]
     },
     "aperitivo-nduja-taralli": {
@@ -910,6 +910,47 @@
       "procure": [
         "de quoi boire"
       ]
+    },
+    "nduja-affumicata-180": {
+      "name": "'Nduja fumée",
+      "desc": "Plus parfumée et un peu moins piquante, fumée au chêne.",
+      "format": "sous vide de 180 g",
+      "variant": "fumée"
+    },
+    "cipolla-tropea-essiccata": {
+      "name": "Oignon rouge de Tropea séché",
+      "desc": "En flocons : douce, elle se réhydrate à la poêle avec un peu d'eau.",
+      "format": "sachet de 40 g"
     }
+  },
+  "shopLinks": {
+    "boxName": "Int' u Pakk – {recipe}",
+    "boxEyebrow": "Box Int' u Pakk",
+    "inShop": "Dans la boutique",
+    "inShopLead": "Les produits et les box de cette page, prêts pour ton colis.",
+    "buyBox": "Achète la box de cette recette",
+    "variants": "Variantes en vente",
+    "otherVariants": "Autres variantes",
+    "inBoxes": "Dans les box Int' u Pakk",
+    "talkedAbout": "On en parle ici",
+    "theRecipe": "La recette",
+    "pantryCard": "Fiche de l'ingrédient",
+    "inTheBox": "Dans la box",
+    "procure": "À prévoir",
+    "add": "Ajouter au colis",
+    "added": "Ajouté à ton colis.",
+    "goToBox": "Voir ton colis",
+    "family": "{name} : toutes les variantes",
+    "familyLead": "Les variantes de {name} en vente dans la boutique, avec les recettes et articles où on en parle.",
+    "provisional": "Prix provisoire",
+    "soldOutNote": "Pas disponible pour le moment.",
+    "pageKinds": {
+      "ricette": "Recette",
+      "dispensa": "Garde-manger",
+      "calabria": "Calabre",
+      "blog": "Récit",
+      "pages": "Page"
+    },
+    "productTitle": "{name} | Boutique uPakk"
   }
 }

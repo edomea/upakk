@@ -602,10 +602,10 @@
     },
     "fileja-nduja": {
       "name": "Fileja alla 'nduja",
-      "desc": "Pasta fatta a mano con sugo di pomodorini e 'nduja: piccante, pronta in mezz'ora.",
+      "desc": "Il box della ricetta del Monte Poro: fileja, 'nduja di Spilinga, cipolla di Tropea essiccata e olio extravergine. Pronto in mezz'ora.",
       "procure": [
-        "1 cipolla",
-        "pecorino da grattugiare"
+        "passata di pomodoro (400 g)",
+        "pecorino da grattugiare (facoltativo)"
       ]
     },
     "aperitivo-nduja-taralli": {
@@ -614,6 +614,17 @@
       "procure": [
         "qualcosa da bere"
       ]
+    },
+    "nduja-affumicata-180": {
+      "name": "'Nduja affumicata",
+      "desc": "Più profumata e un po' meno piccante, affumicata con legno di quercia.",
+      "format": "sottovuoto da 180 g",
+      "variant": "affumicata"
+    },
+    "cipolla-tropea-essiccata": {
+      "name": "Cipolla rossa di Tropea essiccata",
+      "desc": "In scaglie: dolce, si reidrata in padella con un goccio d'acqua.",
+      "format": "busta da 40 g"
     }
   },
   "hub": {
@@ -965,5 +976,35 @@
       "troppe": "Troppi tentativi: riprova più tardi.",
       "antispam": "Completa la verifica anti-spam e riprova."
     }
+  },
+  "shopLinks": {
+    "boxName": "Int' u Pakk – {recipe}",
+    "boxEyebrow": "Box Int' u Pakk",
+    "inShop": "Nello shop",
+    "inShopLead": "I prodotti e i box di questa pagina, pronti da mettere nel tuo pacco.",
+    "buyBox": "Compra il box di questa ricetta",
+    "variants": "Varianti in vendita",
+    "otherVariants": "Altre varianti",
+    "inBoxes": "Nei box Int' u Pakk",
+    "talkedAbout": "Ne parliamo qui",
+    "theRecipe": "La ricetta",
+    "pantryCard": "Scheda dell'ingrediente",
+    "inTheBox": "Nel box",
+    "procure": "Da procurare tu",
+    "add": "Aggiungi al pacco",
+    "added": "Aggiunto al tuo pacco.",
+    "goToBox": "Vai al tuo pacco",
+    "family": "{name}: tutte le varianti",
+    "familyLead": "Le varianti di {name} in vendita nello shop, con le ricette e gli articoli in cui ne parliamo.",
+    "provisional": "Prezzo provvisorio",
+    "soldOutNote": "Non disponibile al momento.",
+    "pageKinds": {
+      "ricette": "Ricetta",
+      "dispensa": "Dispensa",
+      "calabria": "Calabria",
+      "blog": "Racconto",
+      "pages": "Pagina"
+    },
+    "productTitle": "{name} | Shop uPakk"
   }
 }

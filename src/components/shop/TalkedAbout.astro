@@ -1,0 +1,22 @@
+---
+// "Ne parliamo qui": pagine del sito correlate a un prodotto, a un box o a un ingrediente dello shop.
+import { type Lang, dict } from '../../i18n/config';
+import { type PageRef, pageInfo } from '../../lib/correlations';
+interface Props { lang: Lang; pages: PageRef[]; title?: string }
+const { lang, pages, title } = Astro.props;
+const t = dict(lang).shopLinks;
+const kinds = t.pageKinds as Record<string, string>;
+const items = await Promise.all(pages.map(async (p) => ({ ...(await pageInfo(p, lang)), kind: p.kind })));
+---
+{items.length > 0 && (
+  <section class="talk" aria-labelledby="talk-h">
+    <h2 id="talk-h">{title ?? t.talkedAbout}</h2>
+    <ul>{items.map((i) => <li><span class="k">{kinds[i.kind] ?? i.kind}</span> <a href={i.href} lang={i.lang}>{i.title}</a></li>)}</ul>
+  </section>
+)}
+<style>
+  .talk h2 { font-size: var(--h4, 1.25rem); margin-bottom: var(--space-3); }
+  .talk ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+  .talk li { display: flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap; }
+  .talk .k { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); min-width: 80px; }
+</style>

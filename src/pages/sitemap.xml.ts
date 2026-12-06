@@ -5,6 +5,8 @@ import { sitemapXml } from '@edomea/tps-theme/lib/seo';
 import { packs, vetrina } from '../site';
 import { recipes, pantry, articles, langsOf, SECTIONS } from '../lib/kitchen';
 import { LANGS, type RouteKey } from '../i18n/config';
+import { productsOnSale, boxesOnSale } from '../lib/shop-catalog';
+import { familiesOnSale } from '../lib/correlations';
 
 // Sitemap multilingua con alternate hreflang (solo in produzione): pagine di uPakk, generazione nel tema TPS.
 export const GET: APIRoute = async ({ site }) => {
@@ -14,7 +16,9 @@ export const GET: APIRoute = async ({ site }) => {
   const sections = SECTIONS.filter((k) => arts.some((a) => a.data.sezione === k)).map((k) => ['section', k] as [RouteKey, string]);
   const multi: [RouteKey, string?][] = [['home'], ['recipes'], ['pantry'], ['calabria'], ...sections, ['newsletter'], ['project'], ...(posts.length ? [['blog']] as [RouteKey][] : []), ['privacy'],
     ...posts.map((p) => ['post', p.id] as [RouteKey, string]),
-    ...(vetrina ? [] : [['shop'], ['packs'], ['how'], ['pickup'], ...packs.map((p) => ['pack', p.id]), ...camps.map((c) => ['campaign', c.id])] as [RouteKey, string?][])];
+    ...(vetrina ? [] : [['shop'], ['packs'], ['how'], ['pickup'], ...packs.map((p) => ['pack', p.id]), ...camps.map((c) => ['campaign', c.id]),
+      // Shop: prodotti, box Int' u Pakk e ingredienti con varianti (correlazioni sito ↔ shop)
+      ...productsOnSale().map((p) => ['shopProduct', p.id]), ...boxesOnSale().map((b) => ['shopBox', b.id]), ...(await familiesOnSale()).map((f) => ['shopFamily', f])] as [RouteKey, string?][])];
   // Ricette e schede: solo le lingue in cui esistono davvero (italiano + traduzioni).
   const content: [RouteKey, string, typeof LANGS][] = [
     ...(await Promise.all((await recipes()).map(async (r) => ['recipe', r.id, await langsOf('ricette', r.id)] as [RouteKey, string, typeof LANGS]))),
