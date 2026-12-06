@@ -11,7 +11,7 @@ Documento di passaggio per la nuova chat dedicata al **TPS Core**. La chat prece
 ## 2. Regole del titolare che valgono per questa chat
 - Si lavora solo in `edomea/upakk`: branch, PR, **merge commit** (mai rebase), test verdi prima del merge, poi pubblicazione. Autorizzazione permanente per GitHub, workflow e pubblicazione su staging e www.
 - Prima di modificare il codice si comunicano repository, branch, SHA, piano e impatti (§15). Dopo ogni intervento si aggiornano DEVELOPMENT-LOG, HANDOVER e ROADMAP.
-- Repository pubblico: niente segreti né dati reali. La CI blocca stringhe come `tksitaly`, `fotovoltaicopro`, `ns800.`.
+- Repository pubblico: niente segreti né dati reali. La CI blocca domini e nomi di server di altri progetti e chiavi riconoscibili (elenco nel controllo dei segreti di `ci.yml`): non scriverli nemmeno nella documentazione.
 - **Composizione TPS (v1.3, 05/12/2026)**: un solo Core; plugin comuni installabili su ogni Core, anche se nati per un altro progetto TPS; **un tema Astro sviluppato per ogni sito**; un e-commerce uguale per tutti. Il tema è il "format" (tipi di contenuto, campi, struttura delle pagine), l'editor è del Core ed è uguale per tutti: un tema di ricette non si adatta al fotovoltaico. Ogni sito parte dalla base comune (`@edomea/tps-theme`: pagina, articolo, foto, cookie, lingue) e aggiunge i suoi tipi.
 - Niente editor alternativi. Plugin in `backend/plugins/<id>/`, rimovibili cancellando la cartella senza fermare il sito.
 - Ricette: niente `aggregateRating`, `nutrition` o `video` senza dati reali.
