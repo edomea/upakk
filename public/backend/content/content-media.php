@@ -59,7 +59,10 @@ final class TpsContentMedia
         $src = $this->store->deleteMedia($id);
         $base = rtrim($this->mediaUrl, '/');
         $path = $this->mediaDir . substr($src, strlen($base));
-        if (str_starts_with($src, $base . '/') && !str_contains($src, '..') && is_file($path)) @unlink($path);
+        if (str_starts_with($src, $base . '/') && !str_contains($src, '..') && is_file($path)) {
+            if (class_exists('TpsImageVariants')) TpsImageVariants::remove($path); // varianti responsive della foto
+            @unlink($path);
+        }
     }
 
     public static function idFromName(string $name): string

@@ -75,6 +75,12 @@ try {
    $c['recipes'] = array_values(array_filter($c['recipes'], fn($r) => $r['price_confirmed'] && !array_diff_key(array_flip(array_column($r['bom'], 'sku')), $ids)));
   }
   unset($c['_note']);
+  // Varianti WebP delle foto (plugin images.variants acceso): larghezze per foto, la pagina le chiede con &w=
+  require_once __DIR__.'/../catalog/catalog-core.php';
+  $files = [];
+  foreach (array_merge($c['products'], $c['recipes']) as $it) foreach ((array)($it['images'] ?? []) as $f) $files[] = $f;
+  $variants = catalogImageVariantWidths($rt['dir'], $files);
+  if ($variants) $c['img_variants'] = $variants;
   header('Cache-Control: public, max-age=60');
   shopJson(200, $c);
  }
@@ -85,6 +91,14 @@ try {
   $path = $rt['dir'].'/catalog/media/'.$f;
   if (!catalogImageValidName($f) || !is_file($path)) shopFail(404, 'Not found');
   $type = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($f, PATHINFO_EXTENSION)];
+  // &w=<larghezza>: variante WebP (contratto images.variants), solo se esiste e il plugin che le crea è acceso
+  if (isset($_GET['w'])) {
+   $w = is_string($_GET['w']) && preg_match('/^[1-9][0-9]{1,3}$/D', $_GET['w']) ? (int)$_GET['w'] : 0;
+   $v = null;
+   foreach (catalogImageVariantWidths($rt['dir'], [$f])[$f] ?? [] as $vw) if ($vw === $w) $v = TpsImageVariants::path($path, $w, 'webp');
+   if ($v === null || !is_file($v)) shopFail(404, 'Not found');
+   [$path, $type] = [$v, 'image/webp'];
+  }
   header('Content-Type: '.$type);
   header('Content-Length: '.filesize($path));
   header('Cache-Control: public, max-age=31536000, immutable');

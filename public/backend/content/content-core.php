@@ -14,6 +14,7 @@ declare(strict_types=1);
  * photos.json generato in pubblicazione con le foto del manifesto). File caricati: <sito>/media/.
  * Dati privati: <privato>/content/ (publish-request.json, letto dal workflow di pubblicazione del progetto).
  */
+require_once dirname(__DIR__) . '/image-variants.php';
 require_once __DIR__ . '/content-schema.php';
 require_once __DIR__ . '/content-store.php';
 require_once __DIR__ . '/content-cli.php';
