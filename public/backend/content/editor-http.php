@@ -57,6 +57,20 @@ function contentEditorPreviewPage(string $dir, array $a, string $name): never
     exit;
 }
 
+/**
+ * Foto appena caricata: il plugin delle varianti (capacità images.variants, servizio images.optimize) le crea subito,
+ * così la pagina pubblicata subito dopo le ha già. Senza plugin non succede nulla; un errore non blocca il caricamento.
+ */
+function contentImageUploaded(PDO $pdo, string $dir, array $out): void
+{
+    $src = (string)($out['media']['url'] ?? '');
+    if (!preg_match('~^/media/[a-z0-9][a-z0-9/_.-]{1,180}\.(jpe?g|png|webp)$~D', $src) || str_contains($src, '..')) return;
+    TpsImageVariants::configure($dir);
+    if (!TpsImageVariants::active() || !function_exists('twcOperationalRuntime')) return;
+    $file = contentMediaDir() . substr($src, strlen('/media'));
+    if (is_file($file)) TpsImageVariants::notify(twcOperationalRuntime($pdo, $dir), $file);
+}
+
 function contentJson(int $code, array $body): never
 {
     header_remove('Content-Security-Policy');
@@ -85,6 +99,7 @@ function contentEditorApi(PDO $pdo, string $dir, array $a): never
     try {
         $out = contentEditorFor($pdo, $dir, $a)->handle($req, $isUpload ? $_FILES : []);
         if (in_array($op, ['save', 'upload', 'media_delete', 'delete'], true)) auditEvent($pdo, 'content_' . $op, 'success');
+        if ($op === 'upload') contentImageUploaded($pdo, $dir, $out);
         contentJson(200, $out);
     } catch (TpsContentInvalid $e) {
         if (in_array($op, ['save', 'upload'], true)) auditEvent($pdo, 'content_' . $op, 'failure');
