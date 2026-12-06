@@ -898,10 +898,10 @@
     },
     "fileja-nduja": {
       "name": "Fileja con 'nduja",
-      "desc": "Pasta hecha a mano con salsa de tomate cherry y 'nduja: picante, lista en media hora.",
+      "desc": "La caja de la receta del Monte Poro: fileja, 'nduja de Spilinga, cebolla de Tropea deshidratada y aceite virgen extra. Lista en media hora.",
       "procure": [
-        "1 cebolla",
-        "pecorino para rallar"
+        "tomate triturado (400 g)",
+        "pecorino para rallar (opcional)"
       ]
     },
     "aperitivo-nduja-taralli": {
@@ -910,6 +910,47 @@
       "procure": [
         "algo de beber"
       ]
+    },
+    "nduja-affumicata-180": {
+      "name": "'Nduja ahumada",
+      "desc": "Más aromática y algo menos picante, ahumada con roble.",
+      "format": "envase al vacío de 180 g",
+      "variant": "ahumada"
+    },
+    "cipolla-tropea-essiccata": {
+      "name": "Cebolla roja de Tropea deshidratada",
+      "desc": "En copos: dulce, se rehidrata en la sartén con un chorrito de agua.",
+      "format": "bolsa de 40 g"
     }
+  },
+  "shopLinks": {
+    "boxName": "Int' u Pakk – {recipe}",
+    "boxEyebrow": "Caja Int' u Pakk",
+    "inShop": "En la tienda",
+    "inShopLead": "Los productos y las cajas de esta página, listos para tu paquete.",
+    "buyBox": "Compra la caja de esta receta",
+    "variants": "Variantes a la venta",
+    "otherVariants": "Otras variantes",
+    "inBoxes": "En las cajas Int' u Pakk",
+    "talkedAbout": "Hablamos de ello aquí",
+    "theRecipe": "La receta",
+    "pantryCard": "Ficha del ingrediente",
+    "inTheBox": "En la caja",
+    "procure": "Lo pones tú",
+    "add": "Añadir al paquete",
+    "added": "Añadido a tu paquete.",
+    "goToBox": "Ir a tu paquete",
+    "family": "{name}: todas las variantes",
+    "familyLead": "Las variantes de {name} a la venta en la tienda, con las recetas y artículos donde hablamos de ello.",
+    "provisional": "Precio provisional",
+    "soldOutNote": "No disponible por ahora.",
+    "pageKinds": {
+      "ricette": "Receta",
+      "dispensa": "Despensa",
+      "calabria": "Calabria",
+      "blog": "Historia",
+      "pages": "Página"
+    },
+    "productTitle": "{name} | Tienda uPakk"
   }
 }

@@ -38,6 +38,7 @@ function shopCatalogValidate(mixed $c): array {
   shopValidItem($p, $skus);
   if (!shopValidDims($p['size_mm'] ?? null) || !is_int($p['gross_g'] ?? null) || $p['gross_g'] < 1 || !is_bool($p['fragile'] ?? null) || !is_bool($p['food'] ?? null)) throw new RuntimeException('shop product');
   if (!in_array($p['stock_mode'] ?? 'free', ['lots', 'free'], true)) throw new RuntimeException('shop stock mode');
+  shopValidLinks($p);
   $skus[$p['id']] = true;
  }
  $ids = $skus;
@@ -45,6 +46,7 @@ function shopCatalogValidate(mixed $c): array {
   shopValidItem($r, $ids);
   if (!is_array($r['bom'] ?? null) || !$r['bom'] || !is_int($r['bom_version'] ?? null)) throw new RuntimeException('shop bom');
   foreach ($r['bom'] as $b) if (!isset($skus[$b['sku'] ?? '']) || !is_int($b['qty'] ?? null) || $b['qty'] < 1 || $b['qty'] > 20) throw new RuntimeException('shop bom line');
+  shopValidLinks($r);
   $ids[$r['id']] = true;
  }
  foreach ($c['shipping']['cents'] ?? [] as $cc => $row) {
@@ -62,6 +64,21 @@ function shopValidItem(mixed $p, array $seen): void {
  if (!is_array($p) || !is_string($p['id'] ?? null) || !preg_match('/^[a-z0-9-]{3,60}$/D', $p['id']) || isset($seen[$p['id']])) throw new RuntimeException('shop id');
  if (!is_int($p['price_cents'] ?? null) || $p['price_cents'] < 50 || $p['price_cents'] > 100000) throw new RuntimeException('shop price');
  if (!is_bool($p['price_confirmed'] ?? null) || !is_bool($p['purchasable'] ?? null)) throw new RuntimeException('shop flags');
+}
+
+/**
+ * Correlazioni sito ↔ shop (docs/shop-correlazioni.md), tutte facoltative:
+ * dispensa = scheda dell'ingrediente (famiglia), ricetta = ricetta da cui nasce il box,
+ * alias = nomi con cui la variante compare nei testi, per lingua (max 8 per lingua, 3–60 caratteri, solo testo).
+ */
+function shopValidLinks(array $p): void {
+ foreach (['dispensa', 'ricetta'] as $k) if (array_key_exists($k, $p) && (!is_string($p[$k]) || !preg_match('/^[a-z0-9-]{2,80}$/D', $p[$k]))) throw new RuntimeException('shop link ' . $k);
+ if (!array_key_exists('alias', $p)) return;
+ if (!is_array($p['alias']) || array_is_list($p['alias']) && $p['alias']) throw new RuntimeException('shop alias');
+ foreach ($p['alias'] as $lang => $list) {
+  if (!preg_match('/^[a-z]{2}$/D', (string)$lang) || !is_array($list) || !array_is_list($list) || count($list) > 8) throw new RuntimeException('shop alias');
+  foreach ($list as $a) if (!is_string($a) || mb_strlen($a) < 3 || mb_strlen($a) > 60 || preg_match('/[<>&"\\\\\x{00}-\x{1f}]/u', $a)) throw new RuntimeException('shop alias');
+ }
 }
 
 /** Righe del carrello dal browser: lista di [type, id, qty]. Nessun prezzo o misura viene accettato dal client. */

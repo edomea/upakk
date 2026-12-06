@@ -785,6 +785,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Test**: CI della PR.
 
 
+## 2026-12-06 — Claude (chat e-commerce) — Correlazioni sito ↔ shop e box Int' u Pakk
+
+- **Base**: `main` @ `e817c2f`. Branch `feat/ecommerce-correlazioni`.
+- **Cosa**: regola del titolare «prodotto o box presente in qualsiasi area del sito ⇒ sempre correlato allo shop, e viceversa», per variante. Registro delle correlazioni (`src/lib/correlations.ts`, `src/lib/mentions.mjs`, `src/lib/shop-catalog.ts`); pagine `/shop/prodotti/`, `/shop/box/`, `/shop/ingredienti/` in 5 lingue con sitemap e dati strutturati; riquadri «Nello shop» in ricette, dispensa e articoli; «Compra il box» nella ricetta; link nel testo dopo la build su tutte le pagine (`integrations/shop-links.mjs`); box di prova *Int' u Pakk – Fileja alla 'nduja* (distinta v2 con cipolla di Tropea essiccata e olio) e variante *'nduja affumicata*; anagrafica: campi *Scheda della dispensa*, *Nomi nei testi*, *Variante*, *Ricetta del sito* (migrazione con SHOW COLUMNS), istantanea e validazione nel Core; `scripts/shop-catalog-fetch.mjs` nel deploy di staging (fail-soft). Documento: [shop-correlazioni.md](shop-correlazioni.md).
+- **Test**: test-correlations, test-shop (fixture rigenerata: la distinta del box è cambiata), shop-cart, catalog, catalog-mysql, commerce, shop-runtime; build staging, produzione e vetrina con check-seo; brand; i18n; schermate di ricetta, box, ingrediente, prodotto.
+
 ## 2026-12-06 — Claude (chat TPS Core) — E-commerce: editor degli articoli e loop sito ↔ shop
 
 - **Base**: `main` @ `e817c2f`. Branch `docs/ecommerce-editor-loop`.

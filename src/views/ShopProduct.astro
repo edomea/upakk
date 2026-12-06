@@ -1,0 +1,85 @@
+---
+// Pagina di un prodotto dello shop (una variante): /shop/prodotti/<id>/.
+// Correlazioni (docs/shop-correlazioni.md): altre varianti dello stesso ingrediente, box che lo contengono, pagine del sito che ne parlano.
+import Base from '@edomea/tps-theme/layouts/Base.astro';
+import ShopGlyph from '../components/ShopGlyph.astro';
+import ShopItemCard from '../components/shop/ShopItemCard.astro';
+import TalkedAbout from '../components/shop/TalkedAbout.astro';
+import AddToBox from '../components/shop/AddToBox.astro';
+import { env, site } from '../site';
+import { type Lang, dict, fmt, href, alternates, euroIn } from '../i18n/config';
+import { type ShopProduct, productsOnSale, boxesOnSale, imageUrl, catalogSource } from '../lib/shop-catalog';
+import { pagesAbout, boxName, familyName } from '../lib/correlations';
+import { pantry } from '../lib/kitchen';
+interface Props { lang: Lang; product: ShopProduct }
+const { lang, product: p } = Astro.props;
+const d = dict(lang);
+const t = d.shopLinks;
+const cats = d.shop.cats as Record<string, string>;
+const x = p.text(lang);
+const provisional = env !== 'production' && !p.price_confirmed;
+const hasCard = !!p.family && (await pantry()).some((i) => i.id === p.family);
+const famName = p.family ? await familyName(p.family, lang) : '';
+const others = p.family ? productsOnSale().filter((o) => o.family === p.family && o.id !== p.id) : [];
+const boxes = boxesOnSale().filter((b) => b.bom.some((l) => l.sku === p.id));
+const boxNames = Object.fromEntries(await Promise.all(boxes.map(async (b) => [b.id, await boxName(b, lang)])));
+const pages = await pagesAbout({ product: p.id });
+const canonical = href(lang, 'shopProduct', p.id);
+const info = p.info ?? {};
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name: x.name, description: x.desc || undefined, sku: p.id, gtin13: info.ean && String(info.ean).length === 13 ? info.ean : undefined,
+  brand: info.brand ? { '@type': 'Brand', name: info.brand } : undefined, image: p.images.length ? p.images.map((f) => new URL(imageUrl(f), Astro.site).href) : undefined,
+  offers: { '@type': 'Offer', price: (p.price_cents / 100).toFixed(2), priceCurrency: 'EUR', url: new URL(canonical, Astro.site).href,
+    availability: p.price_confirmed ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', seller: { '@type': 'Organization', name: site.name } }
+};
+const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: d.shop.h1, item: new URL(href(lang, 'shop'), Astro.site).href },
+  ...(p.family ? [{ '@type': 'ListItem', position: 2, name: famName, item: new URL(href(lang, 'shopFamily', p.family), Astro.site).href }] : []),
+  { '@type': 'ListItem', position: p.family ? 3 : 2, name: x.name, item: new URL(canonical, Astro.site).href }] };
+const infoRows: [string, string | undefined][] = catalogSource === 'anagrafica' ? [
+  [d.shop.info?.ingredients, x.ingredients], [d.shop.info?.storage, x.storage], [d.shop.info?.usage, x.usage], [d.shop.info?.warnings, x.warnings], [d.shop.info?.materials, x.materials],
+  [d.shop.info?.producer, [info.producer, info.producer_address].filter(Boolean).join(', ')], [d.shop.info?.origin, info.origin]] : [];
+const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!).replace(/\*([^*\n]{1,80})\*/g, '<strong>$1</strong>');
+---
+<Base lang={lang} title={fmt(t.productTitle, { name: x.name })} description={x.desc || x.name} path={canonical} alternates={alternates('shopProduct', p.id)} jsonLd={[ld, crumbs]} ogImage={p.images[0] ? imageUrl(p.images[0]) : undefined}>
+  <article class="wrap sp" data-shop-page="product">
+    <p class="back"><a href={href(lang, 'shop')}>{d.shop.h1}</a>{p.family && <> · <a href={href(lang, 'shopFamily', p.family)}>{fmt(t.family, { name: famName })}</a></>}</p>
+    <div class="sp-head">
+      <div class="sp-media">{p.images[0] ? <img src={imageUrl(p.images[0])} alt={x.name} width="800" height="800" /> : <ShopGlyph pack={p.pack} cat={p.cat} />}</div>
+      <div>
+        <p class="up-eyebrow">{cats[p.cat] ?? p.cat}{x.variant && <> · {x.variant}</>}</p>
+        <h1>{x.name}</h1>
+        {x.format && <p class="fmt">{x.format}</p>}
+        {x.desc && <p class="lead">{x.desc}</p>}
+        <p class="up-price">{euroIn(lang, p.price_cents)}{provisional && <span class="prov"> · {t.provisional}</span>}</p>
+        <AddToBox lang={lang} type="product" id={p.id} />
+        {hasCard && <p class="card-link"><a href={href(lang, 'ingredient', p.family!)}>{t.pantryCard}: {famName} →</a></p>}
+      </div>
+    </div>
+    {infoRows.some(([, v]) => v) && <dl class="sp-info">{infoRows.filter(([, v]) => v).map(([k, v]) => <div><dt>{k}</dt><dd set:html={bold(v!)} /></div>)}</dl>}
+    <div class="sp-cols">
+      {others.length > 0 && <section aria-labelledby="ov-h"><h2 id="ov-h">{t.otherVariants}</h2><ul class="cards">{others.map((o) => { const ox = o.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', o.id)} name={ox.name} eyebrow={ox.variant ?? (cats[o.cat] ?? o.cat)} sub={ox.format} price_cents={o.price_cents} provisional={env !== 'production' && !o.price_confirmed} image={o.images[0]} pack={o.pack} cat={o.cat} /></li>; })}</ul></section>}
+      {boxes.length > 0 && <section aria-labelledby="ib-h"><h2 id="ib-h">{t.inBoxes}</h2><ul class="cards">{boxes.map((b) => <li><ShopItemCard lang={lang} box href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(d.shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={env !== 'production' && !b.price_confirmed} image={b.images[0]} /></li>)}</ul></section>}
+      <TalkedAbout lang={lang} pages={pages} />
+    </div>
+  </article>
+</Base>
+<style>
+  .sp { padding-block: var(--space-8) var(--space-16); }
+  .back { font-size: var(--text-sm); margin: 0 0 var(--space-6); }
+  .sp-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--space-12); align-items: center; }
+  .sp-media { aspect-ratio: 1; background: var(--kraft-soft); border-radius: var(--radius-lg); overflow: hidden; display: grid; place-items: center; padding: var(--space-8); }
+  .sp-media img { width: 100%; height: 100%; object-fit: cover; }
+  .sp-media:has(img) { padding: 0; }
+  .fmt { font-weight: 700; margin: 0 0 var(--space-2); }
+  .up-price { font-size: 1.75rem; margin: var(--space-4) 0; }
+  .prov { font-size: 14px; font-family: inherit; color: var(--ink-muted); font-weight: 500; }
+  .card-link { margin-top: var(--space-4); font-weight: 600; }
+  .sp-info { margin: var(--space-12) 0 0; display: grid; gap: var(--space-3); max-width: 70ch; }
+  .sp-info dt { font-weight: 700; }
+  .sp-info dd { margin: 0; color: var(--ink-muted); }
+  .sp-cols { margin-top: var(--space-12); display: grid; gap: var(--space-12); }
+  .sp-cols h2 { font-size: var(--h4, 1.25rem); margin-bottom: var(--space-3); }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  @media (max-width: 799px) { .sp-head { grid-template-columns: 1fr; gap: var(--space-6); } .sp-media { max-width: 360px; } }
+</style>

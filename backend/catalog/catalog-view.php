@@ -125,6 +125,7 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
    <?php foreach ($langs as $l => $lname): ?>
     <details class="cat-lang"<?= $l === 'it' || array_filter(array_keys($errors), fn($k) => str_starts_with($k, "t_$l")) ? ' open' : '' ?>><summary><?= $h($lname) ?><?= ($get("t.$l.name") ?? '') === '' ? ' — da compilare' : ' — '.$h($get("t.$l.name")) ?></summary><div class="cat-grid">
      <?php $text("t.$l.name", 'Nome', ['maxlength' => 120, 'required' => $l === 'it', 'err' => "t_{$l}_name"]); ?>
+     <?php $text("t.$l.variant", 'Variante (se l\'ingrediente ha più tipi in vendita)', ['maxlength' => 60, 'placeholder' => $l === 'it' ? 'affumicata' : '', 'err' => "t_{$l}_variant"]); ?>
      <?php $text("t.$l.format", 'Formato visibile', ['maxlength' => 60, 'placeholder' => $l === 'it' ? 'busta da 500 g' : '', 'err' => "t_{$l}_format"]); ?>
      <?php $area("t.$l.desc", 'Descrizione breve', ['maxlength' => 400, 'rows' => 2]); ?>
      <?php $area("t.$l.ingredients", 'Ingredienti (alimentari)', ['maxlength' => 2000, 'rows' => 3]); ?>
@@ -134,6 +135,14 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
      <?php $area("t.$l.materials", 'Materiali e composizione (non alimentari)', ['maxlength' => 300, 'rows' => 2]); ?>
     </div></details>
    <?php endforeach; ?>
+  </fieldset>
+
+  <fieldset><legend>Collegamenti con il sito</legend>
+   <p class="cat-help">Collega il prodotto alla scheda della dispensa del sito (lo slug italiano, es. <code>nduja</code>): il prodotto compare in quella scheda, nelle ricette che usano l'ingrediente e negli articoli che lo nominano, e lo shop rimanda a tutte queste pagine. Se l'ingrediente ha più varianti in vendita (es. 'nduja dolce e affumicata), compila anche <em>Variante</em> nei testi e i nomi con cui la variante compare negli articoli.</p>
+   <div class="cat-grid">
+   <?php $text('dispensa_ref', 'Scheda della dispensa', ['maxlength' => 80, 'pattern' => '[a-z0-9-]{2,80}', 'placeholder' => 'nduja']); ?>
+   <?php foreach ($langs as $l => $lname) $text("alias.$l", "Nomi nei testi — $lname", ['maxlength' => 600, 'placeholder' => $l === 'it' ? "'nduja affumicata, nduja affumicata" : '', 'err' => "alias_$l", 'hint' => $l === 'it' ? 'Separati da virgole. Lascia vuoto se basta il nome della scheda.' : null]); ?>
+   </div>
   </fieldset>
 
   <fieldset><legend>3. Produttore e origine</legend><div class="cat-grid">
@@ -289,6 +298,7 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
    <?php $text('serves', 'Persone', ['type' => 'number', 'min' => 1, 'max' => 20, 'required' => true]); ?>
    <?php $text('minutes', 'Tempo (minuti)', ['type' => 'number', 'min' => 1, 'max' => 600, 'required' => true]); ?>
    <?php $text('price', 'Prezzo della ricetta (€)', ['inputmode' => 'decimal', 'err' => 'price_cents']); ?>
+   <?php $text('recipe_ref', 'Ricetta del sito da cui nasce il box', ['maxlength' => 80, 'pattern' => '[a-z0-9-]{2,80}', 'placeholder' => 'fileja-alla-nduja', 'hint' => 'Slug italiano della ricetta: il box prende il nome «Int\' u Pakk – <ricetta>» e la pagina della ricetta mostra «Compra il box».']); ?>
    </div><div class="cat-checks"><?php $check('price_confirmed', 'Prezzo confermato'); ?></div>
   </fieldset>
   <fieldset><legend>Nel pacco (distinta)</legend>

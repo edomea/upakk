@@ -3,6 +3,7 @@ import Base from '@edomea/tps-theme/layouts/Base.astro';
 import Photo from '@edomea/tps-theme/components/Photo.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import SectionTabs from '../components/SectionTabs.astro';
+import ShopRelated from '../components/shop/ShopRelated.astro';
 import NewsletterForm from '@edomea/tps-theme/components/NewsletterForm.astro';
 import { render } from 'astro:content';
 import Blocks from '@edomea/tps-theme/components/Blocks.astro';
@@ -56,6 +57,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
     {a.data.verificato && <p class="verified" lang={lang}>{fmt(t.verified, { date: dateIn(lang, a.data.verificato) })}</p>}
     <div class="prose"><div data-tps-md="body"><Content /></div><div data-tps-blocks="blocks">{blocks.length > 0 && <Blocks blocks={blocks} lang={lang} />}</div></div>{scripts.length > 0 && <Scripts list={scripts} />}
   </article>
+  <ShopRelated lang={lang} page={{ kind: 'calabria', id: a.id }} />
   <section class="section-tight band" aria-labelledby="nl-h" data-nl-box hidden>
     <div class="wrap"><h2 id="nl-h" class="sr">{dict(lang).newsletter.boxTitle}</h2><NewsletterForm lang={lang} source={`articolo:${a.id}`} /></div>
   </section>

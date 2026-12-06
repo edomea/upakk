@@ -2,6 +2,7 @@
 import Base from '@edomea/tps-theme/layouts/Base.astro';
 import Photo from '@edomea/tps-theme/components/Photo.astro';
 import RecipeCard from '../components/RecipeCard.astro';
+import ShopRelated from '../components/shop/ShopRelated.astro';
 import { render } from 'astro:content';
 import { site } from '../site';
 import { photo } from '@edomea/tps-theme/lib/photos';
@@ -49,6 +50,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: x.
     <div class="prose" data-tps-md="body"><Content /></div>
   </article>
 
+  <ShopRelated lang={lang} page={{ kind: 'dispensa', id: p.id }} band={false} title={dict(lang).shopLinks.variants} />
   <section class="section-tight band" aria-labelledby="used-h">
     <div class="wrap">
       <h2 id="used-h">{t.usedIn}</h2>

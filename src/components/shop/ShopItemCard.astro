@@ -1,0 +1,32 @@
+---
+// Scheda compatta di un prodotto o di un box dello shop, usata nei riquadri di correlazione (sito ↔ shop).
+import ShopGlyph from '../ShopGlyph.astro';
+import { type Lang, euroIn } from '../../i18n/config';
+import { imageUrl } from '../../lib/shop-catalog';
+interface Props { lang: Lang; href: string; name: string; eyebrow: string; sub?: string; price_cents: number; provisional?: boolean; image?: string; pack?: string; cat?: string; box?: boolean }
+const { lang, href, name, eyebrow, sub, price_cents, provisional, image, pack, cat, box } = Astro.props;
+---
+<a class="sic" href={href}>
+  <span class="sic-media">
+    {image ? <img src={imageUrl(image)} alt="" loading="lazy" decoding="async" width="160" height="160" /> : box ? <img src="/illustrations/pacco-ricette.svg" alt="" loading="lazy" width="160" height="200" /> : <ShopGlyph pack={pack ?? 'busta'} cat={cat} />}
+  </span>
+  <span class="sic-body">
+    <span class="sic-eyebrow">{eyebrow}</span>
+    <span class="sic-name">{name}</span>
+    {sub && <span class="sic-sub">{sub}</span>}
+    <span class="sic-price">{euroIn(lang, price_cents)}{provisional && <span class="sic-prov" aria-hidden="true">*</span>}</span>
+  </span>
+</a>
+<style>
+  .sic { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: var(--space-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; height: 100%; }
+  .sic:hover { border-color: var(--peperoncino); }
+  .sic:focus-visible { outline: 3px solid var(--mare); outline-offset: 2px; }
+  .sic-media { width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--kraft-soft); overflow: hidden; display: grid; place-items: center; padding: 6px; }
+  .sic-media img { width: 100%; height: 100%; object-fit: cover; }
+  .sic-body { display: grid; gap: 2px; min-width: 0; }
+  .sic-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); }
+  .sic-name { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .sic-sub { font-size: 13px; color: var(--ink-muted); }
+  .sic-price { font-family: var(--font-price, inherit); font-weight: 700; color: var(--peperoncino-ink); }
+  .sic-prov { margin-left: 2px; color: var(--ink-muted); }
+</style>

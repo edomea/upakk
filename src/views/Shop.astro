@@ -11,6 +11,8 @@ import Icon from '@edomea/tps-theme/components/Icon.astro';
 import { env, site, packs, shipTo } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, intl } from '../i18n/config';
 import shop from '../../backend/commerce/shop.json';
+import { shopBoxes } from '../lib/shop-catalog';
+import { boxName } from '../lib/correlations';
 import shipping from '../../backend/commerce/shipping.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,7 +25,11 @@ const sellable = (p: { purchasable: boolean; price_confirmed: boolean }) => p.pu
 const products = shop.products.filter(sellable);
 const recipes = shop.recipes.filter(sellable);
 const cats = [...new Set(products.map((p) => p.cat))];
-const nameOf = (id: string) => items[id]?.name ?? id;
+const boxNames = Object.fromEntries(await Promise.all(shopBoxes.map(async (b) => [b.id, await boxName(b, lang)])));
+const nameOf = (id: string) => boxNames[id] ?? items[id]?.name ?? id;
+// Pagine dello shop per prodotto e box (correlazioni sito ↔ shop): il nome nella scheda porta lì.
+const productPage = (id: string) => href(lang, 'shopProduct', id);
+const boxPage = (id: string) => href(lang, 'shopBox', id);
 const catName = (c: string) => (t.cats as Record<string, string>)[c] ?? c;
 const provisional = env !== 'production' && (!shop.capacity.confirmed || !shop.shipping.confirmed || [...products, ...recipes].some((p) => !p.price_confirmed));
 const startCc = lang === 'pl' && shipTo.includes('PL') ? 'PL' : shipTo.includes('IT') ? 'IT' : shipTo[0];
@@ -45,6 +51,7 @@ const client = {
     products: shop.products.map(({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable }) => ({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable })),
     recipes: shop.recipes.map(({ id, bom, bom_version, price_cents, price_confirmed, purchasable }) => ({ id, bom, bom_version, price_cents, price_confirmed, purchasable })) },
   names: Object.fromEntries([...shop.products, ...shop.recipes].map((p) => [p.id, nameOf(p.id)])),
+  pages: { product: productPage('__ID__'), box: boxPage('__ID__') },
   t: { cart: t.cart, checkout: t.checkout, recipeBadge: t.recipeBadge, less: t.less, more: t.more, remove: t.remove, add: t.add, qty: t.qty,
     info: t.info, allergenNames: t.allergenNames, soldOut: t.soldOut, fewLeft: t.fewLeft, recipeLine: t.recipeLine, serves: t.serves, minutes: t.minutes,
     included: t.included, procure: t.procure, filterAll: t.filterAll, recipesTitle: t.recipesTitle, readyTitle: t.readyTitle }
@@ -88,7 +95,7 @@ const deliveryRows = shipTo.map((cc) => {
                   <div class="shop-recipe-media"><img src="/illustrations/pacco-ricette.svg" alt="" width="400" height="500" loading="lazy" decoding="async" /></div>
                   <div class="shop-card-body">
                     <p class="up-eyebrow">{t.recipeLine} · {fmt(t.serves, { n: r.serves })} · {fmt(t.minutes, { n: r.minutes })}</p>
-                    <h3 class="shop-card-title">{tx.name}</h3>
+                    <h3 class="shop-card-title"><a href={boxPage(r.id)}>{nameOf(r.id)}</a></h3>
                     <p class="shop-card-text">{tx.desc}</p>
                     <div class="shop-bom">
                       <div>
@@ -122,7 +129,7 @@ const deliveryRows = shipTo.map((cc) => {
                   <div class="shop-card-media"><ShopGlyph pack={p.pack} cat={p.cat} /></div>
                   <div class="shop-card-body">
                     <p class="up-eyebrow">{catName(p.cat)}</p>
-                    <h3 class="shop-card-title">{tx.name}</h3>
+                    <h3 class="shop-card-title"><a href={productPage(p.id)}>{tx.name}</a></h3>
                     <p class="shop-card-format">{tx.format}</p>
                     <p class="shop-card-text">{tx.desc}</p>
                   </div>
@@ -465,7 +472,8 @@ const deliveryRows = shipTo.map((cc) => {
       D.shop = { currency: c.currency, limits: c.limits, capacity: c.capacity, shipping: c.shipping, products: c.products, recipes: c.recipes };
       stock = c.stock ?? {};
       variants = c.img_variants ?? {};
-      D.names = Object.fromEntries([...c.products, ...c.recipes].map((x: any) => [x.id, tx(x, 'name') || x.id]));
+      const prevNames = D.names;
+      D.names = Object.fromEntries([...c.products, ...c.recipes].map((x: any) => [x.id, (c.recipes.includes(x) && prevNames[x.id]) || tx(x, 'name') || x.id]));
       const catName = (id: string) => { const k = c.categories.find((x: any) => x.id === id); return k?.names?.[D.lang] || k?.names?.it || id; };
       const sold = c.products.filter((p: any) => p.purchasable);
       const cats = [...new Set(sold.map((p: any) => p.cat))] as string[];
@@ -478,7 +486,7 @@ const deliveryRows = shipTo.map((cc) => {
         return `<li data-kind="recipe" data-cat="recipe"><article class="shop-card shop-recipe" data-item="${key}">` +
           `<div class="shop-recipe-media">${r.images?.[0] ? pic(r.images[0], `<img src="${esc(imgUrl(r.images[0]))}" alt="" width="400" height="500" loading="lazy" decoding="async">`, '(max-width: 760px) 100vw, 400px') : `<img src="/illustrations/pacco-ricette.svg" alt="" width="400" height="500" loading="lazy" decoding="async">`}</div>` +
           `<div class="shop-card-body"><p class="up-eyebrow">${esc(T.recipeLine)} · ${esc(fill(T.serves, { n: r.serves }))} · ${esc(fill(T.minutes, { n: r.minutes }))}</p>` +
-          `<h3 class="shop-card-title">${esc(D.names[r.id])}</h3><p class="shop-card-text">${esc(tx(r, 'desc'))}</p>` +
+          `<h3 class="shop-card-title"><a href="${esc(D.pages.box.replace('__ID__', r.id))}">${esc(D.names[r.id])}</a></h3><p class="shop-card-text">${esc(tx(r, 'desc'))}</p>` +
           `<div class="shop-bom"><div><h4>${esc(T.included)}</h4><ul>${r.bom.map((b: any) => { const p = c.products.find((x: any) => x.id === b.sku); return `<li><span class="up-tabular">${b.qty}×</span> ${esc(D.names[b.sku])} <small>${esc(p ? tx(p, 'format') : '')}</small></li>`; }).join('')}</ul></div>` +
           (procure.length ? `<div><h4>${esc(T.procure)}</h4><ul class="procure">${procure.map((x: string) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '') + `</div></div>` +
           foot(key, r.price_cents, recipeAvail(r)) + `</article></li>`;
@@ -488,7 +496,7 @@ const deliveryRows = shipTo.map((cc) => {
         const key = 'product:' + p.id;
         return `<li data-kind="product" data-cat="cat:${esc(p.cat)}"><article class="shop-card" data-item="${key}">` +
           `<div class="shop-card-media${p.images?.length ? ' has-photo' : ''}">${p.images?.length ? pic(p.images[0], `<img src="${esc(imgUrl(p.images[0]))}" alt="${esc(D.names[p.id])}" loading="lazy" decoding="async">`, '(max-width: 760px) 100vw, 360px') : ''}</div>` +
-          `<div class="shop-card-body"><p class="up-eyebrow">${esc(catName(p.cat))}</p><h3 class="shop-card-title">${esc(D.names[p.id])}</h3>` +
+          `<div class="shop-card-body"><p class="up-eyebrow">${esc(catName(p.cat))}</p><h3 class="shop-card-title"><a href="${esc(D.pages.product.replace('__ID__', p.id))}">${esc(D.names[p.id])}</a></h3>` +
           `<p class="shop-card-format">${esc(tx(p, 'format'))}</p><p class="shop-card-text">${esc(tx(p, 'desc'))}</p>${infoHtml(p)}</div>` +
           foot(key, p.price_cents, avail(p.id)) + `</article></li>`;
       }).join('');
@@ -563,6 +571,8 @@ const deliveryRows = shipTo.map((cc) => {
   .shop-recipe-media { grid-row: 1 / 3; background: var(--kraft-soft); }
   .shop-recipe-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .shop-recipe .shop-card-title { font-size: 1.375rem; }
+  .shop-card-title a { color: inherit; text-decoration: none; }
+  .shop-card-title a:hover { text-decoration: underline; }
   .shop-bom { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-3); font-size: var(--text-sm); }
   .shop-bom h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); margin: 0 0 var(--space-1); font-family: inherit; }
   .shop-bom ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }

@@ -1,0 +1,72 @@
+---
+// Pagina di un box Int' u Pakk: /shop/box/<id>/. Nasce da una ricetta del sito: nome, contenuto e collegamenti nei due sensi.
+import Base from '@edomea/tps-theme/layouts/Base.astro';
+import ShopItemCard from '../components/shop/ShopItemCard.astro';
+import TalkedAbout from '../components/shop/TalkedAbout.astro';
+import AddToBox from '../components/shop/AddToBox.astro';
+import { env, site } from '../site';
+import { type Lang, dict, fmt, href, alternates, euroIn } from '../i18n/config';
+import { type ShopBox, productById, imageUrl } from '../lib/shop-catalog';
+import { pagesAbout, boxName } from '../lib/correlations';
+import { recipes, recipeText } from '../lib/kitchen';
+import { photo } from '@edomea/tps-theme/lib/photos';
+interface Props { lang: Lang; box: ShopBox }
+const { lang, box: b } = Astro.props;
+const d = dict(lang);
+const t = d.shopLinks;
+const cats = d.shop.cats as Record<string, string>;
+const name = await boxName(b, lang);
+const x = b.text(lang);
+const rec = b.recipe ? (await recipes()).find((r) => r.id === b.recipe) : undefined;
+const rx = rec ? await recipeText(rec, lang) : undefined;
+const img = b.images[0] ? imageUrl(b.images[0]) : rec ? photo(rec.data.foto)?.src : undefined;
+const lines = b.bom.map((l) => ({ ...l, p: productById(l.sku)! })).filter((l) => l.p);
+const pages = await pagesAbout({ box: b.id });
+const canonical = href(lang, 'shopBox', b.id);
+const provisional = env !== 'production' && !b.price_confirmed;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name, description: x.desc || undefined, sku: b.id, image: img ? new URL(img, Astro.site).href : undefined,
+  isRelatedTo: rec ? { '@type': 'Recipe', name: rx!.title, url: new URL(href(lang, 'recipe', rec.id), Astro.site).href } : undefined,
+  offers: { '@type': 'Offer', price: (b.price_cents / 100).toFixed(2), priceCurrency: 'EUR', url: new URL(canonical, Astro.site).href,
+    availability: b.price_confirmed ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', seller: { '@type': 'Organization', name: site.name } }
+};
+---
+<Base lang={lang} title={fmt(t.productTitle, { name })} description={x.desc || name} path={canonical} alternates={alternates('shopBox', b.id)} jsonLd={ld} ogImage={img}>
+  <article class="wrap sb" data-shop-page="box">
+    <p class="back"><a href={href(lang, 'shop')}>{d.shop.h1}</a></p>
+    <div class="sb-head">
+      <div class="sb-media">{img ? <img src={img} alt="" width="800" height="600" /> : <img src="/illustrations/pacco-ricette.svg" alt="" width="400" height="500" />}</div>
+      <div>
+        <p class="up-eyebrow">{t.boxEyebrow} · {fmt(d.shop.serves, { n: b.serves })} · {fmt(d.shop.minutes, { n: b.minutes })}</p>
+        <h1>{name}</h1>
+        {x.desc && <p class="lead">{x.desc}</p>}
+        <p class="up-price">{euroIn(lang, b.price_cents)}{provisional && <span class="prov"> · {t.provisional}</span>}</p>
+        <AddToBox lang={lang} type="recipe" id={b.id} />
+        {rec && <p class="rec-link"><a class="up-btn" href={href(lang, 'recipe', rec.id)} lang={rx!.lang}>{t.theRecipe}: {rx!.title} →</a></p>}
+      </div>
+    </div>
+    <div class="sb-cols">
+      <section aria-labelledby="in-h">
+        <h2 id="in-h">{t.inTheBox}</h2>
+        <ul class="cards">{lines.map((l) => { const px = l.p.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', l.p.id)} name={`${l.qty}× ${px.name}`} eyebrow={cats[l.p.cat] ?? l.p.cat} sub={px.format} price_cents={l.p.price_cents} provisional={env !== 'production' && !l.p.price_confirmed} image={l.p.images[0]} pack={l.p.pack} cat={l.p.cat} /></li>; })}</ul>
+      </section>
+      {x.procure && x.procure.length > 0 && <section aria-labelledby="pr-h"><h2 id="pr-h">{t.procure}</h2><ul class="procure">{x.procure.map((s) => <li>{s}</li>)}</ul></section>}
+      <TalkedAbout lang={lang} pages={pages} />
+    </div>
+  </article>
+</Base>
+<style>
+  .sb { padding-block: var(--space-8) var(--space-16); }
+  .back { font-size: var(--text-sm); margin: 0 0 var(--space-6); }
+  .sb-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
+  .sb-media { aspect-ratio: 4 / 3; background: var(--kraft-soft); border-radius: var(--radius-lg); overflow: hidden; }
+  .sb-media img { width: 100%; height: 100%; object-fit: cover; }
+  .up-price { font-size: 1.75rem; margin: var(--space-4) 0; }
+  .prov { font-size: 14px; font-family: inherit; color: var(--ink-muted); font-weight: 500; }
+  .rec-link { margin-top: var(--space-4); }
+  .sb-cols { margin-top: var(--space-12); display: grid; gap: var(--space-12); }
+  .sb-cols h2 { font-size: var(--h4, 1.25rem); margin-bottom: var(--space-3); }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .procure { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-1); }
+  @media (max-width: 799px) { .sb-head { grid-template-columns: 1fr; gap: var(--space-6); } }
+</style>

@@ -31,6 +31,7 @@ jobs:
       - run: node scripts/i18n.mjs check
       - run: node scripts/test-fillmeter.mjs
       - run: node scripts/test-shop.mjs
+      - run: node scripts/test-correlations.mjs
       - name: Build e controlli del sito vetrina (www.upakk.com)
         if: matrix.deploy_env == 'production'
         run: |
