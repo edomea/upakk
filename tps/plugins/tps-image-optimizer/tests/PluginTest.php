@@ -18,6 +18,7 @@ function iphoto(string $file, int $w, int $h, string $type = 'jpg'): void
     imagedestroy($im);
 }
 
+iok(trim((string)@file_get_contents(dirname(__DIR__) . '/.htaccess')) === 'Require all denied', 'cartella del plugin mai raggiungibile dal web (.htaccess, richiesto dal pacchetto di pubblicazione)');
 $home = itmp('tps-img-');
 $priv = $home . '/upakk-private/production'; mkdir($priv, 0700, true);
 $site = $home . '/site';
