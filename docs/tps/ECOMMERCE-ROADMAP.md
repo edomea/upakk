@@ -22,6 +22,10 @@ TPS E-commerce è l'e-commerce comune dei siti TPS: PHP sul TPS Core, su cPanel,
 4. Scambi con altri sistemi solo via API, con operazioni idempotenti. Nessun modulo scrive nelle tabelle di un altro.
 5. Un solo "padrone" del catalogo per installazione. Su uPakk è l'anagrafica TPS.
 
+**Catalogo e sito (decisione del titolare, 06/12/2026, vale per tutti i siti TPS)**
+1. **Editor degli articoli dell'e-commerce**: un prodotto creato senza foto (con l'icona al posto dell'immagine) si completa dopo dall'editor. Elenco dei prodotti "senza foto", foto caricate o scelte dalla stessa galleria dell'editor dei contenuti (testo alternativo, autore, permesso di pubblicazione), varianti create dall'Image Optimizer.
+2. **Loop sito ↔ shop**: ogni modifica di un prodotto (foto, nome, varianti, disponibilità) si propaga da sola alla scheda, all'elenco dello shop, ai box e a ricette e articoli collegati, senza ripubblicare tutto il sito. Il collegamento è nel Core e nell'e-commerce comune, non nel tema del singolo sito ([correlazioni sito ↔ shop](../shop-correlazioni.md), PR #121).
+
 **Sicurezza e protezione dei dati dei clienti** (dettaglio in §3)
 1. Si raccoglie solo ciò che serve: ogni campo ha uno scopo scritto e un tempo di conservazione.
 2. I dati personali sono cifrati nel database, mai nei log, mai nel repository pubblico, mai sullo staging.

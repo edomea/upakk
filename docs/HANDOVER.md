@@ -8,6 +8,9 @@ Decisioni del titolare: niente Medusa né PrestaShop; TPS E-commerce in PHP sul 
 ## Correlazioni sito ↔ shop (chat e-commerce) — 06/12/2026
 Ogni prodotto o box presente nel sito è collegato allo shop e viceversa, per variante (anello: variante → altre varianti → ricette e articoli → shop). Ogni ricetta in vendita genera il box **«Int' u Pakk – <ricetta>»**. Pagine `/shop/prodotti|box|ingredienti/`, riquadri «Nello shop», link nel testo su tutte le pagine (solo staging/sito completo). Collegamenti nell'anagrafica (*Collegamenti con il sito*). Dettagli: [shop-correlazioni.md](shop-correlazioni.md). Per la chat Contenuti/SEO: nominare un prodotto o un ingrediente in vendita basta a collegarlo, niente link manuali allo shop.
 
+## E-commerce: editor degli articoli e loop sito ↔ shop per tutti i siti (06/12/2026)
+Decisione del titolare in [ECOMMERCE-ROADMAP.md](tps/ECOMMERCE-ROADMAP.md) §1, «Catalogo e sito».
+
 ## Chat TPS Core — passaggio a una nuova chat (06/12/2026)
 Stato, regole, mappa del Core e prossimo punto di ripartenza in [HANDOVER-CORE.md](HANDOVER-CORE.md).
 
