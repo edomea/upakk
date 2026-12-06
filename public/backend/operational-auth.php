@@ -138,7 +138,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
    $reset();$safe();
   }
   $section=$_GET['section']??'home';
-  if(!is_string($section)||!in_array($section,['home','posts','pages','media','seo','analytics','ai','commerce','logistics','products','stock','profile','users','promote'],true)||!webCoreSectionEnabled($section)||!operationalSectionAllowed($a['role_id'],$section)){http_response_code(403);exit('Sezione non autorizzata.');}
+  if(!is_string($section)||!in_array($section,array_merge(['home','posts','pages','media','ai','commerce','logistics','products','stock','profile','users','promote'],TWC_OP_PLUGIN_SECTIONS),true)||!webCoreSectionEnabled($section)||!operationalSectionAllowed($a['role_id'],$section)){http_response_code(403);exit('Sezione non autorizzata.');}
   // Post, Pagine e Media: editor dei contenuti del Core (pagina a tutto schermo di Decap CMS).
   if(in_array($section,['posts','pages','media'],true)){require_once __DIR__.'/content/editor-http.php';contentEditorPage($pdo,$dir,$a,$section);}
   if(isset($_SESSION['op_mfa'])&&($_SESSION['op_mfa']['until']??0)<time())unset($_SESSION['op_mfa']);
