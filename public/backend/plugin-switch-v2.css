@@ -1,0 +1,20 @@
+/* Interruttori dei plugin (pagina Plugin del Control Panel) */
+.dash .plugin-switch{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:4px 0;cursor:pointer;font:inherit;color:var(--text);min-height:44px}
+.dash .plugin-switch .track{position:relative;width:46px;height:26px;border-radius:13px;background:var(--line);transition:background .15s;flex:0 0 46px}
+.dash .plugin-switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.dash .plugin-switch[aria-pressed=true] .track{background:var(--primary)}
+.dash .plugin-switch[aria-pressed=true] .track::after{left:23px}
+.dash .plugin-switch:disabled{cursor:not-allowed;opacity:.5}
+.dash .plugin-switch:focus-visible .track{outline:3px solid var(--primary);outline-offset:2px}
+.dash .plugin-unlock{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.dash .plugin-unlock label{flex:1 1 180px}
+
+/* Colonna Azioni della tabella Plugin (v2): consenso e pulsante impilati, compatti */
+.dash .plugin-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;min-width:190px}
+.dash .plugin-consent{display:flex;align-items:flex-start;gap:8px;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.88em;line-height:1.35;color:var(--muted);cursor:pointer;transition:border-color .15s,color .15s}
+.dash .plugin-consent input[type=checkbox]{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;padding:0;accent-color:var(--primary)}
+.dash .plugin-consent:has(input:checked){border-color:var(--primary);color:var(--text)}
+.dash .plugin-actions button{width:auto;margin:0;padding:8px 18px;min-height:38px;border-radius:8px;white-space:nowrap}
+.dash .plugin-actions:has(.plugin-consent input:not(:checked)) button{opacity:.55}
+.dash .plugin-actions:has(.plugin-consent input:not(:checked)) button:hover{cursor:not-allowed}
+.dash .plugin-actions .plugin-hint{margin:0;font-size:.82em;color:var(--muted)}
