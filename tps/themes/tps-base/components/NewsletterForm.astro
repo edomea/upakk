@@ -90,7 +90,8 @@ const [before, after] = at >= 0 ? [t.consent.slice(0, at), t.consent.slice(at + 
       const btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
       btn.disabled = true; show('sending');
       try {
-        const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        // getAttribute: con il campo nascosto name="action" la proprietà f.action restituisce il campo, non l'indirizzo.
+        const r = await fetch(f.getAttribute('action') || '/api/newsletter.php', { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
         const j = await r.json().catch(() => ({}));
         show(j.state ?? (r.ok ? 'inviata' : 'errore'));
         if (r.ok) f.reset();
