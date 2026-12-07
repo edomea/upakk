@@ -796,3 +796,23 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Base**: `main` @ `e817c2f`. Branch `docs/ecommerce-editor-loop`.
 - **Cosa**: registrata la decisione del titolare in `docs/tps/ECOMMERCE-ROADMAP.md` §1: editor degli articoli dell'e-commerce per completare le foto dei prodotti nati con l'icona; loop sito ↔ shop valido per tutti i siti TPS. Solo documentazione.
 - **Test**: CI della PR.
+
+## 2026-12-07 — Claude (chat "Contenuti e auto-SEO") — Titoli delle pagine di sezione per la SEO
+
+- Segnalazione del titolare: cercando "ricette calabresi upakk" il sito non compare.
+  - `/ricette/`, la home e le guide sono indicizzate.
+  - Nessuna impressione ancora per "ricette calabresi" e "upakk": il sito ha una settimana e nessun backlink.
+- **Interventi** (testi dei modelli in `src/i18n/locales/{it,en,pl}.json`, non contenuti dell'editor):
+  - **`/ricette/`**: H1 da "Le ricette" a **"Ricette calabresi"** (EN "Calabrian recipes", PL "Przepisy kalabryjskie"); anche il titolo della sezione ricette in home.
+  - **Home**: title da "uPakk | Ingredienti dalla Calabria…" a **"Cucina calabrese: ricette, ingredienti e storie | uPakk"**. Mira a "cucina calabrese" (590/mese, finora non assegnata) e non fa concorrenza a `/ricette/` su "ricette calabresi". L'H1 creativo resta.
+  - **`/calabria/`**:
+    - title da 81 a 66 caratteri (prima veniva tagliato);
+    - H1 da "La Calabria, non solo in cucina" a "La Calabria: tradizioni, storia e luoghi";
+    - nuova chiave `portal.crumb` ("La Calabria") per briciole di pane e dati strutturati, che restano corti.
+  - **Sezioni del portale**: chiave facoltativa `h1`, usata solo per l'H1 (il nome breve resta in menu e schede):
+    - "Le tradizioni calabresi";
+    - "Luoghi da visitare in Calabria";
+    - "Percorsi enogastronomici in Calabria";
+    - "Storia della Calabria".
+- **Titoli di ricette, dispensa e articoli**: controllati, già descrittivi e tra 34 e 71 caratteri. Non toccati: restano al ciclo dell'autopilot, con la regola dei 14 giorni.
+- **Prova "HTML identico"**: cambia di proposito, etichetta `cambia-html`.

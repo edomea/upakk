@@ -1375,7 +1375,7 @@
     }
   },
   "hub": {
-    "title": "uPakk | Ingredients from Calabria to make your own recipes",
+    "title": "Calabrian food: recipes, ingredients and stories | uPakk",
     "description": "Traditional Calabrian recipes with dried pulses, spices, pasta and preserves: stories, producers and chefs. The uPakk project starts in Cirò Marina.",
     "payoff": "Ingredients shipped from Calabria to make your own recipes",
     "h1": "Calabria doesn't fit in a jar. It fits in a recipe.",
@@ -1394,7 +1394,7 @@
       "uPakk starts the other way round: first the recipe, then the ingredients. We look for traditional dishes that can be cooked with long-life products, for the producers who still make them the old way and for the chefs who know how to explain them. It's a long job, and we're telling the story as we go."
     ],
     "recipesEyebrow": "From the pantry to the table",
-    "recipesTitle": "The recipes",
+    "recipesTitle": "Calabrian recipes",
     "recipesAll": "All recipes",
     "pantryEyebrow": "Ingredients that last",
     "pantryTitle": "The Calabrian pantry",
@@ -1448,7 +1448,7 @@
     "title": "Traditional Calabrian recipes with pantry ingredients | uPakk",
     "description": "Lagane and chickpeas, millecosedde, macco di fave, fileja with 'nduja and more Calabrian recipes with dried pulses, pasta and preserves. Step by step.",
     "eyebrow": "Calabrian cooking",
-    "h1": "The recipes",
+    "h1": "Calabrian recipes",
     "lead": "Traditional Calabrian dishes you can cook anywhere: all the ingredients keep for a long time, at home you only add water and salt. Each recipe comes with its story, tricks and variations.",
     "types": {
       "primo": "Pasta dishes",
@@ -1633,10 +1633,10 @@
     ]
   },
   "portal": {
-    "title": "Calabria: traditions, history, Calabrians abroad and living in Calabria | uPakk",
+    "title": "Calabria: traditions, history, places and Calabrians abroad | uPakk",
     "description": "The portal about Calabria for Calabrians, emigrants and their children, and for those who chose to live there: traditions, history, roots and practical guides.",
     "eyebrow": "The portal",
-    "h1": "Calabria, beyond the kitchen",
+    "h1": "Calabria: traditions, history and places",
     "lead": "Traditions, history, roots and everyday life: for Calabrians, for those who left and their children, for those who chose Calabria as home or are thinking about it.",
     "sections": {
       "tradizioni": {
@@ -1644,28 +1644,32 @@
         "text": "Feasts, rituals, music, crafts and languages: the Calabria that is handed down.",
         "audience": "For those who want to really know it",
         "seoTitle": "Festivals, rituals and languages of Calabria: traditions | uPakk",
-        "seoDescription": "Festivals, rituals, music, crafts and minority languages: uPakk's articles on the traditions Calabria hands down."
+        "seoDescription": "Festivals, rituals, music, crafts and minority languages: uPakk's articles on the traditions Calabria hands down.",
+        "h1": "Calabrian traditions"
       },
       "luoghi": {
         "title": "Places to visit",
         "text": "Villages, coastlines, mountains and archaeological sites: where to go and what to see in Calabria.",
         "audience": "For travellers and those coming back",
         "seoTitle": "Places to visit in Calabria: villages, coasts and ancient sites | uPakk",
-        "seoDescription": "Villages, beaches, mountains and archaeological sites in Calabria: where to go, what to see and what to taste, place by place."
+        "seoDescription": "Villages, beaches, mountains and archaeological sites in Calabria: where to go, what to see and what to taste, place by place.",
+        "h1": "Places to visit in Calabria"
       },
       "percorsi": {
         "title": "Food & travel routes",
         "text": "Itineraries through villages, vineyards and markets, with the typical dishes of each area and the products to take home.",
         "audience": "For travellers who follow their taste buds",
         "seoTitle": "Food and travel routes in Calabria: itineraries and dishes | uPakk",
-        "seoDescription": "Itineraries in Calabria through villages, vineyards and markets, with the typical dishes of each area and what to take home."
+        "seoDescription": "Itineraries in Calabria through villages, vineyards and markets, with the typical dishes of each area and what to take home.",
+        "h1": "Food and wine routes in Calabria"
       },
       "storia": {
         "title": "History",
         "text": "From Magna Graecia to today, the places and events that shaped the region.",
         "audience": "For the curious and enthusiasts",
         "seoTitle": "History and archaeology of Calabria: all articles | uPakk",
-        "seoDescription": "From Magna Graecia to today: uPakk's articles on the history of Calabria, its ancient sites and the events that shaped it."
+        "seoDescription": "From Magna Graecia to today: uPakk's articles on the history of Calabria, its ancient sites and the events that shaped it.",
+        "h1": "History of Calabria"
       },
       "nel-mondo": {
         "title": "Calabrians around the world",
@@ -1697,7 +1701,8 @@
     "tabsLabel": "Portal sections",
     "allTab": "The whole portal",
     "latest": "Latest article",
-    "sectionMore": "All articles in this section"
+    "sectionMore": "All articles in this section",
+    "crumb": "Calabria"
   },
   "newsletter": {
     "title": "uPakk newsletter: recipes and stories from Calabria | uPakk",
