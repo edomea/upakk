@@ -1,6 +1,6 @@
 // Motore comune TPS — collegamenti nel testo verso lo shop (regola del loop sito ↔ shop, ECOMMERCE-ROADMAP §1).
 // Ogni sito fornisce il registro /tps-shop-links.json ({on, terms:[{term,key}], hrefs:{lang:{key:href}}}) e aggiunge
-// l'integrazione in astro.config. Il registro di uPakk è in src/pages/tps-shop-links.json.ts.
+// l'integrazione in astro.config (registro di esempio: la pagina src/pages/tps-shop-links.json.ts del progetto).
 // Dopo la build: in ogni pagina, la prima menzione di un prodotto o di un ingrediente in vendita dentro i testi
 // redazionali ([data-tps-md]) diventa un link alla sua pagina dello shop, nella lingua della pagina.
 // Vale per tutte le aree del sito (ricette, dispensa, Calabria, racconti, pagine), anche quelle del tema,
