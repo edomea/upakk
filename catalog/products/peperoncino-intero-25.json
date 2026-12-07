@@ -1,0 +1,109 @@
+{
+  "contract": 1,
+  "id": "peperoncino-intero-25",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000268",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 25,
+    "unit": "g"
+  },
+  "size_mm": [
+    160,
+    110,
+    40
+  ],
+  "gross_g": 35,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 320,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1340,
+    "energy_kcal": 320,
+    "fat": 14,
+    "saturates": 2.5,
+    "carbs": 50,
+    "sugars": 10,
+    "fibre": 27,
+    "protein": 12,
+    "salt": 0.08
+  },
+  "family": "peperoncino",
+  "alias": {
+    "it": [
+      "peperoncino secco intero",
+      "peperoncini secchi"
+    ],
+    "en": [
+      "whole dried chillies"
+    ],
+    "pl": [
+      "całe suszone papryczki"
+    ]
+  },
+  "extra": {
+    "piccante": 3,
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Peperoncini calabresi secchi interi",
+      "desc": "Peperoncini interi essiccati al sole: uno basta per una pentola di legumi.",
+      "format": "busta da 25 g",
+      "variant": "intero secco",
+      "ingredients": "Peperoncino calabrese (Capsicum annuum) essiccato.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Whole dried Calabrian chillies",
+      "desc": "Whole sun-dried chillies: one is enough for a pot of pulses.",
+      "format": "25 g bag",
+      "variant": "whole dried",
+      "ingredients": "Dried Calabrian chilli pepper (Capsicum annuum).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Całe suszone papryczki kalabryjskie",
+      "desc": "Całe papryczki suszone na słońcu: jedna wystarczy na garnek strączków.",
+      "format": "torebka 25 g",
+      "variant": "całe suszone",
+      "ingredients": "Suszona kalabryjska papryczka chili (Capsicum annuum).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Guindillas calabresas secas enteras",
+      "desc": "Guindillas enteras secadas al sol: una basta para una olla de legumbres.",
+      "format": "bolsa de 25 g",
+      "variant": "entera seca",
+      "ingredients": "Guindilla calabresa (Capsicum annuum) seca.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Piments de Calabre séchés entiers",
+      "desc": "Piments entiers séchés au soleil : un seul suffit pour une marmite de légumineuses.",
+      "format": "sachet de 25 g",
+      "variant": "entier séché",
+      "ingredients": "Piment de Calabre (Capsicum annuum) séché.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

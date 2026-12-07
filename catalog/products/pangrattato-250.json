@@ -1,0 +1,89 @@
+{
+  "contract": 1,
+  "id": "pangrattato-250",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "forno",
+  "ean": "2000000000374",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 250,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    120,
+    50
+  ],
+  "gross_g": 260,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 240,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 220,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "glutine"
+  ],
+  "nutrition": {
+    "energy_kj": 1525,
+    "energy_kcal": 360,
+    "fat": 3,
+    "saturates": 0.6,
+    "carbs": 70,
+    "sugars": 3,
+    "fibre": 4,
+    "protein": 12,
+    "salt": 1.5
+  },
+  "texts": {
+    "it": {
+      "name": "Mollica di pane secco",
+      "desc": "Mollica grossa di pane di semola, da tostare in padella: la «muddica».",
+      "format": "busta da 250 g",
+      "ingredients": "Pane di semola di grano duro (semola di grano duro, acqua, lievito, sale).",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Dried breadcrumbs",
+      "desc": "Coarse semolina bread crumbs, to toast in the pan: the 'muddica'.",
+      "format": "250 g bag",
+      "ingredients": "Durum wheat semolina bread (durum wheat semolina, water, yeast, salt).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Suszona bułka tarta",
+      "desc": "Gruba bułka tarta z chleba z semoliny do prażenia: «muddica».",
+      "format": "torebka 250 g",
+      "ingredients": "Chleb z semoliny (semolina z pszenicy durum, woda, drożdże, sól).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Miga de pan seco",
+      "desc": "Miga gruesa de pan de sémola, para tostar en la sartén: la «muddica».",
+      "format": "bolsa de 250 g",
+      "ingredients": "Pan de sémola de trigo duro (sémola de trigo duro, agua, levadura, sal).",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Chapelure de pain sec",
+      "desc": "Grosse chapelure de pain de semoule, à griller à la poêle : la « muddica ».",
+      "format": "sachet de 250 g",
+      "ingredients": "Pain de semoule de blé dur (semoule de blé dur, eau, levure, sel).",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

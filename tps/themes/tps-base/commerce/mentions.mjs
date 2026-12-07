@@ -1,3 +1,4 @@
+// Motore comune TPS (commerce): riconoscimento dei nomi di prodotti e ingredienti nei testi, per le correlazioni sito ↔ shop.
 // Riconoscimento dei prodotti e degli ingredienti nominati nei testi del sito (correlazioni sito ↔ shop).
 // Funzioni pure, usate dal registro delle correlazioni (build Astro) e dai collegamenti nel testo (dopo la build).
 // Test: scripts/test-correlations.mjs.

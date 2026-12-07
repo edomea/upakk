@@ -1,5 +1,11 @@
 # Changelog — Tema base TPS
 
+## 0.6.0 — 2026-12-07
+**Motore comune delle correlazioni sito ↔ shop** (regola del titolare: vale per tutti i siti TPS, ECOMMERCE-ROADMAP §1). Nuova cartella `commerce/` (export `@edomea/tps-theme/commerce/*`):
+- `commerce/mentions.mjs`: riconoscimento dei nomi nei testi (`createMatcher`, `termVariants`, `normalize`, `extractRefs`, `plainFromMarkdown`), il più lungo vince, apostrofi tipografici uniformati.
+- `commerce/shop-links.mjs`: integrazione Astro che, dopo la build, collega allo shop la prima menzione di ogni prodotto o ingrediente nei testi redazionali (`[data-tps-md]`, `[data-tps-blocks]`), nella lingua della pagina, senza riserializzare l'HTML. Il sito fornisce il registro `/tps-shop-links.json`; senza registro non fa nulla.
+Spostati da uPakk (`src/lib/mentions.mjs`, `integrations/shop-links.mjs`) senza cambi di comportamento.
+
 ## In lavorazione (fase 2 dell'editor del Core) — 2026-12-04
 **Indirizzi tradotti**: `createI18n` espone `setLocalSlugs(map)` e `localSlug()`; `href` usa lo slug della lingua registrato dal progetto ("lang|chiave|slug" → slug), altrimenti lo slug italiano come prima. `lib/content-source.ts`: `exportRedirects()` (redirect 301 dell'export del Core). Senza registrazioni l'HTML non cambia.
 

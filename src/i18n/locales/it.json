@@ -430,7 +430,9 @@
       "conserve": "Conserve",
       "pasta": "Pasta",
       "dolci": "Dolci",
-      "casa": "Casa e artigianato"
+      "casa": "Casa e artigianato",
+      "legumi": "Legumi e cereali",
+      "tessili": "Tessili"
     },
     "cart": {
       "title": "Il tuo uPakk",
@@ -983,6 +985,7 @@
     }
   },
   "shopLinks": {
+    "demo": "Dati di prova: prodotto, produttore e valori di fantasia, solo per provare il sito.",
     "boxName": "Int' u Pakk – {recipe}",
     "boxEyebrow": "Box Int' u Pakk",
     "inShop": "Nello shop",

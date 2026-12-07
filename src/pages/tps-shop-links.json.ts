@@ -1,5 +1,5 @@
 // Registro dei nomi da collegare allo shop nei testi del sito (correlazioni sito ↔ shop, docs/shop-correlazioni.md).
-// Letto dopo la build da integrations/shop-links.mjs; sul sito vetrina è vuoto (shop spento, nessun collegamento).
+// Letto dopo la build da @edomea/tps-theme/commerce/shop-links.mjs (motore comune dei siti TPS); sul sito vetrina è vuoto (shop spento, nessun collegamento).
 import type { APIRoute } from 'astro';
 import { vetrina } from '../site';
 import { LANGS } from '../i18n/config';

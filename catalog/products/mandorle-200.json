@@ -1,0 +1,89 @@
+{
+  "contract": 1,
+  "id": "mandorle-200",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "dolci",
+  "ean": "2000000000404",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 200,
+    "unit": "g"
+  },
+  "size_mm": [
+    160,
+    110,
+    40
+  ],
+  "gross_g": 210,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 550,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "frutta_guscio"
+  ],
+  "nutrition": {
+    "energy_kj": 2480,
+    "energy_kcal": 600,
+    "fat": 52,
+    "saturates": 4,
+    "carbs": 6,
+    "sugars": 4.5,
+    "fibre": 12,
+    "protein": 22,
+    "salt": 0.01
+  },
+  "texts": {
+    "it": {
+      "name": "Mandorle sgusciate",
+      "desc": "Mandorle intere sgusciate, da tostare e infilare nei fichi.",
+      "format": "busta da 200 g",
+      "ingredients": "Mandorle.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Shelled almonds",
+      "desc": "Whole shelled almonds, to toast and tuck into figs.",
+      "format": "200 g bag",
+      "ingredients": "Almonds.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Łuskane migdały",
+      "desc": "Całe łuskane migdały do prażenia i wkładania w figi.",
+      "format": "torebka 200 g",
+      "ingredients": "Migdały.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Almendras peladas",
+      "desc": "Almendras enteras peladas, para tostar y rellenar los higos.",
+      "format": "bolsa de 200 g",
+      "ingredients": "Almendras.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Amandes décortiquées",
+      "desc": "Amandes entières décortiquées, à griller et glisser dans les figues.",
+      "format": "sachet de 200 g",
+      "ingredients": "Amandes.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

@@ -23,6 +23,7 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 5j | **TPS Release** — pubblicazione in produzione e prima installazione dal pannello (handover di Fotovoltaico Pro) — [guida](tps/RELEASE.md) | 5e | aggiornamento fatto (04/12/2026); prima installazione dal pannello (sezione Staging) con collegamento Staging → Live automatico, collaudata su un sottodominio di prova poi cancellato (05/12/2026); ripristino automatico da fare. Passaggio alla nuova chat del Core: [HANDOVER-CORE](HANDOVER-CORE.md) (06/12/2026) |
 | 6e | **TPS E-commerce** (base online del futuro TMP, decisioni 06/12/2026) — [roadmap](tps/ECOMMERCE-ROADMAP.md): F0 protezione dei dati → F1 ordini → F2 tasse e fatture → G1 controllo prima della vendita → F3–F6 → F7 plugin | — | da avviare (F0) |
 | 6f | **Correlazioni sito ↔ shop** — [doc](shop-correlazioni.md): pagine prodotto/box/ingrediente, box Int' u Pakk dalle ricette, link nel testo, campi nell'anagrafica | — | fatto (staging) |
+| 6g | **Anagrafica via GitHub** — contratto prodotti TPS v1, `catalog/`, caricamento nello staging, prodotti di prova delle 13 ricette nel carrello, [linea guida delle pubblicazioni](tps/PUBBLICAZIONI.md) | — | fatto (staging) |
 | 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare: è la fase F7 della [roadmap e-commerce](tps/ECOMMERCE-ROADMAP.md) |
 
 ## Piano di attuazione del gate (TPS Master Validator) — proposta

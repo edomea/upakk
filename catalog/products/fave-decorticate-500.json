@@ -1,0 +1,98 @@
+{
+  "contract": 1,
+  "id": "fave-decorticate-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000084",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    120,
+    60
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 380,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1430,
+    "energy_kcal": 340,
+    "fat": 1.5,
+    "saturates": 0.3,
+    "carbs": 53,
+    "sugars": 5,
+    "fibre": 9,
+    "protein": 26,
+    "salt": 0.03
+  },
+  "family": "fave",
+  "texts": {
+    "it": {
+      "name": "Fave secche decorticate",
+      "desc": "Fave già sbucciate per il macco: si sciolgono in crema senza ammollo lungo.",
+      "format": "busta da 500 g",
+      "ingredients": "Fave.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Ammollo facoltativo di 4 ore, cottura 60–90 minuti.",
+      "warnings": "Non adatte a chi soffre di favismo (carenza di G6PD)."
+    },
+    "en": {
+      "name": "Dried split broad beans",
+      "desc": "Pre-peeled broad beans for macco: they melt into a cream without long soaking.",
+      "format": "500 g bag",
+      "ingredients": "Broad beans.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Optional 4-hour soak, cook 60–90 minutes.",
+      "warnings": "Not suitable for people with favism (G6PD deficiency)."
+    },
+    "pl": {
+      "name": "Suszony bób łuskany",
+      "desc": "Obrany bób do macco: rozpada się w krem bez długiego moczenia.",
+      "format": "torebka 500 g",
+      "ingredients": "Bób.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Opcjonalne moczenie 4 godziny, gotowanie 60–90 minut.",
+      "warnings": "Nieodpowiednie dla osób z fawizmem (niedobór G6PD)."
+    },
+    "es": {
+      "name": "Habas secas peladas",
+      "desc": "Habas ya peladas para el macco: se deshacen en crema sin largo remojo.",
+      "format": "bolsa de 500 g",
+      "ingredients": "Habas.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Remojo opcional de 4 horas, cocción 60–90 minutos.",
+      "warnings": "No aptas para personas con favismo (déficit de G6PD)."
+    },
+    "fr": {
+      "name": "Fèves sèches décortiquées",
+      "desc": "Fèves déjà pelées pour le macco : elles fondent en crème sans long trempage.",
+      "format": "sachet de 500 g",
+      "ingredients": "Fèves.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Trempage facultatif de 4 heures, cuisson 60 à 90 minutes.",
+      "warnings": "Ne convient pas aux personnes atteintes de favisme (déficit en G6PD)."
+    }
+  }
+}

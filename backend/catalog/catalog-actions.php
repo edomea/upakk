@@ -188,14 +188,15 @@ function catalogProductToInput(array $p): array {
   'vat_rate' => (string)$p['vat_rate'], 'cost' => catalogMoney($p['cost_cents']), 'supplier' => $p['supplier'], 'supplier_code' => $p['supplier_code'], 'units_per_case' => $n($p['units_per_case']),
   'min_order' => $p['min_order'], 'sold_single' => $p['sold_single'] ? '1' : '', 'allergens' => $p['allergens'], 'traces' => $p['traces'], 'allergens_none' => $p['allergens_none'] ? '1' : '',
   'nutrition' => array_map('catalogDec', $p['nutrition']), 'compliance' => $p['compliance'], 'unit_value' => catalogMoney($p['unit_value_cents']), 't' => $p['texts'], 'notes' => $p['notes'],
-  'dispensa_ref' => $p['dispensa_ref'] ?? '', 'alias' => array_map(fn($l) => implode(', ', $l), $p['alias'] ?? [])];
+  'family_ref' => $p['family_ref'] ?? '', 'alias' => array_map(fn($l) => implode(', ', $l), $p['alias'] ?? []),
+  'x' => array_map(fn($v) => is_bool($v) ? ($v ? '1' : '') : (string)$v, $p['extra'] ?? [])];
 }
 
 function catalogRecipeToInput(array $r): array {
  $t = $r['texts'];
  return ['id' => $r['id'], 'status' => $r['status'], 'serves' => (string)$r['serves'], 'minutes' => (string)$r['minutes'], 'price' => catalogMoney($r['price_cents']),
   'price_confirmed' => $r['price_confirmed'] ? '1' : '', 'line' => array_map(fn($pid, $q) => ['product' => $pid, 'qty' => (string)$q], array_keys($r['lines']), array_values($r['lines'])), 't' => $t,
-  'recipe_ref' => $r['recipe_ref'] ?? ''];
+  'page_ref' => $r['page_ref'] ?? ''];
 }
 
 function catalogName(array $item, string $lang = 'it'): string { return (string)($item['texts'][$lang]['name'] ?? $item['texts']['it']['name'] ?? $item['id']); }

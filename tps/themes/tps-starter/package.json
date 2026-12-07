@@ -10,7 +10,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@edomea/tps-theme": "^0.5.0",
+    "@edomea/tps-theme": "^0.6.0",
     "astro": "5.16.0"
   }
 }

@@ -1,0 +1,108 @@
+{
+  "contract": 1,
+  "id": "peperoncino-frantumato-40",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000251",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 40,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    30
+  ],
+  "gross_g": 60,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 290,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1340,
+    "energy_kcal": 320,
+    "fat": 14,
+    "saturates": 2.5,
+    "carbs": 50,
+    "sugars": 10,
+    "fibre": 27,
+    "protein": 12,
+    "salt": 0.08
+  },
+  "family": "peperoncino",
+  "alias": {
+    "it": [
+      "peperoncino frantumato"
+    ],
+    "en": [
+      "crushed chilli"
+    ],
+    "pl": [
+      "kruszona papryczka"
+    ]
+  },
+  "extra": {
+    "piccante": 3,
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Peperoncino calabrese frantumato",
+      "desc": "Peperoncino in scaglie con i semi: si vede nel piatto e scalda subito.",
+      "format": "busta da 40 g",
+      "variant": "frantumato",
+      "ingredients": "Peperoncino calabrese (Capsicum annuum) essiccato.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Crushed Calabrian chilli",
+      "desc": "Chilli flakes with seeds: visible on the plate, instant heat.",
+      "format": "40 g bag",
+      "variant": "crushed",
+      "ingredients": "Dried Calabrian chilli pepper (Capsicum annuum).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Kruszona papryczka kalabryjska",
+      "desc": "Płatki papryczki z nasionami: widoczne na talerzu, od razu rozgrzewają.",
+      "format": "torebka 40 g",
+      "variant": "kruszona",
+      "ingredients": "Suszona kalabryjska papryczka chili (Capsicum annuum).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Guindilla calabresa triturada",
+      "desc": "Guindilla en escamas con semillas: se ve en el plato y calienta enseguida.",
+      "format": "bolsa de 40 g",
+      "variant": "triturada",
+      "ingredients": "Guindilla calabresa (Capsicum annuum) seca.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Piment de Calabre concassé",
+      "desc": "Piment en flocons avec les graines : visible dans l'assiette, il réchauffe tout de suite.",
+      "format": "sachet de 40 g",
+      "variant": "concassé",
+      "ingredients": "Piment de Calabre (Capsicum annuum) séché.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

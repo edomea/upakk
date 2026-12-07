@@ -1,0 +1,76 @@
+{
+  "contract": 1,
+  "id": "baccala-alla-calabrese",
+  "status": "active",
+  "demo": true,
+  "page": "baccala-alla-calabrese",
+  "serves": 4,
+  "minutes": 55,
+  "price": {
+    "cents": 2790,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "passata-pomodoro-500",
+      "qty": 1
+    },
+    {
+      "sku": "olive-nere-280",
+      "qty": 1
+    },
+    {
+      "sku": "capperi-sale-100",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-intero-25",
+      "qty": 1
+    },
+    {
+      "sku": "origano-sila",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Baccalà alla calabrese con olive e capperi",
+      "desc": "Tutta la dispensa del baccalà alla calabrese: sugo, olive, capperi, cipolla di Tropea e il peperoncino.",
+      "procure": [
+        "baccalà già dissalato (600 g), in pescheria"
+      ]
+    },
+    "en": {
+      "desc": "The whole pantry for Calabrian-style salt cod: sauce, olives, capers, Tropea onion and chilli.",
+      "procure": [
+        "desalted salt cod (600 g), from the fishmonger"
+      ]
+    },
+    "pl": {
+      "desc": "Cała spiżarnia do dorsza po kalabryjsku: sos, oliwki, kapary, cebula z Tropei i papryczka.",
+      "procure": [
+        "odsolony dorsz (600 g), u sprzedawcy ryb"
+      ]
+    },
+    "es": {
+      "desc": "Toda la despensa del bacalao a la calabresa: salsa, aceitunas, alcaparras, cebolla de Tropea y guindilla.",
+      "procure": [
+        "bacalao desalado (600 g), en la pescadería"
+      ]
+    },
+    "fr": {
+      "desc": "Tout le garde-manger de la morue à la calabraise : sauce, olives, câpres, oignon de Tropea et piment.",
+      "procure": [
+        "morue dessalée (600 g), chez le poissonnier"
+      ]
+    }
+  }
+}

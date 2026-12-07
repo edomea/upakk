@@ -1,0 +1,57 @@
+{
+  "contract": 1,
+  "id": "crocette-di-fichi-secchi",
+  "status": "active",
+  "demo": true,
+  "page": "crocette-di-fichi-secchi",
+  "serves": 6,
+  "minutes": 45,
+  "price": {
+    "cents": 2490,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "fichi-secchi-500",
+      "qty": 1
+    },
+    {
+      "sku": "mandorle-200",
+      "qty": 1
+    },
+    {
+      "sku": "scorze-bergamotto-100",
+      "qty": 1
+    },
+    {
+      "sku": "cannella-30",
+      "qty": 1
+    },
+    {
+      "sku": "finocchietto-semi-30",
+      "qty": 1
+    },
+    {
+      "sku": "alloro-secco-10",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Crocette di fichi secchi con mandorle",
+      "desc": "Fichi, mandorle e bergamotto candito per sei persone: le crocette si preparano in un pomeriggio."
+    },
+    "en": {
+      "desc": "Figs, almonds and candied bergamot for six: crocette are made in an afternoon."
+    },
+    "pl": {
+      "desc": "Figi, migdały i kandyzowana bergamotka dla sześciu osób: crocette robi się w jedno popołudnie."
+    },
+    "es": {
+      "desc": "Higos, almendras y bergamota confitada para seis: las crocette se preparan en una tarde."
+    },
+    "fr": {
+      "desc": "Figues, amandes et bergamote confite pour six : les crocette se préparent en un après-midi."
+    }
+  }
+}

@@ -4,6 +4,7 @@ import Base from '@edomea/tps-theme/layouts/Base.astro';
 import ShopItemCard from '../components/shop/ShopItemCard.astro';
 import TalkedAbout from '../components/shop/TalkedAbout.astro';
 import AddToBox from '../components/shop/AddToBox.astro';
+import ShopLive from '../components/shop/ShopLive.astro';
 import { env, site } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn } from '../i18n/config';
 import { type ShopBox, productById, imageUrl } from '../lib/shop-catalog';
@@ -32,7 +33,7 @@ const ld = {
 };
 ---
 <Base lang={lang} title={fmt(t.productTitle, { name })} description={x.desc || name} path={canonical} alternates={alternates('shopBox', b.id)} jsonLd={ld} ogImage={img}>
-  <article class="wrap sb" data-shop-page="box">
+  <article class="wrap sb" data-shop-page="box" data-live={`recipe:${b.id}`}>
     <p class="back"><a href={href(lang, 'shop')}>{d.shop.h1}</a></p>
     <div class="sb-head">
       <div class="sb-media">{img ? <img src={img} alt="" width="800" height="600" /> : <img src="/illustrations/pacco-ricette.svg" alt="" width="400" height="500" />}</div>
@@ -40,7 +41,8 @@ const ld = {
         <p class="up-eyebrow">{t.boxEyebrow} · {fmt(d.shop.serves, { n: b.serves })} · {fmt(d.shop.minutes, { n: b.minutes })}</p>
         <h1>{name}</h1>
         {x.desc && <p class="lead">{x.desc}</p>}
-        <p class="up-price">{euroIn(lang, b.price_cents)}{provisional && <span class="prov"> · {t.provisional}</span>}</p>
+        <p class="up-price"><span data-live-amount data-cents={b.price_cents}>{euroIn(lang, b.price_cents)}</span>{provisional && <span class="prov"> · {t.provisional}</span>}</p>
+        {b.demo && <p class="demo-note">{t.demo}</p>}
         <AddToBox lang={lang} type="recipe" id={b.id} />
         {rec && <p class="rec-link"><a class="up-btn" href={href(lang, 'recipe', rec.id)} lang={rx!.lang}>{t.theRecipe}: {rx!.title} →</a></p>}
       </div>
@@ -48,12 +50,13 @@ const ld = {
     <div class="sb-cols">
       <section aria-labelledby="in-h">
         <h2 id="in-h">{t.inTheBox}</h2>
-        <ul class="cards">{lines.map((l) => { const px = l.p.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', l.p.id)} name={`${l.qty}× ${px.name}`} eyebrow={cats[l.p.cat] ?? l.p.cat} sub={px.format} price_cents={l.p.price_cents} provisional={env !== 'production' && !l.p.price_confirmed} image={l.p.images[0]} pack={l.p.pack} cat={l.p.cat} /></li>; })}</ul>
+        <ul class="cards">{lines.map((l) => { const px = l.p.text(lang); return <li><ShopItemCard lang={lang} id={l.p.id} href={href(lang, 'shopProduct', l.p.id)} name={px.name} eyebrow={`${l.qty}× · ${cats[l.p.cat] ?? l.p.cat}`} sub={px.format} price_cents={l.p.price_cents} provisional={env !== 'production' && !l.p.price_confirmed} image={l.p.images[0]} pack={l.p.pack} cat={l.p.cat} /></li>; })}</ul>
       </section>
       {x.procure && x.procure.length > 0 && <section aria-labelledby="pr-h"><h2 id="pr-h">{t.procure}</h2><ul class="procure">{x.procure.map((s) => <li>{s}</li>)}</ul></section>}
       <TalkedAbout lang={lang} pages={pages} />
     </div>
   </article>
+  <ShopLive lang={lang} />
 </Base>
 <style>
   .sb { padding-block: var(--space-8) var(--space-16); }
@@ -62,6 +65,7 @@ const ld = {
   .sb-media { aspect-ratio: 4 / 3; background: var(--kraft-soft); border-radius: var(--radius-lg); overflow: hidden; }
   .sb-media img { width: 100%; height: 100%; object-fit: cover; }
   .up-price { font-size: 1.75rem; margin: var(--space-4) 0; }
+  .demo-note { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--mare); background: var(--kraft-soft); font-size: 14px; max-width: 52ch; }
   .prov { font-size: 14px; font-family: inherit; color: var(--ink-muted); font-weight: 500; }
   .rec-link { margin-top: var(--space-4); }
   .sb-cols { margin-top: var(--space-12); display: grid; gap: var(--space-12); }

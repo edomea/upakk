@@ -1,0 +1,88 @@
+{
+  "contract": 1,
+  "id": "millecosedde",
+  "status": "active",
+  "demo": true,
+  "page": "millecosedde",
+  "serves": 6,
+  "minutes": 145,
+  "price": {
+    "cents": 4390,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "fagioli-borlotti-500",
+      "qty": 1
+    },
+    {
+      "sku": "ceci-secchi-500",
+      "qty": 1
+    },
+    {
+      "sku": "cicerchie-500",
+      "qty": 1
+    },
+    {
+      "sku": "fave-decorticate-500",
+      "qty": 1
+    },
+    {
+      "sku": "lenticchie-500",
+      "qty": 1
+    },
+    {
+      "sku": "porcini-sila-20",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-intero-25",
+      "qty": 1
+    },
+    {
+      "sku": "ditalini-500",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Millecosedde",
+      "desc": "Cinque legumi, porcini della Sila e pasta: tutte le «mille cose» della zuppa cosentina, per sei.",
+      "procure": [
+        "pecorino da grattugiare (facoltativo)"
+      ]
+    },
+    "en": {
+      "desc": "Five pulses, Sila porcini and pasta: all the 'thousand things' of the Cosenza soup, for six.",
+      "procure": [
+        "pecorino for grating (optional)"
+      ]
+    },
+    "pl": {
+      "desc": "Pięć strączków, borowiki z Sili i makaron: wszystkie «tysiąc rzeczy» zupy z Cosenzy, dla sześciu osób.",
+      "procure": [
+        "pecorino do tarcia (opcjonalnie)"
+      ]
+    },
+    "es": {
+      "desc": "Cinco legumbres, boletus de la Sila y pasta: todas las «mil cosas» de la sopa de Cosenza, para seis.",
+      "procure": [
+        "pecorino para rallar (opcional)"
+      ]
+    },
+    "fr": {
+      "desc": "Cinq légumineuses, cèpes de la Sila et pâtes : toutes les « mille choses » de la soupe de Cosenza, pour six.",
+      "procure": [
+        "pecorino à râper (facultatif)"
+      ]
+    }
+  }
+}

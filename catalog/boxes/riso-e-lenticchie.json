@@ -1,0 +1,61 @@
+{
+  "contract": 1,
+  "id": "riso-e-lenticchie",
+  "status": "active",
+  "demo": true,
+  "page": "riso-e-lenticchie",
+  "serves": 4,
+  "minutes": 60,
+  "price": {
+    "cents": 2790,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "lenticchie-500",
+      "qty": 1
+    },
+    {
+      "sku": "riso-sibari-1kg",
+      "qty": 1
+    },
+    {
+      "sku": "passata-pomodoro-500",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "alloro-secco-10",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-intero-25",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Riso e lenticchie con il riso della Sibaritide",
+      "desc": "Lenticchie piccole e riso della Sibaritide: una minestra calda in un'ora."
+    },
+    "en": {
+      "desc": "Small lentils and Sibaritide rice: a hot soup in an hour."
+    },
+    "pl": {
+      "desc": "Małe soczewice i ryż z Sibaritide: gorąca zupa w godzinę."
+    },
+    "es": {
+      "desc": "Lentejas pequeñas y arroz de la Sibaritide: una sopa caliente en una hora."
+    },
+    "fr": {
+      "desc": "Petites lentilles et riz de la Sibaritide : une soupe chaude en une heure."
+    }
+  }
+}

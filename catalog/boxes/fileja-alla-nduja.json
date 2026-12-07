@@ -1,0 +1,68 @@
+{
+  "contract": 1,
+  "id": "fileja-alla-nduja",
+  "status": "active",
+  "demo": true,
+  "page": "fileja-alla-nduja",
+  "serves": 4,
+  "minutes": 35,
+  "price": {
+    "cents": 2490,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "fileja-500",
+      "qty": 1
+    },
+    {
+      "sku": "passata-pomodoro-500",
+      "qty": 1
+    },
+    {
+      "sku": "nduja-200",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Fileja alla 'nduja",
+      "desc": "Fileja, passata, 'nduja di Spilinga, cipolla di Tropea e olio: il primo vibonese più famoso, pronto in mezz'ora.",
+      "procure": [
+        "pecorino da grattugiare (facoltativo)"
+      ]
+    },
+    "en": {
+      "desc": "Fileja, passata, Spilinga 'nduja, Tropea onion and oil: the most famous dish of Vibo, ready in half an hour.",
+      "procure": [
+        "pecorino for grating (optional)"
+      ]
+    },
+    "pl": {
+      "desc": "Fileja, passata, 'nduja ze Spilingi, cebula z Tropei i oliwa: najsłynniejsze danie z Vibo, gotowe w pół godziny.",
+      "procure": [
+        "pecorino do tarcia (opcjonalnie)"
+      ]
+    },
+    "es": {
+      "desc": "Fileja, tomate, 'nduja de Spilinga, cebolla de Tropea y aceite: el primero más famoso de Vibo, listo en media hora.",
+      "procure": [
+        "pecorino para rallar (opcional)"
+      ]
+    },
+    "fr": {
+      "desc": "Fileja, coulis, 'nduja de Spilinga, oignon de Tropea et huile : le plat le plus célèbre de Vibo, prêt en une demi-heure.",
+      "procure": [
+        "pecorino à râper (facultatif)"
+      ]
+    }
+  }
+}

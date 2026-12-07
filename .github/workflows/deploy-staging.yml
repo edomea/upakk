@@ -75,9 +75,12 @@ jobs:
             echo "TPS_CONTENT_SOURCE=export" >> "$GITHUB_ENV"; echo "TPS_CONTENT_EXPORT=/tmp/content/content-export.json" >> "$GITHUB_ENV"
             echo "Contenuti: database dei contenuti del Core"
           else echo "::warning::Contenuti: Markdown"; fi
-      - name: Catalogo dello shop dall'anagrafica
-        # Pagine dei prodotti e dei box e correlazioni sito ↔ shop con i dati pubblicati dal Core (fail-soft: altrimenti i prodotti del repository).
-        run: node scripts/shop-catalog-fetch.mjs https://staging.upakk.com
+      - name: Catalogo dello shop (file del repository + schede scritte nell'editor)
+        # Contratto prodotti TPS v1 (docs/tps/PUBBLICAZIONI.md): i file catalog/ sono la fonte; dopo il deploy il server li carica
+        # nell'anagrafica (passo "Anagrafica dai file del repository"). Le schede scritte a mano nell'editor si aggiungono dal server.
+        run: |
+          php backend/tools/catalog-run.php snapshot catalog src/generated/shop-catalog.json --env=staging
+          node scripts/shop-catalog-fetch.mjs https://staging.upakk.com
       - name: Build Astro (staging)
         # redirect 301 dei contenuti (indirizzi tradotti, cambiati, uniti) nel .htaccess del sito
         run: npm run build && node scripts/redirects-htaccess.mjs dist
@@ -128,6 +131,9 @@ jobs:
           sh scripts/content-models.sh dist release/public/backend
           cp -a dist/. release/public/
           rsync -a --exclude='*.md' backend/ release/public/backend/
+          # Anagrafica da GitHub: i file catalog/ nel backend protetto, caricati nell'anagrafica dopo il deploy (catalog-run.php import).
+          mkdir -p release/public/backend/catalog-files && cp -a catalog/. release/public/backend/catalog-files/
+          printf 'Require all denied\n' > release/public/backend/catalog-files/.htaccess
           # Editor del Core: Decap CMS (versione fissata) e foto del sito per il selettore delle foto.
           sh scripts/build-editor.sh release/public/backend/editor/vendor
           node scripts/editor-photos.mjs --out release/public/backend/content-schemas/photos.json
@@ -235,6 +241,14 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
         run: bash scripts/content-seed-staging.sh content-export.json
+      - name: Anagrafica dai file del repository
+        # Porta catalog/ nell'anagrafica dello staging e pubblica il catalogo dello shop (prezzi, giacenze di prova, carrello).
+        # Le modifiche fatte a mano nell'editor non vengono sovrascritte: il log le segnala come conflitti.
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: bash scripts/cpanel-run-once.sh "staging.upakk.com/backend/tools/catalog-run.php" "upakk-private/staging/catalog.log" import --env=staging
       - name: Cron punti di ritiro InPost (solo se manca)
         continue-on-error: true
         env:

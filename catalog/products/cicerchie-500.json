@@ -1,0 +1,119 @@
+{
+  "contract": 1,
+  "id": "cicerchie-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000060",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    120,
+    60
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 480,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1430,
+    "energy_kcal": 340,
+    "fat": 1.5,
+    "saturates": 0.2,
+    "carbs": 52,
+    "sugars": 2,
+    "fibre": 9,
+    "protein": 25,
+    "salt": 0.03
+  },
+  "family": "ceci-cicerchie-lenticchie",
+  "alias": {
+    "it": [
+      "cicerchie",
+      "cicerchia"
+    ],
+    "en": [
+      "grass peas"
+    ],
+    "pl": [
+      "groszek łąkowy"
+    ]
+  },
+  "extra": {
+    "presidio": true,
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Cicerchie secche",
+      "desc": "Legume antico e quasi dimenticato, dal sapore tra il cece e la fava.",
+      "format": "busta da 500 g",
+      "variant": "cicerchie",
+      "ingredients": "Cicerchie.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Ammollare 12 ore, sciacquare e cuocere a fuoco dolce.",
+      "warnings": "Ammollare e cuocere completamente: non consumare crude."
+    },
+    "en": {
+      "name": "Dried grass peas",
+      "desc": "An ancient, nearly forgotten pulse, tasting between chickpea and broad bean.",
+      "format": "500 g bag",
+      "variant": "grass peas",
+      "ingredients": "Grass peas.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Soak for 12 hours, rinse and simmer gently.",
+      "warnings": "Soak and cook thoroughly: do not eat raw."
+    },
+    "pl": {
+      "name": "Suszony groszek łąkowy",
+      "desc": "Dawne, prawie zapomniane strączkowe, w smaku między ciecierzycą a bobem.",
+      "format": "torebka 500 g",
+      "variant": "groszek łąkowy",
+      "ingredients": "Groszek łąkowy.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Namoczyć na 12 godzin, opłukać i gotować na małym ogniu.",
+      "warnings": "Namoczyć i dokładnie ugotować: nie jeść na surowo."
+    },
+    "es": {
+      "name": "Almortas secas",
+      "desc": "Legumbre antigua y casi olvidada, con sabor entre el garbanzo y el haba.",
+      "format": "bolsa de 500 g",
+      "variant": "almortas",
+      "ingredients": "Almortas.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Remojar 12 horas, enjuagar y cocer a fuego lento.",
+      "warnings": "Remojar y cocer completamente: no consumir crudas."
+    },
+    "fr": {
+      "name": "Gesses sèches",
+      "desc": "Légumineuse ancienne et presque oubliée, entre le pois chiche et la fève.",
+      "format": "sachet de 500 g",
+      "variant": "gesses",
+      "ingredients": "Gesses.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Faire tremper 12 heures, rincer et cuire à feu doux.",
+      "warnings": "Faire tremper et cuire complètement : ne pas consommer crues."
+    }
+  }
+}

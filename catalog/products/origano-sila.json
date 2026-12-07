@@ -1,0 +1,91 @@
+{
+  "contract": 1,
+  "id": "origano-sila",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000237",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 30,
+    "unit": "g"
+  },
+  "size_mm": [
+    160,
+    110,
+    40
+  ],
+  "gross_g": 50,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 350,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1110,
+    "energy_kcal": 265,
+    "fat": 4.3,
+    "saturates": 1.6,
+    "carbs": 69,
+    "sugars": 4,
+    "fibre": 42,
+    "protein": 9,
+    "salt": 0.04
+  },
+  "family": "origano",
+  "extra": {
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Origano selvatico della Sila",
+      "desc": "Origano raccolto in mazzi sugli altopiani e sbriciolato a mano.",
+      "format": "busta da 30 g",
+      "ingredients": "Origano (Origanum vulgare) essiccato.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Wild oregano from Sila",
+      "desc": "Oregano picked in bunches on the uplands and crumbled by hand.",
+      "format": "30 g bag",
+      "ingredients": "Dried oregano (Origanum vulgare).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Dzikie oregano z Sili",
+      "desc": "Oregano zbierane w pęczkach na płaskowyżach i kruszone ręcznie.",
+      "format": "torebka 30 g",
+      "ingredients": "Suszone oregano (Origanum vulgare).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Orégano silvestre de la Sila",
+      "desc": "Orégano recogido en ramilletes en las mesetas y desmenuzado a mano.",
+      "format": "bolsa de 30 g",
+      "ingredients": "Orégano (Origanum vulgare) seco.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Origan sauvage de la Sila",
+      "desc": "Origan cueilli en bouquets sur les plateaux et émietté à la main.",
+      "format": "sachet de 30 g",
+      "ingredients": "Origan (Origanum vulgare) séché.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "contract": 1,
+  "id": "mostaccioli-calabresi",
+  "status": "active",
+  "demo": true,
+  "page": "mostaccioli-calabresi",
+  "serves": 8,
+  "minutes": 50,
+  "price": {
+    "cents": 1790,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "farina-tipo0-1kg",
+      "qty": 1
+    },
+    {
+      "sku": "miele-millefiori-250",
+      "qty": 1
+    },
+    {
+      "sku": "spezie-mostaccioli-25",
+      "qty": 1
+    },
+    {
+      "sku": "scorze-bergamotto-100",
+      "qty": 1
+    },
+    {
+      "sku": "ammoniaca-dolci-20",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Mostaccioli calabresi al miele e spezie",
+      "desc": "Farina, miele, spezie e bergamotto candito: l'impasto dei mostaccioli delle fiere, per otto.",
+      "procure": [
+        "zucchero (50 g)",
+        "vino bianco secco o vino cotto (50 ml)"
+      ]
+    },
+    "en": {
+      "desc": "Flour, honey, spices and candied bergamot: the dough of fair-day mostaccioli, for eight.",
+      "procure": [
+        "sugar (50 g)",
+        "dry white wine or vino cotto (50 ml)"
+      ]
+    },
+    "pl": {
+      "desc": "Mąka, miód, przyprawy i kandyzowana bergamotka: ciasto na jarmarczne mostaccioli, dla ośmiu osób.",
+      "procure": [
+        "cukier (50 g)",
+        "wytrawne białe wino lub vino cotto (50 ml)"
+      ]
+    },
+    "es": {
+      "desc": "Harina, miel, especias y bergamota confitada: la masa de los mostaccioli de feria, para ocho.",
+      "procure": [
+        "azúcar (50 g)",
+        "vino blanco seco o vino cotto (50 ml)"
+      ]
+    },
+    "fr": {
+      "desc": "Farine, miel, épices et bergamote confite : la pâte des mostaccioli des foires, pour huit.",
+      "procure": [
+        "sucre (50 g)",
+        "vin blanc sec ou vino cotto (50 ml)"
+      ]
+    }
+  }
+}

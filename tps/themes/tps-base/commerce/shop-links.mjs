@@ -1,4 +1,6 @@
-// Collegamenti nel testo verso lo shop (correlazioni sito ↔ shop, docs/shop-correlazioni.md).
+// Motore comune TPS — collegamenti nel testo verso lo shop (regola del loop sito ↔ shop, ECOMMERCE-ROADMAP §1).
+// Ogni sito fornisce il registro /tps-shop-links.json ({on, terms:[{term,key}], hrefs:{lang:{key:href}}}) e aggiunge
+// l'integrazione in astro.config (registro di esempio: la pagina src/pages/tps-shop-links.json.ts del progetto).
 // Dopo la build: in ogni pagina, la prima menzione di un prodotto o di un ingrediente in vendita dentro i testi
 // redazionali ([data-tps-md]) diventa un link alla sua pagina dello shop, nella lingua della pagina.
 // Vale per tutte le aree del sito (ricette, dispensa, Calabria, racconti, pagine), anche quelle del tema,
@@ -7,7 +9,7 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromHtml } from 'hast-util-from-html';
-import { createMatcher } from '../src/lib/mentions.mjs';
+import { createMatcher } from './mentions.mjs';
 
 /** Tag dentro cui non si mette mai un link (già link, titoli, codice, controlli). */
 const SKIP = new Set(['a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'code', 'pre', 'button', 'label', 'script', 'style', 'svg', 'figcaption', 'summary', 'template', 'textarea', 'select', 'option']);
@@ -64,7 +66,7 @@ async function* htmlFiles(dir) {
 
 export default function shopLinks() {
   return {
-    name: 'upakk-shop-links',
+    name: 'tps-shop-links',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);

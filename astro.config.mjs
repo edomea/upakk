@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import tpsTheme from '@edomea/tps-theme/integration';
-import shopLinks from './integrations/shop-links.mjs';
+import shopLinks from '@edomea/tps-theme/commerce/shop-links.mjs';
 // Astro statico: build in CI, mai sull'hosting condiviso.
 export default defineConfig({
   site: process.env.PUBLIC_SITE_URL || 'https://upakk.com',

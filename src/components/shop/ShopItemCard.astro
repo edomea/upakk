@@ -3,20 +3,23 @@
 import ShopGlyph from '../ShopGlyph.astro';
 import { type Lang, euroIn } from '../../i18n/config';
 import { imageUrl } from '../../lib/shop-catalog';
-interface Props { lang: Lang; href: string; name: string; eyebrow: string; sub?: string; price_cents: number; provisional?: boolean; image?: string; pack?: string; cat?: string; box?: boolean }
-const { lang, href, name, eyebrow, sub, price_cents, provisional, image, pack, cat, box } = Astro.props;
+import ShopLive from './ShopLive.astro';
+import { dict } from '../../i18n/config';
+interface Props { lang: Lang; id: string; href: string; name: string; eyebrow: string; sub?: string; price_cents: number; provisional?: boolean; image?: string; pack?: string; cat?: string; box?: boolean }
+const { lang, id, href, name, eyebrow, sub, price_cents, provisional, image, pack, cat, box } = Astro.props;
 ---
-<a class="sic" href={href}>
+<a class="sic" href={href} data-live={`${box ? 'recipe' : 'product'}:${id}`}>
   <span class="sic-media">
     {image ? <img src={imageUrl(image)} alt="" loading="lazy" decoding="async" width="160" height="160" /> : box ? <img src="/illustrations/pacco-ricette.svg" alt="" loading="lazy" width="160" height="200" /> : <ShopGlyph pack={pack ?? 'busta'} cat={cat} />}
   </span>
   <span class="sic-body">
     <span class="sic-eyebrow">{eyebrow}</span>
-    <span class="sic-name">{name}</span>
+    <span class="sic-name" data-live-name={box ? undefined : true}>{name}</span>
     {sub && <span class="sic-sub">{sub}</span>}
-    <span class="sic-price">{euroIn(lang, price_cents)}{provisional && <span class="sic-prov" aria-hidden="true">*</span>}</span>
+    <span class="sic-price"><span data-live-amount data-cents={price_cents}>{euroIn(lang, price_cents)}</span>{provisional && <span class="sic-prov" aria-hidden="true">*</span>} <span class="sic-out" data-live-soldout hidden>{dict(lang).shop.soldOut}</span></span>
   </span>
 </a>
+<ShopLive lang={lang} />
 <style>
   .sic { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: var(--space-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; height: 100%; }
   .sic:hover { border-color: var(--peperoncino); }
@@ -28,5 +31,7 @@ const { lang, href, name, eyebrow, sub, price_cents, provisional, image, pack, c
   .sic-name { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
   .sic-sub { font-size: 13px; color: var(--ink-muted); }
   .sic-price { font-family: var(--font-price, inherit); font-weight: 700; color: var(--peperoncino-ink); }
+  .sic-out { margin-left: var(--space-2); font-family: var(--font-body, inherit); font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+  .sic[data-live-state='soldout'] { opacity: .75; }
   .sic-prov { margin-left: 2px; color: var(--ink-muted); }
 </style>

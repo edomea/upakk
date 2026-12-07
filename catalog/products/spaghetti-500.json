@@ -1,0 +1,100 @@
+{
+  "contract": 1,
+  "id": "spaghetti-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "pasta",
+  "ean": "2000000000039",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    270,
+    90,
+    40
+  ],
+  "gross_g": 530,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 290,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "glutine"
+  ],
+  "nutrition": {
+    "energy_kj": 1505,
+    "energy_kcal": 355,
+    "fat": 1.5,
+    "saturates": 0.3,
+    "carbs": 71,
+    "sugars": 3.5,
+    "fibre": 3,
+    "protein": 13,
+    "salt": 0.01
+  },
+  "family": "pasta-calabrese",
+  "texts": {
+    "it": {
+      "name": "Spaghetti di grano duro",
+      "desc": "Spaghetti trafilati al bronzo, ruvidi al punto giusto per la mollica e le alici.",
+      "format": "busta da 500 g",
+      "variant": "spaghetti",
+      "ingredients": "Semola di grano duro, acqua.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Cuocere 10–11 minuti in acqua salata."
+    },
+    "en": {
+      "name": "Durum wheat spaghetti",
+      "desc": "Bronze-cut spaghetti, just rough enough for breadcrumbs and anchovies.",
+      "format": "500 g bag",
+      "variant": "spaghetti",
+      "ingredients": "Durum wheat semolina, water.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Cook 10–11 minutes in salted water."
+    },
+    "pl": {
+      "name": "Spaghetti z pszenicy durum",
+      "desc": "Spaghetti ciągnione przez brąz, odpowiednio szorstkie do bułki i anchois.",
+      "format": "torebka 500 g",
+      "variant": "spaghetti",
+      "ingredients": "Semolina z pszenicy durum, woda.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Gotować 10–11 minut w osolonej wodzie."
+    },
+    "es": {
+      "name": "Espaguetis de trigo duro",
+      "desc": "Espaguetis trefilados en bronce, rugosos para el pan rallado y las anchoas.",
+      "format": "bolsa de 500 g",
+      "variant": "espaguetis",
+      "ingredients": "Sémola de trigo duro, agua.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Cocer 10–11 minutos en agua con sal."
+    },
+    "fr": {
+      "name": "Spaghetti de blé dur",
+      "desc": "Spaghetti tréfilés au bronze, juste assez rugueux pour la chapelure et les anchois.",
+      "format": "sachet de 500 g",
+      "variant": "spaghetti",
+      "ingredients": "Semoule de blé dur, eau.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Cuire 10 à 11 minutes dans l'eau salée."
+    }
+  }
+}

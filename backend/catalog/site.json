@@ -1,0 +1,63 @@
+{
+  "_note": "Configurazione dell'anagrafica per questo sito (contratto prodotti TPS v1, docs/tps/PUBBLICAZIONI.md). I campi standard sono uguali per tutti i siti; qui solo il significato dei collegamenti e i campi aggiuntivi del progetto.",
+  "contract": 1,
+  "family": {
+    "type": "dispensa",
+    "label": "Scheda della dispensa",
+    "example": "nduja"
+  },
+  "bundle": {
+    "page_type": "ricette",
+    "label": "Ricetta del sito da cui nasce il box",
+    "example": "fileja-alla-nduja",
+    "name": "Int' u Pakk – {page}"
+  },
+  "categories": [
+    {
+      "id": "legumi",
+      "names": {
+        "it": "Legumi e cereali",
+        "en": "Pulses and grains",
+        "pl": "Rośliny strączkowe i zboża",
+        "es": "Legumbres y cereales",
+        "fr": "Légumineuses et céréales"
+      }
+    }
+  ],
+  "fields": [
+    {
+      "key": "provincia",
+      "type": "select",
+      "label": "Provincia di produzione",
+      "options": {
+        "CS": "Cosenza",
+        "CZ": "Catanzaro",
+        "KR": "Crotone",
+        "RC": "Reggio Calabria",
+        "VV": "Vibo Valentia"
+      },
+      "public": true
+    },
+    {
+      "key": "piccante",
+      "type": "int",
+      "label": "Piccantezza (0 = per niente, 3 = molto)",
+      "min": 0,
+      "max": 3,
+      "public": true
+    },
+    {
+      "key": "presidio",
+      "type": "bool",
+      "label": "Presidio o prodotto tradizionale riconosciuto (PAT, Slow Food)",
+      "public": true
+    },
+    {
+      "key": "nota_redazione",
+      "type": "text",
+      "label": "Nota per la redazione (non pubblicata)",
+      "max": 300,
+      "public": false
+    }
+  ]
+}

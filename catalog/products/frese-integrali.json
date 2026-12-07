@@ -1,0 +1,98 @@
+{
+  "contract": 1,
+  "id": "frese-integrali",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "forno",
+  "ean": "2000000000343",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    250,
+    180,
+    90
+  ],
+  "gross_g": 560,
+  "fragile": true,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 240,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 450,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "glutine"
+  ],
+  "traces": [
+    "sesamo"
+  ],
+  "nutrition": {
+    "energy_kj": 1520,
+    "energy_kcal": 360,
+    "fat": 2.5,
+    "saturates": 0.4,
+    "carbs": 70,
+    "sugars": 3,
+    "fibre": 8,
+    "protein": 12,
+    "salt": 1.2
+  },
+  "family": "frese",
+  "texts": {
+    "it": {
+      "name": "Frese integrali",
+      "desc": "Pane biscottato a ciambella, cotto due volte: si bagna e si condisce.",
+      "format": "busta da 500 g",
+      "ingredients": "Farina integrale di grano duro, acqua, lievito naturale, sale. Può contenere tracce di sesamo.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Bagnare velocemente in acqua fredda, poi condire."
+    },
+    "en": {
+      "name": "Wholemeal frese",
+      "desc": "Twice-baked ring bread: soak it and dress it.",
+      "format": "500 g bag",
+      "ingredients": "Wholemeal durum wheat flour, water, sourdough, salt. May contain traces of sesame.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Dip quickly in cold water, then dress."
+    },
+    "pl": {
+      "name": "Pełnoziarniste frese",
+      "desc": "Dwukrotnie pieczony chleb w kształcie obwarzanka: moczy się go i przyprawia.",
+      "format": "torebka 500 g",
+      "ingredients": "Pełnoziarnista mąka z pszenicy durum, woda, zakwas, sól. Może zawierać sezam.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Szybko zanurzyć w zimnej wodzie, potem przyprawić."
+    },
+    "es": {
+      "name": "Frese integrales",
+      "desc": "Pan bizcochado en rosca, horneado dos veces: se moja y se aliña.",
+      "format": "bolsa de 500 g",
+      "ingredients": "Harina integral de trigo duro, agua, masa madre, sal. Puede contener trazas de sésamo.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Mojar rápidamente en agua fría y aliñar."
+    },
+    "fr": {
+      "name": "Frese complètes",
+      "desc": "Pain biscuité en couronne, cuit deux fois : on le mouille et on l'assaisonne.",
+      "format": "sachet de 500 g",
+      "ingredients": "Farine complète de blé dur, eau, levain, sel. Peut contenir des traces de sésame.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Tremper rapidement dans l'eau froide, puis assaisonner."
+    }
+  }
+}
