@@ -433,7 +433,7 @@
       "shopItems.cipolla-tropea-essiccata.name": "6f60a06f068a",
       "shopItems.cipolla-tropea-essiccata.desc": "0465afec8b0a",
       "shopItems.cipolla-tropea-essiccata.format": "6cc87e30e307",
-      "hub.title": "2dc0882da6d0",
+      "hub.title": "1511d76b56db",
       "hub.description": "4fbfe64e7b58",
       "hub.payoff": "5a5022ceb087",
       "hub.h1": "64960d10dd09",
@@ -445,7 +445,7 @@
       "hub.manifestoTitle": "f130cf601731",
       "hub.manifesto": "28f35415ba6a",
       "hub.recipesEyebrow": "41c4cfce6e2f",
-      "hub.recipesTitle": "6a92cf154d68",
+      "hub.recipesTitle": "d34877f324b3",
       "hub.recipesAll": "804504d8e22c",
       "hub.pantryEyebrow": "b347fb4aca74",
       "hub.pantryTitle": "f63cb663975c",
@@ -485,7 +485,7 @@
       "recipes.title": "ef54e7e14d39",
       "recipes.description": "62815827e20e",
       "recipes.eyebrow": "21359d002faf",
-      "recipes.h1": "6a92cf154d68",
+      "recipes.h1": "d34877f324b3",
       "recipes.lead": "f3a9a62de2e3",
       "recipes.types.primo": "20c0dc84c870",
       "recipes.types.zuppa": "6e1f6fc2f46f",
@@ -588,31 +588,35 @@
       "privacyVetrina.sections.6.p": "fb0666d80956",
       "privacyVetrina.sections.7.h": "9676ca14f574",
       "privacyVetrina.sections.7.p": "acc615436164",
-      "portal.title": "20d489fea6c0",
+      "portal.title": "f689c7a2fdbe",
       "portal.description": "2d620d6abc08",
       "portal.eyebrow": "825e0f458666",
-      "portal.h1": "e7e76df1edeb",
+      "portal.h1": "ffb3da518650",
       "portal.lead": "b6071d4bc8e8",
       "portal.sections.tradizioni.title": "424b2f2df510",
       "portal.sections.tradizioni.text": "ec9b3c32a946",
       "portal.sections.tradizioni.audience": "00f905209391",
       "portal.sections.tradizioni.seoTitle": "003c457c40b7",
       "portal.sections.tradizioni.seoDescription": "de5029daf964",
+      "portal.sections.tradizioni.h1": "f10640bd9d85",
       "portal.sections.luoghi.title": "ff006cfdac96",
       "portal.sections.luoghi.text": "8b85296e7c0f",
       "portal.sections.luoghi.audience": "2a1068ae85bf",
       "portal.sections.luoghi.seoTitle": "094132027189",
       "portal.sections.luoghi.seoDescription": "de748ef18b7f",
+      "portal.sections.luoghi.h1": "308e91fe0335",
       "portal.sections.percorsi.title": "442a1b130d5b",
       "portal.sections.percorsi.text": "c1ca127fe61b",
       "portal.sections.percorsi.audience": "bdd3a725a567",
       "portal.sections.percorsi.seoTitle": "b38d9165cafe",
       "portal.sections.percorsi.seoDescription": "f99fdde3ee0b",
+      "portal.sections.percorsi.h1": "6290e959369d",
       "portal.sections.storia.title": "bacf6b73f91d",
       "portal.sections.storia.text": "9f1b6f000af5",
       "portal.sections.storia.audience": "826ff4cedf6d",
       "portal.sections.storia.seoTitle": "16283bdb0cdc",
       "portal.sections.storia.seoDescription": "e4bbe60f34b5",
+      "portal.sections.storia.h1": "fbde275b201b",
       "portal.sections.nel-mondo.title": "7006f64d2eb6",
       "portal.sections.nel-mondo.text": "2f7491ba3936",
       "portal.sections.nel-mondo.audience": "c5f9d8178dba",
@@ -639,6 +643,7 @@
       "portal.allTab": "15dbe8b043ad",
       "portal.latest": "e7dd800c4638",
       "portal.sectionMore": "79045c766738",
+      "portal.crumb": "d47930a8eabc",
       "newsletter.title": "8af69000880a",
       "newsletter.description": "3fa590fe6ae8",
       "newsletter.h1": "435d61c1e909",
@@ -1380,7 +1385,7 @@
     }
   },
   "hub": {
-    "title": "uPakk | Składniki z Kalabrii do Twoich przepisów",
+    "title": "Kuchnia kalabryjska: przepisy, składniki i historie | uPakk",
     "description": "Tradycyjne przepisy kalabryjskie z suchymi strączkami, przyprawami, makaronem i przetworami: historie, producenci i szefowie kuchni. Projekt uPakk rodzi się w Cirò Marina.",
     "payoff": "Wysyłamy składniki z Kalabrii do Twoich przepisów",
     "h1": "Kalabria nie mieści się w słoiku. Mieści się w przepisie.",
@@ -1399,7 +1404,7 @@
       "uPakk zaczyna od drugiej strony: najpierw przepis, potem składniki. Szukamy tradycyjnych dań, które można ugotować z produktów o długiej trwałości, producentów, którzy wciąż robią je po staremu, i szefów kuchni, którzy potrafią je wytłumaczyć. To długa praca i opowiadamy o niej na bieżąco."
     ],
     "recipesEyebrow": "Ze spiżarni na stół",
-    "recipesTitle": "Przepisy",
+    "recipesTitle": "Przepisy kalabryjskie",
     "recipesAll": "Wszystkie przepisy",
     "pantryEyebrow": "Składniki, które przetrwają",
     "pantryTitle": "Kalabryjska spiżarnia",
@@ -1453,7 +1458,7 @@
     "title": "Tradycyjne przepisy kalabryjskie ze składników ze spiżarni | uPakk",
     "description": "Lagane z ciecierzycą, millecosedde, macco di fave, fileja z 'ndują i inne kalabryjskie przepisy z suchymi strączkami, makaronem i przetworami. Krok po kroku.",
     "eyebrow": "Kuchnia kalabryjska",
-    "h1": "Przepisy",
+    "h1": "Przepisy kalabryjskie",
     "lead": "Tradycyjne dania kalabryjskie, które możesz ugotować wszędzie: wszystkie składniki długo się przechowują, w domu dodajesz tylko wodę i sól. Każdy przepis ma swoją historię, triki i warianty.",
     "types": {
       "primo": "Dania z makaronem",
@@ -1638,10 +1643,10 @@
     ]
   },
   "portal": {
-    "title": "Kalabria: tradycje, historia, Kalabryjczycy na świecie i życie w Kalabrii | uPakk",
+    "title": "Kalabria: tradycje, historia, miejsca i Kalabryjczycy na świecie | uPakk",
     "description": "Portal o Kalabrii dla Kalabryjczyków, emigrantów i ich dzieci oraz dla tych, którzy postanowili tu zamieszkać: tradycje, historia, korzenie i praktyczne poradniki.",
     "eyebrow": "Portal",
-    "h1": "Kalabria, nie tylko w kuchni",
+    "h1": "Kalabria: tradycje, historia i miejsca",
     "lead": "Tradycje, historia, korzenie i codzienne życie: dla Kalabryjczyków, dla tych, którzy wyjechali, i ich dzieci, dla tych, którzy wybrali Kalabrię na dom lub o tym myślą.",
     "sections": {
       "tradizioni": {
@@ -1649,28 +1654,32 @@
         "text": "Święta, obrzędy, muzyka, rzemiosło i języki: Kalabria przekazywana z pokolenia na pokolenie.",
         "audience": "Dla tych, którzy chcą ją naprawdę poznać",
         "seoTitle": "Święta, obrzędy i języki Kalabrii: tradycje | uPakk",
-        "seoDescription": "Święta, obrzędy, muzyka, rzemiosło i języki mniejszości: artykuły uPakk o tradycjach przekazywanych w Kalabrii."
+        "seoDescription": "Święta, obrzędy, muzyka, rzemiosło i języki mniejszości: artykuły uPakk o tradycjach przekazywanych w Kalabrii.",
+        "h1": "Tradycje kalabryjskie"
       },
       "luoghi": {
         "title": "Miejsca do odwiedzenia",
         "text": "Miasteczka, wybrzeża, góry i stanowiska archeologiczne: dokąd jechać i co zobaczyć w Kalabrii.",
         "audience": "Dla podróżnych i tych, którzy wracają",
         "seoTitle": "Miejsca do zwiedzenia w Kalabrii: miasteczka, wybrzeża, zabytki | uPakk",
-        "seoDescription": "Miasteczka, plaże, góry i stanowiska archeologiczne Kalabrii: dokąd jechać, co zobaczyć i czego spróbować."
+        "seoDescription": "Miasteczka, plaże, góry i stanowiska archeologiczne Kalabrii: dokąd jechać, co zobaczyć i czego spróbować.",
+        "h1": "Miejsca warte odwiedzenia w Kalabrii"
       },
       "percorsi": {
         "title": "Szlaki i kuchnia",
         "text": "Trasy przez miasteczka, winnice i targi, z typowymi daniami każdej okolicy i produktami, które warto przywieźć do domu.",
         "audience": "Dla tych, którzy podróżują dla smaku",
         "seoTitle": "Szlaki kulinarne po Kalabrii: trasy i typowe dania | uPakk",
-        "seoDescription": "Trasy po Kalabrii przez miasteczka, winnice i targi, z typowymi daniami każdej okolicy i produktami do przywiezienia."
+        "seoDescription": "Trasy po Kalabrii przez miasteczka, winnice i targi, z typowymi daniami każdej okolicy i produktami do przywiezienia.",
+        "h1": "Szlaki kulinarne Kalabrii"
       },
       "storia": {
         "title": "Historia",
         "text": "Od Wielkiej Grecji do dziś: miejsca i wydarzenia, które ukształtowały region.",
         "audience": "Dla ciekawych i pasjonatów",
         "seoTitle": "Historia i archeologia Kalabrii: wszystkie artykuły | uPakk",
-        "seoDescription": "Od Wielkiej Grecji do dziś: artykuły uPakk o historii Kalabrii, jej starożytnych miejscach i wydarzeniach."
+        "seoDescription": "Od Wielkiej Grecji do dziś: artykuły uPakk o historii Kalabrii, jej starożytnych miejscach i wydarzeniach.",
+        "h1": "Historia Kalabrii"
       },
       "nel-mondo": {
         "title": "Kalabryjczycy na świecie",
@@ -1702,7 +1711,8 @@
     "tabsLabel": "Działy portalu",
     "allTab": "Cały portal",
     "latest": "Najnowszy artykuł",
-    "sectionMore": "Wszystkie artykuły w tym dziale"
+    "sectionMore": "Wszystkie artykuły w tym dziale",
+    "crumb": "Kalabria"
   },
   "newsletter": {
     "title": "Newsletter uPakk: przepisy i historie z Kalabrii | uPakk",

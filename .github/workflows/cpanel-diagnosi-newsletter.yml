@@ -1,0 +1,39 @@
+name: cPanel - diagnosi newsletter (sola lettura)
+# Legge gli errori PHP della newsletter su www.upakk.com e i permessi della cartella privata (senza contenuti).
+# Il repository è pubblico: si stampano solo le righe "newsletter", con indirizzi email e IP oscurati.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cpanel
+  cancel-in-progress: false
+jobs:
+  diagnosi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: cpanel-upakk
+    steps:
+      - name: Errori PHP, cartella privata, posta
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_TOKEN: ${{ secrets.CPANEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          CPANEL_HOST=$(printf '%s' "$CPANEL_HOST" | tr -d '[:space:]' | sed -E 's#^[a-zA-Z]+://##; s#[/?].*$##; s#:[0-9]+$##')
+          echo "::add-mask::$CPANEL_HOST"
+          AUTH="Authorization: cpanel $CPANEL_USER:$CPANEL_TOKEN"
+          u() { curl -sS --max-time 30 -H "$AUTH" -G "https://$CPANEL_HOST:2083/execute/$1" "${@:2}"; }
+          home=$(u Variables/get_user_information | jq -r '.data.home'); echo "::add-mask::$home"
+          clean() { sed -E "s#$home#~#g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email>/g; s/\b([0-9]{1,3}\.){3}[0-9]{1,3}\b/<ip>/g; s/[0-9a-f]{20,}/<token>/g"; }
+          for f in www.upakk.com/api/error_log www.upakk.com/error_log; do
+            echo "== $f (righe della newsletter, ultime 40) =="
+            c=$(u Fileman/get_file_content --data-urlencode "dir=$home/$(dirname $f)" --data-urlencode "file=$(basename $f)" | jq -r '.data.content // empty')
+            if [ -z "$c" ]; then echo "(assente o vuoto)"; else printf '%s\n' "$c" | grep -iE 'newsletter|mail\(|sqlite|TpsSecurity|turnstile' | tail -40 | clean || echo "(nessuna riga pertinente)"; fi
+          done
+          echo "== ~/upakk-private/www (nomi, dimensioni, permessi) =="
+          u Fileman/list_files --data-urlencode "dir=$home/upakk-private/www" --data-urlencode "include_permissions=1" | jq -r '.data[]? | "\(.nicemode // .mode)  \(.size)  \(.file)"' | clean || true
+          echo "== Autenticazione email upakk.com (SPF / DKIM) =="
+          u EmailAuth/validate_current_spfs --data-urlencode "domain=upakk.com" | jq -c '.data[]? | {state, domain}' || true
+          u EmailAuth/validate_current_dkims --data-urlencode "domain=upakk.com" | jq -c '.data[]? | {state, domain}' || true
