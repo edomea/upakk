@@ -628,7 +628,7 @@
     }
   },
   "hub": {
-    "title": "uPakk | Ingredienti dalla Calabria per comporre le tue ricette",
+    "title": "Cucina calabrese: ricette, ingredienti e storie | uPakk",
     "description": "Ricette tradizionali calabresi con legumi secchi, spezie, pasta e conserve: storie, produttori e chef. Il progetto uPakk nasce a Cirò Marina.",
     "payoff": "Spedizioni di ingredienti dalla Calabria per comporre le tue ricette",
     "h1": "La Calabria non sta in un vasetto. Sta in una ricetta.",
@@ -648,7 +648,7 @@
       "uPakk parte dal contrario: prima la ricetta, poi gli ingredienti. Cerchiamo i piatti della tradizione che si possono cucinare con prodotti a lunga conservazione, i produttori che li fanno ancora come una volta e gli chef che sanno spiegarli. È un lavoro lungo, e lo raccontiamo mentre lo facciamo."
     ],
     "recipesEyebrow": "Dalla dispensa alla tavola",
-    "recipesTitle": "Le ricette",
+    "recipesTitle": "Ricette calabresi",
     "recipesAll": "Tutte le ricette",
     "pantryEyebrow": "Gli ingredienti che durano",
     "pantryTitle": "La dispensa calabrese",
@@ -702,7 +702,7 @@
     "title": "Ricette calabresi tradizionali con ingredienti da dispensa | uPakk",
     "description": "Lagane e ceci, millecosedde, macco di fave, fileja alla 'nduja e altre ricette calabresi con legumi secchi, pasta e conserve. Passo per passo.",
     "eyebrow": "Cucina calabrese",
-    "h1": "Le ricette",
+    "h1": "Ricette calabresi",
     "lead": "Piatti della tradizione calabrese che puoi cucinare ovunque: tutti gli ingredienti si conservano a lungo, a casa aggiungi solo acqua e sale. Ogni ricetta ha la sua storia, i trucchi e le varianti.",
     "types": {
       "primo": "Primi",
@@ -887,10 +887,10 @@
     ]
   },
   "portal": {
-    "title": "La Calabria: tradizioni, storia, calabresi nel mondo e vivere in Calabria | uPakk",
+    "title": "Calabria: tradizioni, storia, luoghi e calabresi nel mondo | uPakk",
     "description": "Il portale sulla Calabria per i calabresi, gli emigrati e i loro figli, e per chi ha scelto di viverci: tradizioni, storia, radici e guide pratiche.",
     "eyebrow": "Il portale",
-    "h1": "La Calabria, non solo in cucina",
+    "h1": "La Calabria: tradizioni, storia e luoghi",
     "lead": "Tradizioni, storia, radici e vita di tutti i giorni: per i calabresi, per chi è partito e per i suoi figli, per chi ha scelto la Calabria come casa o ci sta pensando.",
     "sections": {
       "tradizioni": {
@@ -898,28 +898,32 @@
         "text": "Feste, riti, musica, mestieri e lingue: la Calabria che si tramanda.",
         "audience": "Per chi vuole conoscerla davvero",
         "seoTitle": "Feste, riti e lingue della Calabria: le tradizioni | uPakk",
-        "seoDescription": "Feste, riti, musica, mestieri e lingue minoritarie: gli articoli di uPakk sulle tradizioni che la Calabria tramanda."
+        "seoDescription": "Feste, riti, musica, mestieri e lingue minoritarie: gli articoli di uPakk sulle tradizioni che la Calabria tramanda.",
+        "h1": "Le tradizioni calabresi"
       },
       "luoghi": {
         "title": "Luoghi da visitare",
         "text": "Borghi, coste, montagne e siti archeologici: dove andare e cosa vedere in Calabria.",
         "audience": "Per chi viaggia e per chi torna",
         "seoTitle": "Luoghi da visitare in Calabria: borghi, coste e siti antichi | uPakk",
-        "seoDescription": "Borghi, spiagge, montagne e siti archeologici della Calabria: dove andare, cosa vedere e cosa assaggiare, luogo per luogo."
+        "seoDescription": "Borghi, spiagge, montagne e siti archeologici della Calabria: dove andare, cosa vedere e cosa assaggiare, luogo per luogo.",
+        "h1": "Luoghi da visitare in Calabria"
       },
       "percorsi": {
         "title": "Percorsi e cucina",
         "text": "Itinerari tra borghi, vigne e mercati, con i piatti tipici di ogni zona e i prodotti da portare a casa.",
         "audience": "Per chi viaggia con la forchetta",
         "seoTitle": "Percorsi enogastronomici in Calabria: itinerari e piatti tipici | uPakk",
-        "seoDescription": "Itinerari in Calabria tra borghi, vigne e mercati, con i piatti tipici di ogni zona, cosa assaggiare e cosa portare a casa."
+        "seoDescription": "Itinerari in Calabria tra borghi, vigne e mercati, con i piatti tipici di ogni zona, cosa assaggiare e cosa portare a casa.",
+        "h1": "Percorsi enogastronomici in Calabria"
       },
       "storia": {
         "title": "Storia",
         "text": "Dalla Magna Grecia a oggi, i luoghi e le vicende che hanno fatto la regione.",
         "audience": "Per curiosi e appassionati",
         "seoTitle": "Storia e archeologia della Calabria: tutti gli articoli | uPakk",
-        "seoDescription": "Dalla Magna Grecia a oggi: gli articoli di uPakk sulla storia della Calabria, i suoi siti antichi e le vicende che l'hanno fatta."
+        "seoDescription": "Dalla Magna Grecia a oggi: gli articoli di uPakk sulla storia della Calabria, i suoi siti antichi e le vicende che l'hanno fatta.",
+        "h1": "Storia della Calabria"
       },
       "nel-mondo": {
         "title": "Calabresi nel mondo",
@@ -951,7 +955,8 @@
     "tabsLabel": "Sezioni del portale",
     "allTab": "Tutto il portale",
     "latest": "L'ultimo articolo",
-    "sectionMore": "Tutti gli articoli di questa sezione"
+    "sectionMore": "Tutti gli articoli di questa sezione",
+    "crumb": "La Calabria"
   },
   "newsletter": {
     "title": "Newsletter di uPakk: ricette e storie dalla Calabria | uPakk",
