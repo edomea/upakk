@@ -1,0 +1,100 @@
+{
+  "contract": 1,
+  "id": "porcini-sila-20",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000213",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 20,
+    "unit": "g"
+  },
+  "size_mm": [
+    150,
+    110,
+    30
+  ],
+  "gross_g": 30,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 690,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1215,
+    "energy_kcal": 290,
+    "fat": 3,
+    "saturates": 0.5,
+    "carbs": 30,
+    "sugars": 6,
+    "fibre": 30,
+    "protein": 33,
+    "salt": 0.06
+  },
+  "extra": {
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Funghi porcini secchi della Sila",
+      "desc": "Porcini essiccati in fette, profumo di bosco per zuppe e minestre.",
+      "format": "busta da 20 g",
+      "ingredients": "Funghi porcini (Boletus edulis e relativo gruppo) essiccati.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Ammollare 20 minuti in acqua tiepida; usare anche l'acqua filtrata.",
+      "warnings": "Consumare solo dopo cottura."
+    },
+    "en": {
+      "name": "Dried Sila porcini",
+      "desc": "Sliced dried porcini, a scent of the woods for soups.",
+      "format": "20 g bag",
+      "ingredients": "Dried porcini mushrooms (Boletus edulis and related group).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Soak 20 minutes in warm water; use the strained water too.",
+      "warnings": "Eat only after cooking."
+    },
+    "pl": {
+      "name": "Suszone borowiki z Sili",
+      "desc": "Suszone plastry borowików, zapach lasu do zup.",
+      "format": "torebka 20 g",
+      "ingredients": "Suszone borowiki (Boletus edulis i grupa pokrewna).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Namoczyć 20 minut w ciepłej wodzie; użyć też przecedzonej wody.",
+      "warnings": "Spożywać wyłącznie po ugotowaniu."
+    },
+    "es": {
+      "name": "Boletus secos de la Sila",
+      "desc": "Boletus secos en láminas, aroma de bosque para sopas.",
+      "format": "bolsa de 20 g",
+      "ingredients": "Boletus (Boletus edulis y grupo afín) secos.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Remojar 20 minutos en agua tibia; usar también el agua colada.",
+      "warnings": "Consumir solo tras la cocción."
+    },
+    "fr": {
+      "name": "Cèpes secs de la Sila",
+      "desc": "Cèpes séchés en lamelles, parfum de sous-bois pour les soupes.",
+      "format": "sachet de 20 g",
+      "ingredients": "Cèpes (Boletus edulis et groupe apparenté) séchés.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Faire tremper 20 minutes dans l'eau tiède ; utiliser aussi l'eau filtrée.",
+      "warnings": "À consommer uniquement après cuisson."
+    }
+  }
+}

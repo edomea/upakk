@@ -1,0 +1,90 @@
+{
+  "contract": 1,
+  "id": "sale-dolce-peperoncino",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000336",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 200,
+    "unit": "g"
+  },
+  "size_mm": [
+    120,
+    80,
+    50
+  ],
+  "gross_g": 230,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 1095,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 490,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 63,
+    "energy_kcal": 15,
+    "fat": 0.5,
+    "saturates": 0.1,
+    "carbs": 2,
+    "sugars": 1,
+    "fibre": 1,
+    "protein": 0.5,
+    "salt": 95
+  },
+  "extra": {
+    "piccante": 1
+  },
+  "texts": {
+    "it": {
+      "name": "Sale marino ai peperoncini",
+      "desc": "Sale marino integrale con peperoncino calabrese: per frese, verdure e brace.",
+      "format": "busta da 200 g",
+      "ingredients": "Sale marino integrale (95%), peperoncino calabrese (5%).",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Sea salt with chilli",
+      "desc": "Whole sea salt with Calabrian chilli: for frese, vegetables and grills.",
+      "format": "200 g bag",
+      "ingredients": "Whole sea salt (95%), Calabrian chilli (5%).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Sól morska z papryczką",
+      "desc": "Nierafinowana sól morska z kalabryjską papryczką: do frese, warzyw i grilla.",
+      "format": "torebka 200 g",
+      "ingredients": "Nierafinowana sól morska (95%), papryczka kalabryjska (5%).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Sal marina con guindilla",
+      "desc": "Sal marina integral con guindilla calabresa: para frese, verduras y brasas.",
+      "format": "bolsa de 200 g",
+      "ingredients": "Sal marina integral (95%), guindilla calabresa (5%).",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Sel marin au piment",
+      "desc": "Sel marin complet au piment de Calabre : pour frese, légumes et grillades.",
+      "format": "sachet de 200 g",
+      "ingredients": "Sel marin complet (95 %), piment de Calabre (5 %).",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "contract": 1,
+  "id": "finocchietto-semi-30",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000282",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 30,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    30
+  ],
+  "gross_g": 40,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 320,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1440,
+    "energy_kcal": 345,
+    "fat": 15,
+    "saturates": 0.5,
+    "carbs": 52,
+    "sugars": 0,
+    "fibre": 40,
+    "protein": 16,
+    "salt": 0.2
+  },
+  "family": "finocchietto",
+  "texts": {
+    "it": {
+      "name": "Semi di finocchietto selvatico",
+      "desc": "Semi raccolti a fine estate: anice dolce per taralli, legumi e salumi.",
+      "format": "busta da 30 g",
+      "ingredients": "Semi di finocchio selvatico (Foeniculum vulgare).",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Wild fennel seeds",
+      "desc": "Seeds gathered at the end of summer: sweet anise for taralli, pulses and cured meats.",
+      "format": "30 g bag",
+      "ingredients": "Wild fennel seeds (Foeniculum vulgare).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Nasiona dzikiego kopru włoskiego",
+      "desc": "Nasiona zbierane pod koniec lata: słodki anyż do taralli, strączków i wędlin.",
+      "format": "torebka 30 g",
+      "ingredients": "Nasiona dzikiego kopru włoskiego (Foeniculum vulgare).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Semillas de hinojo silvestre",
+      "desc": "Semillas recogidas a finales de verano: anís dulce para taralli, legumbres y embutidos.",
+      "format": "bolsa de 30 g",
+      "ingredients": "Semillas de hinojo silvestre (Foeniculum vulgare).",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Graines de fenouil sauvage",
+      "desc": "Graines récoltées à la fin de l'été : anis doux pour taralli, légumineuses et charcuterie.",
+      "format": "sachet de 30 g",
+      "ingredients": "Graines de fenouil sauvage (Foeniculum vulgare).",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "contract": 1,
+  "id": "aglio-fiocchi-40",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000305",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 40,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    30
+  ],
+  "gross_g": 50,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 290,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1390,
+    "energy_kcal": 330,
+    "fat": 0.7,
+    "saturates": 0.2,
+    "carbs": 72,
+    "sugars": 2.4,
+    "fibre": 9,
+    "protein": 17,
+    "salt": 0.07
+  },
+  "texts": {
+    "it": {
+      "name": "Aglio essiccato in fiocchi",
+      "desc": "Aglio in fiocchi: il profumo dello spicchio senza doverlo sbucciare.",
+      "format": "busta da 40 g",
+      "ingredients": "Aglio essiccato.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Dried garlic flakes",
+      "desc": "Garlic flakes: the scent of fresh cloves without peeling.",
+      "format": "40 g bag",
+      "ingredients": "Dried garlic.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Suszony czosnek w płatkach",
+      "desc": "Czosnek w płatkach: aromat ząbka bez obierania.",
+      "format": "torebka 40 g",
+      "ingredients": "Suszony czosnek.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Ajo deshidratado en copos",
+      "desc": "Ajo en copos: el aroma del diente sin pelarlo.",
+      "format": "bolsa de 40 g",
+      "ingredients": "Ajo deshidratado.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Ail séché en flocons",
+      "desc": "Ail en flocons : le parfum de la gousse sans l'éplucher.",
+      "format": "sachet de 40 g",
+      "ingredients": "Ail séché.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "contract": 1,
+  "id": "scorze-bergamotto-100",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "dolci",
+  "ean": "2000000000411",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 100,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    25
+  ],
+  "gross_g": 110,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 490,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "solfiti"
+  ],
+  "nutrition": {
+    "energy_kj": 1310,
+    "energy_kcal": 310,
+    "fat": 0.2,
+    "saturates": 0,
+    "carbs": 76,
+    "sugars": 70,
+    "fibre": 3,
+    "protein": 0.4,
+    "salt": 0.05
+  },
+  "extra": {
+    "provincia": "RC"
+  },
+  "texts": {
+    "it": {
+      "name": "Scorze di bergamotto candite",
+      "desc": "Scorze di bergamotto di Reggio candite a cubetti: profumo intenso per dolci e crocette.",
+      "format": "busta da 100 g",
+      "ingredients": "Scorze di bergamotto, sciroppo di glucosio-fruttosio, zucchero, correttore di acidità: acido citrico; conservante: anidride solforosa.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Candied bergamot peel",
+      "desc": "Diced candied Reggio bergamot peel: an intense scent for sweets and crocette.",
+      "format": "100 g bag",
+      "ingredients": "Bergamot peel, glucose-fructose syrup, sugar, acidity regulator: citric acid; preservative: sulphur dioxide.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Kandyzowana skórka bergamotki",
+      "desc": "Kandyzowana skórka bergamotki z Reggio w kostkach: intensywny aromat do słodyczy.",
+      "format": "torebka 100 g",
+      "ingredients": "Skórka bergamotki, syrop glukozowo-fruktozowy, cukier, regulator kwasowości: kwas cytrynowy; konserwant: dwutlenek siarki.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Cáscaras de bergamota confitadas",
+      "desc": "Cáscaras de bergamota de Reggio confitadas en dados: aroma intenso para dulces.",
+      "format": "bolsa de 100 g",
+      "ingredients": "Cáscaras de bergamota, jarabe de glucosa-fructosa, azúcar, corrector de acidez: ácido cítrico; conservador: dióxido de azufre.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Écorces de bergamote confites",
+      "desc": "Écorces de bergamote de Reggio confites en dés : parfum intense pour les douceurs.",
+      "format": "sachet de 100 g",
+      "ingredients": "Écorces de bergamote, sirop de glucose-fructose, sucre, correcteur d'acidité : acide citrique ; conservateur : anhydride sulfureux.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

@@ -137,13 +137,25 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
    <?php endforeach; ?>
   </fieldset>
 
+  <?php $site = catalogSiteConfig(); ?>
   <fieldset><legend>Collegamenti con il sito</legend>
-   <p class="cat-help">Collega il prodotto alla scheda della dispensa del sito (lo slug italiano, es. <code>nduja</code>): il prodotto compare in quella scheda, nelle ricette che usano l'ingrediente e negli articoli che lo nominano, e lo shop rimanda a tutte queste pagine. Se l'ingrediente ha più varianti in vendita (es. 'nduja dolce e affumicata), compila anche <em>Variante</em> nei testi e i nomi con cui la variante compare negli articoli.</p>
+   <p class="cat-help">Collega il prodotto alla pagina del sito che ne descrive la famiglia (<?= $h($site['family']['label']) ?>, slug italiano<?= isset($site['family']['example']) ? ', es. <code>'.$h($site['family']['example']).'</code>' : '' ?>): il prodotto compare in quella pagina, nelle pagine che la citano e negli articoli che lo nominano, e lo shop rimanda a tutte queste pagine. Se la famiglia ha più varianti in vendita, compila anche <em>Variante</em> nei testi e i nomi con cui la variante compare negli articoli. Regole: <code>docs/tps/PUBBLICAZIONI.md</code>.</p>
    <div class="cat-grid">
-   <?php $text('dispensa_ref', 'Scheda della dispensa', ['maxlength' => 80, 'pattern' => '[a-z0-9-]{2,80}', 'placeholder' => 'nduja']); ?>
-   <?php foreach ($langs as $l => $lname) $text("alias.$l", "Nomi nei testi — $lname", ['maxlength' => 600, 'placeholder' => $l === 'it' ? "'nduja affumicata, nduja affumicata" : '', 'err' => "alias_$l", 'hint' => $l === 'it' ? 'Separati da virgole. Lascia vuoto se basta il nome della scheda.' : null]); ?>
+   <?php $text('family_ref', $site['family']['label'], ['maxlength' => 80, 'pattern' => '[a-z0-9-]{2,80}', 'placeholder' => (string)($site['family']['example'] ?? '')]); ?>
+   <?php foreach ($langs as $l => $lname) $text("alias.$l", "Nomi nei testi — $lname", ['maxlength' => 600, 'err' => "alias_$l", 'hint' => $l === 'it' ? 'Separati da virgole. Lascia vuoto se basta il nome della pagina della famiglia.' : null]); ?>
    </div>
   </fieldset>
+  <?php if ($site['fields']): ?>
+  <fieldset><legend>Campi di questo sito</legend><div class="cat-grid">
+   <?php foreach ($site['fields'] as $f) {
+    $lab = $f['label'].(empty($f['public']) ? ' — non pubblicato' : '');
+    if ($f['type'] === 'select') $select('x.'.$f['key'], $lab, (array)$f['options'], ['empty' => '—', 'err' => 'x_'.$f['key']]);
+    elseif ($f['type'] === 'bool') $check('x.'.$f['key'], $lab);
+    elseif ($f['type'] === 'int') $text('x.'.$f['key'], $lab, ['type' => 'number', 'min' => $f['min'] ?? null, 'max' => $f['max'] ?? null, 'err' => 'x_'.$f['key']]);
+    else $text('x.'.$f['key'], $lab, ['maxlength' => (int)($f['max'] ?? 300), 'err' => 'x_'.$f['key']]);
+   } ?>
+  </div></fieldset>
+  <?php endif; ?>
 
   <fieldset><legend>3. Produttore e origine</legend><div class="cat-grid">
    <?php $text('producer', 'Produttore (o chi immette in commercio)', ['maxlength' => 160]); ?>
@@ -298,7 +310,7 @@ $img = fn(string $f, string $alt = ''): string => catalogImageValidName($f) ? '<
    <?php $text('serves', 'Persone', ['type' => 'number', 'min' => 1, 'max' => 20, 'required' => true]); ?>
    <?php $text('minutes', 'Tempo (minuti)', ['type' => 'number', 'min' => 1, 'max' => 600, 'required' => true]); ?>
    <?php $text('price', 'Prezzo della ricetta (€)', ['inputmode' => 'decimal', 'err' => 'price_cents']); ?>
-   <?php $text('recipe_ref', 'Ricetta del sito da cui nasce il box', ['maxlength' => 80, 'pattern' => '[a-z0-9-]{2,80}', 'placeholder' => 'fileja-alla-nduja', 'hint' => 'Slug italiano della ricetta: il box prende il nome «Int\' u Pakk – <ricetta>» e la pagina della ricetta mostra «Compra il box».']); ?>
+   <?php $bundle = catalogSiteConfig()['bundle']; $text('page_ref', $bundle['label'], ['maxlength' => 80, 'pattern' => '[a-z0-9-]{2,80}', 'placeholder' => (string)($bundle['example'] ?? ''), 'hint' => isset($bundle['name']) ? 'Slug italiano della pagina: il box si chiama «'.$bundle['name'].'» e la pagina mostra «Compra il box».' : 'Slug italiano della pagina.']); ?>
    </div><div class="cat-checks"><?php $check('price_confirmed', 'Prezzo confermato'); ?></div>
   </fieldset>
   <fieldset><legend>Nel pacco (distinta)</legend>

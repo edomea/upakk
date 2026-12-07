@@ -1,0 +1,61 @@
+{
+  "contract": 1,
+  "id": "pasta-ca-muddica",
+  "status": "active",
+  "demo": true,
+  "page": "pasta-ca-muddica",
+  "serves": 4,
+  "minutes": 25,
+  "price": {
+    "cents": 2590,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "spaghetti-500",
+      "qty": 1
+    },
+    {
+      "sku": "alici-olio-80",
+      "qty": 1
+    },
+    {
+      "sku": "pangrattato-250",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "aglio-fiocchi-40",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-frantumato-40",
+      "qty": 1
+    },
+    {
+      "sku": "origano-sila",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Pasta ca muddica",
+      "desc": "Spaghetti, alici, mollica tostata e peperoncino: il piatto povero che sa di mare, in venticinque minuti."
+    },
+    "en": {
+      "desc": "Spaghetti, anchovies, toasted crumbs and chilli: the humble dish that tastes of the sea, in 25 minutes."
+    },
+    "pl": {
+      "desc": "Spaghetti, anchois, prażona bułka i papryczka: skromne danie o smaku morza, w 25 minut."
+    },
+    "es": {
+      "desc": "Espaguetis, anchoas, miga tostada y guindilla: el plato humilde con sabor a mar, en 25 minutos."
+    },
+    "fr": {
+      "desc": "Spaghetti, anchois, chapelure grillée et piment : le plat modeste au goût de mer, en 25 minutes."
+    }
+  }
+}

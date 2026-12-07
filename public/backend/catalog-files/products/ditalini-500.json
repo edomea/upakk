@@ -1,0 +1,111 @@
+{
+  "contract": 1,
+  "id": "ditalini-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "pasta",
+  "ean": "2000000000046",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    200,
+    140,
+    70
+  ],
+  "gross_g": 530,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 290,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "glutine"
+  ],
+  "nutrition": {
+    "energy_kj": 1505,
+    "energy_kcal": 355,
+    "fat": 1.5,
+    "saturates": 0.3,
+    "carbs": 71,
+    "sugars": 3.5,
+    "fibre": 3,
+    "protein": 13,
+    "salt": 0.01
+  },
+  "family": "pasta-calabrese",
+  "alias": {
+    "it": [
+      "ditalini"
+    ],
+    "en": [
+      "ditalini"
+    ],
+    "pl": [
+      "ditalini"
+    ]
+  },
+  "texts": {
+    "it": {
+      "name": "Ditalini di grano duro",
+      "desc": "Pasta corta da minestra, per pasta e fagioli e per le zuppe di legumi.",
+      "format": "busta da 500 g",
+      "variant": "ditalini",
+      "ingredients": "Semola di grano duro, acqua.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Cuocere 9 minuti, anche direttamente nella zuppa."
+    },
+    "en": {
+      "name": "Durum wheat ditalini",
+      "desc": "Short soup pasta, for pasta e fagioli and pulse soups.",
+      "format": "500 g bag",
+      "variant": "ditalini",
+      "ingredients": "Durum wheat semolina, water.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Cook 9 minutes, also directly in the soup."
+    },
+    "pl": {
+      "name": "Ditalini z pszenicy durum",
+      "desc": "Krótki makaron do zup, do pasta e fagioli i zup ze strączków.",
+      "format": "torebka 500 g",
+      "variant": "ditalini",
+      "ingredients": "Semolina z pszenicy durum, woda.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Gotować 9 minut, także bezpośrednio w zupie."
+    },
+    "es": {
+      "name": "Ditalini de trigo duro",
+      "desc": "Pasta corta de sopa, para pasta con judías y sopas de legumbres.",
+      "format": "bolsa de 500 g",
+      "variant": "ditalini",
+      "ingredients": "Sémola de trigo duro, agua.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Cocer 9 minutos, también directamente en la sopa."
+    },
+    "fr": {
+      "name": "Ditalini de blé dur",
+      "desc": "Petites pâtes à soupe, pour les pâtes aux haricots et les soupes.",
+      "format": "sachet de 500 g",
+      "variant": "ditalini",
+      "ingredients": "Semoule de blé dur, eau.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Cuire 9 minutes, aussi directement dans la soupe."
+    }
+  }
+}

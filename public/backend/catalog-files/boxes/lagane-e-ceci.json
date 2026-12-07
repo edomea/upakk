@@ -1,0 +1,57 @@
+{
+  "contract": 1,
+  "id": "lagane-e-ceci",
+  "status": "active",
+  "demo": true,
+  "page": "lagane-e-ceci",
+  "serves": 4,
+  "minutes": 140,
+  "price": {
+    "cents": 2390,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "lagane-500",
+      "qty": 1
+    },
+    {
+      "sku": "ceci-secchi-500",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "aglio-fiocchi-40",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-intero-25",
+      "qty": 1
+    },
+    {
+      "sku": "alloro-secco-10",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Lagane e ceci",
+      "desc": "Lagane, ceci, aglio, alloro e peperoncino: la pasta più antica di Calabria per quattro."
+    },
+    "en": {
+      "desc": "Lagane, chickpeas, garlic, bay leaves and chilli: Calabria's oldest pasta for four."
+    },
+    "pl": {
+      "desc": "Lagane, ciecierzyca, czosnek, liść laurowy i papryczka: najstarszy makaron Kalabrii dla czterech osób."
+    },
+    "es": {
+      "desc": "Lagane, garbanzos, ajo, laurel y guindilla: la pasta más antigua de Calabria para cuatro."
+    },
+    "fr": {
+      "desc": "Lagane, pois chiches, ail, laurier et piment : les plus anciennes pâtes de Calabre pour quatre."
+    }
+  }
+}

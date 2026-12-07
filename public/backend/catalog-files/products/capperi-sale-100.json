@@ -1,0 +1,92 @@
+{
+  "contract": 1,
+  "id": "capperi-sale-100",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000176",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 100,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    25
+  ],
+  "gross_g": 110,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 540,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 350,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 85,
+    "energy_kcal": 20,
+    "fat": 0.5,
+    "saturates": 0.1,
+    "carbs": 1.5,
+    "sugars": 0.4,
+    "fibre": 3,
+    "protein": 2,
+    "salt": 20
+  },
+  "texts": {
+    "it": {
+      "name": "Capperi sotto sale",
+      "desc": "Capperi raccolti a mano e conservati nel sale marino: dissalare prima dell'uso.",
+      "format": "busta da 100 g",
+      "ingredients": "Capperi, sale marino.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Sciacquare e lasciare in acqua 10 minuti."
+    },
+    "en": {
+      "name": "Capers in salt",
+      "desc": "Hand-picked capers preserved in sea salt: rinse before use.",
+      "format": "100 g bag",
+      "ingredients": "Capers, sea salt.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Rinse and leave in water for 10 minutes."
+    },
+    "pl": {
+      "name": "Kapary w soli",
+      "desc": "Ręcznie zbierane kapary w soli morskiej: przed użyciem wypłukać.",
+      "format": "torebka 100 g",
+      "ingredients": "Kapary, sól morska.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Opłukać i zostawić w wodzie na 10 minut."
+    },
+    "es": {
+      "name": "Alcaparras en sal",
+      "desc": "Alcaparras recogidas a mano y conservadas en sal marina: desalar antes de usar.",
+      "format": "bolsa de 100 g",
+      "ingredients": "Alcaparras, sal marina.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Enjuagar y dejar en agua 10 minutos."
+    },
+    "fr": {
+      "name": "Câpres au sel",
+      "desc": "Câpres cueillies à la main et conservées au sel marin : dessaler avant usage.",
+      "format": "sachet de 100 g",
+      "ingredients": "Câpres, sel marin.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Rincer et laisser 10 minutes dans l'eau."
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "contract": 1,
+  "id": "taralli-finocchietto",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "forno",
+  "ean": "2000000000350",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 250,
+    "unit": "g"
+  },
+  "size_mm": [
+    230,
+    160,
+    80
+  ],
+  "gross_g": 270,
+  "fragile": true,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 240,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 350,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "glutine",
+    "solfiti"
+  ],
+  "traces": [
+    "sesamo"
+  ],
+  "nutrition": {
+    "energy_kj": 1970,
+    "energy_kcal": 470,
+    "fat": 20,
+    "saturates": 3,
+    "carbs": 62,
+    "sugars": 2,
+    "fibre": 4,
+    "protein": 10,
+    "salt": 1.8
+  },
+  "texts": {
+    "it": {
+      "name": "Taralli al finocchietto",
+      "desc": "Taralli croccanti all'olio e vino bianco, con semi di finocchietto selvatico.",
+      "format": "busta da 250 g",
+      "ingredients": "Farina di grano tenero tipo 0, olio extravergine d'oliva (18%), vino bianco (contiene solfiti), semi di finocchietto, sale. Può contenere tracce di sesamo.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Fennel taralli",
+      "desc": "Crunchy taralli with olive oil and white wine, with wild fennel seeds.",
+      "format": "250 g bag",
+      "ingredients": "Type 0 soft wheat flour, extra virgin olive oil (18%), white wine (contains sulphites), fennel seeds, salt. May contain traces of sesame.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Taralli z koprem włoskim",
+      "desc": "Chrupiące taralli na oliwie i białym winie, z nasionami dzikiego kopru.",
+      "format": "torebka 250 g",
+      "ingredients": "Mąka pszenna typ 0, oliwa extra vergine (18%), białe wino (zawiera siarczyny), nasiona kopru, sól. Może zawierać sezam.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Taralli al hinojo",
+      "desc": "Taralli crujientes de aceite y vino blanco, con semillas de hinojo silvestre.",
+      "format": "bolsa de 250 g",
+      "ingredients": "Harina de trigo tipo 0, aceite de oliva virgen extra (18%), vino blanco (contiene sulfitos), semillas de hinojo, sal. Puede contener trazas de sésamo.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Taralli au fenouil",
+      "desc": "Taralli croquants à l'huile et au vin blanc, aux graines de fenouil sauvage.",
+      "format": "sachet de 250 g",
+      "ingredients": "Farine de blé type 0, huile d'olive vierge extra (18 %), vin blanc (contient des sulfites), graines de fenouil, sel. Peut contenir des traces de sésame.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

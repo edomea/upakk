@@ -1,0 +1,48 @@
+{
+  "contract": 1,
+  "id": "aperitivo-nduja-taralli",
+  "status": "active",
+  "demo": true,
+  "serves": 6,
+  "minutes": 10,
+  "price": {
+    "cents": 1790,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "taralli-finocchietto",
+      "qty": 2
+    },
+    {
+      "sku": "nduja-affumicata-180",
+      "qty": 1
+    },
+    {
+      "sku": "frese-integrali",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Aperitivo calabrese",
+      "desc": "Aperitivo per sei: taralli al finocchietto, 'nduja affumicata da spalmare e frese."
+    },
+    "en": {
+      "name": "Calabrian aperitivo",
+      "desc": "Aperitivo for six: fennel taralli, smoked 'nduja to spread and frese."
+    },
+    "pl": {
+      "name": "Kalabryjskie aperitivo",
+      "desc": "Aperitif dla sześciu: taralli z koprem, wędzona 'nduja do smarowania i frese."
+    },
+    "es": {
+      "name": "Aperitivo calabrés",
+      "desc": "Aperitivo para seis: taralli al hinojo, 'nduja ahumada para untar y frese."
+    },
+    "fr": {
+      "name": "Apéritif calabrais",
+      "desc": "Apéritif pour six : taralli au fenouil, 'nduja fumée à tartiner et frese."
+    }
+  }
+}

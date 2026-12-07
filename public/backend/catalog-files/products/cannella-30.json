@@ -1,0 +1,87 @@
+{
+  "contract": 1,
+  "id": "cannella-30",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000312",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 30,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    25
+  ],
+  "gross_g": 40,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 290,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1035,
+    "energy_kcal": 247,
+    "fat": 1.2,
+    "saturates": 0.3,
+    "carbs": 81,
+    "sugars": 2.2,
+    "fibre": 53,
+    "protein": 4,
+    "salt": 0.03
+  },
+  "texts": {
+    "it": {
+      "name": "Cannella in polvere",
+      "desc": "Cannella macinata per crocette, mostaccioli e dolci delle feste.",
+      "format": "busta da 30 g",
+      "ingredients": "Cannella (Cinnamomum cassia) in polvere.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Ground cinnamon",
+      "desc": "Ground cinnamon for crocette, mostaccioli and festive sweets.",
+      "format": "30 g bag",
+      "ingredients": "Ground cinnamon (Cinnamomum cassia).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Mielony cynamon",
+      "desc": "Mielony cynamon do crocette, mostaccioli i świątecznych słodyczy.",
+      "format": "torebka 30 g",
+      "ingredients": "Mielony cynamon (Cinnamomum cassia).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Canela molida",
+      "desc": "Canela molida para crocette, mostaccioli y dulces de fiesta.",
+      "format": "bolsa de 30 g",
+      "ingredients": "Canela (Cinnamomum cassia) molida.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Cannelle moulue",
+      "desc": "Cannelle moulue pour crocette, mostaccioli et douceurs de fête.",
+      "format": "sachet de 30 g",
+      "ingredients": "Cannelle (Cinnamomum cassia) moulue.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

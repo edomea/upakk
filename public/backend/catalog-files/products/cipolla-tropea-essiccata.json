@@ -1,0 +1,96 @@
+{
+  "contract": 1,
+  "id": "cipolla-tropea-essiccata",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000275",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 50,
+    "unit": "g"
+  },
+  "size_mm": [
+    150,
+    100,
+    30
+  ],
+  "gross_g": 60,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 450,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1430,
+    "energy_kcal": 340,
+    "fat": 0.5,
+    "saturates": 0.1,
+    "carbs": 75,
+    "sugars": 38,
+    "fibre": 9,
+    "protein": 9,
+    "salt": 0.05
+  },
+  "family": "cipolla-di-tropea",
+  "extra": {
+    "provincia": "VV"
+  },
+  "texts": {
+    "it": {
+      "name": "Cipolla rossa di Tropea essiccata",
+      "desc": "Fiocchi di cipolla rossa di Tropea essiccati: dolci, pronti in due minuti di soffritto.",
+      "format": "busta da 50 g",
+      "ingredients": "Cipolla rossa di Tropea essiccata.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Scaldare in olio con un cucchiaio d'acqua per 2 minuti."
+    },
+    "en": {
+      "name": "Dried Tropea red onion",
+      "desc": "Dried Tropea red onion flakes: sweet, ready in two minutes of sautéing.",
+      "format": "50 g bag",
+      "ingredients": "Dried Tropea red onion.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Warm in oil with a spoonful of water for 2 minutes."
+    },
+    "pl": {
+      "name": "Suszona czerwona cebula z Tropei",
+      "desc": "Suszone płatki czerwonej cebuli z Tropei: słodkie, gotowe po dwóch minutach smażenia.",
+      "format": "torebka 50 g",
+      "ingredients": "Suszona czerwona cebula z Tropei.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Podgrzać w oliwie z łyżką wody przez 2 minuty."
+    },
+    "es": {
+      "name": "Cebolla roja de Tropea deshidratada",
+      "desc": "Copos de cebolla roja de Tropea deshidratada: dulces, listos en dos minutos de sofrito.",
+      "format": "bolsa de 50 g",
+      "ingredients": "Cebolla roja de Tropea deshidratada.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Calentar en aceite con una cucharada de agua 2 minutos."
+    },
+    "fr": {
+      "name": "Oignon rouge de Tropea séché",
+      "desc": "Flocons d'oignon rouge de Tropea séchés : doux, prêts en deux minutes de revenu.",
+      "format": "sachet de 50 g",
+      "ingredients": "Oignon rouge de Tropea séché.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Chauffer dans l'huile avec une cuillère d'eau pendant 2 minutes."
+    }
+  }
+}

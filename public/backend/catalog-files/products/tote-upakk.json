@@ -1,0 +1,71 @@
+{
+  "contract": 1,
+  "id": "tote-upakk",
+  "status": "active",
+  "demo": true,
+  "kind": "nonfood",
+  "category": "tessili",
+  "ean": "2000000000466",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "piegata",
+  "net": {
+    "amount": 1,
+    "unit": "pz"
+  },
+  "size_mm": [
+    200,
+    150,
+    15
+  ],
+  "gross_g": 150,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "none",
+  "price": {
+    "cents": 1200,
+    "confirmed": false,
+    "vat": 22
+  },
+  "sold_single": true,
+  "compliance": [
+    "tessile"
+  ],
+  "texts": {
+    "it": {
+      "name": "Borsa in cotone",
+      "desc": "Borsa in cotone grezzo per la spesa, stampata a mano.",
+      "format": "1 pezzo, 38 × 42 cm",
+      "materials": "100% cotone. Lavare a 30 °C."
+    },
+    "en": {
+      "name": "Cotton tote bag",
+      "desc": "Raw cotton shopping bag, hand printed.",
+      "format": "1 piece, 38 × 42 cm",
+      "materials": "100% cotton. Wash at 30 °C."
+    },
+    "pl": {
+      "name": "Bawełniana torba",
+      "desc": "Torba na zakupy z surowej bawełny, ręcznie drukowana.",
+      "format": "1 sztuka, 38 × 42 cm",
+      "materials": "100% bawełny. Prać w 30 °C."
+    },
+    "es": {
+      "name": "Bolsa de algodón",
+      "desc": "Bolsa de algodón crudo para la compra, estampada a mano.",
+      "format": "1 pieza, 38 × 42 cm",
+      "materials": "100% algodón. Lavar a 30 °C."
+    },
+    "fr": {
+      "name": "Sac en coton",
+      "desc": "Sac de courses en coton brut, imprimé à la main.",
+      "format": "1 pièce, 38 × 42 cm",
+      "materials": "100 % coton. Laver à 30 °C."
+    }
+  }
+}

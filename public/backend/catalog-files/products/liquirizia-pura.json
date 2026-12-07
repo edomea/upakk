@@ -1,0 +1,96 @@
+{
+  "contract": 1,
+  "id": "liquirizia-pura",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "dolci",
+  "ean": "2000000000435",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "lattina",
+  "net": {
+    "amount": 40,
+    "unit": "g"
+  },
+  "size_mm": [
+    70,
+    70,
+    20
+  ],
+  "gross_g": 60,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 1095,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 390,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1470,
+    "energy_kcal": 350,
+    "fat": 0.5,
+    "saturates": 0.1,
+    "carbs": 80,
+    "sugars": 15,
+    "fibre": 2,
+    "protein": 8,
+    "salt": 0.2
+  },
+  "family": "liquirizia",
+  "extra": {
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Liquirizia pura di Calabria",
+      "desc": "Pastiglie di liquirizia pura dalla radice calabrese, senza zuccheri aggiunti.",
+      "format": "lattina da 40 g",
+      "ingredients": "Estratto di radice di liquirizia.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "warnings": "Contiene liquirizia: evitare il consumo eccessivo in caso di ipertensione."
+    },
+    "en": {
+      "name": "Pure Calabrian liquorice",
+      "desc": "Pure liquorice pellets from Calabrian root, no added sugar.",
+      "format": "40 g tin",
+      "ingredients": "Liquorice root extract.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "warnings": "Contains liquorice: avoid excessive consumption with high blood pressure."
+    },
+    "pl": {
+      "name": "Czysta kalabryjska lukrecja",
+      "desc": "Pastylki czystej lukrecji z kalabryjskiego korzenia, bez dodatku cukru.",
+      "format": "puszka 40 g",
+      "ingredients": "Ekstrakt z korzenia lukrecji.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "warnings": "Zawiera lukrecję: unikać nadmiernego spożycia przy nadciśnieniu."
+    },
+    "es": {
+      "name": "Regaliz puro de Calabria",
+      "desc": "Pastillas de regaliz puro de raíz calabresa, sin azúcares añadidos.",
+      "format": "lata de 40 g",
+      "ingredients": "Extracto de raíz de regaliz.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "warnings": "Contiene regaliz: evitar el consumo excesivo en caso de hipertensión."
+    },
+    "fr": {
+      "name": "Réglisse pure de Calabre",
+      "desc": "Pastilles de réglisse pure de racine calabraise, sans sucres ajoutés.",
+      "format": "boîte de 40 g",
+      "ingredients": "Extrait de racine de réglisse.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "warnings": "Contient de la réglisse : éviter la consommation excessive en cas d'hypertension."
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "contract": 1,
+  "id": "ammoniaca-dolci-20",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "forno",
+  "ean": "2000000000381",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 20,
+    "unit": "g"
+  },
+  "size_mm": [
+    110,
+    80,
+    15
+  ],
+  "gross_g": 25,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 150,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 0,
+    "energy_kcal": 0,
+    "fat": 0,
+    "saturates": 0,
+    "carbs": 0,
+    "sugars": 0,
+    "fibre": 0,
+    "protein": 0,
+    "salt": 0
+  },
+  "texts": {
+    "it": {
+      "name": "Ammoniaca per dolci",
+      "desc": "Agente lievitante tradizionale per biscotti secchi e mostaccioli.",
+      "format": "busta da 20 g",
+      "ingredients": "Agente lievitante: carbonato acido d'ammonio (E503).",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "warnings": "Non consumare tal quale. Tenere fuori dalla portata dei bambini."
+    },
+    "en": {
+      "name": "Baker's ammonia",
+      "desc": "Traditional leavening agent for dry biscuits and mostaccioli.",
+      "format": "20 g bag",
+      "ingredients": "Raising agent: ammonium bicarbonate (E503).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "warnings": "Do not eat as is. Keep out of the reach of children."
+    },
+    "pl": {
+      "name": "Amoniak do ciast",
+      "desc": "Tradycyjny środek spulchniający do suchych ciastek i mostaccioli.",
+      "format": "torebka 20 g",
+      "ingredients": "Środek spulchniający: wodorowęglan amonu (E503).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "warnings": "Nie spożywać bezpośrednio. Przechowywać poza zasięgiem dzieci."
+    },
+    "es": {
+      "name": "Amoníaco para repostería",
+      "desc": "Gasificante tradicional para galletas secas y mostaccioli.",
+      "format": "bolsa de 20 g",
+      "ingredients": "Gasificante: bicarbonato amónico (E503).",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "warnings": "No consumir tal cual. Mantener fuera del alcance de los niños."
+    },
+    "fr": {
+      "name": "Ammoniaque pour pâtisserie",
+      "desc": "Agent levant traditionnel pour biscuits secs et mostaccioli.",
+      "format": "sachet de 20 g",
+      "ingredients": "Agent levant : carbonate acide d'ammonium (E503).",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "warnings": "Ne pas consommer tel quel. Tenir hors de portée des enfants."
+    }
+  }
+}

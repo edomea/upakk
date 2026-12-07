@@ -1,0 +1,87 @@
+{
+  "contract": 1,
+  "id": "olive-nere-280",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000169",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 280,
+    "unit": "g"
+  },
+  "size_mm": [
+    170,
+    120,
+    40
+  ],
+  "gross_g": 300,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 540,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 390,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 600,
+    "energy_kcal": 145,
+    "fat": 15,
+    "saturates": 2,
+    "carbs": 1,
+    "sugars": 0,
+    "fibre": 3,
+    "protein": 1,
+    "salt": 3
+  },
+  "texts": {
+    "it": {
+      "name": "Olive nere in salamoia",
+      "desc": "Olive nere calabresi in salamoia, sgocciolate e pronte per il baccalà e i sughi.",
+      "format": "busta da 280 g",
+      "ingredients": "Olive nere, acqua, sale, correttore di acidità: acido citrico.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Black olives in brine",
+      "desc": "Calabrian black olives in brine, drained and ready for cod and sauces.",
+      "format": "280 g bag",
+      "ingredients": "Black olives, water, salt, acidity regulator: citric acid.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Czarne oliwki w zalewie",
+      "desc": "Kalabryjskie czarne oliwki w zalewie, gotowe do dorsza i sosów.",
+      "format": "torebka 280 g",
+      "ingredients": "Czarne oliwki, woda, sól, regulator kwasowości: kwas cytrynowy.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "Aceitunas negras en salmuera",
+      "desc": "Aceitunas negras calabresas en salmuera, listas para el bacalao y las salsas.",
+      "format": "bolsa de 280 g",
+      "ingredients": "Aceitunas negras, agua, sal, corrector de acidez: ácido cítrico.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "Olives noires en saumure",
+      "desc": "Olives noires de Calabre en saumure, prêtes pour la morue et les sauces.",
+      "format": "sachet de 280 g",
+      "ingredients": "Olives noires, eau, sel, correcteur d'acidité : acide citrique.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

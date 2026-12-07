@@ -1,0 +1,95 @@
+{
+  "contract": 1,
+  "id": "castagne-secche-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000114",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    200,
+    130,
+    70
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 690,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1565,
+    "energy_kcal": 370,
+    "fat": 3.4,
+    "saturates": 0.6,
+    "carbs": 75,
+    "sugars": 20,
+    "fibre": 13,
+    "protein": 6,
+    "salt": 0.03
+  },
+  "extra": {
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Castagne secche pelate",
+      "desc": "Castagne della Sila essiccate e pelate: dolci, per zuppe d'inverno.",
+      "format": "busta da 500 g",
+      "ingredients": "Castagne.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Ammollare 12 ore, sciacquare e cuocere a fuoco dolce."
+    },
+    "en": {
+      "name": "Peeled dried chestnuts",
+      "desc": "Sila chestnuts, dried and peeled: sweet, for winter soups.",
+      "format": "500 g bag",
+      "ingredients": "Chestnuts.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Soak for 12 hours, rinse and simmer gently."
+    },
+    "pl": {
+      "name": "Suszone obrane kasztany",
+      "desc": "Kasztany z Sili, suszone i obrane: słodkie, do zimowych zup.",
+      "format": "torebka 500 g",
+      "ingredients": "Kasztany.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Namoczyć na 12 godzin, opłukać i gotować na małym ogniu."
+    },
+    "es": {
+      "name": "Castañas secas peladas",
+      "desc": "Castañas de la Sila secas y peladas: dulces, para sopas de invierno.",
+      "format": "bolsa de 500 g",
+      "ingredients": "Castañas.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Remojar 12 horas, enjuagar y cocer a fuego lento."
+    },
+    "fr": {
+      "name": "Châtaignes sèches pelées",
+      "desc": "Châtaignes de la Sila séchées et pelées : douces, pour les soupes d'hiver.",
+      "format": "sachet de 500 g",
+      "ingredients": "Châtaignes.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Faire tremper 12 heures, rincer et cuire à feu doux."
+    }
+  }
+}

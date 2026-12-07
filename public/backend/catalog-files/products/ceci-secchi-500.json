@@ -1,0 +1,110 @@
+{
+  "contract": 1,
+  "id": "ceci-secchi-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000053",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    120,
+    60
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 350,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1430,
+    "energy_kcal": 340,
+    "fat": 6,
+    "saturates": 0.6,
+    "carbs": 46,
+    "sugars": 2.6,
+    "fibre": 14,
+    "protein": 21,
+    "salt": 0.06
+  },
+  "family": "ceci-cicerchie-lenticchie",
+  "alias": {
+    "it": [
+      "ceci secchi",
+      "ceci"
+    ],
+    "en": [
+      "chickpeas"
+    ],
+    "pl": [
+      "ciecierzyca"
+    ]
+  },
+  "texts": {
+    "it": {
+      "name": "Ceci secchi",
+      "desc": "Ceci piccoli e saporiti delle colline calabresi, per lagane e ceci e per la millecosedde.",
+      "format": "busta da 500 g",
+      "variant": "ceci",
+      "ingredients": "Ceci.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Ammollare 12 ore, sciacquare e cuocere a fuoco dolce."
+    },
+    "en": {
+      "name": "Dried chickpeas",
+      "desc": "Small, tasty chickpeas from the Calabrian hills, for lagane e ceci and millecosedde.",
+      "format": "500 g bag",
+      "variant": "chickpeas",
+      "ingredients": "Chickpeas.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Soak for 12 hours, rinse and simmer gently."
+    },
+    "pl": {
+      "name": "Suszona ciecierzyca",
+      "desc": "Mała, smaczna ciecierzyca z kalabryjskich wzgórz, do lagane e ceci i millecosedde.",
+      "format": "torebka 500 g",
+      "variant": "ciecierzyca",
+      "ingredients": "Ciecierzyca.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Namoczyć na 12 godzin, opłukać i gotować na małym ogniu."
+    },
+    "es": {
+      "name": "Garbanzos secos",
+      "desc": "Garbanzos pequeños y sabrosos de las colinas calabresas, para lagane con garbanzos y millecosedde.",
+      "format": "bolsa de 500 g",
+      "variant": "garbanzos",
+      "ingredients": "Garbanzos.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Remojar 12 horas, enjuagar y cocer a fuego lento."
+    },
+    "fr": {
+      "name": "Pois chiches secs",
+      "desc": "Petits pois chiches savoureux des collines calabraises, pour les lagane aux pois chiches.",
+      "format": "sachet de 500 g",
+      "variant": "pois chiches",
+      "ingredients": "Pois chiches.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Faire tremper 12 heures, rincer et cuire à feu doux."
+    }
+  }
+}

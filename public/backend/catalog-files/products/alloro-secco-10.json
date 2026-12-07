@@ -1,0 +1,92 @@
+{
+  "contract": 1,
+  "id": "alloro-secco-10",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000299",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 10,
+    "unit": "g"
+  },
+  "size_mm": [
+    160,
+    110,
+    20
+  ],
+  "gross_g": 20,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 250,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1310,
+    "energy_kcal": 313,
+    "fat": 8,
+    "saturates": 2.3,
+    "carbs": 75,
+    "sugars": 0,
+    "fibre": 26,
+    "protein": 7.6,
+    "salt": 0.06
+  },
+  "texts": {
+    "it": {
+      "name": "Foglie di alloro secco",
+      "desc": "Foglie intere di alloro, per profumare legumi, zuppe e dolci di fichi.",
+      "format": "busta da 10 g",
+      "ingredients": "Foglie di alloro (Laurus nobilis) essiccate.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "warnings": "Togliere le foglie prima di servire."
+    },
+    "en": {
+      "name": "Dried bay leaves",
+      "desc": "Whole bay leaves, to scent pulses, soups and fig sweets.",
+      "format": "10 g bag",
+      "ingredients": "Dried bay leaves (Laurus nobilis).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "warnings": "Remove the leaves before serving."
+    },
+    "pl": {
+      "name": "Suszone liście laurowe",
+      "desc": "Całe liście laurowe do strączków, zup i słodyczy z fig.",
+      "format": "torebka 10 g",
+      "ingredients": "Suszone liście laurowe (Laurus nobilis).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "warnings": "Przed podaniem usunąć liście."
+    },
+    "es": {
+      "name": "Hojas de laurel secas",
+      "desc": "Hojas enteras de laurel para perfumar legumbres, sopas y dulces de higos.",
+      "format": "bolsa de 10 g",
+      "ingredients": "Hojas de laurel (Laurus nobilis) secas.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "warnings": "Retirar las hojas antes de servir."
+    },
+    "fr": {
+      "name": "Feuilles de laurier séchées",
+      "desc": "Feuilles entières de laurier pour parfumer légumineuses, soupes et douceurs aux figues.",
+      "format": "sachet de 10 g",
+      "ingredients": "Feuilles de laurier (Laurus nobilis) séchées.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "warnings": "Retirer les feuilles avant de servir."
+    }
+  }
+}
