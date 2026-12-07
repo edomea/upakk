@@ -825,3 +825,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Correzioni al loop sito ↔ shop**: motore comune spostato nel tema TPS 0.6.0 (`commerce/mentions.mjs`, `commerce/shop-links.mjs`); prezzi, nomi ed esaurito dal vivo (`ShopLive`); pagina /shop costruita dalla stessa fonte delle pagine prodotto; scheda prodotto con allergeni, quantità netta e tabella nutrizionale; avviso «Dati di prova».
 - **Linea guida tassativa**: [docs/tps/PUBBLICAZIONI.md](tps/PUBBLICAZIONI.md) (articoli e prodotti via GitHub, modalità manuale solo in emergenza), richiamata in AGENTS.md e `catalog/README.md`.
 - **Test**: catalog-files (contratto e 16 violazioni), catalog-files-mysql (import, idempotenza, conflitti, --force, archiviazione, lotti di prova, carrello), catalog-mysql, test-php, test-correlations (unione con l'editor), test-shop; build staging con 93 link nel testo; check-seo, brand, i18n.
+
+## 2026-12-07 — Claude (chat Newsletter e social) — Correzione: iscrizione impossibile dal modulo del sito (tema 0.6.1)
+
+- Base: `main` @ `5c71bb7`, branch `fix/newsletter-modulo-action`.
+- Problema (titolare): "Qualcosa non ha funzionato" a ogni iscrizione. Diagnosi nel Chrome del titolare: il modulo inviava a `f.action`, che con il campo nascosto `name="action"` restituisce il campo e non l'indirizzo; la richiesta andava a `/newsletter/[object HTMLInputElement]` (404) e non arrivava mai al server (registro errori vuoto, workflow "cPanel - diagnosi newsletter", PR #124). Difetto presente dal 02/12/2026: nessuna iscrizione possibile dal sito; le prove precedenti chiamavano l'API direttamente.
+- Correzione: `NewsletterForm` invia a `f.getAttribute('action')`; tema `@edomea/tps-theme` 0.6.1 (CHANGELOG); test `tests/newsletter-form.php`.
+- Verifica dal vivo prima della pubblicazione: stesso invio con l'indirizzo corretto dalla pagina /newsletter/ del titolare (verifica Turnstile completata da lui) → `200 {"state":"inviata"}` (iscrizione in attesa di conferma, email di conferma partita).
+- Cambia lo script del modulo in tutte le pagine che lo contengono: etichetta `cambia-html` (autorizzazione del titolare del 05/12/2026).

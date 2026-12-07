@@ -1,5 +1,8 @@
 # Changelog — Tema base TPS
 
+## 0.6.1 — 2026-12-07
+**Correzione: iscrizione alla newsletter impossibile dal modulo** (dal 0.1.0). `NewsletterForm` inviava a `f.action`, che con il campo nascosto `name="action"` restituisce il campo e non l'indirizzo: la richiesta andava a `/<pagina>/[object HTMLInputElement]` (404) e il modulo mostrava "Qualcosa non ha funzionato". Ora `f.getAttribute('action')`. Cambia lo script del modulo (HTML delle pagine con il modulo).
+
 ## 0.6.0 — 2026-12-07
 **Motore comune delle correlazioni sito ↔ shop** (regola del titolare: vale per tutti i siti TPS, ECOMMERCE-ROADMAP §1). Nuova cartella `commerce/` (export `@edomea/tps-theme/commerce/*`):
 - `commerce/mentions.mjs`: riconoscimento dei nomi nei testi (`createMatcher`, `termVariants`, `normalize`, `extractRefs`, `plainFromMarkdown`), il più lungo vince, apostrofi tipografici uniformati.
