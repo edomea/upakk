@@ -1,0 +1,57 @@
+{
+  "contract": 1,
+  "id": "macco-di-fave",
+  "status": "active",
+  "demo": true,
+  "page": "macco-di-fave",
+  "serves": 4,
+  "minutes": 105,
+  "price": {
+    "cents": 2490,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "fave-decorticate-500",
+      "qty": 1
+    },
+    {
+      "sku": "finocchietto-semi-30",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-frantumato-40",
+      "qty": 1
+    },
+    {
+      "sku": "spaghetti-500",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Macco di fave con finocchietto selvatico",
+      "desc": "Fave decorticate, finocchietto e cipolla di Tropea per una crema di legumi della tradizione contadina."
+    },
+    "en": {
+      "desc": "Split broad beans, fennel and Tropea onion for a traditional peasant bean cream."
+    },
+    "pl": {
+      "desc": "Łuskany bób, koper włoski i cebula z Tropei na tradycyjny chłopski krem ze strączków."
+    },
+    "es": {
+      "desc": "Habas peladas, hinojo y cebolla de Tropea para una crema campesina tradicional."
+    },
+    "fr": {
+      "desc": "Fèves décortiquées, fenouil et oignon de Tropea pour une crème paysanne traditionnelle."
+    }
+  }
+}

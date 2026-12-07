@@ -1,0 +1,102 @@
+{
+  "contract": 1,
+  "id": "alici-olio-80",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000190",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "lattina",
+  "net": {
+    "amount": 80,
+    "unit": "g"
+  },
+  "size_mm": [
+    105,
+    60,
+    25
+  ],
+  "gross_g": 120,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "lots",
+  "date_type": "tmc",
+  "shelf_life_days": 540,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 450,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "pesce"
+  ],
+  "nutrition": {
+    "energy_kj": 875,
+    "energy_kcal": 210,
+    "fat": 13,
+    "saturates": 2.5,
+    "carbs": 0,
+    "sugars": 0,
+    "fibre": 0,
+    "protein": 23,
+    "salt": 9
+  },
+  "family": "conserve-di-mare",
+  "alias": {
+    "it": [
+      "alici sott'olio",
+      "filetti di alici"
+    ],
+    "en": [
+      "anchovy fillets"
+    ],
+    "pl": [
+      "filety z anchois"
+    ]
+  },
+  "texts": {
+    "it": {
+      "name": "Filetti di alici sott'olio",
+      "desc": "Alici salate a mano e sfilettate, in olio d'oliva: per la pasta ca muddica.",
+      "format": "lattina da 80 g",
+      "ingredients": "Alici (Engraulis encrasicolus), olio di oliva, sale.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Anchovy fillets in olive oil",
+      "desc": "Hand-salted, filleted anchovies in olive oil: for pasta ca muddica.",
+      "format": "80 g tin",
+      "ingredients": "Anchovies (Engraulis encrasicolus), olive oil, salt.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Filety z anchois w oliwie",
+      "desc": "Ręcznie solone filety z anchois w oliwie: do pasta ca muddica.",
+      "format": "puszka 80 g",
+      "ingredients": "Anchois (Engraulis encrasicolus), oliwa, sól.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "Filetes de anchoa en aceite",
+      "desc": "Anchoas saladas a mano y fileteadas, en aceite de oliva: para la pasta ca muddica.",
+      "format": "lata de 80 g",
+      "ingredients": "Anchoas (Engraulis encrasicolus), aceite de oliva, sal.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "Filets d'anchois à l'huile",
+      "desc": "Anchois salés à la main et en filets, à l'huile d'olive : pour la pasta ca muddica.",
+      "format": "boîte de 80 g",
+      "ingredients": "Anchois (Engraulis encrasicolus), huile d'olive, sel.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

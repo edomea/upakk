@@ -796,3 +796,13 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Base**: `main` @ `e817c2f`. Branch `docs/ecommerce-editor-loop`.
 - **Cosa**: registrata la decisione del titolare in `docs/tps/ECOMMERCE-ROADMAP.md` §1: editor degli articoli dell'e-commerce per completare le foto dei prodotti nati con l'icona; loop sito ↔ shop valido per tutti i siti TPS. Solo documentazione.
 - **Test**: CI della PR.
+
+## 2026-12-07 — Claude (chat e-commerce) — Anagrafica via GitHub, prodotti delle ricette nel carrello, linea guida delle pubblicazioni
+
+- **Base**: `main` @ `79168b3`. Branch `feat/catalogo-github`. Autorizzazione del titolare (07/12/2026): autonomia completa su GitHub e browser.
+- **Contratto prodotti TPS v1**: campi standard uguali per tutti i siti; ogni sito dichiara in `backend/catalog/site.json` famiglia, pagina del box, categorie e campi aggiuntivi (pubblici o interni). Colonne `family_ref`, `alias_json`, `extra_json`, `page_ref` (rinomina dei nomi provvisori `dispensa_ref`/`recipe_ref` con SHOW COLUMNS); istantanea con `family`, `page`, `extra` pubblici e `managed` (repo/editor).
+- **Anagrafica da GitHub**: `catalog/products|boxes|images`, `backend/catalog/catalog-files.php` (stessi controlli del modulo dell'editor, campi riservati vietati, regole dei dati di prova), `backend/tools/catalog-run.php` (`check` in CI, `snapshot` per la build, `import` sul server dopo il deploy di staging: idempotente, conflitti con l'editor segnalati e non sovrascritti, archiviazione dei file tolti, lotti di prova sullo staging, pubblicazione). `scripts/shop-catalog-fetch.mjs` unisce le schede scritte nell'editor.
+- **Prodotti delle ricette**: 46 prodotti di fantasia (`demo: true`, EAN interni, produttore di fantasia, prezzi non confermati) in 5 lingue e 14 box, uno per ciascuna delle 13 ricette più l'aperitivo; categoria del sito `legumi`. Tutti entrano in un pacco (test).
+- **Correzioni al loop sito ↔ shop**: motore comune spostato nel tema TPS 0.6.0 (`commerce/mentions.mjs`, `commerce/shop-links.mjs`); prezzi, nomi ed esaurito dal vivo (`ShopLive`); pagina /shop costruita dalla stessa fonte delle pagine prodotto; scheda prodotto con allergeni, quantità netta e tabella nutrizionale; avviso «Dati di prova».
+- **Linea guida tassativa**: [docs/tps/PUBBLICAZIONI.md](tps/PUBBLICAZIONI.md) (articoli e prodotti via GitHub, modalità manuale solo in emergenza), richiamata in AGENTS.md e `catalog/README.md`.
+- **Test**: catalog-files (contratto e 16 violazioni), catalog-files-mysql (import, idempotenza, conflitti, --force, archiviazione, lotti di prova, carrello), catalog-mysql, test-php, test-correlations (unione con l'editor), test-shop; build staging con 93 link nel testo; check-seo, brand, i18n.

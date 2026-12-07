@@ -1,0 +1,95 @@
+{
+  "contract": 1,
+  "id": "riso-sibari-1kg",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000107",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "scatola",
+  "net": {
+    "amount": 1000,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    90,
+    60
+  ],
+  "gross_g": 1050,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 420,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1490,
+    "energy_kcal": 350,
+    "fat": 0.6,
+    "saturates": 0.2,
+    "carbs": 79,
+    "sugars": 0.3,
+    "fibre": 1,
+    "protein": 7,
+    "salt": 0
+  },
+  "extra": {
+    "provincia": "CS"
+  },
+  "texts": {
+    "it": {
+      "name": "Riso della Sibaritide",
+      "desc": "Riso coltivato nella piana di Sibari, tiene bene la cottura nelle minestre.",
+      "format": "scatola da 1 kg",
+      "ingredients": "Riso.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Cuocere 15–17 minuti."
+    },
+    "en": {
+      "name": "Sibaritide rice",
+      "desc": "Rice grown on the Sibari plain, it holds well in soups.",
+      "format": "1 kg box",
+      "ingredients": "Rice.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Cook 15–17 minutes."
+    },
+    "pl": {
+      "name": "Ryż z Sibaritide",
+      "desc": "Ryż uprawiany na równinie Sibari, dobrze trzyma się w zupach.",
+      "format": "pudełko 1 kg",
+      "ingredients": "Ryż.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Gotować 15–17 minut."
+    },
+    "es": {
+      "name": "Arroz de la Sibaritide",
+      "desc": "Arroz cultivado en la llanura de Sibari, resiste bien la cocción en sopas.",
+      "format": "caja de 1 kg",
+      "ingredients": "Arroz.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Cocer 15–17 minutos."
+    },
+    "fr": {
+      "name": "Riz de la Sibaritide",
+      "desc": "Riz cultivé dans la plaine de Sibari, il tient bien à la cuisson dans les soupes.",
+      "format": "boîte de 1 kg",
+      "ingredients": "Riz.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Cuire 15 à 17 minutes."
+    }
+  }
+}

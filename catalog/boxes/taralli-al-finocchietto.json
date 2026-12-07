@@ -1,0 +1,64 @@
+{
+  "contract": 1,
+  "id": "taralli-al-finocchietto",
+  "status": "active",
+  "demo": true,
+  "page": "taralli-al-finocchietto",
+  "serves": 6,
+  "minutes": 75,
+  "price": {
+    "cents": 1690,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "farina-tipo0-1kg",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "finocchietto-semi-30",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-frantumato-40",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Taralli calabresi al finocchietto e peperoncino",
+      "desc": "Farina, olio, finocchietto e peperoncino per sfornare i taralli di casa.",
+      "procure": [
+        "vino bianco secco (200 ml)"
+      ]
+    },
+    "en": {
+      "desc": "Flour, oil, fennel and chilli to bake homemade taralli.",
+      "procure": [
+        "dry white wine (200 ml)"
+      ]
+    },
+    "pl": {
+      "desc": "Mąka, oliwa, koper włoski i papryczka do upieczenia domowych taralli.",
+      "procure": [
+        "wytrawne białe wino (200 ml)"
+      ]
+    },
+    "es": {
+      "desc": "Harina, aceite, hinojo y guindilla para hornear los taralli de casa.",
+      "procure": [
+        "vino blanco seco (200 ml)"
+      ]
+    },
+    "fr": {
+      "desc": "Farine, huile, fenouil et piment pour cuire des taralli maison.",
+      "procure": [
+        "vin blanc sec (200 ml)"
+      ]
+    }
+  }
+}

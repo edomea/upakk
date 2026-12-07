@@ -1,0 +1,99 @@
+{
+  "contract": 1,
+  "id": "olio-evo-bio-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "condimenti",
+  "ean": "2000000000220",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "lattina",
+  "net": {
+    "amount": 500,
+    "unit": "ml"
+  },
+  "size_mm": [
+    190,
+    80,
+    55
+  ],
+  "gross_g": 620,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 540,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 990,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 3389,
+    "energy_kcal": 824,
+    "fat": 91.6,
+    "saturates": 14,
+    "carbs": 0,
+    "sugars": 0,
+    "fibre": 0,
+    "protein": 0,
+    "salt": 0
+  },
+  "family": "olio-evo",
+  "alias": {
+    "it": [
+      "olio extravergine calabrese"
+    ],
+    "en": [
+      "Calabrian olive oil"
+    ]
+  },
+  "extra": {
+    "provincia": "KR"
+  },
+  "texts": {
+    "it": {
+      "name": "Olio extravergine d'oliva biologico",
+      "desc": "Olio extravergine da olive calabresi, fruttato medio: a crudo e in cottura.",
+      "format": "lattina da 500 ml",
+      "ingredients": "Olio extravergine di oliva da agricoltura biologica. Olio d'oliva di categoria superiore ottenuto direttamente dalle olive e unicamente mediante procedimenti meccanici.",
+      "storage": "Conservare al riparo dalla luce e da fonti di calore, tra 14 e 20 °C."
+    },
+    "en": {
+      "name": "Organic extra virgin olive oil",
+      "desc": "Extra virgin oil from Calabrian olives, medium fruity: raw and for cooking.",
+      "format": "500 ml tin",
+      "ingredients": "Organic extra virgin olive oil. Superior category olive oil obtained directly from olives and solely by mechanical means.",
+      "storage": "Store away from light and heat, between 14 and 20 °C."
+    },
+    "pl": {
+      "name": "Ekologiczna oliwa extra vergine",
+      "desc": "Oliwa extra vergine z kalabryjskich oliwek, średnio owocowa: na surowo i do gotowania.",
+      "format": "puszka 500 ml",
+      "ingredients": "Ekologiczna oliwa z oliwek extra vergine. Oliwa najwyższej kategorii otrzymywana bezpośrednio z oliwek wyłącznie metodami mechanicznymi.",
+      "storage": "Przechowywać z dala od światła i źródeł ciepła, w temperaturze 14–20 °C."
+    },
+    "es": {
+      "name": "Aceite de oliva virgen extra ecológico",
+      "desc": "Aceite virgen extra de aceitunas calabresas, frutado medio: en crudo y para cocinar.",
+      "format": "lata de 500 ml",
+      "ingredients": "Aceite de oliva virgen extra ecológico. Aceite de oliva de categoría superior obtenido directamente de aceitunas y solo mediante procedimientos mecánicos.",
+      "storage": "Conservar protegido de la luz y del calor, entre 14 y 20 °C."
+    },
+    "fr": {
+      "name": "Huile d'olive vierge extra bio",
+      "desc": "Huile vierge extra d'olives calabraises, fruité moyen : crue et en cuisson.",
+      "format": "boîte de 500 ml",
+      "ingredients": "Huile d'olive vierge extra biologique. Huile d'olive de catégorie supérieure obtenue directement des olives et uniquement par des procédés mécaniques.",
+      "storage": "Conserver à l'abri de la lumière et de la chaleur, entre 14 et 20 °C."
+    }
+  }
+}

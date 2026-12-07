@@ -10,8 +10,7 @@ import ShopGlyph from '../components/ShopGlyph.astro';
 import Icon from '@edomea/tps-theme/components/Icon.astro';
 import { env, site, packs, shipTo } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn, countryName, listIn, intl } from '../i18n/config';
-import shop from '../../backend/commerce/shop.json';
-import { shopBoxes } from '../lib/shop-catalog';
+import { shopRaw as shop, shopBoxes, productById, type ShopText } from '../lib/shop-catalog';
 import { boxName } from '../lib/correlations';
 import shipping from '../../backend/commerce/shipping.json';
 interface Props { lang: Lang }
@@ -19,26 +18,29 @@ const { lang } = Astro.props;
 const d = dict(lang);
 const t = d.shop;
 const tp = d.pack;
-const items = d.shopItems as Record<string, { name: string; desc: string; format?: string; procure?: string[] }>;
+// Testi dei prodotti e dei box dalla stessa fonte delle pagine dello shop (anagrafica pubblicata, file catalog/ o prodotti di prova).
+const empty: ShopText = { name: '', desc: '', format: '' };
+const prodText = (id: string): ShopText => productById(id)?.text(lang) ?? empty;
+const boxText = (id: string): ShopText => shopBoxes.find((b) => b.id === id)?.text(lang) ?? empty;
 const countries = listIn(lang, shipTo.map((c) => countryName(lang, c)));
-const sellable = (p: { purchasable: boolean; price_confirmed: boolean }) => p.purchasable && (p.price_confirmed || env !== 'production');
-const products = shop.products.filter(sellable);
-const recipes = shop.recipes.filter(sellable);
-const cats = [...new Set(products.map((p) => p.cat))];
+const sellable = (p: any) => p.purchasable && ((p.price_confirmed && !p.demo) || env !== 'production');
+const products: any[] = shop.products.filter(sellable);
+const recipes: any[] = shop.recipes.filter(sellable);
+const cats = [...new Set(products.map((p) => p.cat as string))];
 const boxNames = Object.fromEntries(await Promise.all(shopBoxes.map(async (b) => [b.id, await boxName(b, lang)])));
-const nameOf = (id: string) => boxNames[id] ?? items[id]?.name ?? id;
+const nameOf = (id: string) => boxNames[id] ?? (prodText(id).name || id);
 // Pagine dello shop per prodotto e box (correlazioni sito ↔ shop): il nome nella scheda porta lì.
 const productPage = (id: string) => href(lang, 'shopProduct', id);
 const boxPage = (id: string) => href(lang, 'shopBox', id);
-const catName = (c: string) => (t.cats as Record<string, string>)[c] ?? c;
-const provisional = env !== 'production' && (!shop.capacity.confirmed || !shop.shipping.confirmed || [...products, ...recipes].some((p) => !p.price_confirmed));
+const catName = (c: string) => (t.cats as Record<string, string>)[c] ?? shop.categories?.find((x: any) => x.id === c)?.names?.[lang] ?? c;
+const provisional = env !== 'production' && (!shop.capacity.confirmed || !shop.shipping.confirmed || [...products, ...recipes].some((p: any) => !p.price_confirmed));
 const startCc = lang === 'pl' && shipTo.includes('PL') ? 'PL' : shipTo.includes('IT') ? 'IT' : shipTo[0];
 const url = new URL(href(lang, 'shop'), Astro.site).href;
 const ld = {
   '@context': 'https://schema.org', '@type': 'ItemList', name: t.h1, url,
-  itemListElement: [...recipes, ...products].map((p, i) => ({
+  itemListElement: [...recipes, ...products].map((p: any, i) => ({
     '@type': 'ListItem', position: i + 1,
-    item: { '@type': 'Product', name: nameOf(p.id), description: items[p.id]?.desc, brand: { '@type': 'Brand', name: site.name },
+    item: { '@type': 'Product', name: nameOf(p.id), description: (shop.recipes.includes(p) ? boxText(p.id) : prodText(p.id)).desc || undefined, brand: { '@type': 'Brand', name: site.name },
       offers: { '@type': 'Offer', price: (p.price_cents / 100).toFixed(2), priceCurrency: shop.currency, url,
         availability: p.price_confirmed ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' } }
   }))
@@ -48,9 +50,9 @@ const client = {
   env, lang, intl: intl(lang), api: site.checkoutApi, cc: startCc, shipTo, brand: site.name,
   wa: /^[0-9]{8,15}$/.test(site.whatsapp) ? site.whatsapp : '',
   shop: { currency: shop.currency, limits: shop.limits, capacity: shop.capacity, shipping: shop.shipping,
-    products: shop.products.map(({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable }) => ({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable })),
-    recipes: shop.recipes.map(({ id, bom, bom_version, price_cents, price_confirmed, purchasable }) => ({ id, bom, bom_version, price_cents, price_confirmed, purchasable })) },
-  names: Object.fromEntries([...shop.products, ...shop.recipes].map((p) => [p.id, nameOf(p.id)])),
+    products: shop.products.map(({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable, stock_mode }: any) => ({ id, size_mm, gross_g, fragile, price_cents, price_confirmed, purchasable, stock_mode })),
+    recipes: shop.recipes.map(({ id, bom, bom_version, price_cents, price_confirmed, purchasable }: any) => ({ id, bom, bom_version, price_cents, price_confirmed, purchasable })) },
+  names: Object.fromEntries([...shop.products, ...shop.recipes].map((p: any) => [p.id, nameOf(p.id)])),
   pages: { product: productPage('__ID__'), box: boxPage('__ID__') },
   t: { cart: t.cart, checkout: t.checkout, recipeBadge: t.recipeBadge, less: t.less, more: t.more, remove: t.remove, add: t.add, qty: t.qty,
     info: t.info, allergenNames: t.allergenNames, soldOut: t.soldOut, fewLeft: t.fewLeft, recipeLine: t.recipeLine, serves: t.serves, minutes: t.minutes,
@@ -88,7 +90,7 @@ const deliveryRows = shipTo.map((cc) => {
         <p class="shop-sec-lead">{t.recipesLead}</p>
         <ul class="grid-recipes" data-list="recipe">
           {recipes.map((r) => {
-            const tx = items[r.id];
+            const tx = boxText(r.id);
             return (
               <li data-kind="recipe" data-cat="recipe">
                 <article class="shop-card shop-recipe" data-item={`recipe:${r.id}`}>
@@ -100,9 +102,9 @@ const deliveryRows = shipTo.map((cc) => {
                     <div class="shop-bom">
                       <div>
                         <h4>{t.included}</h4>
-                        <ul>{r.bom.map((b) => <li><span class="up-tabular">{b.qty}×</span> {nameOf(b.sku)} <small>{items[b.sku]?.format}</small></li>)}</ul>
+                        <ul>{r.bom.map((b: any) => <li><span class="up-tabular">{b.qty}×</span> {nameOf(b.sku)} <small>{prodText(b.sku).format}</small></li>)}</ul>
                       </div>
-                      {tx.procure?.length ? <div><h4>{t.procure}</h4><ul class="procure">{tx.procure.map((x) => <li>{x}</li>)}</ul></div> : null}
+                      {tx.procure?.length ? <div><h4>{t.procure}</h4><ul class="procure">{tx.procure.map((x: string) => <li>{x}</li>)}</ul></div> : null}
                     </div>
                   </div>
                   <div class="shop-card-foot">
@@ -122,7 +124,7 @@ const deliveryRows = shipTo.map((cc) => {
         <p class="shop-sec-lead">{t.productsLead}</p>
         <ul class="grid-products" data-list="product">
           {products.map((p) => {
-            const tx = items[p.id];
+            const tx = prodText(p.id);
             return (
               <li data-kind="product" data-cat={`cat:${p.cat}`}>
                 <article class="shop-card" data-item={`product:${p.id}`}>

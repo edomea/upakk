@@ -19,8 +19,8 @@ const provisional = env !== 'production';
       <h2 id={`shop-rel-${page.id}`}>{title ?? t.inShop}</h2>
       <p class="lead-s">{lead ?? t.inShopLead}</p>
       <ul class="sr-grid">
-        {boxes.map((b) => <li><ShopItemCard lang={lang} box href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(dict(lang).shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={provisional && !b.price_confirmed} image={b.images[0]} /></li>)}
-        {products.map((p) => { const x = p.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', p.id)} name={x.name} eyebrow={cats[p.cat] ?? p.cat} sub={x.format} price_cents={p.price_cents} provisional={provisional && !p.price_confirmed} image={p.images[0]} pack={p.pack} cat={p.cat} /></li>; })}
+        {boxes.map((b) => <li><ShopItemCard lang={lang} box id={b.id} href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(dict(lang).shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={provisional && !b.price_confirmed} image={b.images[0]} /></li>)}
+        {products.map((p) => { const x = p.text(lang); return <li><ShopItemCard lang={lang} id={p.id} href={href(lang, 'shopProduct', p.id)} name={x.name} eyebrow={cats[p.cat] ?? p.cat} sub={x.format} price_cents={p.price_cents} provisional={provisional && !p.price_confirmed} image={p.images[0]} pack={p.pack} cat={p.cat} /></li>; })}
       </ul>
       {provisional && <p class="note-s">* {t.provisional}</p>}
     </div>

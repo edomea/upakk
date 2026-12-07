@@ -49,4 +49,6 @@ Claude pubblica **contenuti editoriali** su upakk.com in autonomia (merge della 
 | Venerdì | Nuova ricetta secondo i criteri uPakk | `src/content/ricette/` |
 | Domenica | Articolo su un luogo da visitare in Calabria | `src/content/calabria/`, `sezione: luoghi` |
 
+**Pubblicazioni via GitHub (articoli, pagine, anagrafica prodotti): regole tassative in [`docs/tps/PUBBLICAZIONI.md`](docs/tps/PUBBLICAZIONI.md)** (decisione del titolare, 07/12/2026). Modalità manuale dagli editor solo in emergenza, da riportare nel repository lo stesso giorno.
+
 Criteri e procedura: [`docs/contenuti-programmati.md`](docs/contenuti-programmati.md). È una **personalizzazione locale** (nessun gate Master): solo Markdown, traduzioni, voci foto. Codice, Core e plugin seguono le sezioni 0–2.

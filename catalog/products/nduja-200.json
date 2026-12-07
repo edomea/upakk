@@ -1,0 +1,101 @@
+{
+  "contract": 1,
+  "id": "nduja-200",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000121",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "sottovuoto",
+  "net": {
+    "amount": 200,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    50
+  ],
+  "gross_g": 230,
+  "fragile": false,
+  "heat_sensitive": true,
+  "stock_mode": "lots",
+  "date_type": "tmc",
+  "shelf_life_days": 180,
+  "min_residual_days": 45,
+  "price": {
+    "cents": 690,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1950,
+    "energy_kcal": 470,
+    "fat": 45,
+    "saturates": 16,
+    "carbs": 2,
+    "sugars": 1,
+    "protein": 14,
+    "salt": 3
+  },
+  "family": "nduja",
+  "extra": {
+    "provincia": "VV",
+    "piccante": 3
+  },
+  "texts": {
+    "it": {
+      "name": "'Nduja di Spilinga",
+      "desc": "Salume spalmabile piccante del Monte Poro, nella versione classica.",
+      "format": "sottovuoto da 200 g",
+      "variant": "classica",
+      "ingredients": "Carne e grasso di suino, peperoncino piccante calabrese (30%), sale.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni.",
+      "usage": "Sciogliere nel sugo a fuoco dolce o spalmare sul pane caldo."
+    },
+    "en": {
+      "name": "'Nduja from Spilinga",
+      "desc": "Spicy spreadable salami from Monte Poro, in the classic version.",
+      "format": "200 g vacuum pack",
+      "variant": "classic",
+      "ingredients": "Pork meat and fat, hot Calabrian chilli (30%), salt.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days.",
+      "usage": "Melt into sauce over low heat or spread on warm bread."
+    },
+    "pl": {
+      "name": "'Nduja ze Spilingi",
+      "desc": "Pikantna smarowana kiełbasa z Monte Poro, w wersji klasycznej.",
+      "format": "próżniowo 200 g",
+      "variant": "klasyczna",
+      "ingredients": "Mięso i tłuszcz wieprzowy, ostra papryczka kalabryjska (30%), sól.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni.",
+      "usage": "Rozpuścić w sosie na małym ogniu lub smarować na ciepłym chlebie."
+    },
+    "es": {
+      "name": "'Nduja de Spilinga",
+      "desc": "Embutido picante para untar del Monte Poro, en su versión clásica.",
+      "format": "al vacío de 200 g",
+      "variant": "clásica",
+      "ingredients": "Carne y grasa de cerdo, guindilla picante calabresa (30%), sal.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días.",
+      "usage": "Derretir en la salsa a fuego lento o untar en pan caliente."
+    },
+    "fr": {
+      "name": "'Nduja de Spilinga",
+      "desc": "Saucisson piquant à tartiner du Monte Poro, version classique.",
+      "format": "sous vide de 200 g",
+      "variant": "classique",
+      "ingredients": "Viande et gras de porc, piment fort de Calabre (30 %), sel.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours.",
+      "usage": "Faire fondre dans la sauce à feu doux ou tartiner sur du pain chaud."
+    }
+  }
+}

@@ -726,7 +726,9 @@
       "conserve": "Conserves",
       "pasta": "Pâtes",
       "dolci": "Douceurs",
-      "casa": "Maison et artisanat"
+      "casa": "Maison et artisanat",
+      "legumi": "Légumineuses et céréales",
+      "tessili": "Textiles"
     },
     "cart": {
       "title": "Ton uPakk",
@@ -924,6 +926,7 @@
     }
   },
   "shopLinks": {
+    "demo": "Données de test : produit, producteur et valeurs fictifs, uniquement pour essayer le site.",
     "boxName": "Int' u Pakk – {recipe}",
     "boxEyebrow": "Box Int' u Pakk",
     "inShop": "Dans la boutique",

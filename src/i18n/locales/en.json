@@ -294,6 +294,8 @@
       "shop.cats.pasta": "2eea0982b672",
       "shop.cats.dolci": "de60ed253144",
       "shop.cats.casa": "2e1208919759",
+      "shop.cats.legumi": "69b035328578",
+      "shop.cats.tessili": "4c8b6da7d18d",
       "shop.cart.title": "2532bc747f21",
       "shop.cart.empty": "ad23457d77a9",
       "shop.cart.open": "2532bc747f21",
@@ -657,6 +659,7 @@
       "newsletter.states.consenso": "fe48bfe6d8bd",
       "newsletter.states.troppe": "a7ea248a024b",
       "newsletter.states.antispam": "f284ab34dd8a",
+      "shopLinks.demo": "513e7f16dfbd",
       "shopLinks.boxName": "024f0d881276",
       "shopLinks.boxEyebrow": "34d882a674f5",
       "shopLinks.inShop": "97df854d2bfb",
@@ -1177,7 +1180,9 @@
       "conserve": "Preserves",
       "pasta": "Pasta",
       "dolci": "Sweets",
-      "casa": "Home and crafts"
+      "casa": "Home and crafts",
+      "legumi": "Pulses and grains",
+      "tessili": "Textiles"
     },
     "cart": {
       "title": "Your uPakk",
@@ -1724,6 +1729,7 @@
     }
   },
   "shopLinks": {
+    "demo": "Test data: product, producer and values are made up, only for trying the site.",
     "boxName": "Int' u Pakk – {recipe}",
     "boxEyebrow": "Int' u Pakk box",
     "inShop": "In the shop",

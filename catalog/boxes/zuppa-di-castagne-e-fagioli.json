@@ -1,0 +1,61 @@
+{
+  "contract": 1,
+  "id": "zuppa-di-castagne-e-fagioli",
+  "status": "active",
+  "demo": true,
+  "page": "zuppa-di-castagne-e-fagioli",
+  "serves": 4,
+  "minutes": 140,
+  "price": {
+    "cents": 3290,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "castagne-secche-500",
+      "qty": 1
+    },
+    {
+      "sku": "fagioli-borlotti-500",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "alloro-secco-10",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-intero-25",
+      "qty": 1
+    },
+    {
+      "sku": "frese-integrali",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Zuppa di castagne secche e fagioli",
+      "desc": "Castagne della Sila, fagioli e frese: la zuppa d'inverno delle montagne calabresi."
+    },
+    "en": {
+      "desc": "Sila chestnuts, beans and frese: the winter soup of the Calabrian mountains."
+    },
+    "pl": {
+      "desc": "Kasztany z Sili, fasola i frese: zimowa zupa kalabryjskich gór."
+    },
+    "es": {
+      "desc": "Castañas de la Sila, judías y frese: la sopa de invierno de las montañas calabresas."
+    },
+    "fr": {
+      "desc": "Châtaignes de la Sila, haricots et frese : la soupe d'hiver des montagnes calabraises."
+    }
+  }
+}

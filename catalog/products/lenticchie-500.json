@@ -1,0 +1,109 @@
+{
+  "contract": 1,
+  "id": "lenticchie-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000077",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    120,
+    60
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 390,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1395,
+    "energy_kcal": 330,
+    "fat": 1.5,
+    "saturates": 0.2,
+    "carbs": 50,
+    "sugars": 2,
+    "fibre": 14,
+    "protein": 24,
+    "salt": 0.02
+  },
+  "family": "ceci-cicerchie-lenticchie",
+  "alias": {
+    "it": [
+      "lenticchie"
+    ],
+    "en": [
+      "lentils"
+    ],
+    "pl": [
+      "soczewica"
+    ]
+  },
+  "texts": {
+    "it": {
+      "name": "Lenticchie piccole",
+      "desc": "Lenticchie piccole che non si sfaldano: non servono ammollo.",
+      "format": "busta da 500 g",
+      "variant": "lenticchie",
+      "ingredients": "Lenticchie.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Sciacquare e cuocere 30–40 minuti."
+    },
+    "en": {
+      "name": "Small lentils",
+      "desc": "Small lentils that hold their shape: no soaking needed.",
+      "format": "500 g bag",
+      "variant": "lentils",
+      "ingredients": "Lentils.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Rinse and cook 30–40 minutes."
+    },
+    "pl": {
+      "name": "Małe soczewice",
+      "desc": "Małe soczewice, które się nie rozpadają: nie trzeba ich moczyć.",
+      "format": "torebka 500 g",
+      "variant": "soczewica",
+      "ingredients": "Soczewica.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Opłukać i gotować 30–40 minut."
+    },
+    "es": {
+      "name": "Lentejas pequeñas",
+      "desc": "Lentejas pequeñas que no se deshacen: no necesitan remojo.",
+      "format": "bolsa de 500 g",
+      "variant": "lentejas",
+      "ingredients": "Lentejas.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Enjuagar y cocer 30–40 minutos."
+    },
+    "fr": {
+      "name": "Petites lentilles",
+      "desc": "Petites lentilles qui se tiennent : pas besoin de trempage.",
+      "format": "sachet de 500 g",
+      "variant": "lentilles",
+      "ingredients": "Lentilles.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Rincer et cuire 30 à 40 minutes."
+    }
+  }
+}

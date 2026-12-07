@@ -1,0 +1,43 @@
+---
+// Dati dal vivo dello shop (regola del loop sito ↔ shop, ECOMMERCE-ROADMAP §1): le pagine statiche mostrano prezzo e
+// disponibilità della build; al caricamento li aggiorna il catalogo pubblicato dal Core (action=catalog), senza ripubblicare il sito.
+// Ogni elemento [data-live="product:<id>"|"recipe:<id>"] riceve prezzo ([data-live-amount]), nome ([data-live-name]) ed esaurito ([data-live-soldout]).
+import { site } from '../../site';
+import { type Lang, dict } from '../../i18n/config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<span hidden data-live-api={site.checkoutApi} data-live-lang={lang}></span>
+<script>
+  type Item = { id: string; price_cents: number; purchasable?: boolean; stock_mode?: string; texts?: Record<string, { name?: string }>; bom?: { sku: string; qty: number }[] };
+  const cfg = document.querySelector<HTMLElement>('[data-live-api]');
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-live]'));
+  if (cfg && nodes.length) {
+    const lang = cfg.dataset.liveLang || 'it';
+    fetch(`${cfg.dataset.liveApi}?action=catalog`, { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => {
+        // Solo il catalogo pubblicato dall'anagrafica è la fonte delle pagine: con i segnaposto del repository non si tocca nulla.
+        if (!c || c.source !== 'anagrafica' || !Array.isArray(c.products) || !Array.isArray(c.recipes)) return;
+        const money = new Intl.NumberFormat(document.documentElement.lang || lang, { style: 'currency', currency: c.currency || 'EUR' });
+        const P = new Map<string, Item>(c.products.map((p: Item) => [p.id, p]));
+        const R = new Map<string, Item>(c.recipes.map((r: Item) => [r.id, r]));
+        const stock: Record<string, number> = c.stock ?? {};
+        const avail = (id: string) => { const p = P.get(id); return !p ? 0 : p.stock_mode !== 'lots' ? Infinity : (stock[id] ?? 0); };
+        for (const el of nodes) {
+          const [type, id] = (el.dataset.live || '').split(':');
+          const x = type === 'recipe' ? R.get(id) : P.get(id);
+          const left = !x || x.purchasable === false ? 0 : type === 'recipe' ? Math.min(...(x.bom ?? []).map((b) => Math.floor(avail(b.sku) / b.qty))) : avail(id);
+          if (x) {
+            el.querySelectorAll<HTMLElement>('[data-live-amount]').forEach((e) => { if (Number(e.dataset.cents) !== x.price_cents) { e.textContent = money.format(x.price_cents / 100); e.dataset.cents = String(x.price_cents); } });
+            const name = x.texts?.[lang]?.name || x.texts?.it?.name;
+            if (type === 'product' && name) el.querySelectorAll<HTMLElement>('[data-live-name]').forEach((e) => { e.textContent = name; });
+          }
+          el.dataset.liveState = left >= 1 ? 'ok' : 'soldout';
+          el.querySelectorAll<HTMLElement>('[data-live-soldout]').forEach((e) => { e.hidden = left >= 1; });
+          el.querySelectorAll<HTMLButtonElement>('[data-atb-btn]').forEach((b) => { b.disabled = left < 1; });
+        }
+      })
+      .catch(() => { /* restano i dati della build */ });
+  }
+</script>

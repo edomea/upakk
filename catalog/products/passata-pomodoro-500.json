@@ -1,0 +1,87 @@
+{
+  "contract": 1,
+  "id": "passata-pomodoro-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000145",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "brick",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    70,
+    60,
+    170
+  ],
+  "gross_g": 540,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 540,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 220,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 127,
+    "energy_kcal": 30,
+    "fat": 0.2,
+    "saturates": 0,
+    "carbs": 5,
+    "sugars": 4,
+    "fibre": 1.2,
+    "protein": 1.4,
+    "salt": 0.3
+  },
+  "texts": {
+    "it": {
+      "name": "Passata di pomodoro",
+      "desc": "Passata densa di pomodori del Sud, senza aggiunte: la base dei sughi delle ricette.",
+      "format": "brick da 500 g",
+      "ingredients": "Pomodoro, sale.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Tomato passata",
+      "desc": "Thick passata of southern tomatoes, nothing added: the base of the recipes' sauces.",
+      "format": "500 g carton",
+      "ingredients": "Tomatoes, salt.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Passata pomidorowa",
+      "desc": "Gęsta passata z południowych pomidorów, bez dodatków: baza sosów z przepisów.",
+      "format": "karton 500 g",
+      "ingredients": "Pomidory, sól.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "Tomate triturado",
+      "desc": "Tomate triturado denso del Sur, sin añadidos: la base de las salsas de las recetas.",
+      "format": "brick de 500 g",
+      "ingredients": "Tomate, sal.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "Coulis de tomate",
+      "desc": "Coulis épais de tomates du Sud, sans ajout : la base des sauces des recettes.",
+      "format": "brique de 500 g",
+      "ingredients": "Tomates, sel.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

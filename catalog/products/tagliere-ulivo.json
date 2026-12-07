@@ -1,0 +1,72 @@
+{
+  "contract": 1,
+  "id": "tagliere-ulivo",
+  "status": "active",
+  "demo": true,
+  "kind": "nonfood",
+  "category": "casa",
+  "ean": "2000000000459",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "carta",
+  "net": {
+    "amount": 1,
+    "unit": "pz"
+  },
+  "size_mm": [
+    300,
+    150,
+    20
+  ],
+  "gross_g": 450,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "none",
+  "price": {
+    "cents": 2900,
+    "confirmed": false,
+    "vat": 22
+  },
+  "sold_single": true,
+  "compliance": [
+    "moca",
+    "gpsr"
+  ],
+  "texts": {
+    "it": {
+      "name": "Tagliere in legno d'ulivo",
+      "desc": "Tagliere da portata ricavato da legno d'ulivo, ogni pezzo con venature diverse.",
+      "format": "1 pezzo, circa 30 × 15 cm",
+      "materials": "Legno d'ulivo trattato con olio alimentare. Lavare a mano."
+    },
+    "en": {
+      "name": "Olive wood board",
+      "desc": "Serving board made from olive wood, each piece with its own grain.",
+      "format": "1 piece, about 30 × 15 cm",
+      "materials": "Olive wood treated with food-grade oil. Hand wash."
+    },
+    "pl": {
+      "name": "Deska z drewna oliwnego",
+      "desc": "Deska do serwowania z drewna oliwnego, każda z innym usłojeniem.",
+      "format": "1 sztuka, ok. 30 × 15 cm",
+      "materials": "Drewno oliwne zabezpieczone olejem spożywczym. Myć ręcznie."
+    },
+    "es": {
+      "name": "Tabla de madera de olivo",
+      "desc": "Tabla para servir de madera de olivo, cada pieza con vetas distintas.",
+      "format": "1 pieza, unos 30 × 15 cm",
+      "materials": "Madera de olivo tratada con aceite alimentario. Lavar a mano."
+    },
+    "fr": {
+      "name": "Planche en bois d'olivier",
+      "desc": "Planche de service en bois d'olivier, chaque pièce avec ses veines.",
+      "format": "1 pièce, environ 30 × 15 cm",
+      "materials": "Bois d'olivier traité à l'huile alimentaire. Laver à la main."
+    }
+  }
+}

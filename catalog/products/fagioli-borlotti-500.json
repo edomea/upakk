@@ -1,0 +1,93 @@
+{
+  "contract": 1,
+  "id": "fagioli-borlotti-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "legumi",
+  "ean": "2000000000091",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    180,
+    120,
+    60
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 390,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1415,
+    "energy_kcal": 335,
+    "fat": 1.3,
+    "saturates": 0.2,
+    "carbs": 48,
+    "sugars": 2,
+    "fibre": 17,
+    "protein": 23,
+    "salt": 0.02
+  },
+  "family": "fagioli",
+  "texts": {
+    "it": {
+      "name": "Fagioli borlotti secchi",
+      "desc": "Borlotti dalla buccia sottile, cremosi in cottura: per pasta e fagioli e zuppe.",
+      "format": "busta da 500 g",
+      "ingredients": "Fagioli borlotti.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "usage": "Ammollare 12 ore, sciacquare e cuocere a fuoco dolce."
+    },
+    "en": {
+      "name": "Dried borlotti beans",
+      "desc": "Thin-skinned borlotti, creamy when cooked: for pasta e fagioli and soups.",
+      "format": "500 g bag",
+      "ingredients": "Borlotti beans.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "usage": "Soak for 12 hours, rinse and simmer gently."
+    },
+    "pl": {
+      "name": "Suszona fasola borlotti",
+      "desc": "Borlotti o cienkiej skórce, kremowe po ugotowaniu: do pasta e fagioli i zup.",
+      "format": "torebka 500 g",
+      "ingredients": "Fasola borlotti.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "usage": "Namoczyć na 12 godzin, opłukać i gotować na małym ogniu."
+    },
+    "es": {
+      "name": "Judías borlotti secas",
+      "desc": "Borlotti de piel fina, cremosas al cocerse: para pasta con judías y sopas.",
+      "format": "bolsa de 500 g",
+      "ingredients": "Judías borlotti.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "usage": "Remojar 12 horas, enjuagar y cocer a fuego lento."
+    },
+    "fr": {
+      "name": "Haricots borlotti secs",
+      "desc": "Borlotti à peau fine, crémeux à la cuisson : pour les pâtes aux haricots et les soupes.",
+      "format": "sachet de 500 g",
+      "ingredients": "Haricots borlotti.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "usage": "Faire tremper 12 heures, rincer et cuire à feu doux."
+    }
+  }
+}

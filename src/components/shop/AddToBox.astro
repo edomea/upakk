@@ -7,6 +7,7 @@ const t = dict(lang).shopLinks;
 ---
 <div class="atb" data-add-to-box={`${type}:${id}`}>
   {disabled ? <p class="atb-off">{t.soldOutNote}</p> : <button type="button" class="up-btn up-btn-primary" data-atb-btn>{t.add}</button>}
+  <p class="atb-off" data-live-soldout hidden>{t.soldOutNote}</p>
   <p class="atb-done" data-atb-done hidden role="status">{t.added} <a href={href(lang, 'shop')}>{t.goToBox} →</a></p>
 </div>
 <script>
@@ -28,5 +29,5 @@ const t = dict(lang).shopLinks;
   .atb { display: grid; gap: var(--space-2); justify-items: start; }
   .atb-off { margin: 0; font-weight: 700; color: var(--ink-muted); }
   .atb-done { margin: 0; font-weight: 600; }
-  .atb-done[hidden] { display: none; }
+  .atb-done[hidden], .atb-off[hidden] { display: none; }
 </style>

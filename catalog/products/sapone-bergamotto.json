@@ -1,0 +1,71 @@
+{
+  "contract": 1,
+  "id": "sapone-bergamotto",
+  "status": "active",
+  "demo": true,
+  "kind": "nonfood",
+  "category": "casa",
+  "ean": "2000000000442",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "carta",
+  "net": {
+    "amount": 100,
+    "unit": "g"
+  },
+  "size_mm": [
+    90,
+    60,
+    35
+  ],
+  "gross_g": 120,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "none",
+  "price": {
+    "cents": 650,
+    "confirmed": false,
+    "vat": 22
+  },
+  "sold_single": true,
+  "compliance": [
+    "cpnp"
+  ],
+  "texts": {
+    "it": {
+      "name": "Sapone al bergamotto",
+      "desc": "Saponetta all'olio d'oliva profumata con olio essenziale di bergamotto.",
+      "format": "saponetta da 100 g",
+      "materials": "Olio d'oliva saponificato, acqua, olio essenziale di bergamotto. Incarto in carta riciclata."
+    },
+    "en": {
+      "name": "Bergamot soap",
+      "desc": "Olive oil soap bar scented with bergamot essential oil.",
+      "format": "100 g bar",
+      "materials": "Saponified olive oil, water, bergamot essential oil. Recycled paper wrap."
+    },
+    "pl": {
+      "name": "Mydło bergamotkowe",
+      "desc": "Mydło na oliwie z olejkiem eterycznym z bergamotki.",
+      "format": "kostka 100 g",
+      "materials": "Zmydlona oliwa, woda, olejek z bergamotki. Opakowanie z papieru z recyklingu."
+    },
+    "es": {
+      "name": "Jabón de bergamota",
+      "desc": "Jabón de aceite de oliva perfumado con aceite esencial de bergamota.",
+      "format": "pastilla de 100 g",
+      "materials": "Aceite de oliva saponificado, agua, aceite esencial de bergamota. Envoltorio de papel reciclado."
+    },
+    "fr": {
+      "name": "Savon à la bergamote",
+      "desc": "Savon à l'huile d'olive parfumé à l'huile essentielle de bergamote.",
+      "format": "savon de 100 g",
+      "materials": "Huile d'olive saponifiée, eau, huile essentielle de bergamote. Emballage en papier recyclé."
+    }
+  }
+}

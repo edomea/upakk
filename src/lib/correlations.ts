@@ -10,7 +10,7 @@ import { recipes, pantry, articles, recipeText, ingredientText, articleText } fr
 import { postsFor, pagesFor } from '@edomea/tps-theme/lib/content';
 import { localSlugs } from './slugs';
 import { type ShopProduct, type ShopBox, productsOnSale, boxesOnSale, productById, shopOn } from './shop-catalog';
-import { createMatcher, extractRefs, plainFromMarkdown, termVariants } from './mentions.mjs';
+import { createMatcher, extractRefs, plainFromMarkdown, termVariants } from '@edomea/tps-theme/commerce/mentions.mjs';
 import { type Lang, type RouteKey, LANGS, DEFAULT_LANG, dict, fmt, href, routePath } from '../i18n/config';
 
 export type PageKind = 'ricette' | 'dispensa' | 'calabria' | 'blog' | 'pages';

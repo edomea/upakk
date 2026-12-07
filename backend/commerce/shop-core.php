@@ -67,12 +67,17 @@ function shopValidItem(mixed $p, array $seen): void {
 }
 
 /**
- * Correlazioni sito ↔ shop (docs/shop-correlazioni.md), tutte facoltative:
- * dispensa = scheda dell'ingrediente (famiglia), ricetta = ricetta da cui nasce il box,
- * alias = nomi con cui la variante compare nei testi, per lingua (max 8 per lingua, 3–60 caratteri, solo testo).
+ * Collegamenti con il sito e campi del sito (contratto prodotti TPS v1, docs/tps/PUBBLICAZIONI.md), tutti facoltativi:
+ * family = pagina del sito che descrive la famiglia del prodotto (su uPakk la scheda della dispensa),
+ * page = pagina da cui nasce il box (su uPakk la ricetta), alias = nomi con cui la variante compare nei testi,
+ * per lingua (max 8 per lingua, 3–60 caratteri, solo testo), extra = campi aggiuntivi pubblici del sito (valori semplici).
  */
 function shopValidLinks(array $p): void {
- foreach (['dispensa', 'ricetta'] as $k) if (array_key_exists($k, $p) && (!is_string($p[$k]) || !preg_match('/^[a-z0-9-]{2,80}$/D', $p[$k]))) throw new RuntimeException('shop link ' . $k);
+ if (array_key_exists('extra', $p)) {
+  if (!is_array($p['extra']) || $p['extra'] && array_is_list($p['extra']) || count($p['extra']) > 20) throw new RuntimeException('shop extra');
+  foreach ($p['extra'] as $k => $v) if (!preg_match('/^[a-z][a-z0-9_]{1,30}$/D', (string)$k) || !(is_int($v) || is_bool($v) || is_string($v) && mb_strlen($v) <= 300 && !preg_match('/[<>]/', $v))) throw new RuntimeException('shop extra');
+ }
+ foreach (['family', 'page'] as $k) if (array_key_exists($k, $p) && (!is_string($p[$k]) || !preg_match('/^[a-z0-9-]{2,80}$/D', $p[$k]))) throw new RuntimeException('shop link ' . $k);
  if (!array_key_exists('alias', $p)) return;
  if (!is_array($p['alias']) || array_is_list($p['alias']) && $p['alias']) throw new RuntimeException('shop alias');
  foreach ($p['alias'] as $lang => $list) {

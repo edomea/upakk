@@ -1,0 +1,65 @@
+{
+  "contract": 1,
+  "id": "pasta-e-fagioli",
+  "status": "active",
+  "demo": true,
+  "page": "pasta-e-fagioli",
+  "serves": 4,
+  "minutes": 140,
+  "price": {
+    "cents": 2890,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "fagioli-borlotti-500",
+      "qty": 1
+    },
+    {
+      "sku": "passata-pomodoro-500",
+      "qty": 1
+    },
+    {
+      "sku": "ditalini-500",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "aglio-fiocchi-40",
+      "qty": 1
+    },
+    {
+      "sku": "alloro-secco-10",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-intero-25",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Pasta e fagioli alla calabrese",
+      "desc": "Borlotti, ditalini, passata e gli aromi di casa: la pasta e fagioli calabrese per quattro."
+    },
+    "en": {
+      "desc": "Borlotti, ditalini, passata and the home seasonings: Calabrian pasta e fagioli for four."
+    },
+    "pl": {
+      "desc": "Borlotti, ditalini, passata i domowe przyprawy: kalabryjska pasta e fagioli dla czterech osób."
+    },
+    "es": {
+      "desc": "Borlotti, ditalini, tomate y los aromas de casa: la pasta con judías calabresa para cuatro."
+    },
+    "fr": {
+      "desc": "Borlotti, ditalini, coulis et aromates de la maison : les pâtes aux haricots calabraises pour quatre."
+    }
+  }
+}

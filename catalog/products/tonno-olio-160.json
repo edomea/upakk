@@ -1,0 +1,93 @@
+{
+  "contract": 1,
+  "id": "tonno-olio-160",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000183",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "lattina",
+  "net": {
+    "amount": 160,
+    "unit": "g"
+  },
+  "size_mm": [
+    100,
+    100,
+    35
+  ],
+  "gross_g": 210,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "lots",
+  "date_type": "tmc",
+  "shelf_life_days": 1095,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 590,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "pesce"
+  ],
+  "nutrition": {
+    "energy_kj": 795,
+    "energy_kcal": 190,
+    "fat": 9,
+    "saturates": 1.5,
+    "carbs": 0,
+    "sugars": 0,
+    "fibre": 0,
+    "protein": 26,
+    "salt": 1
+  },
+  "family": "conserve-di-mare",
+  "extra": {
+    "provincia": "VV"
+  },
+  "texts": {
+    "it": {
+      "name": "Tonno sott'olio",
+      "desc": "Tranci di tonno lavorati a mano e conservati in olio d'oliva, alla maniera della costa tirrenica.",
+      "format": "lattina da 160 g",
+      "ingredients": "Tonno (Thunnus albacares), olio di oliva, sale.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Tuna in olive oil",
+      "desc": "Hand-packed tuna steaks preserved in olive oil, Tyrrhenian-coast style.",
+      "format": "160 g tin",
+      "ingredients": "Tuna (Thunnus albacares), olive oil, salt.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Tuńczyk w oliwie",
+      "desc": "Ręcznie układane kawałki tuńczyka w oliwie, na sposób wybrzeża tyrreńskiego.",
+      "format": "puszka 160 g",
+      "ingredients": "Tuńczyk (Thunnus albacares), oliwa, sól.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "Atún en aceite de oliva",
+      "desc": "Tacos de atún elaborados a mano en aceite de oliva, al estilo de la costa tirrena.",
+      "format": "lata de 160 g",
+      "ingredients": "Atún (Thunnus albacares), aceite de oliva, sal.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "Thon à l'huile d'olive",
+      "desc": "Morceaux de thon travaillés à la main à l'huile d'olive, à la manière de la côte tyrrhénienne.",
+      "format": "boîte de 160 g",
+      "ingredients": "Thon (Thunnus albacares), huile d'olive, sel.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

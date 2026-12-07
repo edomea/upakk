@@ -5,6 +5,12 @@ Ultimo aggiornamento: 05/12/2026 (plugin TPS SEO Manager). Regole: [AGENTS.md](.
 ## TPS E-commerce (chat e-commerce) — 06/12/2026
 Decisioni del titolare: niente Medusa né PrestaShop; TPS E-commerce in PHP sul Core, come futura parte online di **TMP** (derivato da EMP, AGPL). I Core non si uniscono; TMP vendor e multivendor non si fanno ora; dopo uPakk, progetto di migrazione di Edomea su TPS e TMP. Piano e regole sulla protezione dei dati dei clienti: [ECOMMERCE-ROADMAP.md](tps/ECOMMERCE-ROADMAP.md). Prossimo passo: **F0** (inventario dei dati, cassaforte di cifratura, registro degli accessi, modello `store_id` / `seller_id` / `channel`).
 
+## Anagrafica via GitHub e linea guida delle pubblicazioni (chat e-commerce) — 07/12/2026
+- **Regole tassative per chi pubblica articoli o prodotti via GitHub: [tps/PUBBLICAZIONI.md](tps/PUBBLICAZIONI.md).** Modalità manuale dagli editor solo in emergenza, da riportare nel repository lo stesso giorno.
+- Prodotti e box sono file in `catalog/` (contratto prodotti TPS v1). La CI li valida; il deploy di staging costruisce le pagine e poi li carica nell'anagrafica («Anagrafica dai file del repository»). Costi, fornitori e lotti solo in dashboard.
+- Oggi `catalog/` contiene **dati di prova** (46 prodotti, 14 box, uno per ricetta): visibili e acquistabili solo su staging, mai in produzione. Da sostituire con i prodotti veri man mano che arrivano le etichette.
+- Motore dei collegamenti sito ↔ shop nel tema TPS 0.6.0 (`commerce/`); prezzi e disponibilità dal vivo.
+
 ## Correlazioni sito ↔ shop (chat e-commerce) — 06/12/2026
 Ogni prodotto o box presente nel sito è collegato allo shop e viceversa, per variante (anello: variante → altre varianti → ricette e articoli → shop). Ogni ricetta in vendita genera il box **«Int' u Pakk – <ricetta>»**. Pagine `/shop/prodotti|box|ingredienti/`, riquadri «Nello shop», link nel testo su tutte le pagine (solo staging/sito completo). Collegamenti nell'anagrafica (*Collegamenti con il sito*). Dettagli: [shop-correlazioni.md](shop-correlazioni.md). Per la chat Contenuti/SEO: nominare un prodotto o un ingrediente in vendita basta a collegarlo, niente link manuali allo shop.
 

@@ -1,0 +1,114 @@
+{
+  "contract": 1,
+  "id": "nduja-affumicata-180",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000138",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "sottovuoto",
+  "net": {
+    "amount": 180,
+    "unit": "g"
+  },
+  "size_mm": [
+    130,
+    90,
+    50
+  ],
+  "gross_g": 210,
+  "fragile": false,
+  "heat_sensitive": true,
+  "stock_mode": "lots",
+  "date_type": "tmc",
+  "shelf_life_days": 180,
+  "min_residual_days": 45,
+  "price": {
+    "cents": 790,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1950,
+    "energy_kcal": 470,
+    "fat": 45,
+    "saturates": 16,
+    "carbs": 2,
+    "sugars": 1,
+    "protein": 14,
+    "salt": 3
+  },
+  "family": "nduja",
+  "alias": {
+    "it": [
+      "'nduja affumicata",
+      "nduja affumicata"
+    ],
+    "en": [
+      "smoked 'nduja"
+    ],
+    "pl": [
+      "wędzona 'nduja"
+    ],
+    "es": [
+      "'nduja ahumada"
+    ],
+    "fr": [
+      "'nduja fumée"
+    ]
+  },
+  "extra": {
+    "provincia": "VV",
+    "piccante": 3
+  },
+  "texts": {
+    "it": {
+      "name": "'Nduja affumicata",
+      "desc": "La 'nduja affumicata a legna di quercia: più profonda, ottima sulle frese.",
+      "format": "sottovuoto da 180 g",
+      "variant": "affumicata",
+      "ingredients": "Carne e grasso di suino, peperoncino piccante calabrese (30%), sale.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Smoked 'nduja",
+      "desc": "'Nduja smoked over oak wood: deeper flavour, great on frese.",
+      "format": "180 g vacuum pack",
+      "variant": "smoked",
+      "ingredients": "Pork meat and fat, hot Calabrian chilli (30%), salt.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Wędzona 'nduja",
+      "desc": "'Nduja wędzona na drewnie dębowym: głębszy smak, świetna na frese.",
+      "format": "próżniowo 180 g",
+      "variant": "wędzona",
+      "ingredients": "Mięso i tłuszcz wieprzowy, ostra papryczka kalabryjska (30%), sól.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "'Nduja ahumada",
+      "desc": "'Nduja ahumada con leña de roble: más profunda, ideal sobre las frese.",
+      "format": "al vacío de 180 g",
+      "variant": "ahumada",
+      "ingredients": "Carne y grasa de cerdo, guindilla picante calabresa (30%), sal.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "'Nduja fumée",
+      "desc": "'Nduja fumée au bois de chêne : plus profonde, idéale sur les frese.",
+      "format": "sous vide de 180 g",
+      "variant": "fumée",
+      "ingredients": "Viande et gras de porc, piment fort de Calabre (30 %), sel.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

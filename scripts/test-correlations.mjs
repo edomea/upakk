@@ -2,9 +2,9 @@
 // Correlazioni sito ↔ shop: riconoscimento dei nomi nei testi, link nel testo dopo la build, controllo del catalogo scaricato.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { normalize, termVariants, createMatcher, extractRefs, plainFromMarkdown } from '../src/lib/mentions.mjs';
-import { linkPage } from '../integrations/shop-links.mjs';
-import { validCatalog } from './shop-catalog-fetch.mjs';
+import { normalize, termVariants, createMatcher, extractRefs, plainFromMarkdown } from '../tps/themes/tps-base/commerce/mentions.mjs';
+import { linkPage } from '../tps/themes/tps-base/commerce/shop-links.mjs';
+import { validCatalog, mergeCatalog } from './shop-catalog-fetch.mjs';
 
 // Nomi: apostrofi tipografici, maiuscole, varianti con e senza apostrofo iniziale, nomi troppo corti esclusi
 assert.equal(normalize('‘Nduja  Calabrese'), "'nduja calabrese");
@@ -53,14 +53,23 @@ assert.equal(linkPage(plain, m, hrefs, '/').html, plain);
 assert.equal(linkPage(page('it', '<p data-shop-nolink>nduja</p>'), m, hrefs, '/').links, 0);
 
 // Catalogo scaricato dall'anagrafica: forma valida, slug e distinte coerenti
-const ok = { source: 'anagrafica', currency: 'EUR', products: [{ id: 'nduja-200', price_cents: 690, dispensa: 'nduja', alias: { it: ['nduja'] } }], recipes: [{ id: 'box-1', bom: [{ sku: 'nduja-200', qty: 1 }], ricetta: 'fileja-alla-nduja' }] };
+const ok = { source: 'anagrafica', currency: 'EUR', products: [{ id: 'nduja-200', price_cents: 690, family: 'nduja', alias: { it: ['nduja'] } }], recipes: [{ id: 'box-1', bom: [{ sku: 'nduja-200', qty: 1 }], page: 'fileja-alla-nduja' }] };
 assert.ok(validCatalog(ok));
 assert.ok(!validCatalog({ ...ok, source: 'repo' }));
-assert.ok(!validCatalog({ ...ok, products: [{ ...ok.products[0], dispensa: 'Nduja!' }] }));
+assert.ok(!validCatalog({ ...ok, products: [{ ...ok.products[0], family: 'Nduja!' }] }));
 assert.ok(!validCatalog({ ...ok, recipes: [{ ...ok.recipes[0], bom: [{ sku: 'altro', qty: 1 }] }] }));
+// Unione con il server: si aggiungono solo le schede scritte nell'editor che il repository non ha
+const srv = { ...ok, products: [...ok.products.map((p) => ({ ...p, managed: 'repo', price_cents: 1 })), { id: 'solo-editor', price_cents: 500, managed: 'editor' }, { id: 'vecchio-repo', price_cents: 500, managed: 'repo' }],
+  recipes: [{ id: 'box-editor', bom: [{ sku: 'solo-editor', qty: 1 }], managed: 'editor' }, { id: 'box-rotto', bom: [{ sku: 'vecchio-repo', qty: 1 }], managed: 'editor' }] };
+const merged = mergeCatalog(ok, srv).catalog;
+assert.deepEqual(merged.products.map((p) => p.id), ['nduja-200', 'solo-editor']);
+assert.equal(merged.products[0].price_cents, 690);
+assert.deepEqual(merged.recipes.map((r) => r.id), ['box-1', 'box-editor']);
+assert.equal(mergeCatalog(ok, { source: 'repo' }).catalog, ok);
 // Catalogo del repository: ogni riferimento punta a una scheda o ricetta esistente (con lo shop in Markdown;
 // con il database dei contenuti lo stesso controllo lo fa il registro durante la build, ignorando i riferimenti mancanti).
 const shop = JSON.parse(readFileSync(new URL('../backend/commerce/shop.json', import.meta.url), 'utf8'));
-for (const p of shop.products) if (p.dispensa) assert.ok(existsSync(new URL(`../src/content/dispensa/${p.dispensa}.md`, import.meta.url)), `scheda dispensa di ${p.id}: ${p.dispensa}`);
-for (const r of shop.recipes) if (r.ricetta) assert.ok(existsSync(new URL(`../src/content/ricette/${r.ricetta}.md`, import.meta.url)), `ricetta del box ${r.id}: ${r.ricetta}`);
+const site = JSON.parse(readFileSync(new URL('../backend/catalog/site.json', import.meta.url), 'utf8'));
+for (const p of shop.products) if (p.family) assert.ok(existsSync(new URL(`../src/content/${site.family.type}/${p.family}.md`, import.meta.url)), `famiglia di ${p.id}: ${p.family}`);
+for (const r of shop.recipes) if (r.page) assert.ok(existsSync(new URL(`../src/content/${site.bundle.page_type}/${r.page}.md`, import.meta.url)), `pagina del box ${r.id}: ${r.page}`);
 console.log('correlazioni OK');

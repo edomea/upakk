@@ -1,0 +1,89 @@
+{
+  "contract": 1,
+  "id": "farina-tipo0-1kg",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "forno",
+  "ean": "2000000000367",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 1000,
+    "unit": "g"
+  },
+  "size_mm": [
+    200,
+    120,
+    70
+  ],
+  "gross_g": 1030,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 300,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 250,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "glutine"
+  ],
+  "nutrition": {
+    "energy_kj": 1465,
+    "energy_kcal": 345,
+    "fat": 1,
+    "saturates": 0.2,
+    "carbs": 72,
+    "sugars": 1.5,
+    "fibre": 3,
+    "protein": 11,
+    "salt": 0.01
+  },
+  "texts": {
+    "it": {
+      "name": "Farina di grano tenero tipo 0",
+      "desc": "Farina macinata a pietra, per taralli, mostaccioli e impasti di casa.",
+      "format": "busta da 1 kg",
+      "ingredients": "Farina di grano tenero tipo 0.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Type 0 soft wheat flour",
+      "desc": "Stone-ground flour for taralli, mostaccioli and home baking.",
+      "format": "1 kg bag",
+      "ingredients": "Type 0 soft wheat flour.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Mąka pszenna typ 0",
+      "desc": "Mąka mielona na kamieniu do taralli, mostaccioli i domowych wypieków.",
+      "format": "torebka 1 kg",
+      "ingredients": "Mąka pszenna typ 0.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Harina de trigo tipo 0",
+      "desc": "Harina molida a la piedra para taralli, mostaccioli y masas caseras.",
+      "format": "bolsa de 1 kg",
+      "ingredients": "Harina de trigo tipo 0.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Farine de blé type 0",
+      "desc": "Farine moulue à la meule pour taralli, mostaccioli et pâtisseries maison.",
+      "format": "sachet de 1 kg",
+      "ingredients": "Farine de blé tendre type 0.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

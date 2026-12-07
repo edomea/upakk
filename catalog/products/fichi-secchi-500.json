@@ -1,0 +1,92 @@
+{
+  "contract": 1,
+  "id": "fichi-secchi-500",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "dolci",
+  "ean": "2000000000398",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 500,
+    "unit": "g"
+  },
+  "size_mm": [
+    200,
+    140,
+    60
+  ],
+  "gross_g": 520,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 365,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 790,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1050,
+    "energy_kcal": 250,
+    "fat": 1,
+    "saturates": 0.1,
+    "carbs": 55,
+    "sugars": 48,
+    "fibre": 10,
+    "protein": 3.3,
+    "salt": 0.03
+  },
+  "family": "fichi-secchi",
+  "extra": {
+    "provincia": "CS",
+    "presidio": true
+  },
+  "texts": {
+    "it": {
+      "name": "Fichi secchi calabresi",
+      "desc": "Fichi dottati essiccati al sole, morbidi e mielati: per le crocette.",
+      "format": "busta da 500 g",
+      "ingredients": "Fichi secchi.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Calabrian dried figs",
+      "desc": "Sun-dried dottato figs, soft and honeyed: for crocette.",
+      "format": "500 g bag",
+      "ingredients": "Dried figs.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Kalabryjskie suszone figi",
+      "desc": "Figi dottato suszone na słońcu, miękkie i miodowe: do crocette.",
+      "format": "torebka 500 g",
+      "ingredients": "Suszone figi.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Higos secos calabreses",
+      "desc": "Higos dottato secados al sol, tiernos y melosos: para las crocette.",
+      "format": "bolsa de 500 g",
+      "ingredients": "Higos secos.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Figues sèches de Calabre",
+      "desc": "Figues dottato séchées au soleil, moelleuses et mielleuses : pour les crocette.",
+      "format": "sachet de 500 g",
+      "ingredients": "Figues sèches.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

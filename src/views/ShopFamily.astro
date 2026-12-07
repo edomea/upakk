@@ -29,9 +29,9 @@ const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: fmt(t.
     <h1>{fmt(t.family, { name })}</h1>
     <p class="lead">{fmt(t.familyLead, { name })} <a href={href(lang, 'ingredient', family)}>{t.pantryCard} →</a></p>
     <section aria-labelledby="v-h"><h2 id="v-h">{t.variants}</h2>
-      <ul class="cards">{variants.map((v) => { const vx = v.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', v.id)} name={vx.name} eyebrow={vx.variant ?? (cats[v.cat] ?? v.cat)} sub={vx.format} price_cents={v.price_cents} provisional={env !== 'production' && !v.price_confirmed} image={v.images[0]} pack={v.pack} cat={v.cat} /></li>; })}</ul>
+      <ul class="cards">{variants.map((v) => { const vx = v.text(lang); return <li><ShopItemCard lang={lang} id={v.id} href={href(lang, 'shopProduct', v.id)} name={vx.name} eyebrow={vx.variant ?? (cats[v.cat] ?? v.cat)} sub={vx.format} price_cents={v.price_cents} provisional={env !== 'production' && !v.price_confirmed} image={v.images[0]} pack={v.pack} cat={v.cat} /></li>; })}</ul>
     </section>
-    {boxes.length > 0 && <section aria-labelledby="b-h"><h2 id="b-h">{t.inBoxes}</h2><ul class="cards">{boxes.map((b) => <li><ShopItemCard lang={lang} box href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(d.shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={env !== 'production' && !b.price_confirmed} image={b.images[0]} /></li>)}</ul></section>}
+    {boxes.length > 0 && <section aria-labelledby="b-h"><h2 id="b-h">{t.inBoxes}</h2><ul class="cards">{boxes.map((b) => <li><ShopItemCard lang={lang} box id={b.id} href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(d.shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={env !== 'production' && !b.price_confirmed} image={b.images[0]} /></li>)}</ul></section>}
     <TalkedAbout lang={lang} pages={pages} />
   </article>
 </Base>

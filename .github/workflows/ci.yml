@@ -19,6 +19,9 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: node scripts/fetch-photos.mjs
+      - name: Catalogo dello shop dai file del repository (catalog/, contratto prodotti TPS v1)
+        if: matrix.deploy_env == 'staging'
+        run: php backend/tools/catalog-run.php snapshot catalog src/generated/shop-catalog.json --env=staging
       - run: npm run build
         env:
           PUBLIC_DEPLOY_ENV: ${{ matrix.deploy_env }}
@@ -78,6 +81,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: PHP lint and unit tests
         run: sh scripts/test-php.sh
+      - name: Anagrafica da GitHub (catalog/, regole in docs/tps/PUBBLICAZIONI.md)
+        run: php backend/tools/catalog-run.php check catalog
       - name: Richieste all'editor del Core (prova su una copia del database)
         run: php scripts/check-content-requests.php
       - name: Markdown del Core identico ad Astro (casi di prova e testi di tutti i contenuti)
@@ -103,6 +108,7 @@ jobs:
           php tests/seo-manager-mysql.php
           php tests/image-optimizer-mysql.php
           php tests/catalog-mysql.php
+          php tests/catalog-files-mysql.php
           php tests/identity-copy-mysql.php
           php tests/backup-drive-mysql.php
       - name: Fail-closed checks

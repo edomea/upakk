@@ -1,0 +1,89 @@
+{
+  "contract": 1,
+  "id": "pomodori-secchi-olio-280",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000206",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "lattina",
+  "net": {
+    "amount": 280,
+    "unit": "g"
+  },
+  "size_mm": [
+    100,
+    100,
+    60
+  ],
+  "gross_g": 340,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "lots",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 550,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens": [
+    "solfiti"
+  ],
+  "nutrition": {
+    "energy_kj": 870,
+    "energy_kcal": 210,
+    "fat": 14,
+    "saturates": 2,
+    "carbs": 15,
+    "sugars": 9,
+    "fibre": 6,
+    "protein": 4,
+    "salt": 2.5
+  },
+  "texts": {
+    "it": {
+      "name": "Pomodori secchi sott'olio",
+      "desc": "Pomodori seccati al sole e conservati in olio con origano e peperoncino.",
+      "format": "lattina da 280 g",
+      "ingredients": "Pomodori secchi, olio di semi di girasole, olio extravergine d'oliva, aceto di vino, sale, origano, peperoncino.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Sun-dried tomatoes in oil",
+      "desc": "Sun-dried tomatoes preserved in oil with oregano and chilli.",
+      "format": "280 g tin",
+      "ingredients": "Dried tomatoes, sunflower oil, extra virgin olive oil, wine vinegar, salt, oregano, chilli.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Suszone pomidory w oleju",
+      "desc": "Suszone na słońcu pomidory w oleju z oregano i papryczką.",
+      "format": "puszka 280 g",
+      "ingredients": "Suszone pomidory, olej słonecznikowy, oliwa extra vergine, ocet winny, sól, oregano, papryczka.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "Tomates secos en aceite",
+      "desc": "Tomates secados al sol en aceite con orégano y guindilla.",
+      "format": "lata de 280 g",
+      "ingredients": "Tomates secos, aceite de girasol, aceite de oliva virgen extra, vinagre de vino, sal, orégano, guindilla.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "Tomates séchées à l'huile",
+      "desc": "Tomates séchées au soleil, conservées à l'huile avec origan et piment.",
+      "format": "boîte de 280 g",
+      "ingredients": "Tomates séchées, huile de tournesol, huile d'olive vierge extra, vinaigre de vin, sel, origan, piment.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

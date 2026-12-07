@@ -1,0 +1,87 @@
+{
+  "contract": 1,
+  "id": "pomodorini-latta-400",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "conserve",
+  "ean": "2000000000152",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "latta",
+  "net": {
+    "amount": 400,
+    "unit": "g"
+  },
+  "size_mm": [
+    110,
+    75,
+    75
+  ],
+  "gross_g": 470,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 290,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 92,
+    "energy_kcal": 22,
+    "fat": 0.2,
+    "saturates": 0,
+    "carbs": 3.5,
+    "sugars": 3,
+    "fibre": 1,
+    "protein": 1.2,
+    "salt": 0.3
+  },
+  "texts": {
+    "it": {
+      "name": "Pomodorini interi in latta",
+      "desc": "Pomodorini al naturale per sughi veloci e per bagnare le frese.",
+      "format": "latta da 400 g",
+      "ingredients": "Pomodorini, succo di pomodoro, sale.",
+      "storage": "Conservare in luogo fresco e asciutto. Dopo l'apertura conservare in frigorifero e consumare entro 7 giorni."
+    },
+    "en": {
+      "name": "Whole cherry tomatoes in a tin",
+      "desc": "Plain cherry tomatoes for quick sauces and for soaking frese.",
+      "format": "400 g tin",
+      "ingredients": "Cherry tomatoes, tomato juice, salt.",
+      "storage": "Store in a cool, dry place. After opening keep refrigerated and use within 7 days."
+    },
+    "pl": {
+      "name": "Pomidorki koktajlowe w puszce",
+      "desc": "Pomidorki w zalewie do szybkich sosów i do frese.",
+      "format": "puszka 400 g",
+      "ingredients": "Pomidorki, sok pomidorowy, sól.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu. Po otwarciu przechowywać w lodówce i spożyć w ciągu 7 dni."
+    },
+    "es": {
+      "name": "Tomates cherry enteros en lata",
+      "desc": "Tomates cherry al natural para salsas rápidas y para mojar las frese.",
+      "format": "lata de 400 g",
+      "ingredients": "Tomates cherry, zumo de tomate, sal.",
+      "storage": "Conservar en lugar fresco y seco. Una vez abierto, conservar en el frigorífico y consumir en 7 días."
+    },
+    "fr": {
+      "name": "Tomates cerises entières en boîte",
+      "desc": "Tomates cerises au naturel pour sauces rapides et pour les frese.",
+      "format": "boîte de 400 g",
+      "ingredients": "Tomates cerises, jus de tomate, sel.",
+      "storage": "Conserver dans un endroit frais et sec. Après ouverture, conserver au réfrigérateur et consommer sous 7 jours."
+    }
+  }
+}

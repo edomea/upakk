@@ -24,7 +24,8 @@ TPS E-commerce è l'e-commerce comune dei siti TPS: PHP sul TPS Core, su cPanel,
 
 **Catalogo e sito (decisione del titolare, 06/12/2026, vale per tutti i siti TPS)**
 1. **Editor degli articoli dell'e-commerce**: un prodotto creato senza foto (con l'icona al posto dell'immagine) si completa dopo dall'editor. Elenco dei prodotti "senza foto", foto caricate o scelte dalla stessa galleria dell'editor dei contenuti (testo alternativo, autore, permesso di pubblicazione), varianti create dall'Image Optimizer.
-2. **Loop sito ↔ shop**: ogni modifica di un prodotto (foto, nome, varianti, disponibilità) si propaga da sola alla scheda, all'elenco dello shop, ai box e a ricette e articoli collegati, senza ripubblicare tutto il sito. Il collegamento è nel Core e nell'e-commerce comune, non nel tema del singolo sito ([correlazioni sito ↔ shop](../shop-correlazioni.md), PR #121).
+2. **Loop sito ↔ shop**: ogni modifica di un prodotto (foto, nome, varianti, disponibilità) si propaga da sola alla scheda, all'elenco dello shop, ai box e a ricette e articoli collegati, senza ripubblicare tutto il sito. Il collegamento è nel Core e nell'e-commerce comune, non nel tema del singolo sito ([correlazioni sito ↔ shop](../shop-correlazioni.md), PR #121). Stato 07/12/2026: motore comune nel tema TPS (`commerce/`), contratto prodotti uguale per tutti i siti con campi aggiuntivi per sito (`site.json`), prezzi e disponibilità letti dal vivo.
+3. **Due modalità di inserimento** (07/12/2026): via GitHub (normale: chat e provider pubblicano file `catalog/` e richieste all'editor, regole tassative in [PUBBLICAZIONI.md](PUBBLICAZIONI.md)) e manuale dagli editor (solo emergenza, da riportare nel repository).
 
 **Sicurezza e protezione dei dati dei clienti** (dettaglio in §3)
 1. Si raccoglie solo ciò che serve: ogni campo ha uno scopo scritto e un tempo di conservazione.

@@ -6,6 +6,7 @@ import ShopGlyph from '../components/ShopGlyph.astro';
 import ShopItemCard from '../components/shop/ShopItemCard.astro';
 import TalkedAbout from '../components/shop/TalkedAbout.astro';
 import AddToBox from '../components/shop/AddToBox.astro';
+import ShopLive from '../components/shop/ShopLive.astro';
 import { env, site } from '../site';
 import { type Lang, dict, fmt, href, alternates, euroIn } from '../i18n/config';
 import { type ShopProduct, productsOnSale, boxesOnSale, imageUrl, catalogSource } from '../lib/shop-catalog';
@@ -27,7 +28,7 @@ const pages = await pagesAbout({ product: p.id });
 const canonical = href(lang, 'shopProduct', p.id);
 const info = p.info ?? {};
 const ld = {
-  '@context': 'https://schema.org', '@type': 'Product', name: x.name, description: x.desc || undefined, sku: p.id, gtin13: info.ean && String(info.ean).length === 13 ? info.ean : undefined,
+  '@context': 'https://schema.org', '@type': 'Product', name: x.name, description: x.desc || undefined, sku: p.id, gtin13: !p.demo && info.ean && /^[013-9]\d{12}$/.test(String(info.ean)) ? info.ean : undefined, // i codici che iniziano con 2 sono interni, non GTIN
   brand: info.brand ? { '@type': 'Brand', name: info.brand } : undefined, image: p.images.length ? p.images.map((f) => new URL(imageUrl(f), Astro.site).href) : undefined,
   offers: { '@type': 'Offer', price: (p.price_cents / 100).toFixed(2), priceCurrency: 'EUR', url: new URL(canonical, Astro.site).href,
     availability: p.price_confirmed ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', seller: { '@type': 'Organization', name: site.name } }
@@ -36,13 +37,21 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   { '@type': 'ListItem', position: 1, name: d.shop.h1, item: new URL(href(lang, 'shop'), Astro.site).href },
   ...(p.family ? [{ '@type': 'ListItem', position: 2, name: famName, item: new URL(href(lang, 'shopFamily', p.family), Astro.site).href }] : []),
   { '@type': 'ListItem', position: p.family ? 3 : 2, name: x.name, item: new URL(canonical, Astro.site).href }] };
+const I = d.shop.info;
+const allergenName = (a: string) => (d.shop.allergenNames as Record<string, string>)[a] ?? a;
+const netText = info.net?.amount ? `${info.net.amount} ${info.net.unit === 'pz' ? I.pieces : info.net.unit}` : undefined;
+const allergenText = p.food ? (info.allergens_none ? I.noAllergens : (info.allergens ?? []).map(allergenName).join(', ') || undefined) : undefined;
+const nut = p.food && info.nutrition?.energy_kj != null ? info.nutrition : null;
+const nutLabel = (k: string) => (I as Record<string, string>)[k] ?? k;
+const num = (v: number, d = 1) => new Intl.NumberFormat(lang, { maximumFractionDigits: d }).format(v);
 const infoRows: [string, string | undefined][] = catalogSource === 'anagrafica' ? [
+  [I.net, netText], [I.allergens, allergenText], [I.traces, (info.traces ?? []).map(allergenName).join(', ') || undefined],
   [d.shop.info?.ingredients, x.ingredients], [d.shop.info?.storage, x.storage], [d.shop.info?.usage, x.usage], [d.shop.info?.warnings, x.warnings], [d.shop.info?.materials, x.materials],
   [d.shop.info?.producer, [info.producer, info.producer_address].filter(Boolean).join(', ')], [d.shop.info?.origin, info.origin]] : [];
 const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!).replace(/\*([^*\n]{1,80})\*/g, '<strong>$1</strong>');
 ---
 <Base lang={lang} title={fmt(t.productTitle, { name: x.name })} description={x.desc || x.name} path={canonical} alternates={alternates('shopProduct', p.id)} jsonLd={[ld, crumbs]} ogImage={p.images[0] ? imageUrl(p.images[0]) : undefined}>
-  <article class="wrap sp" data-shop-page="product">
+  <article class="wrap sp" data-shop-page="product" data-live={`product:${p.id}`}>
     <p class="back"><a href={href(lang, 'shop')}>{d.shop.h1}</a>{p.family && <> · <a href={href(lang, 'shopFamily', p.family)}>{fmt(t.family, { name: famName })}</a></>}</p>
     <div class="sp-head">
       <div class="sp-media">{p.images[0] ? <img src={imageUrl(p.images[0])} alt={x.name} width="800" height="800" /> : <ShopGlyph pack={p.pack} cat={p.cat} />}</div>
@@ -51,18 +60,32 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
         <h1>{x.name}</h1>
         {x.format && <p class="fmt">{x.format}</p>}
         {x.desc && <p class="lead">{x.desc}</p>}
-        <p class="up-price">{euroIn(lang, p.price_cents)}{provisional && <span class="prov"> · {t.provisional}</span>}</p>
+        <p class="up-price"><span data-live-amount data-cents={p.price_cents}>{euroIn(lang, p.price_cents)}</span>{provisional && <span class="prov"> · {t.provisional}</span>}</p>
+        {p.demo && <p class="demo-note">{t.demo}</p>}
         <AddToBox lang={lang} type="product" id={p.id} />
         {hasCard && <p class="card-link"><a href={href(lang, 'ingredient', p.family!)}>{t.pantryCard}: {famName} →</a></p>}
       </div>
     </div>
-    {infoRows.some(([, v]) => v) && <dl class="sp-info">{infoRows.filter(([, v]) => v).map(([k, v]) => <div><dt>{k}</dt><dd set:html={bold(v!)} /></div>)}</dl>}
+    {infoRows.some(([, v]) => v) && (
+      <section class="sp-label" aria-labelledby="lbl-h">
+        <h2 id="lbl-h">{I.title}</h2>
+        <dl class="sp-info">{infoRows.filter(([, v]) => v).map(([k, v]) => <div><dt>{k}</dt><dd set:html={bold(v!)} /></div>)}</dl>
+        {nut && (
+          <table class="sp-nutri"><caption>{I.nutrition}</caption><tbody>
+            <tr><th scope="row">{I.energy}</th><td>{num(nut.energy_kj, 0)} kJ / {num(nut.energy_kcal, 0)} kcal</td></tr>
+            {['fat', 'saturates', 'carbs', 'sugars', 'fibre', 'protein', 'salt'].filter((k) => nut[k] != null).map((k) => <tr class:list={{ sub: k === 'saturates' || k === 'sugars' }}><th scope="row">{nutLabel(k)}</th><td>{num(nut[k], k === 'salt' ? 2 : 1)} g</td></tr>)}
+          </tbody></table>
+        )}
+        {p.food && <p class="sp-note">{I.dateNote}</p>}
+      </section>
+    )}
     <div class="sp-cols">
-      {others.length > 0 && <section aria-labelledby="ov-h"><h2 id="ov-h">{t.otherVariants}</h2><ul class="cards">{others.map((o) => { const ox = o.text(lang); return <li><ShopItemCard lang={lang} href={href(lang, 'shopProduct', o.id)} name={ox.name} eyebrow={ox.variant ?? (cats[o.cat] ?? o.cat)} sub={ox.format} price_cents={o.price_cents} provisional={env !== 'production' && !o.price_confirmed} image={o.images[0]} pack={o.pack} cat={o.cat} /></li>; })}</ul></section>}
-      {boxes.length > 0 && <section aria-labelledby="ib-h"><h2 id="ib-h">{t.inBoxes}</h2><ul class="cards">{boxes.map((b) => <li><ShopItemCard lang={lang} box href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(d.shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={env !== 'production' && !b.price_confirmed} image={b.images[0]} /></li>)}</ul></section>}
+      {others.length > 0 && <section aria-labelledby="ov-h"><h2 id="ov-h">{t.otherVariants}</h2><ul class="cards">{others.map((o) => { const ox = o.text(lang); return <li><ShopItemCard lang={lang} id={o.id} href={href(lang, 'shopProduct', o.id)} name={ox.name} eyebrow={ox.variant ?? (cats[o.cat] ?? o.cat)} sub={ox.format} price_cents={o.price_cents} provisional={env !== 'production' && !o.price_confirmed} image={o.images[0]} pack={o.pack} cat={o.cat} /></li>; })}</ul></section>}
+      {boxes.length > 0 && <section aria-labelledby="ib-h"><h2 id="ib-h">{t.inBoxes}</h2><ul class="cards">{boxes.map((b) => <li><ShopItemCard lang={lang} box id={b.id} href={href(lang, 'shopBox', b.id)} name={boxNames[b.id]} eyebrow={t.boxEyebrow} sub={fmt(d.shop.serves, { n: b.serves })} price_cents={b.price_cents} provisional={env !== 'production' && !b.price_confirmed} image={b.images[0]} /></li>)}</ul></section>}
       <TalkedAbout lang={lang} pages={pages} />
     </div>
   </article>
+  <ShopLive lang={lang} />
 </Base>
 <style>
   .sp { padding-block: var(--space-8) var(--space-16); }
@@ -73,9 +96,18 @@ const bold = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
   .sp-media:has(img) { padding: 0; }
   .fmt { font-weight: 700; margin: 0 0 var(--space-2); }
   .up-price { font-size: 1.75rem; margin: var(--space-4) 0; }
+  .demo-note { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--mare); background: var(--kraft-soft); font-size: 14px; max-width: 52ch; }
   .prov { font-size: 14px; font-family: inherit; color: var(--ink-muted); font-weight: 500; }
   .card-link { margin-top: var(--space-4); font-weight: 600; }
-  .sp-info { margin: var(--space-12) 0 0; display: grid; gap: var(--space-3); max-width: 70ch; }
+  .sp-label { margin-top: var(--space-12); display: grid; gap: var(--space-4); max-width: 70ch; }
+  .sp-label h2 { font-size: var(--h4, 1.25rem); margin: 0; }
+  .sp-nutri { border-collapse: collapse; max-width: 420px; font-size: 15px; }
+  .sp-nutri caption { text-align: left; font-weight: 700; margin-bottom: var(--space-2); }
+  .sp-nutri th, .sp-nutri td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  .sp-nutri td { text-align: right; font-variant-numeric: tabular-nums; }
+  .sp-nutri .sub th { padding-left: 24px; color: var(--ink-muted); }
+  .sp-note { font-size: 13px; color: var(--ink-muted); margin: 0; }
+  .sp-info { margin: 0; display: grid; gap: var(--space-3); max-width: 70ch; }
   .sp-info dt { font-weight: 700; }
   .sp-info dd { margin: 0; color: var(--ink-muted); }
   .sp-cols { margin-top: var(--space-12); display: grid; gap: var(--space-12); }

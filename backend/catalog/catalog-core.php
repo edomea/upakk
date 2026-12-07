@@ -68,7 +68,7 @@ function catalogSchema(PDO $pdo): void {
   allergens VARCHAR(255) NOT NULL DEFAULT '', traces VARCHAR(255) NOT NULL DEFAULT '', allergens_none TINYINT(1) NOT NULL DEFAULT 0,
   nutrition_json TEXT NOT NULL, compliance VARCHAR(120) NOT NULL DEFAULT '', unit_value_cents INT UNSIGNED NULL,
   texts_json MEDIUMTEXT NOT NULL, images_json TEXT NOT NULL, notes TEXT NOT NULL,
-  dispensa_ref VARCHAR(80) NOT NULL DEFAULT '', alias_json TEXT NULL,
+  family_ref VARCHAR(80) NOT NULL DEFAULT '', alias_json TEXT NULL, extra_json TEXT NULL,
   version INT UNSIGNED NOT NULL DEFAULT 1, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, updated_by VARCHAR(80) NOT NULL DEFAULT '',
   KEY ix_cat (category_id), KEY ix_status (status)
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
@@ -86,19 +86,25 @@ function catalogSchema(PDO $pdo): void {
  $pdo->exec("CREATE TABLE IF NOT EXISTS twc_cat_recipes (
   id VARCHAR(60) PRIMARY KEY, status ENUM('draft','active','archived') NOT NULL DEFAULT 'draft', serves TINYINT UNSIGNED NOT NULL,
   minutes SMALLINT UNSIGNED NOT NULL, price_cents INT UNSIGNED NULL, price_confirmed TINYINT(1) NOT NULL DEFAULT 0,
-  bom_version INT UNSIGNED NOT NULL DEFAULT 1, texts_json MEDIUMTEXT NOT NULL, images_json TEXT NOT NULL, recipe_ref VARCHAR(80) NOT NULL DEFAULT '',
+  bom_version INT UNSIGNED NOT NULL DEFAULT 1, texts_json MEDIUMTEXT NOT NULL, images_json TEXT NOT NULL, page_ref VARCHAR(80) NOT NULL DEFAULT '',
   version INT UNSIGNED NOT NULL DEFAULT 1, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, updated_by VARCHAR(80) NOT NULL DEFAULT ''
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $pdo->exec("CREATE TABLE IF NOT EXISTS twc_cat_recipe_lines (
   recipe_id VARCHAR(60) NOT NULL, product_id VARCHAR(60) NOT NULL, qty SMALLINT UNSIGNED NOT NULL, sort TINYINT UNSIGNED NOT NULL,
   PRIMARY KEY (recipe_id, product_id), KEY ix_product (product_id)
  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
- // Correlazioni sito ↔ shop (docs/shop-correlazioni.md): colonne aggiunte alle tabelle già esistenti.
- foreach ([['twc_cat_products', 'dispensa_ref', "VARCHAR(80) NOT NULL DEFAULT '' AFTER notes"], ['twc_cat_products', 'alias_json', 'TEXT NULL AFTER dispensa_ref'],
-  ['twc_cat_recipes', 'recipe_ref', "VARCHAR(80) NOT NULL DEFAULT '' AFTER images_json"]] as [$t, $c, $def]) {
-  if (!$pdo->query("SHOW COLUMNS FROM $t LIKE '$c'")->fetch()) $pdo->exec("ALTER TABLE $t ADD COLUMN $c $def");
- }
- if ((int)$pdo->query('SELECT COUNT(*) FROM twc_cat_categories')->fetchColumn() === 0) {
+ // Contratto prodotti TPS v1 (collegamenti con il sito e campi del sito): colonne aggiunte alle tabelle già esistenti.
+ // I nomi provvisori del 06/12/2026 (dispensa_ref, recipe_ref) vengono rinominati.
+ $has = fn(string $t, string $c): bool => (bool)$pdo->query("SHOW COLUMNS FROM $t LIKE '$c'")->fetch();
+ foreach ([['twc_cat_products', 'dispensa_ref', 'family_ref'], ['twc_cat_recipes', 'recipe_ref', 'page_ref']] as [$t, $old, $new])
+  if ($has($t, $old) && !$has($t, $new)) $pdo->exec("ALTER TABLE $t CHANGE COLUMN $old $new VARCHAR(80) NOT NULL DEFAULT ''");
+ foreach ([['twc_cat_products', 'family_ref', "VARCHAR(80) NOT NULL DEFAULT '' AFTER notes"], ['twc_cat_products', 'alias_json', 'TEXT NULL AFTER family_ref'],
+  ['twc_cat_products', 'extra_json', 'TEXT NULL AFTER alias_json'], ['twc_cat_recipes', 'page_ref', "VARCHAR(80) NOT NULL DEFAULT '' AFTER images_json"]] as [$t, $c, $def])
+  if (!$has($t, $c)) $pdo->exec("ALTER TABLE $t ADD COLUMN $c $def");
+ // Categorie del sito (site.json): aggiunte se mancano, mai modificate (nomi e ordine si cambiano dall'editor).
+ $q = $pdo->prepare('INSERT IGNORE INTO twc_cat_categories (id,sort,names_json,active,updated_at) VALUES (?,?,?,1,UTC_TIMESTAMP())');
+ foreach (catalogSiteConfig()['categories'] as $i => $c) $q->execute([$c['id'], 500 + $i * 10, json_encode($c['names'], JSON_UNESCAPED_UNICODE)]);
+ if ((int)$pdo->query('SELECT COUNT(*) FROM twc_cat_categories')->fetchColumn() === count(catalogSiteConfig()['categories'])) {
   $q = $pdo->prepare('INSERT IGNORE INTO twc_cat_categories (id,sort,names_json,active,updated_at) VALUES (?,?,?,1,UTC_TIMESTAMP())');
   foreach (CATALOG_DEFAULT_CATEGORIES as $i => $c) $q->execute([$c[0], ($i + 1) * 10, json_encode(array_combine(CATALOG_LANGS, array_slice($c, 1)), JSON_UNESCAPED_UNICODE)]);
  }
@@ -154,11 +160,59 @@ function catalogTextsInput(mixed $raw, array $fields, array &$err): array {
  * Normalizza e valida il modulo prodotto. Lancia CatalogInvalid con tutti gli errori del modulo.
  * @param array<string,true> $categories categorie esistenti
  */
-/** Riferimento a una scheda del sito (dispensa o ricetta): slug o vuoto. */
+/**
+ * Configurazione dell'anagrafica del sito (backend/catalog/site.json): significato dei collegamenti e campi aggiuntivi.
+ * Senza file valgono i soli campi standard.
+ * @return array{family:array,bundle:array,fields:list<array>}
+ */
+function catalogSiteConfig(?string $file = null): array {
+ static $cache = [];
+ $file ??= __DIR__.'/site.json';
+ if (isset($cache[$file])) return $cache[$file];
+ $c = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
+ $c = is_array($c) ? $c : [];
+ $fields = [];
+ foreach (is_array($c['fields'] ?? null) ? $c['fields'] : [] as $f) {
+  if (!is_array($f) || !preg_match('/^[a-z][a-z0-9_]{1,30}$/D', (string)($f['key'] ?? '')) || !in_array($f['type'] ?? '', ['text', 'int', 'select', 'bool'], true)) throw new RuntimeException('catalog site field');
+  $fields[] = $f + ['label' => $f['key'], 'public' => false];
+ }
+ $cats = [];
+ foreach (is_array($c['categories'] ?? null) ? $c['categories'] : [] as $k) {
+  if (!is_array($k) || !preg_match('/^[a-z][a-z0-9-]{1,39}$/D', (string)($k['id'] ?? '')) || !is_string($k['names']['it'] ?? null)) throw new RuntimeException('catalog site category');
+  $cats[] = ['id' => $k['id'], 'names' => array_intersect_key((array)$k['names'], array_flip(CATALOG_LANGS))];
+ }
+ return $cache[$file] = ['categories' => $cats, 'family' => (array)($c['family'] ?? []) + ['label' => 'Pagina della famiglia', 'type' => ''],
+  'bundle' => (array)($c['bundle'] ?? []) + ['label' => 'Pagina da cui nasce il box', 'page_type' => ''], 'fields' => $fields];
+}
+
+/** Riferimento a una pagina del sito (famiglia del prodotto, pagina del box): slug o vuoto. */
 function catalogRefInput(mixed $v, string $key, string $label, array &$err): string {
  $r = strtolower(catalogStr($v ?? '', 80));
- if ($r !== '' && !preg_match('/^[a-z0-9-]{2,80}$/D', $r)) $err[$key] = "$label: solo lettere minuscole, numeri e trattini (lo slug italiano della scheda, es. nduja).";
+ if ($r !== '' && !preg_match('/^[a-z0-9-]{2,80}$/D', $r)) $err[$key] = "$label: solo lettere minuscole, numeri e trattini (lo slug italiano della pagina, es. nduja).";
  return $r;
+}
+
+/** Campi aggiuntivi del sito (site.json → fields). Valori vuoti omessi. */
+function catalogExtraInput(mixed $raw, array &$err): array {
+ $out = [];
+ foreach (catalogSiteConfig()['fields'] as $f) {
+  $k = $f['key']; $v = is_array($raw) ? ($raw[$k] ?? null) : null;
+  if ($f['type'] === 'bool') { if (!empty($v)) $out[$k] = true; continue; }
+  $v = catalogStr(is_scalar($v) ? (string)$v : '', 600);
+  if ($v === '') { if (!empty($f['required'])) $err['x_'.$k] = $f['label'].': obbligatorio.'; continue; }
+  if ($f['type'] === 'int') {
+   $n = catalogInt($v);
+   if ($n === null || $n === PHP_INT_MIN || $n < (int)($f['min'] ?? PHP_INT_MIN) || $n > (int)($f['max'] ?? PHP_INT_MAX)) { $err['x_'.$k] = $f['label'].': numero non valido.'; continue; }
+   $out[$k] = $n;
+  } elseif ($f['type'] === 'select') {
+   if (!array_key_exists($v, (array)($f['options'] ?? []))) { $err['x_'.$k] = $f['label'].': scegli un valore dall\'elenco.'; continue; }
+   $out[$k] = $v;
+  } else {
+   if (mb_strlen($v) > (int)($f['max'] ?? 300) || preg_match('/[<>]/', $v)) { $err['x_'.$k] = $f['label'].': testo troppo lungo o con < >.'; continue; }
+   $out[$k] = $v;
+  }
+ }
+ return $out;
 }
 
 /** Nomi con cui la variante compare nei testi del sito, per lingua: una riga o virgole. Max 8 per lingua, 3–60 caratteri. */
@@ -211,8 +265,9 @@ function catalogProductInput(array $in, array $categories, bool $isNew): array {
   'allergens_none' => !empty($in['allergens_none']), 'compliance' => catalogCodes($in['compliance'] ?? [], CATALOG_COMPLIANCE),
   'notes' => mb_substr(catalogStr($in['notes'] ?? '', 2000), 0, 2000),
  ];
- $p['dispensa_ref'] = catalogRefInput($in['dispensa_ref'] ?? '', 'dispensa_ref', 'Scheda della dispensa', $err);
+ $p['family_ref'] = catalogRefInput($in['family_ref'] ?? '', 'family_ref', catalogSiteConfig()['family']['label'], $err);
  $p['alias'] = catalogAliasInput($in['alias'] ?? [], $err);
+ $p['extra'] = catalogExtraInput($in['x'] ?? [], $err);
  foreach (['price_cents' => 'Prezzo di vendita', 'cost_cents' => 'Costo d\'acquisto', 'unit_value_cents' => 'Valore unitario'] as $k => $label) {
   $c = catalogCents($in[str_replace('_cents', '', $k)] ?? '');
   if ($c === PHP_INT_MIN || ($c !== null && ($c < 0 || $c > 10000000))) { $err[$k] = "$label: scrivi un importo in euro, es. 4,50."; $c = null; }
@@ -327,7 +382,7 @@ function catalogRecipeInput(array $in, array $products): array {
  if (!catalogSlugValid($id)) $err['id'] = 'Codice ricetta: 3–60 caratteri, lettere minuscole, numeri e trattini.';
  $r = ['id' => $id, 'status' => in_array($in['status'] ?? '', ['draft', 'active', 'archived'], true) ? $in['status'] : 'draft',
   'serves' => catalogInt($in['serves'] ?? ''), 'minutes' => catalogInt($in['minutes'] ?? ''), 'price_confirmed' => !empty($in['price_confirmed'])];
- $r['recipe_ref'] = catalogRefInput($in['recipe_ref'] ?? '', 'recipe_ref', 'Ricetta del sito', $err);
+ $r['page_ref'] = catalogRefInput($in['page_ref'] ?? '', 'page_ref', catalogSiteConfig()['bundle']['label'], $err);
  if ($r['serves'] === null || $r['serves'] < 1 || $r['serves'] > 20) $err['serves'] = 'Persone: da 1 a 20.';
  if ($r['minutes'] === null || $r['minutes'] < 1 || $r['minutes'] > 600) $err['minutes'] = 'Tempo: da 1 a 600 minuti.';
  $c = catalogCents($in['price'] ?? '');
@@ -389,7 +444,7 @@ function catalogRowToProduct(array $r): array {
   'sold_single' => (bool)$r['sold_single'], 'allergens' => array_values(array_filter(explode(',', $r['allergens']))), 'traces' => array_values(array_filter(explode(',', $r['traces']))),
   'allergens_none' => (bool)$r['allergens_none'], 'nutrition' => json_decode($r['nutrition_json'], true) ?: [], 'compliance' => array_values(array_filter(explode(',', $r['compliance']))),
   'unit_value_cents' => $int($r['unit_value_cents']), 'texts' => json_decode($r['texts_json'], true) ?: [], 'images' => json_decode($r['images_json'], true) ?: [],
-  'dispensa_ref' => (string)($r['dispensa_ref'] ?? ''), 'alias' => json_decode((string)($r['alias_json'] ?? ''), true) ?: [],
+  'family_ref' => (string)($r['family_ref'] ?? ''), 'alias' => json_decode((string)($r['alias_json'] ?? ''), true) ?: [], 'extra' => json_decode((string)($r['extra_json'] ?? ''), true) ?: [],
   'notes' => $r['notes'], 'version' => (int)$r['version'], 'updated_at' => $r['updated_at'], 'updated_by' => $r['updated_by']];
 }
 
@@ -416,7 +471,8 @@ function catalogProductSave(PDO $pdo, array $p, array $images, string $user, boo
   'allergens' => implode(',', $p['allergens']), 'traces' => implode(',', $p['traces']), 'allergens_none' => (int)$p['allergens_none'],
   'nutrition_json' => json_encode((object)$p['nutrition']), 'compliance' => implode(',', $p['compliance']), 'unit_value_cents' => $p['unit_value_cents'],
   'texts_json' => json_encode((object)$p['texts'], JSON_UNESCAPED_UNICODE), 'images_json' => json_encode(array_values($images)), 'notes' => $p['notes'], 'updated_by' => mb_substr($user, 0, 80),
-  'dispensa_ref' => $p['dispensa_ref'] ?? '', 'alias_json' => ($p['alias'] ?? []) ? json_encode($p['alias'], JSON_UNESCAPED_UNICODE) : null];
+  'family_ref' => $p['family_ref'] ?? '', 'alias_json' => ($p['alias'] ?? []) ? json_encode($p['alias'], JSON_UNESCAPED_UNICODE) : null,
+  'extra_json' => ($p['extra'] ?? []) ? json_encode($p['extra'], JSON_UNESCAPED_UNICODE) : null];
  if ($isNew) {
   $q = $pdo->prepare('INSERT INTO twc_cat_products (id,'.implode(',', array_keys($cols)).',version,created_at,updated_at) VALUES (?,'.implode(',', array_fill(0, count($cols), '?')).',1,UTC_TIMESTAMP(),UTC_TIMESTAMP())');
   try { $q->execute([$p['id'], ...array_values($cols)]); }
@@ -492,7 +548,7 @@ function catalogRecipes(PDO $pdo): array {
  foreach ($pdo->query('SELECT * FROM twc_cat_recipes ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) as $r)
   $out[$r['id']] = ['id' => $r['id'], 'status' => $r['status'], 'serves' => (int)$r['serves'], 'minutes' => (int)$r['minutes'], 'price_cents' => $r['price_cents'] === null ? null : (int)$r['price_cents'],
    'price_confirmed' => (bool)$r['price_confirmed'], 'bom_version' => (int)$r['bom_version'], 'texts' => json_decode($r['texts_json'], true) ?: [], 'images' => json_decode($r['images_json'], true) ?: [],
-   'recipe_ref' => (string)($r['recipe_ref'] ?? ''), 'lines' => [], 'version' => (int)$r['version'], 'updated_at' => $r['updated_at'], 'updated_by' => $r['updated_by']];
+   'page_ref' => (string)($r['page_ref'] ?? ''), 'lines' => [], 'version' => (int)$r['version'], 'updated_at' => $r['updated_at'], 'updated_by' => $r['updated_by']];
  foreach ($pdo->query('SELECT recipe_id,product_id,qty FROM twc_cat_recipe_lines ORDER BY recipe_id,sort')->fetchAll(PDO::FETCH_ASSOC) as $l)
   if (isset($out[$l['recipe_id']])) $out[$l['recipe_id']]['lines'][$l['product_id']] = (int)$l['qty'];
  return $out;
@@ -504,15 +560,15 @@ function catalogRecipeSave(PDO $pdo, array $r, string $user, bool $isNew): void 
  try {
   $texts = json_encode((object)$r['texts'], JSON_UNESCAPED_UNICODE);
   if ($isNew) {
-   $q = $pdo->prepare('INSERT INTO twc_cat_recipes (id,status,serves,minutes,price_cents,price_confirmed,bom_version,texts_json,images_json,recipe_ref,version,created_at,updated_at,updated_by) VALUES (?,?,?,?,?,?,1,?,\'[]\',?,1,UTC_TIMESTAMP(),UTC_TIMESTAMP(),?)');
-   try { $q->execute([$r['id'], $r['status'], $r['serves'], $r['minutes'], $r['price_cents'], (int)$r['price_confirmed'], $texts, $r['recipe_ref'] ?? '', mb_substr($user, 0, 80)]); }
+   $q = $pdo->prepare('INSERT INTO twc_cat_recipes (id,status,serves,minutes,price_cents,price_confirmed,bom_version,texts_json,images_json,page_ref,version,created_at,updated_at,updated_by) VALUES (?,?,?,?,?,?,1,?,\'[]\',?,1,UTC_TIMESTAMP(),UTC_TIMESTAMP(),?)');
+   try { $q->execute([$r['id'], $r['status'], $r['serves'], $r['minutes'], $r['price_cents'], (int)$r['price_confirmed'], $texts, $r['page_ref'] ?? '', mb_substr($user, 0, 80)]); }
    catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) === 1062) throw new CatalogInvalid(['id' => 'Esiste già una ricetta con questo codice.']); throw $e; }
   } else {
    $q = $pdo->prepare('SELECT product_id,qty FROM twc_cat_recipe_lines WHERE recipe_id=? ORDER BY sort'); $q->execute([$r['id']]);
    $old = array_map('intval', $q->fetchAll(PDO::FETCH_KEY_PAIR));
    $changed = $old !== $r['lines'];
-   $q = $pdo->prepare('UPDATE twc_cat_recipes SET status=?,serves=?,minutes=?,price_cents=?,price_confirmed=?,texts_json=?,recipe_ref=?,bom_version=bom_version+?,version=version+1,updated_at=UTC_TIMESTAMP(),updated_by=? WHERE id=?');
-   $q->execute([$r['status'], $r['serves'], $r['minutes'], $r['price_cents'], (int)$r['price_confirmed'], $texts, $r['recipe_ref'] ?? '', $changed ? 1 : 0, mb_substr($user, 0, 80), $r['id']]);
+   $q = $pdo->prepare('UPDATE twc_cat_recipes SET status=?,serves=?,minutes=?,price_cents=?,price_confirmed=?,texts_json=?,page_ref=?,bom_version=bom_version+?,version=version+1,updated_at=UTC_TIMESTAMP(),updated_by=? WHERE id=?');
+   $q->execute([$r['status'], $r['serves'], $r['minutes'], $r['price_cents'], (int)$r['price_confirmed'], $texts, $r['page_ref'] ?? '', $changed ? 1 : 0, mb_substr($user, 0, 80), $r['id']]);
    if ($q->rowCount() !== 1) throw new CatalogInvalid(['id' => 'Ricetta non trovata.']);
    $pdo->prepare('DELETE FROM twc_cat_recipe_lines WHERE recipe_id=?')->execute([$r['id']]);
   }
@@ -545,7 +601,8 @@ function catalogSnapshot(array $categories, array $products, array $recipes, arr
    'origin' => $p['origin'], 'net' => ['amount' => $p['net_amount'], 'unit' => $p['net_unit']], 'date_type' => $p['date_type'], 'vat_rate' => $p['vat_rate'],
    'allergens' => $p['allergens'], 'traces' => $p['traces'], 'allergens_none' => $p['allergens_none'], 'nutrition' => (object)$p['nutrition'],
    'compliance' => $p['compliance'], 'texts' => (object)$p['texts'], 'images' => $p['images']]
-   + (($p['dispensa_ref'] ?? '') !== '' ? ['dispensa' => $p['dispensa_ref']] : []) + (($p['alias'] ?? []) ? ['alias' => $p['alias']] : []);
+   + (($p['family_ref'] ?? '') !== '' ? ['family' => $p['family_ref']] : []) + (($p['alias'] ?? []) ? ['alias' => $p['alias']] : [])
+   + (($x = catalogPublicExtra($p['extra'] ?? [])) ? ['extra' => $x] : []) + catalogManaged($p);
  }
  $ids = array_flip(array_column($pub, 'id'));
  $rec = [];
@@ -554,13 +611,24 @@ function catalogSnapshot(array $categories, array $products, array $recipes, arr
   $rec[] = ['id' => $r['id'], 'bom_version' => $r['bom_version'], 'serves' => $r['serves'], 'minutes' => $r['minutes'],
    'bom' => array_map(fn($sku, $qty) => ['sku' => $sku, 'qty' => $qty], array_keys($r['lines']), array_values($r['lines'])),
    'price_cents' => $r['price_cents'], 'price_confirmed' => $r['price_confirmed'], 'purchasable' => true, 'texts' => (object)$r['texts'], 'images' => $r['images']]
-   + (($r['recipe_ref'] ?? '') !== '' ? ['ricetta' => $r['recipe_ref']] : []);
+   + (($r['page_ref'] ?? '') !== '' ? ['page' => $r['page_ref']] : []) + catalogManaged($r);
  }
  $used = array_flip(array_column($pub, 'cat'));
  return ['_note' => 'Generato dall\'anagrafica prodotti della dashboard: non modificare a mano.', 'source' => 'anagrafica', 'currency' => $shop['currency'],
   'version' => $version, 'published_at' => $publishedAt, 'limits' => $shop['limits'], 'capacity' => $shop['capacity'], 'shipping' => $shop['shipping'],
   'categories' => array_values(array_map(fn($c) => ['id' => $c['id'], 'names' => (object)$c['names']], array_filter($categories, fn($c) => isset($used[$c['id']])))),
   'products' => $pub, 'recipes' => $rec];
+}
+
+/** Da dove viene la scheda: "repo" se l'ha caricata GitHub (catalog/ del repository), "editor" se è stata scritta a mano nell'editor. */
+function catalogManaged(array $item): array {
+ return isset($item['updated_by']) ? ['managed' => str_starts_with((string)$item['updated_by'], 'github') ? 'repo' : 'editor'] : [];
+}
+
+/** Solo i campi del sito marcati "public" vanno nell'istantanea pubblica. */
+function catalogPublicExtra(array $extra): array {
+ $pub = array_column(array_filter(catalogSiteConfig()['fields'], fn($f) => !empty($f['public'])), 'key');
+ return array_intersect_key($extra, array_flip($pub));
 }
 
 /** Valida e scrive l'istantanea (scrittura atomica, 0600). Ritorna il riepilogo. */

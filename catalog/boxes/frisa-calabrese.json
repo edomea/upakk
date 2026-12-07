@@ -1,0 +1,61 @@
+{
+  "contract": 1,
+  "id": "frisa-calabrese",
+  "status": "active",
+  "demo": true,
+  "page": "frisa-calabrese",
+  "serves": 4,
+  "minutes": 10,
+  "price": {
+    "cents": 3390,
+    "confirmed": false
+  },
+  "bom": [
+    {
+      "sku": "frese-integrali",
+      "qty": 1
+    },
+    {
+      "sku": "tonno-olio-160",
+      "qty": 1
+    },
+    {
+      "sku": "pomodori-secchi-olio-280",
+      "qty": 1
+    },
+    {
+      "sku": "cipolla-tropea-essiccata",
+      "qty": 1
+    },
+    {
+      "sku": "origano-sila",
+      "qty": 1
+    },
+    {
+      "sku": "olio-evo-bio-500",
+      "qty": 1
+    },
+    {
+      "sku": "peperoncino-frantumato-40",
+      "qty": 1
+    }
+  ],
+  "texts": {
+    "it": {
+      "name": "Int' u Pakk – Frisa calabrese con tonno",
+      "desc": "Il pranzo d'estate senza fornelli: frese, tonno sott'olio, pomodori secchi, origano della Sila e olio."
+    },
+    "en": {
+      "desc": "Summer lunch without cooking: frese, tuna in oil, dried tomatoes, Sila oregano and oil."
+    },
+    "pl": {
+      "desc": "Letni obiad bez gotowania: frese, tuńczyk w oliwie, suszone pomidory, oregano z Sili i oliwa."
+    },
+    "es": {
+      "desc": "El almuerzo de verano sin fogones: frese, atún en aceite, tomates secos, orégano de la Sila y aceite."
+    },
+    "fr": {
+      "desc": "Le déjeuner d'été sans cuisson : frese, thon à l'huile, tomates séchées, origan de la Sila et huile."
+    }
+  }
+}

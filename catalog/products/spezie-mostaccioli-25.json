@@ -1,0 +1,87 @@
+{
+  "contract": 1,
+  "id": "spezie-mostaccioli-25",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "spezie",
+  "ean": "2000000000329",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "busta",
+  "net": {
+    "amount": 25,
+    "unit": "g"
+  },
+  "size_mm": [
+    140,
+    90,
+    25
+  ],
+  "gross_g": 35,
+  "fragile": false,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 340,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1170,
+    "energy_kcal": 280,
+    "fat": 6,
+    "saturates": 2,
+    "carbs": 70,
+    "sugars": 2,
+    "fibre": 45,
+    "protein": 5,
+    "salt": 0.2
+  },
+  "texts": {
+    "it": {
+      "name": "Spezie per mostaccioli",
+      "desc": "Cannella e chiodi di garofano già dosati per un impasto di mostaccioli.",
+      "format": "busta da 25 g",
+      "ingredients": "Cannella in polvere (70%), chiodi di garofano in polvere (30%).",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione."
+    },
+    "en": {
+      "name": "Spice mix for mostaccioli",
+      "desc": "Cinnamon and cloves, measured for one batch of mostaccioli.",
+      "format": "25 g bag",
+      "ingredients": "Ground cinnamon (70%), ground cloves (30%).",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening."
+    },
+    "pl": {
+      "name": "Mieszanka przypraw do mostaccioli",
+      "desc": "Cynamon i goździki odmierzone na jedną porcję mostaccioli.",
+      "format": "torebka 25 g",
+      "ingredients": "Mielony cynamon (70%), mielone goździki (30%).",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć."
+    },
+    "es": {
+      "name": "Especias para mostaccioli",
+      "desc": "Canela y clavo ya dosificados para una masa de mostaccioli.",
+      "format": "bolsa de 25 g",
+      "ingredients": "Canela molida (70%), clavo molido (30%).",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura."
+    },
+    "fr": {
+      "name": "Épices pour mostaccioli",
+      "desc": "Cannelle et clous de girofle dosés pour une pâte de mostaccioli.",
+      "format": "sachet de 25 g",
+      "ingredients": "Cannelle moulue (70 %), clous de girofle moulus (30 %).",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture."
+    }
+  }
+}

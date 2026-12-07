@@ -1,0 +1,92 @@
+{
+  "contract": 1,
+  "id": "miele-millefiori-250",
+  "status": "active",
+  "demo": true,
+  "kind": "food",
+  "category": "dolci",
+  "ean": "2000000000428",
+  "brand": "uPakk Demo",
+  "producer": {
+    "name": "Laboratorio di prova uPakk (dati di fantasia)",
+    "address": "Via di Prova 1, 88900 Crotone (KR), Italia"
+  },
+  "origin": "Calabria, Italia (dato di prova)",
+  "pack": "altro",
+  "net": {
+    "amount": 250,
+    "unit": "g"
+  },
+  "size_mm": [
+    75,
+    75,
+    90
+  ],
+  "gross_g": 400,
+  "fragile": true,
+  "heat_sensitive": false,
+  "stock_mode": "free",
+  "date_type": "tmc",
+  "shelf_life_days": 720,
+  "min_residual_days": 90,
+  "price": {
+    "cents": 690,
+    "confirmed": false,
+    "vat": 10
+  },
+  "sold_single": true,
+  "allergens_none": true,
+  "nutrition": {
+    "energy_kj": 1360,
+    "energy_kcal": 320,
+    "fat": 0,
+    "saturates": 0,
+    "carbs": 80,
+    "sugars": 80,
+    "fibre": 0,
+    "protein": 0.4,
+    "salt": 0.01
+  },
+  "texts": {
+    "it": {
+      "name": "Miele millefiori",
+      "desc": "Miele millefiori delle colline: la dolcezza dei mostaccioli.",
+      "format": "vasetto da 250 g",
+      "ingredients": "Miele millefiori.",
+      "storage": "Conservare in luogo fresco e asciutto, lontano dalla luce. Dopo l'apertura richiudere bene la confezione.",
+      "warnings": "Non somministrare ai bambini di età inferiore a 12 mesi."
+    },
+    "en": {
+      "name": "Wildflower honey",
+      "desc": "Wildflower honey from the hills: the sweetness of mostaccioli.",
+      "format": "250 g jar",
+      "ingredients": "Wildflower honey.",
+      "storage": "Store in a cool, dry place away from light. Reseal well after opening.",
+      "warnings": "Not to be given to children under 12 months."
+    },
+    "pl": {
+      "name": "Miód wielokwiatowy",
+      "desc": "Miód wielokwiatowy ze wzgórz: słodycz mostaccioli.",
+      "format": "słoik 250 g",
+      "ingredients": "Miód wielokwiatowy.",
+      "storage": "Przechowywać w chłodnym, suchym miejscu, z dala od światła. Po otwarciu dobrze zamknąć.",
+      "warnings": "Nie podawać dzieciom poniżej 12 miesięcy."
+    },
+    "es": {
+      "name": "Miel de mil flores",
+      "desc": "Miel de mil flores de las colinas: el dulzor de los mostaccioli.",
+      "format": "tarro de 250 g",
+      "ingredients": "Miel de mil flores.",
+      "storage": "Conservar en lugar fresco y seco, protegido de la luz. Cerrar bien tras la apertura.",
+      "warnings": "No administrar a niños menores de 12 meses."
+    },
+    "fr": {
+      "name": "Miel toutes fleurs",
+      "desc": "Miel toutes fleurs des collines : la douceur des mostaccioli.",
+      "format": "pot de 250 g",
+      "ingredients": "Miel toutes fleurs.",
+      "storage": "Conserver dans un endroit frais et sec, à l'abri de la lumière. Bien refermer après ouverture.",
+      "warnings": "Ne pas donner aux enfants de moins de 12 mois."
+    }
+  }
+}

@@ -28,18 +28,18 @@
     }
   },
   "products": [
-    { "id": "frese-integrali", "cat": "forno", "food": true, "pack": "busta", "size_mm": [250, 180, 90], "gross_g": 560, "fragile": true, "price_cents": 450, "price_confirmed": false, "purchasable": true, "dispensa": "frese" },
-    { "id": "origano-sila", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [160, 110, 40], "gross_g": 50, "fragile": false, "price_cents": 350, "price_confirmed": false, "purchasable": true, "dispensa": "origano" },
-    { "id": "olio-evo-bio-500", "cat": "condimenti", "food": true, "pack": "lattina", "size_mm": [190, 80, 55], "gross_g": 620, "fragile": false, "price_cents": 990, "price_confirmed": false, "purchasable": true, "dispensa": "olio-evo" },
+    { "id": "frese-integrali", "cat": "forno", "food": true, "pack": "busta", "size_mm": [250, 180, 90], "gross_g": 560, "fragile": true, "price_cents": 450, "price_confirmed": false, "purchasable": true, "family": "frese" },
+    { "id": "origano-sila", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [160, 110, 40], "gross_g": 50, "fragile": false, "price_cents": 350, "price_confirmed": false, "purchasable": true, "family": "origano" },
+    { "id": "olio-evo-bio-500", "cat": "condimenti", "food": true, "pack": "lattina", "size_mm": [190, 80, 55], "gross_g": 620, "fragile": false, "price_cents": 990, "price_confirmed": false, "purchasable": true, "family": "olio-evo" },
     { "id": "sale-dolce-peperoncino", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [120, 80, 50], "gross_g": 230, "fragile": false, "price_cents": 490, "price_confirmed": false, "purchasable": true },
-    { "id": "nduja-200", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [140, 90, 50], "gross_g": 230, "fragile": false, "stock_mode": "lots", "heat_sensitive": true, "price_cents": 690, "price_confirmed": false, "purchasable": true, "dispensa": "nduja" },
-    { "id": "nduja-affumicata-180", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [130, 90, 50], "gross_g": 210, "fragile": false, "stock_mode": "lots", "heat_sensitive": true, "price_cents": 790, "price_confirmed": false, "purchasable": true, "dispensa": "nduja", "alias": { "it": ["'nduja affumicata", "nduja affumicata"], "en": ["smoked 'nduja"], "pl": ["wędzona 'nduja"] } },
+    { "id": "nduja-200", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [140, 90, 50], "gross_g": 230, "fragile": false, "stock_mode": "lots", "heat_sensitive": true, "price_cents": 690, "price_confirmed": false, "purchasable": true, "family": "nduja" },
+    { "id": "nduja-affumicata-180", "cat": "conserve", "food": true, "pack": "sottovuoto", "size_mm": [130, 90, 50], "gross_g": 210, "fragile": false, "stock_mode": "lots", "heat_sensitive": true, "price_cents": 790, "price_confirmed": false, "purchasable": true, "family": "nduja", "alias": { "it": ["'nduja affumicata", "nduja affumicata"], "en": ["smoked 'nduja"], "pl": ["wędzona 'nduja"] } },
     { "id": "pomodorini-latta-400", "cat": "conserve", "food": true, "pack": "latta", "size_mm": [110, 75, 75], "gross_g": 470, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true },
-    { "id": "fileja-500", "cat": "pasta", "food": true, "pack": "busta", "size_mm": [220, 140, 70], "gross_g": 530, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true, "dispensa": "pasta-calabrese" },
-    { "id": "peperoncino-macinato", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [140, 90, 30], "gross_g": 60, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true, "dispensa": "peperoncino" },
-    { "id": "cipolla-tropea-essiccata", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [150, 100, 30], "gross_g": 60, "fragile": false, "price_cents": 450, "price_confirmed": false, "purchasable": true, "dispensa": "cipolla-di-tropea" },
+    { "id": "fileja-500", "cat": "pasta", "food": true, "pack": "busta", "size_mm": [220, 140, 70], "gross_g": 530, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true, "family": "pasta-calabrese" },
+    { "id": "peperoncino-macinato", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [140, 90, 30], "gross_g": 60, "fragile": false, "price_cents": 290, "price_confirmed": false, "purchasable": true, "family": "peperoncino" },
+    { "id": "cipolla-tropea-essiccata", "cat": "spezie", "food": true, "pack": "busta", "size_mm": [150, 100, 30], "gross_g": 60, "fragile": false, "price_cents": 450, "price_confirmed": false, "purchasable": true, "family": "cipolla-di-tropea" },
     { "id": "taralli-finocchietto", "cat": "forno", "food": true, "pack": "busta", "size_mm": [230, 160, 80], "gross_g": 270, "fragile": true, "price_cents": 350, "price_confirmed": false, "purchasable": true },
-    { "id": "liquirizia-pura", "cat": "dolci", "food": true, "pack": "lattina", "size_mm": [70, 70, 20], "gross_g": 60, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true, "dispensa": "liquirizia" },
+    { "id": "liquirizia-pura", "cat": "dolci", "food": true, "pack": "lattina", "size_mm": [70, 70, 20], "gross_g": 60, "fragile": false, "price_cents": 390, "price_confirmed": false, "purchasable": true, "family": "liquirizia" },
     { "id": "sapone-bergamotto", "cat": "casa", "food": false, "pack": "carta", "size_mm": [90, 60, 35], "gross_g": 120, "fragile": false, "price_cents": 650, "price_confirmed": false, "purchasable": true },
     { "id": "tagliere-ulivo", "cat": "casa", "food": false, "pack": "carta", "size_mm": [300, 150, 20], "gross_g": 450, "fragile": false, "price_cents": 2900, "price_confirmed": false, "purchasable": true },
     { "id": "tote-upakk", "cat": "casa", "food": false, "pack": "piegata", "size_mm": [200, 150, 15], "gross_g": 150, "fragile": false, "price_cents": 1200, "price_confirmed": false, "purchasable": true }
@@ -47,7 +47,7 @@
   "recipes": [
     {
       "id": "frese-pomodorini-origano",
-      "ricetta": "frisa-calabrese",
+      "page": "frisa-calabrese",
       "bom_version": 1,
       "serves": 4,
       "minutes": 15,
@@ -63,7 +63,7 @@
     },
     {
       "id": "fileja-nduja",
-      "ricetta": "fileja-alla-nduja",
+      "page": "fileja-alla-nduja",
       "bom_version": 2,
       "serves": 4,
       "minutes": 35,
