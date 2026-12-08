@@ -1,5 +1,8 @@
 # Changelog — TPS Newsletter e Social
 
+## 0.2.1 — 08/12/2026
+- Testata delle email con il **logo** del sito (configurazione `logo`: URL https di un PNG, `logo_width`), collegato alla home. Senza logo resta il nome del marchio in testo. Vale per conferma iscrizione, email automatiche, invii dal pannello e archivio online.
+
 ## 0.2.0 — 05/12/2026
 - Dashboard operativa (Runtime 1.1): sezione **Newsletter** con email inviate e programmate (anteprima in iframe sandbox, Ferma, Invia subito, Elimina, Prova), editor **Nuova email** per lingua (testo semplice convertito in HTML sicuro), **Iscritti** (ricerca, filtri, pagine, cancellazione su richiesta). Permesso `newsletter.manage`.
 - **Invio automatico di ogni nuovo contenuto** (`src/Auto.php`): sitemap + pagine già online, modello "articolo" per lingua con foto e UTM, attesa configurabile (uPakk: 2 ore), primo avvio senza email, invio fermato se la pagina sparisce.

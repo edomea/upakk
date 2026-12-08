@@ -142,6 +142,8 @@ Attività residue TPS: confronto commit per commit con `Trasys-it/fotovoltaico-p
 
 Doppio consenso, dati in `~/upakk-private/www/newsletter.sqlite`, invio con il workflow "Newsletter - invia le novità" (PROVA / INVIA; automatico il venerdì solo con la variabile `NEWSLETTER_AUTO=si`). Da attivare: SPF/DKIM per upakk.com in cPanel.
 
+- 08/12/2026 — plugin `tps-newsletter-social` 0.2.1: logo uPakk nella testata di tutte le email (`logo` in `public/api/newsletter.php`, file `public/brand/upakk-logo-email.png`). Prossimo passo: controllare il logo nella prossima email ricevuta (Gmail/Outlook).
+
 ## Da fare (titolare)
 
 - Partita IVA del titolare (variabile `PUBLIC_OWNER_VAT`) e ragione sociale esatta.
