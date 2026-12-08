@@ -1,7 +1,7 @@
 {
   "id": "tps-social-ads",
   "name": "TPS Social & Ads (Trasys Radar)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api": "twc-plugin-api-1",
   "requires_core": ">=0.1.0",
   "entrypoint": "src/plugin.php",
@@ -9,7 +9,9 @@
     "panel.operational",
     "db.own-tables",
     "service",
-    "secrets"
+    "secrets",
+    "cron",
+    "http.outbound"
   ],
   "permissions": {
     "social.connect": "Collegare gli account social e pubblicitari, impostare i tetti di spesa",
