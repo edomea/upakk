@@ -875,3 +875,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Pannello**: schede Post e Sponsorizzate, "Verifica con Meta" nei Collegamenti, paesi e DSA nelle Regole di spesa.
 - **Test**: `tps/plugins/tps-social-ads/tests/PublishAdsTest.php` (Meta simulato: validazioni, UTM, idempotenza, ritentativi, programmazione, pausa, budget modificato su Meta, solo Italia, tetti, stop, riavvio senza doppio conteggio, risultati), `SocialAdsTest.php`, `tests/crm-mysql.php` esteso a post e sponsorizzate (MySQL 8.0 locale), `scripts/test-php.sh`.
 - **Non verificato con Meta reale**: parametri della Marketing API (es. `is_adset_budget_sharing_enabled`, `targeting_automation`, campi DSA) da confermare alla prima creazione in pausa; gli errori di Meta compaiono nella scheda della sponsorizzata.
+
+## 2026-12-08 — Claude (chat Social e Advertising) — Esito di Social & Ads 0.2.0 e pubblicazione su www
+
+- PR #130 unita su `main` @ `9505dd6`; CI verde sulla PR e su `main`; deploy di staging riuscito (run 48130376797).
+- **Pubblica sito vetrina** (run 48131532077, `PUBBLICA`, backup obbligatorio): backup pre-aggiornamento `backup-20261208-183603-…twcb` riuscito e verificato su Google Drive; deploy completato; controlli HTTP ok (pagine 200, `/backend/` 200 noindex, file dei plugin 403, commerce e shop 404). Con questa pubblicazione va su www anche il logo della newsletter (#127, già unito).
+- Su www Runtime 1.3, `tps-crm` 0.1.0 e `tps-social-ads` 0.2.0 sono presenti ma **spenti**; sullo staging `tps-social-ads` chiede "Aggiorna database" (migrazione 2). Entrambe le operazioni richiedono password + Authenticator del titolare.
