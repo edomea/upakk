@@ -33,6 +33,9 @@ function upakkNewsletterConfig(string $envName, string $home): array {
     'from' => 'info@upakk.com',
     'from_name' => 'uPakk',
     'brand' => 'uPakk',
+    // Logo nella testata delle email: PNG derivato da brand/upakk-logo.png (320 px, mostrato a 160 px).
+    'logo' => 'https://' . ($envName === 'staging' ? 'staging.upakk.com' : 'www.upakk.com') . '/brand/upakk-logo-email.png',
+    'logo_width' => 160,
     'accent' => '#b3261e',
     'consent_version' => '2026-12-03', // storico dei testi in newsletter/registro-consensi.md; cambia solo se cambia il contenuto del consenso
     'langs' => ['it', 'en', 'pl', 'es', 'fr'],

@@ -833,3 +833,15 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - Correzione: `NewsletterForm` invia a `f.getAttribute('action')`; tema `@edomea/tps-theme` 0.6.1 (CHANGELOG); test `tests/newsletter-form.php`.
 - Verifica dal vivo prima della pubblicazione: stesso invio con l'indirizzo corretto dalla pagina /newsletter/ del titolare (verifica Turnstile completata da lui) → `200 {"state":"inviata"}` (iscrizione in attesa di conferma, email di conferma partita).
 - Cambia lo script del modulo in tutte le pagine che lo contengono: etichetta `cambia-html` (autorizzazione del titolare del 05/12/2026).
+
+## 2026-12-08 — Claude (chat UI/UX) — Logo uPakk nelle email della newsletter (plugin 0.2.1)
+
+- **Base**: `main` @ `12c281d`, branch `fix/newsletter-logo`. Segnalazione del titolare: la newsletter non mostra il logo uPakk.
+- **Causa**: la testata di `TpsNewsletter::layout()` era solo il nome del marchio in testo ("uPakk" in rosso), senza immagine.
+- **Correzione** (plugin `tps-newsletter-social` 0.2.1, componente comune nato in uPakk):
+  - configurazione facoltativa `logo` (URL https di un PNG) e `logo_width`; il logo è collegato alla home; senza logo o con URL non valido resta il testo. Niente SVG: Gmail e Outlook non lo mostrano.
+  - adattatore uPakk `public/api/newsletter.php`: `logo` = `/brand/upakk-logo-email.png` del dominio (www o staging), 160 px.
+  - `public/brand/upakk-logo-email.png`: PNG 320×107 ricavato da `brand/upakk-logo.png` (master invariato, check-brand verde).
+  - Vale per tutte le email: conferma iscrizione, automatiche, invii dal pannello, archivio online.
+- **Test**: `NewsletterTest.php` (logo, senza logo, URL non valido ignorato) e gli altri test del plugin; `scripts/test-php.sh`; check-brand; build; anteprima dell'email renderizzata in Chrome.
+- **Impatto su altri Template**: nessuno finché non configurano `logo` (comportamento invariato).

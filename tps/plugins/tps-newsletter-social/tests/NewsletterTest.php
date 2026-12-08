@@ -111,5 +111,12 @@ nlok(TpsNewsletter::campaignSlug('', 'Ricette di Natale: turdilli!', '2026-12-05
 $u = TpsNewsletter::withUtm('<a href="https://www.upakk.com/ricette/turdilli/#passo-2">x</a> <a href="https://upakk.com/?a=1">y</a> <a href="https://altro.it/">z</a> <a href="https://www.upakk.com/x?utm_source=fb">w</a>', 'www.upakk.com', 'natale');
 nlok(str_contains($u, 'href="https://www.upakk.com/ricette/turdilli/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=natale#passo-2"') && str_contains($u, '/?a=1&amp;utm_source=newsletter') && str_contains($u, 'href="https://altro.it/"') && str_contains($u, 'x?utm_source=fb"'), 'UTM sui link del sito: ' . $u);
 
+// Testata: logo PNG https collegato al sito; senza logo (o con un URL non valido) resta il nome del marchio
+$withLogo = new TpsNewsletter(['logo' => 'https://www.upakk.com/brand/upakk-logo-email.png', 'logo_width' => 160, 'brand' => 'uPakk'] + $cfg, $mailer);
+$lh = $withLogo->layout('it', '<p>x</p>', 'f');
+nlok(str_contains($lh, '<img src="https://www.upakk.com/brand/upakk-logo-email.png" alt="uPakk" width="160"') && str_contains($lh, '<a href="' . $cfg['base'] . '/"'), 'logo nella testata');
+nlok(!str_contains((new TpsNewsletter(['brand' => 'uPakk'] + $cfg, $mailer))->layout('it', '', 'f'), '<img'), 'senza logo: testo');
+nlok(!str_contains((new TpsNewsletter(['logo' => 'http://x.it/a.svg"><script>'] + $cfg, $mailer))->layout('it', '', 'f'), '<img'), 'logo non valido ignorato');
+
 foreach (glob($dir . '/*') as $f) unlink($f); rmdir($dir);
 echo "newsletter OK\n";
