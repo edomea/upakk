@@ -1,6 +1,15 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 05/12/2026 (plugin TPS SEO Manager). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+Ultimo aggiornamento: 08/12/2026 (Trasys Radar: Social & Ads e CRM). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+
+## Trasys Radar: Social & Ads e CRM (chat Social e Advertising) — 08/12/2026
+- Progetto, decisioni e fasi: [tps/SOCIAL-ADS-CRM.md](tps/SOCIAL-ADS-CRM.md). Lavagna del piano su claude.ai (Whiteboard "Trasys Radar — Social, Ads e TCRM").
+- **Fatto**: Runtime 1.3 nel Core (sezioni `social` e `crm`, reauth nelle azioni operative, chiavi derivate `secrets`, `lookup` dei servizi); plugin **`tps-crm` 0.1.0** (C1) e **`tps-social-ads` 0.1.0** (S0), spenti finché non si attivano dal pannello tecnico → Plugin (prima il CRM).
+- **Prossimo punto di ripartenza**:
+  1. titolare: verifica dell'azienda nel Meta Business Manager di Trasys, app Meta con App Review, utente di sistema, Pagina e Instagram del sito; numero WhatsApp; app TikTok con richiesta di audit;
+  2. confermare il tetto di spesa del Marketing (oggi 100 €/mese, 50 €/campagna) e la conservazione dei lead (oggi 365 giorni);
+  3. **S1**: pubblicazione Facebook + Instagram dal prodotto/pagina, coda, verifica dei token con le API, migrazione del dry-run da `tps-newsletter-social`;
+  4. **C2**: iscrizioni alla newsletter e moduli del sito → lead del CRM (con consenso).
 
 ## TPS E-commerce (chat e-commerce) — 06/12/2026
 Decisioni del titolare: niente Medusa né PrestaShop; TPS E-commerce in PHP sul Core, come futura parte online di **TMP** (derivato da EMP, AGPL). I Core non si uniscono; TMP vendor e multivendor non si fanno ora; dopo uPakk, progetto di migrazione di Edomea su TPS e TMP. Piano e regole sulla protezione dei dati dei clienti: [ECOMMERCE-ROADMAP.md](tps/ECOMMERCE-ROADMAP.md). Prossimo passo: **F0** (inventario dei dati, cassaforte di cifratura, registro degli accessi, modello `store_id` / `seller_id` / `channel`).

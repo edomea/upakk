@@ -107,6 +107,7 @@ jobs:
           php tests/content-mysql.php
           php tests/seo-manager-mysql.php
           php tests/image-optimizer-mysql.php
+          php tests/crm-mysql.php
           php tests/catalog-mysql.php
           php tests/catalog-files-mysql.php
           php tests/identity-copy-mysql.php

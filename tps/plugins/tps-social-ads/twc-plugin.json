@@ -1,0 +1,22 @@
+{
+  "id": "tps-social-ads",
+  "name": "TPS Social & Ads (Trasys Radar)",
+  "version": "0.1.0",
+  "api": "twc-plugin-api-1",
+  "requires_core": ">=0.1.0",
+  "entrypoint": "src/plugin.php",
+  "capabilities": [
+    "panel.operational",
+    "db.own-tables",
+    "service",
+    "secrets"
+  ],
+  "permissions": {
+    "social.connect": "Collegare gli account social e pubblicitari, impostare i tetti di spesa",
+    "social.compose": "Preparare post e campagne",
+    "social.publish": "Pubblicare sui social",
+    "ads.draft": "Preparare campagne a pagamento",
+    "ads.spend.approve": "Approvare la spesa pubblicitaria (entro il tetto del ruolo)",
+    "inbox.reply": "Rispondere ai messaggi dei clienti"
+  }
+}

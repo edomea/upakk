@@ -1,5 +1,7 @@
 # Social Studio e connettore social (0.1)
 
+> Dal 08/12/2026 il connettore social diventa il plugin **`tps-social-ads`** (Trasys Radar), con il CRM **`tps-crm`**: progetto e fasi in [tps/SOCIAL-ADS-CRM.md](tps/SOCIAL-ADS-CRM.md). Il dry-run qui sotto resta nel plugin Newsletter e Social finché la fase S1 non lo sposta.
+
 Obiettivo: la redazione scrive una campagna **una sola volta** sul sito uPakk e da lì la porta su Instagram, Facebook, TikTok e WhatsApp, con controlli, approvazione e tracciamento UTM.
 
 ## Flusso

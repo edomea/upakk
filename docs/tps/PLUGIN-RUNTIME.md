@@ -130,6 +130,12 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 ### Runtime 1.2 (05/12/2026)
 - `opSection('analytics', …)`: anche la sezione operativa **Analytics** (permesso `analytics.view`) può essere fornita da un plugin. Primo uso: `tps-seo-manager`.
 
+### Runtime 1.3 (08/12/2026, Trasys Radar)
+- `opSection('social' | 'crm', …)`: sezioni operative **Social e Ads** (permessi `social.compose|publish`, `ads.draft|spend.approve`, `social.connect`, `inbox.reply`) e **CRM** (`crm.view|manage|leads`). Primi usi: `tps-social-ads`, `tps-crm`.
+- `opAction($nome, $permessi, $handler, reauth: true)`: il Core chiede **password + codice Authenticator** dell'utente collegato (campi `current_password` e `otp` del modulo) prima di eseguire l'azione; codice non riutilizzabile (`last_step`), tentativi limitati. In caso di errore: nessuna esecuzione, avviso "Autenticazione errata", evento di audit.
+- Capacità **`secrets`**: `$tps->secretKey('scopo')` restituisce una chiave di 32 byte derivata con HKDF-SHA256 dalla chiave d'istanza (`app.key` della cartella privata), diversa per plugin e scopo. Niente file di chiavi in più; stessa chiave dopo un ripristino del Core. Usata per i dati personali del CRM e per i token dei social.
+- `$tps->lookup('servizio')`: il servizio di un altro plugin attivo (la factory viene chiamata una volta per richiesta) o `null`. Ogni plugin deve funzionare anche se l'altro è spento.
+
 **Non ancora** (prossimi passi): `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
 
 ### Scrivere un plugin (sintesi)
