@@ -861,3 +861,8 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Correzione trovata dai test MySQL**: nell'anonimizzazione `lost_reason` va assegnato prima di `stage` (MySQL valuta le assegnazioni con i valori già aggiornati).
 - **Impatto su altri Template**: nessuna regressione attesa (le sezioni nuove compaiono solo con i plugin attivi; `opAction` senza `reauth` resta come prima). I plugin arrivano spenti con il deploy.
 - **Non fatto / da decidere**: tetto di spesa del Marketing (100 € ipotesi), numero WhatsApp, conservazione dei lead con il consulente privacy, migrazione del dry-run social (S1), ingressi automatici di lead dal sito e dalla newsletter (C2).
+
+## 2026-12-08 — Claude (chat Social e Advertising) — Esito di Trasys Radar S0 + C1
+
+- PR #128 unita su `main` @ `8dc8ea1` (merge commit), CI verde sulla PR e su `main` (backend con MySQL e `tests/crm-mysql.php`, frontend staging e production).
+- Deploy staging (run 48121781390) riuscito: `tps-crm` e `tps-social-ads` copiati in `backend/plugins/`, **spenti**. Attivazione non fatta: richiede password + Authenticator del titolare (pannello tecnico → Plugin, prima il CRM). www non toccato.
