@@ -89,6 +89,9 @@ final class TpsSocialChannels
         ],
     ];
 
+    /** Limiti dei testi dei post (caratteri): tecnici delle piattaforme. */
+    public const RULES = ['facebook' => ['hard_max' => 63206], 'instagram' => ['hard_max' => 2200]];
+
     /** Fasi del progetto (docs/tps/SOCIAL-ADS-CRM.md §8). */
     public const PHASES = [
         'S0' => 'Base: account, permessi, collegamenti sicuri', 'C1' => 'CRM di base', 'S1' => 'Pubblicazione Facebook e Instagram',

@@ -6,6 +6,7 @@ Ultimo aggiornamento: 08/12/2026 (Trasys Radar: Social & Ads e CRM). Regole: [AG
 - Progetto, decisioni e fasi: [tps/SOCIAL-ADS-CRM.md](tps/SOCIAL-ADS-CRM.md). Lavagna del piano su claude.ai (Whiteboard "Trasys Radar — Social, Ads e TCRM").
 - **Stato**: PR #128 unita (`8dc8ea1`), CI verde, deploy di staging riuscito; plugin spenti in attesa di attivazione del titolare. www non toccato.
 - **Fatto**: Runtime 1.3 nel Core (sezioni `social` e `crm`, reauth nelle azioni operative, chiavi derivate `secrets`, `lookup` dei servizi); plugin **`tps-crm` 0.1.0** (C1) e **`tps-social-ads` 0.1.0** (S0), spenti finché non si attivano dal pannello tecnico → Plugin (prima il CRM).
+- **0.2.0 (sera dell'08/12)**: S1 (post Facebook/Instagram) e S4 (sponsorizzate Meta, create in pausa, budget modificabile fino all'avvio, solo Italia) — codice provato con Meta simulato; primo test reale: [SOCIAL-ADS-CRM.md §6](tps/SOCIAL-ADS-CRM.md).
 - **Prossimo punto di ripartenza**:
   1. titolare: verifica dell'azienda nel Meta Business Manager di Trasys, app Meta con App Review, utente di sistema, Pagina e Instagram del sito; numero WhatsApp; app TikTok con richiesta di audit;
   2. confermare il tetto di spesa del Marketing (oggi 100 €/mese, 50 €/campagna) e la conservazione dei lead (oggi 365 giorni);

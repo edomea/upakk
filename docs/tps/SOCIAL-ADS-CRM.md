@@ -50,17 +50,26 @@ TPS Core (utenti, RBAC, MFA, editor, catalogo, SMTP, backup) — Runtime 1.3
 |---|---|---|
 | **S0** | Runtime 1.3 (sezioni Social e CRM, reauth nelle azioni operative, chiavi derivate, servizi tra plugin); plugin `tps-social-ads` 0.1.0: canali, collegamenti con token cifrati, regole di spesa, registro | **fatto** 08/12/2026 |
 | **C1** | Plugin `tps-crm` 0.1.0: contatti cifrati e deduplicati, consensi con storico, lead idempotenti, pipeline, cronologia, compiti, visibilità per ruolo, cancellazione su richiesta, conservazione automatica, registro delle consultazioni | **fatto** 08/12/2026 |
-| S1 | Pubblicazione organica Facebook + Instagram dal prodotto/pagina, coda idempotente, programmazione, insights; migrazione del dry-run da `tps-newsletter-social`; verifica dei token con le API | da fare — serve l'app Meta con i permessi approvati |
+| S1 | Pubblicazione organica Facebook + Instagram da una pagina del sito, coda idempotente, programmazione, ritentativi, verifica dei collegamenti | **codice fatto** 08/12/2026 (0.2.0, provato con Meta simulato); prova reale quando i collegamenti Meta sono pronti. Da fare: scelta della pagina/prodotto da un elenco, migrazione del dry-run |
 | S2 | Meta Lead Ads → TCRM (webhook + recupero periodico); endpoint pubblico del webhook nel Template | da fare |
 | S3 | WhatsApp Cloud API: inbox, template, Click-to-WhatsApp → lead | da fare |
-| S4 | Advertising Manager Meta: "Sponsorizza", campagne in pausa, approvazione spesa (`social.spend.check`), risultati, Conversions API | da fare |
+| S4 | Advertising Manager Meta: "Sponsorizza", campagne in pausa, budget modificabile fino all'avvio, solo Italia, approvazione spesa con Authenticator, stop, risultati | **codice fatto** 08/12/2026 (0.2.0, provato con Meta simulato). Da fare: stop automatico per costo del lead (con S2), Conversions API |
 | S5 | TikTok: pubblicazione (dopo l'audit), Lead Generation, campagne | da fare |
 | S6 | Risultati unificati, attribuzione degli ordini, Radar (ex Lead Hunter) | da fare |
 | S7 | Canali aggiuntivi (Pinterest per primo) | da fare |
 | X | Rilascio come plugin firmati installabili su altri Core | da fare |
 | C2 | Iscrizioni alla newsletter e moduli del sito → lead (con consenso); export con Authenticator | da fare |
 
-## 6. Prerequisiti fuori dal codice (tempi di attesa)
+## 6. Primo test reale (decisione del 08/12/2026: solo Italia)
+
+1. Su www, Social e Ads → **Collegamenti**: Pagina Facebook, Instagram, account pubblicitario (token dell'utente di sistema) → **Verifica con Meta** su ciascuno.
+2. **Post**: una ricetta già online su www (es. una pagina di `/ricette/`), testo e foto propri → Approva → controllare il post sulla Pagina.
+3. **Sponsorizza questo post**: 5 € al giorno, 1 giorno, Italia, 25–65 anni → **Crea su Meta in pausa** → controllare in Gestione inserzioni.
+4. **Approva la spesa e avvia** (password + Authenticator). Il giorno dopo: **Aggiorna i risultati**; se serve, **Ferma subito**.
+
+Post e annunci di prova solo con contenuti di uPakk (o di fantasia, pubblicati dalla Pagina uPakk): mai prodotti, marchi o foto di altre aziende.
+
+## 6b. Prerequisiti fuori dal codice (tempi di attesa)
 
 - Meta Business Manager di Trasys S.r.l. con **verifica dell'azienda**; Pagina Facebook e Instagram professionale del sito collegati.
 - App Meta di Trasys: App Review per pubblicazione su Pagine e Instagram, `leads_retrieval`, `ads_management`, messaggi WhatsApp/Instagram; livello di accesso alla Marketing API.

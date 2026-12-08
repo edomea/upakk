@@ -91,6 +91,19 @@ final class TpsSocialStore
         return $out;
     }
 
+    /** Esito dell'ultima verifica del collegamento con le API del canale. */
+    public function markChecked(string $channel, string $error): void
+    {
+        $this->q('UPDATE ' . $this->t('connections') . ' SET checked_at=?, last_error=? WHERE channel=?', [$this->now(), mb_substr($error, 0, 300), $channel]);
+    }
+
+    /** @return array<string,string> campi del collegamento (ID degli account), vuoto se non collegato */
+    public function fields(string $channel): array
+    {
+        $v = $this->q('SELECT fields FROM ' . $this->t('connections') . ' WHERE channel=?', [$channel])->fetchColumn();
+        return $v === false ? [] : (array)json_decode((string)$v, true);
+    }
+
     /** Token in chiaro, solo per le chiamate alle API (mai mostrato nel pannello). */
     public function token(string $channel): ?string
     {
@@ -100,8 +113,8 @@ final class TpsSocialStore
 
     // ------------------------------------------------------------------ regole di spesa
 
-    private function setting(string $name): ?string { $v = $this->q('SELECT value FROM ' . $this->t('settings') . ' WHERE name=?', [$name])->fetchColumn(); return $v === false ? null : (string)$v; }
-    private function setSetting(string $name, string $value): void
+    public function setting(string $name): ?string { $v = $this->q('SELECT value FROM ' . $this->t('settings') . ' WHERE name=?', [$name])->fetchColumn(); return $v === false ? null : (string)$v; }
+    public function setSetting(string $name, string $value): void
     {
         $t = $this->t('settings');
         $this->q($this->mysql() ? "INSERT INTO $t (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value=VALUES(value)" : "INSERT INTO $t (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", [$name, $value]);
@@ -128,15 +141,16 @@ final class TpsSocialStore
 
     /**
      * Può questo ruolo approvare una spesa di $amountCents, con $monthApprovedCents già approvati nel mese dal sito?
-     * Amministratore operativo: sempre (con password + Authenticator). Altri ruoli con ads.spend.approve: entro i tetti.
+     * Amministratore operativo: sempre (con password + Authenticator). Altri ruoli con ads.spend.approve: entro i tetti
+     * (il tetto per campagna vale sul totale della campagna $campaignTotalCents, il tetto mensile sull'importo nuovo).
      * @return array{ok:bool, reason:string}
      */
-    public static function canApproveSpend(array $policy, string $role, bool $hasPermission, int $amountCents, int $monthApprovedCents): array
+    public static function canApproveSpend(array $policy, string $role, bool $hasPermission, int $amountCents, int $monthApprovedCents, ?int $campaignTotalCents = null): array
     {
         if (!$hasPermission) return ['ok' => false, 'reason' => 'Il ruolo non può approvare spese pubblicitarie.'];
         if ($amountCents <= 0) return ['ok' => false, 'reason' => 'Importo non valido.'];
         if ($role === 'operational_admin') return ['ok' => true, 'reason' => ''];
-        if ($amountCents > $policy['campaign_cents']) return ['ok' => false, 'reason' => 'Oltre il tetto per campagna: serve l\'Amministratore operativo.'];
+        if (max($amountCents, (int)$campaignTotalCents) > $policy['campaign_cents']) return ['ok' => false, 'reason' => 'Oltre il tetto per campagna: serve l\'Amministratore operativo.'];
         if ($monthApprovedCents + $amountCents > $policy['marketing_month_cents']) return ['ok' => false, 'reason' => 'Oltre il tetto mensile del Marketing: serve l\'Amministratore operativo.'];
         return ['ok' => true, 'reason' => ''];
     }
