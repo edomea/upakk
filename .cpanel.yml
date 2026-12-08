@@ -9,7 +9,9 @@ deployment:
     - /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/backend/tools/content-run.php pages --env=staging >> $HOME/upakk-private/staging/pages.log 2>&1 || true
     - /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/backend/tools/content-run.php search --env=staging >> $HOME/upakk-private/staging/search.log 2>&1 || true
     - /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/backend/tools/content-run.php htaccess --env=staging >> $HOME/upakk-private/staging/htaccess.log 2>&1 || true
+    - /usr/bin/rsync -a --delete public/backend/plugins/tps-crm/ $DEPLOYPATH/backend/plugins/tps-crm/
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-image-optimizer/ $DEPLOYPATH/backend/plugins/tps-image-optimizer/
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-newsletter-social/ $DEPLOYPATH/backend/plugins/tps-newsletter-social/
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-security/ $DEPLOYPATH/backend/plugins/tps-security/
     - /usr/bin/rsync -a --delete public/backend/plugins/tps-seo-manager/ $DEPLOYPATH/backend/plugins/tps-seo-manager/
+    - /usr/bin/rsync -a --delete public/backend/plugins/tps-social-ads/ $DEPLOYPATH/backend/plugins/tps-social-ads/

@@ -1,0 +1,21 @@
+{
+  "id": "tps-crm",
+  "name": "TPS CRM (Trasys CRM System)",
+  "version": "0.1.0",
+  "api": "twc-plugin-api-1",
+  "requires_core": ">=0.1.0",
+  "entrypoint": "src/plugin.php",
+  "capabilities": [
+    "panel.operational",
+    "db.own-tables",
+    "cron",
+    "service",
+    "secrets"
+  ],
+  "permissions": {
+    "crm.view": "Vedere lead e contatti del CRM",
+    "crm.manage": "Gestire lead, contatti, consensi e impostazioni del CRM",
+    "crm.leads": "Lavorare i lead assegnati",
+    "crm.export": "Esportare i dati del CRM"
+  }
+}

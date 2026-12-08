@@ -14,7 +14,7 @@ function operationalFingerprint(array $a):string{return hash('sha256',json_encod
 function operationalSessionValid(array $a,array $s):bool{return staffEnabled($a)&&($a['role_id']==='operational_admin'||ordinaryRole($a['role_id']))&&is_string($s['operational_fingerprint']??null)&&hash_equals(operationalFingerprint($a),$s['operational_fingerprint']);}
 function activationFormStart():void{echo '<form method="post" action="./"><input type="hidden" name="csrf" value="'.e($_SESSION['csrf']).'">';}
 /** Sezioni del pannello operativo che i plugin possono fornire (Runtime 1.1). Post, Pagine e Media sono del Core (editor, regole TPS v1.2). */
-const TWC_OP_PLUGIN_SECTIONS=['seo','analytics','newsletter'];
+const TWC_OP_PLUGIN_SECTIONS=['seo','analytics','newsletter','social','crm'];
 /** Runtime dei plugin per il pannello operativo (stessi controlli del pannello tecnico: integrità, quarantena, migrazioni). */
 function twcOperationalRuntime(PDO $pdo,string $dir):?TwcRuntime{
  static $rt=false;if($rt!==false)return $rt;
@@ -34,6 +34,14 @@ function twcOperationalPanel(PDO $pdo,string $dir,array $a,string $section):?str
  $notice=$_SESSION['op_plugin_notice']??null;unset($_SESSION['op_plugin_notice']);
  return ($notice?'<p role="status" class="panel">'.htmlspecialchars((string)$notice,ENT_QUOTES,'UTF-8').'</p>':'').$html;
 }
+/** Runtime 1.3: conferma password + codice Authenticator dell'utente collegato (codice non riutilizzabile, tentativi limitati). */
+function twcOperationalReauth(PDO $pdo,string $dir,array $a):bool{
+ limitAttempt($dir);$pw=$_POST['current_password']??null;$otp=$_POST['otp']??null;
+ $step=is_string($pw)&&strlen($pw)<=256&&is_string($otp)&&password_verify($pw,$a['password_hash'])?otpStep(unseal($a['totp_cipher'],keyRead($dir)),$otp,(int)$a['last_step']):null;
+ if($step===null)return false;
+ $q=$pdo->prepare('UPDATE twc_operational_auth SET last_step=? WHERE account_id=? AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$a['id'],$step,$a['password_hash'],$a['totp_cipher']]);
+ return $q->rowCount()===1;
+}
 /** Esegue un'azione operativa di un plugin e torna alla sua sezione. */
 function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  $rt=twcOperationalRuntime($pdo,$dir);$op=$rt?->opActions[$act]??null;
@@ -41,6 +49,8 @@ function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  $ok=false;foreach($op['permissions'] as $p)if(roleAllows((string)$a['role_id'],$p)){$ok=true;break;}
  if(!$ok){auditEvent($pdo,$act,'failure');http_response_code(403);exit('Operazione non autorizzata.');}
  $section=in_array($_POST['section']??'',TWC_OP_PLUGIN_SECTIONS,true)?$_POST['section']:'home';$query='';
+ // Runtime 1.3: azioni delicate (collegare account, approvare spese, esportare dati) con password + codice Authenticator.
+ if(!empty($op['reauth'])&&!twcOperationalReauth($pdo,$dir,$a)){auditEvent($pdo,$act,'failure');$_SESSION['auth_error']=true;$_SESSION['op_plugin_notice']='Autenticazione errata: operazione non eseguita.';header('Location: ./?section='.$section,true,303);exit;}
  try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');}
  catch(Throwable $e){error_log('TPS plugin '.$op['plugin'].' azione '.$act.': '.get_class($e));$notice='Operazione non riuscita: '.mb_substr($e->getMessage(),0,300);auditEvent($pdo,$act,'failure');}
  if(!preg_match('/^[A-Za-z0-9_=&.%-]{0,300}$/D',$query))$query='';
