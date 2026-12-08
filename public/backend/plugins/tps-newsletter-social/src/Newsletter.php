@@ -38,7 +38,7 @@ final class TpsNewsletter
 
     /**
      * @param array<string,mixed> $cfg dir, base, from, from_name, consent_version, langs, pages, texts[lang], batch?,
-     *        endpoint?, max_attempts?, confirm_days?, brand?, accent?
+     *        endpoint?, max_attempts?, confirm_days?, brand?, accent?, logo? (URL https di un PNG), logo_width?
      * @param callable|null $mailer fn(string $to, string $subject, string $html, string $text, ?string $unsubUrl): bool
      */
     public function __construct(array $cfg, ?callable $mailer = null, ?callable $clock = null)
@@ -503,9 +503,25 @@ final class TpsNewsletter
         return '<!doctype html><html lang="' . $h($lang) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
             . '<body style="margin:0;background:#f5efe4;font-family:Arial,Helvetica,sans-serif;color:#1d1a17">'
             . '<div style="max-width:600px;margin:0 auto;padding:24px">'
-            . '<p style="font-size:22px;font-weight:bold;color:' . $h((string)$this->cfg['accent']) . ';margin:0 0 16px">' . $h((string)$this->cfg['brand']) . '</p>'
+            . $this->masthead($h)
             . '<div style="background:#fff;border-radius:12px;padding:24px;line-height:1.55">' . $inner . '</div>'
             . '<p style="font-size:12px;color:#6b625a;margin-top:16px">' . $footer . '</p></div></body></html>';
+    }
+
+    /**
+     * Testata dell'email: logo (PNG con URL https assoluto, cfg "logo" + "logo_width") collegato al sito, oppure il nome
+     * del marchio in testo se il logo non è configurato. Niente SVG: Gmail e Outlook non lo mostrano.
+     */
+    private function masthead(callable $h): string
+    {
+        $brand = (string)$this->cfg['brand'];
+        $logo = (string)($this->cfg['logo'] ?? '');
+        if ($logo !== '' && preg_match('~^https://[^\s"<>]+\.png$~i', $logo)) {
+            $w = max(60, min(300, (int)($this->cfg['logo_width'] ?? 160)));
+            return '<p style="margin:0 0 16px"><a href="' . $h((string)$this->cfg['base'] . '/') . '" style="text-decoration:none">'
+                . '<img src="' . $h($logo) . '" alt="' . $h($brand) . '" width="' . $w . '" style="display:block;width:' . $w . 'px;max-width:100%;height:auto;border:0;font-size:22px;font-weight:bold;color:' . $h((string)$this->cfg['accent']) . '"></a></p>';
+        }
+        return '<p style="font-size:22px;font-weight:bold;color:' . $h((string)$this->cfg['accent']) . ';margin:0 0 16px">' . $h($brand) . '</p>';
     }
 
     private static function mime(string $s): string { return '=?UTF-8?B?' . base64_encode($s) . '?='; }
