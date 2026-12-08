@@ -6,6 +6,8 @@ $p = dirname(__DIR__) . '/tps/plugins';
 require "$p/tps-crm/src/Crm.php";
 require "$p/tps-social-ads/src/Channels.php";
 require "$p/tps-social-ads/src/Store.php";
+require "$p/tps-social-ads/src/Graph.php";
+require "$p/tps-social-ads/src/Engine.php";
 set_error_handler(static function (int $no, string $msg, string $file, int $line): never { throw new ErrorException($msg, 0, $no, $file, $line); });
 function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('FAIL: ' . $why); }
 
@@ -13,9 +15,10 @@ $pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', '
 $ct = static fn(string $n): string => 'twc_p_tps_crm_' . $n;
 $st = static fn(string $n): string => 'twc_p_tps_social_ads_' . $n;
 foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
-foreach (['connections', 'settings', 'audit'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
+foreach (['connections', 'settings', 'audit', 'posts', 'jobs', 'ads'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
 TpsCrm::migrate1($pdo, $ct); TpsCrm::migrate1($pdo, $ct); // ripetibile
 TpsSocialStore::migrate1($pdo, $st); TpsSocialStore::migrate1($pdo, $st);
+TpsSocialEngine::migrate2($pdo, $st); TpsSocialEngine::migrate2($pdo, $st);
 
 $crm = new TpsCrm($pdo, $ct, random_bytes(32));
 $a = $crm->upsertLead(['source' => 'meta_lead_ads', 'external_id' => 'lg-1', 'email' => 'Ewa@Example.pl', 'name' => 'Ewa', 'consents' => ['marketing' => true]]);
@@ -43,6 +46,25 @@ $s->connect('facebook', ['page_id' => '7654321'], 'test_' . str_repeat('y', 30),
 ok($s->channels()['facebook']['fields']['page_id'] === '7654321' && $s->token('facebook') === 'test_' . str_repeat('y', 30), 'collegamento aggiornato (ON DUPLICATE KEY)');
 $s->setPolicy(20000, 5000, 300, 1); $s->setPolicy(30000, 5000, 0, 1);
 ok($s->policy()['marketing_month_cents'] === 30000 && count($s->auditLog()) === 4, 'regole di spesa e registro');
+// S1 e S4 su MySQL, con Meta finto
+$fake = static function (string $m, string $u, array $p): array {
+    $path = preg_replace('~^https://graph\.facebook\.com/v26\.0/~', '', $u);
+    return [200, json_encode(match (true) {
+        str_ends_with($path, '/feed') => ['id' => '7654321_1'], $m === 'GET' && $path === '7654321' => ['access_token' => 'test_page_tok'],
+        str_ends_with($path, '/campaigns') => ['id' => '91'], str_ends_with($path, '/adsets') => ['id' => '92'], str_ends_with($path, '/adcreatives') => ['id' => '93'], str_ends_with($path, '/ads') => ['id' => '94'],
+        default => ['success' => true, 'permalink_url' => 'https://facebook.com/x'],
+    })];
+};
+$s->connect('meta_ads', ['ad_account_id' => 'act_1234567', 'dataset_id' => ''], 'test_' . str_repeat('z', 30), 1);
+$e = new TpsSocialEngine($s, new TpsSocialGraph('v26.0', $fake), ['www.upakk.com']);
+$pid = $e->createPost(['title' => 'Prova', 'link' => 'https://www.upakk.com/', 'channels' => ['facebook'], 'msg_facebook' => 'Ciao'], 1);
+$e->approvePost($pid, 1);
+ok($e->runQueue()['done'] === 1 && $e->post($pid)['status'] === 'published' && $e->runQueue()['done'] === 0, 'coda dei post su MySQL');
+$aid = $e->createAd($pid, ['name' => 'Prova', 'daily' => '5', 'days' => '1', 'countries' => ['IT']], 1);
+$e->pushAd($aid, 1);
+$e->updateAd($aid, ['name' => 'Prova', 'daily' => '7', 'days' => '1', 'countries' => ['IT']], 1);
+$e->approveAd($aid, 'marketing', true, 1);
+ok($e->ad($aid)['status'] === 'active' && $e->monthApprovedCents() === 700 && count($e->ads()) === 1, 'sponsorizzata su MySQL');
 foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
-foreach (['connections', 'settings', 'audit'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
+foreach (['connections', 'settings', 'audit', 'posts', 'jobs', 'ads'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
 echo "TPS CRM e TPS Social & Ads su MySQL — OK\n";
