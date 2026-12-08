@@ -1,0 +1,39 @@
+<?php
+declare(strict_types=1);
+/**
+ * TPS CRM (Trasys CRM System, TCRM) — entrypoint del TPS Plugin Runtime.
+ * Sezione operativa "CRM" (lead, cronologia, compiti, consensi, privacy), servizi per gli altri plugin
+ * (crm.lead.upsert, crm.consent.check, crm.stats) e cron giornaliero di fine conservazione.
+ * Progetto: docs/tps/SOCIAL-ADS-CRM.md. I dati personali sono cifrati con una chiave derivata dalla chiave d'istanza (capacità "secrets").
+ */
+if (!class_exists('TpsCrm', false)) require_once __DIR__ . '/Crm.php';
+if (!function_exists('tpsCrmOpRender')) require_once __DIR__ . '/operational.php';
+
+return static function (TwcPluginApi $tps): void {
+    $tps->migrate(1, static fn(PDO $db) => TpsCrm::migrate1($db, $tps->table(...)));
+
+    $store = static function () use ($tps): TpsCrm {
+        static $crm = [];
+        return $crm[$tps->id] ??= new TpsCrm($tps->db(), $tps->table(...), $tps->secretKey('crm.pii'));
+    };
+
+    $tps->opSection('crm', 'CRM', static fn(array $q, array $user): string => tpsCrmOpRender($store(), $q, $user));
+    $all = ['crm.view', 'crm.manage', 'crm.leads'];
+    $acts = [
+        'p_crm_new' => [['crm.manage', 'crm.leads'], false],
+        'p_crm_stage' => [$all, false], 'p_crm_note' => [$all, false], 'p_crm_task' => [$all, false], 'p_crm_task_done' => [$all, false],
+        'p_crm_assign' => [['crm.manage'], false], 'p_crm_consent' => [['crm.manage'], false],
+        'p_crm_erase' => [['crm.manage'], true], 'p_crm_settings' => [['crm.manage'], true],
+    ];
+    foreach ($acts as $name => [$perms, $reauth]) {
+        $tps->opAction($name, $perms, static fn(array $post, array $files, array $user): array => tpsCrmOpAction($store(), $name, $post, $user), $reauth);
+    }
+
+    // Servizi per gli altri plugin (Social & Ads, Newsletter, E-commerce): nessun accesso diretto alle tabelle del CRM.
+    $tps->service('crm.lead.upsert', static fn() => static fn(array $in): array => $store()->upsertLead($in));
+    $tps->service('crm.consent.check', static fn() => static fn(string $contact, string $purpose): bool => $store()->hasConsent($contact, $purpose));
+    $tps->service('crm.stats', static fn() => static fn(): array => $store()->stats());
+
+    // Ogni notte: i lead non convertiti e fermi oltre il periodo di conservazione diventano anonimi.
+    $tps->cron('retention', 'daily', static function () use ($store): void { $store()->anonymizeStale(); });
+};

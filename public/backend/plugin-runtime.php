@@ -18,10 +18,10 @@ declare(strict_types=1);
  */
 
 const TWC_RUNTIME_API = 'twc-plugin-api-1';
-const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam', 'images.variants'];
+const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam', 'images.variants', 'secrets'];
 /** Sezioni del pannello operativo che un plugin può fornire (Runtime 1.1). */
 // Post, Pagine e Media sono del Core dal 04/12/2026 (editor integrato, regole TPS v1.2): un plugin può fornire le sezioni SEO e Analytics (05/12/2026).
-const TWC_RUNTIME_OP_SECTIONS = ['seo', 'analytics', 'newsletter']; // newsletter: 05/12/2026 (plugin TPS Newsletter e Social)
+const TWC_RUNTIME_OP_SECTIONS = ['seo', 'analytics', 'newsletter', 'social', 'crm']; // newsletter: 05/12/2026; social e crm: 08/12/2026 (Trasys Radar: tps-social-ads, tps-crm)
 const TWC_RUNTIME_CRON = ['hourly' => 3300, 'daily' => 82800];
 
 final class TwcPluginCapabilityError extends RuntimeException {}
@@ -36,9 +36,14 @@ final class TwcPluginApi
     /** @var array<int,callable> */ public array $migrations = [];
     /** @var array<string,list<callable>> */ public array $hooks = [];
     /** @var array<string,array{label:string,render:callable}> */ public array $opSections = [];
-    /** @var array<string,array{permissions:list<string>,handler:callable}> */ public array $opActions = [];
+    /** @var array<string,array{permissions:list<string>,handler:callable,reauth:bool}> */ public array $opActions = [];
+    /** Runtime 1.3: risolve i servizi degli altri plugin attivi (impostato dal runtime dopo il caricamento). */
+    private ?Closure $resolver = null;
 
     public function __construct(public readonly string $id, public readonly array $manifest, private readonly ?PDO $pdo, private readonly string $dataRoot) {}
+
+    /** @internal usato da TwcRuntime */
+    public function bindResolver(Closure $resolver): void { $this->resolver = $resolver; }
 
     private function need(string $cap): void
     {
@@ -70,12 +75,14 @@ final class TwcPluginApi
     /**
      * Runtime 1.1 — azione del pannello operativo (POST con CSRF del Core). Nome "p_<...>"; basta uno dei permessi indicati.
      * handler(array $post, array $files, array $user): array{notice:string, query?:string} (query = parametri della pagina di ritorno).
+     * Runtime 1.3 — $reauth: il Core chiede di nuovo password + codice Authenticator dell'utente (campi current_password e otp
+     * del modulo) prima di eseguire l'azione; codice non riutilizzabile, tentativi limitati.
      */
-    public function opAction(string $name, array $permissions, callable $handler): void
+    public function opAction(string $name, array $permissions, callable $handler, bool $reauth = false): void
     {
         $this->need('panel.operational');
         if (!preg_match('/^p_[a-z0-9_]{2,40}$/D', $name) || !$permissions) throw new InvalidArgumentException($this->id . ': azione operativa non valida');
-        $this->opActions[$name] = ['permissions' => array_values(array_map('strval', $permissions)), 'handler' => $handler];
+        $this->opActions[$name] = ['permissions' => array_values(array_map('strval', $permissions)), 'handler' => $handler, 'reauth' => $reauth];
     }
     public function cron(string $name, string $every, callable $fn): void
     {
@@ -121,6 +128,33 @@ final class TwcPluginApi
         return $d;
     }
     public function lastMigration(): int { return $this->migrations ? max(array_keys($this->migrations)) : 0; }
+
+    /**
+     * Runtime 1.3 — chiave segreta di 32 byte del plugin per uno scopo (cifratura di token e dati personali).
+     * Derivata (HKDF-SHA256) dalla chiave d'istanza del Core (app.key nella cartella privata): nessun file di chiavi in più,
+     * stessa chiave dopo un ripristino. Plugin e scopi diversi ricevono chiavi diverse.
+     */
+    public function secretKey(string $purpose): string
+    {
+        $this->need('secrets');
+        if (!preg_match('/^[a-z][a-z0-9_.-]{1,40}$/D', $purpose)) throw new InvalidArgumentException($this->id . ': scopo della chiave non valido');
+        $file = dirname($this->dataRoot) . '/app.key';
+        $raw = is_file($file) && !is_link($file) ? file_get_contents($file) : false;
+        if (!is_string($raw)) throw new RuntimeException($this->id . ': chiave d\'istanza non disponibile');
+        $key = strlen($raw) === 32 ? $raw : base64_decode(trim($raw), true);
+        if (!is_string($key) || strlen($key) !== 32) throw new RuntimeException($this->id . ': chiave d\'istanza non valida');
+        return hash_hkdf('sha256', $key, 32, 'tps-plugin:' . $this->id . ':' . $purpose, 'twc-plugin-api-1');
+    }
+
+    /**
+     * Runtime 1.3 — servizio di un altro plugin attivo (registrato con service()), o null se il plugin è spento o assente.
+     * Il chiamante deve funzionare anche senza: i plugin restano indipendenti e rimovibili.
+     */
+    public function lookup(string $service): mixed
+    {
+        if (!preg_match('/^[a-z][a-z0-9_.-]{1,60}$/D', $service) || $this->resolver === null) return null;
+        return ($this->resolver)($service);
+    }
 }
 
 final class TwcRuntime
@@ -229,6 +263,18 @@ final class TwcRuntime
         foreach ($api->opActions as $name => $a) if (isset($this->opActions[$name])) throw new RuntimeException("azione $name già usata");
         foreach ($api->opSections as $sid => $sec) $this->opSections[$sid] ??= ['plugin' => $id] + $sec;
         foreach ($api->opActions as $name => $a) $this->opActions[$name] = ['plugin' => $id] + $a;
+        $api->bindResolver(fn(string $name): mixed => $this->resolve($name));
+    }
+
+    /** Runtime 1.3 — istanza di un servizio registrato (la factory viene chiamata una volta per richiesta). */
+    private array $resolved = [];
+    public function resolve(string $name): mixed
+    {
+        if (array_key_exists($name, $this->resolved)) return $this->resolved[$name];
+        $f = $this->services[$name] ?? null;
+        if ($f === null) return null;
+        try { return $this->resolved[$name] = $f(); }
+        catch (Throwable $e) { error_log('TPS runtime servizio ' . $name . ': ' . get_class($e)); return $this->resolved[$name] = null; }
     }
 
     /**

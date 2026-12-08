@@ -3,18 +3,18 @@ declare(strict_types=1);
 // Central policy: permissions are explicit, never inferred from rank or menu visibility.
 function roleCatalog():array{return [
  'technical_admin'=>['Amministratore Tecnico',['dashboard.view','profile.self','users.directory','users.technical.manage','users.operational.provision','smtp.manage','backup.manage','plugins.manage','staging.manage','content.promote','updates.manage','security.manage','settings.technical','newsletter.manage']],
- 'operational_admin'=>['Amministratore Operativo',['dashboard.view','profile.self','users.directory','users.operational.manage','posts.manage','posts.publish','pages.manage','media.manage','seo.manage','analytics.view','ai.manage','commerce.manage','catalog.manage','catalog.publish','stock.manage','retail.manage','crm.manage','settings.operational','content.promote','newsletter.manage']],
+ 'operational_admin'=>['Amministratore Operativo',['dashboard.view','profile.self','users.directory','users.operational.manage','posts.manage','posts.publish','pages.manage','media.manage','seo.manage','analytics.view','ai.manage','commerce.manage','catalog.manage','catalog.publish','stock.manage','retail.manage','crm.manage','crm.view','crm.export','social.connect','social.compose','social.publish','ads.draft','ads.spend.approve','inbox.reply','settings.operational','content.promote','newsletter.manage']],
  'editorial_manager'=>['Responsabile editoriale',['dashboard.view','profile.self','posts.review','media.manage']],
- 'editor'=>['Editor',['dashboard.view','profile.self','posts.draft','media.upload']],
+ 'editor'=>['Editor',['dashboard.view','profile.self','posts.draft','media.upload','social.compose']],
  'author'=>['Autore',['dashboard.view','profile.self','posts.own.draft']],
  'seo_manager'=>['Responsabile SEO',['dashboard.view','profile.self','seo.manage','analytics.view']],
- 'marketing'=>['Marketing',['dashboard.view','profile.self','marketing.manage','analytics.view','newsletter.manage']],
+ 'marketing'=>['Marketing',['dashboard.view','profile.self','marketing.manage','analytics.view','newsletter.manage','social.compose','social.publish','ads.draft','ads.spend.approve','inbox.reply','crm.view','crm.manage']],
  'commercial_director'=>['Direttore Commerciale / Supervisor',['dashboard.view','profile.self','sales.supervise','discount.approve','below_cost.approve','inventory.adjust']],
  'area_manager'=>['Area Manager',['dashboard.view','profile.self','sales.area','discount.approve','inventory.adjust']],
  'store_manager'=>['Store Manager',['dashboard.view','profile.self','sales.store','discount.within_limit']],
  'ecommerce_manager'=>['E-commerce Manager',['dashboard.view','profile.self','commerce.manage','catalog.manage','catalog.publish','stock.manage']],
  'department_manager'=>['Responsabile Reparto',['dashboard.view','profile.self','sales.department','discount.within_limit']],
- 'salesperson'=>['Commerciale',['dashboard.view','profile.self','sales.sell','crm.leads','discount.within_limit']],
+ 'salesperson'=>['Commerciale',['dashboard.view','profile.self','sales.sell','crm.leads','inbox.reply','discount.within_limit']],
  'cashier'=>['Cassiere / Addetto vendita',['dashboard.view','profile.self','pos.sell','discount.within_limit']],
  'buyer'=>['Buyer',['dashboard.view','profile.self','purchase.within_budget','catalog.manage','stock.manage']],
  'logistics_manager'=>['Responsabile Logistica',['dashboard.view','profile.self','logistics.manage','stock.manage']],
@@ -25,7 +25,7 @@ function roleCatalog():array{return [
 function roleAllows(string $role,string $permission):bool{return in_array($permission,roleCatalog()[$role][1]??[],true);}
 function backendSectionPermission(string $section):?string{return [
  'home'=>'dashboard.view','profile'=>'profile.self','users'=>'users.directory','smtp'=>'smtp.manage','backup'=>'backup.manage','plugins'=>'plugins.manage','staging'=>'staging.manage','updates'=>'updates.manage','security'=>'security.manage','settings'=>'settings.technical',
- 'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','newsletter'=>'newsletter.manage','ai'=>'ai.manage','commerce'=>'commerce.manage','logistics'=>'logistics.manage','products'=>'catalog.manage','stock'=>'stock.manage','promote'=>'content.promote'
+ 'posts'=>'posts.manage','pages'=>'pages.manage','media'=>'media.manage','seo'=>'seo.manage','analytics'=>'analytics.view','newsletter'=>'newsletter.manage','social'=>'social.compose','crm'=>'crm.view','ai'=>'ai.manage','commerce'=>'commerce.manage','logistics'=>'logistics.manage','products'=>'catalog.manage','stock'=>'stock.manage','promote'=>'content.promote'
  ][$section]??null;}
 /** Sezione del pannello tecnico consentita: sezioni del Core per permesso; sezioni dei plugin attivi (p-<plugin>-<id>) con il permesso del plugin. */
 function backendSectionAllowed(string $role,mixed $section,?object $runtime):bool{
@@ -37,7 +37,7 @@ function backendSectionAllowed(string $role,mixed $section,?object $runtime):boo
 }
 /** Sezioni del pannello operativo: la redazione si apre con qualsiasi permesso editoriale (editor del Core, regole TPS v1.2). */
 function operationalSectionAllowed(string $role,string $section):bool{
- $any=['posts'=>['posts.manage','posts.publish','posts.review','posts.draft','posts.own.draft'],'media'=>['media.manage','media.upload']][$section]??[backendSectionPermission($section)??''];
+ $any=['posts'=>['posts.manage','posts.publish','posts.review','posts.draft','posts.own.draft'],'media'=>['media.manage','media.upload'],'social'=>['social.compose','social.publish','ads.draft','ads.spend.approve','social.connect','inbox.reply'],'crm'=>['crm.view','crm.manage','crm.leads']][$section]??[backendSectionPermission($section)??''];
  foreach($any as $p)if($p!==''&&roleAllows($role,$p))return true;
  return false;
 }
