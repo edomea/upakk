@@ -24,6 +24,7 @@ Regole: [TPS Core Shared Rules v1.1](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). 
 | 6e | **TPS E-commerce** (base online del futuro TMP, decisioni 06/12/2026) — [roadmap](tps/ECOMMERCE-ROADMAP.md): F0 protezione dei dati → F1 ordini → F2 tasse e fatture → G1 controllo prima della vendita → F3–F6 → F7 plugin | — | da avviare (F0) |
 | 6f | **Correlazioni sito ↔ shop** — [doc](shop-correlazioni.md): pagine prodotto/box/ingrediente, box Int' u Pakk dalle ricette, link nel testo, campi nell'anagrafica | — | fatto (staging) |
 | 6g | **Anagrafica via GitHub** — contratto prodotti TPS v1, `catalog/`, caricamento nello staging, prodotti di prova delle 13 ricette nel carrello, [linea guida delle pubblicazioni](tps/PUBBLICAZIONI.md) | — | fatto (staging) |
+| 6h | **Trasys Radar — Social Connector, Advertising Manager e TCRM** (plugin `tps-social-ads` e `tps-crm`, decisioni 08/12/2026) — [progetto](tps/SOCIAL-ADS-CRM.md): S0 base → C1 CRM → S1 FB+IG → S2 Lead Ads → S3 WhatsApp → S4 Ads Meta → S5 TikTok → S6 risultati e Radar → S7 canali extra → X estrazione | 5f (Runtime 1.3) | **S0 e C1 fatti** (08/12/2026, branch `tr-trasys-radar`); prossimo S1 (serve l'app Meta approvata) |
 | 6 | Estrazione dei plugin nati in uPakk (E-commerce, Product, Configurator, Payment, Shipping, Social; Newsletter da valutare) | 3, 4, contratto plugin | da fare: è la fase F7 della [roadmap e-commerce](tps/ECOMMERCE-ROADMAP.md) |
 
 ## Piano di attuazione del gate (TPS Master Validator) — proposta

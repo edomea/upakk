@@ -845,3 +845,19 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
   - Vale per tutte le email: conferma iscrizione, automatiche, invii dal pannello, archivio online.
 - **Test**: `NewsletterTest.php` (logo, senza logo, URL non valido ignorato) e gli altri test del plugin; `scripts/test-php.sh`; check-brand; build; anteprima dell'email renderizzata in Chrome.
 - **Impatto su altri Template**: nessuno finché non configurano `logo` (comportamento invariato).
+
+## 2026-12-08 — Claude (chat Social e Advertising) — Trasys Radar: Runtime 1.3, TPS CRM 0.1.0 (C1), TPS Social & Ads 0.1.0 (S0)
+
+- **Base**: `main` @ `a24a795`, branch `tr-trasys-radar` ("TR Trasys Radar", nome scelto dal titolare; Git non ammette spazi). Autorizzazione del titolare (08/12/2026): sviluppo in autonomia, PR, merge e workflow su GitHub, estensione Chrome.
+- **Decisioni del titolare** (progetto approvato "perfetto"): app Meta/TikTok di Trasys come fornitore unico; due plugin `tps-social-ads` e `tps-crm`; campagne in pausa con spesa approvata con Authenticator e tetti per il Marketing; Pinterest primo canale extra. Progetto e fasi: [docs/tps/SOCIAL-ADS-CRM.md](tps/SOCIAL-ADS-CRM.md).
+- **Core — Runtime 1.3** (modifica condivisa, uPakk è il Developer Master):
+  - `backend/plugin-runtime.php`: sezioni operative `social` e `crm`; `opAction(..., reauth: true)`; capacità `secrets` con `secretKey()` (HKDF-SHA256 dalla chiave d'istanza, per plugin e scopo); `lookup()` dei servizi degli altri plugin (`TwcRuntime::resolve`).
+  - `backend/operational-auth.php`: sezioni nell'ingresso; `twcOperationalReauth()` (password + codice Authenticator non riutilizzabile, `limitAttempt`) prima delle azioni operative con reauth.
+  - `backend/rbac-core.php`: permessi `social.connect|compose|publish`, `ads.draft|spend.approve`, `inbox.reply`, `crm.view|export` assegnati ad Amministratore operativo, Marketing, Editor (`social.compose`) e Commerciale (`inbox.reply`); sezioni `social` e `crm` con accesso per uno qualsiasi dei permessi.
+  - `backend/operational-view.php`: voci di menu "Social e Ads" e "CRM".
+- **Plugin `tps-crm` 0.1.0** (C1): contatti con nome/email/telefono cifrati e impronte HMAC, consensi con storico, lead idempotenti `(fonte, external_id)` e deduplicati per contatto, pipeline, cronologia cifrata, compiti, visibilità per ruolo, cancellazione su richiesta, conservazione automatica (cron giornaliero), registro delle consultazioni; servizi `crm.lead.upsert`, `crm.consent.check`, `crm.stats`.
+- **Plugin `tps-social-ads` 0.1.0** (S0): registro dei canali (Meta, WhatsApp, TikTok, Pinterest, Threads, YouTube) con fasi e permessi da chiedere; collegamenti con token cifrati (solo `social.connect`, con reauth); regole di spesa (100 €/mese e 50 €/campagna per il Marketing, modificabili); registro; servizi `social.channels`, `social.spend.check`. Nessuna chiamata alle API dei social.
+- **Test eseguiti** (locale, PHP 8.3 + MySQL 8.0): `tps/plugins/tps-crm/tests/CrmTest.php`, `tps/plugins/tps-social-ads/tests/SocialAdsTest.php`, nuovo `tests/crm-mysql.php` (aggiunto alla CI), `tests/plugin-runtime-operational.php` esteso (Runtime 1.3), `tests/operational-sections.php`, `tests/rbac.php`, `scripts/test-php.sh` completo, `tests/image-optimizer-mysql.php` — tutti verdi.
+- **Correzione trovata dai test MySQL**: nell'anonimizzazione `lost_reason` va assegnato prima di `stage` (MySQL valuta le assegnazioni con i valori già aggiornati).
+- **Impatto su altri Template**: nessuna regressione attesa (le sezioni nuove compaiono solo con i plugin attivi; `opAction` senza `reauth` resta come prima). I plugin arrivano spenti con il deploy.
+- **Non fatto / da decidere**: tetto di spesa del Marketing (100 € ipotesi), numero WhatsApp, conservazione dei lead con il consulente privacy, migrazione del dry-run social (S1), ingressi automatici di lead dal sito e dalla newsletter (C2).
