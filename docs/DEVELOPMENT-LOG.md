@@ -881,3 +881,10 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - PR #130 unita su `main` @ `9505dd6`; CI verde sulla PR e su `main`; deploy di staging riuscito (run 48130376797).
 - **Pubblica sito vetrina** (run 48131532077, `PUBBLICA`, backup obbligatorio): backup pre-aggiornamento `backup-20261208-183603-…twcb` riuscito e verificato su Google Drive; deploy completato; controlli HTTP ok (pagine 200, `/backend/` 200 noindex, file dei plugin 403, commerce e shop 404). Con questa pubblicazione va su www anche il logo della newsletter (#127, già unito).
 - Su www Runtime 1.3, `tps-crm` 0.1.0 e `tps-social-ads` 0.2.0 sono presenti ma **spenti**; sullo staging `tps-social-ads` chiede "Aggiorna database" (migrazione 2). Entrambe le operazioni richiedono password + Authenticator del titolare.
+
+## 2026-12-09 — Claude (contenuti programmati) — Mercoledì: la zampogna e la novena di Natale
+
+- **Base**: `main` @ `9346b95`, branch `contenuti/2026-12-09-zampogna-novena-di-natale`. Personalizzazione locale (solo contenuti, nessun gate Master).
+- **Cosa**: richiesta all'editor `content-requests/20261209-0750-zampogna-novena-di-natale.json` — articolo `calabria/zampogna-novena-di-natale` (sezione tradizioni, ~660 parole) con traduzioni EN e PL (`machine`, da rileggere). Foto già presente `mostaccioli`; nessuna voce nuova in `src/data/foto.json` (Commons non raggiungibile per verificare il nome file di una foto di zampogna).
+- **Fonti**: viviamolacalabria.it (Novena di Natale, 16–24 dicembre, pipita, usanze), avveniredicalabria.it (novena casa per casa, dolci della vigilia), Felmay (tipi di zampogna calabrese per area), Catalogo generale dei Beni culturali ICCD11456498 (zampogna, Museo civico di Rende, sezione "R. Lombardi Satriani"), Wikipedia EN Zampogna e Ciaramedda.
+- **Controlli eseguiti**: `check-content-requests.php` (3 operazioni create), build e `check-seo.mjs` in staging e in vetrina production: OK; pagina presente in `dist/` in IT/EN/PL, link interni esistenti.
