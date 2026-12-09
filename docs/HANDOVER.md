@@ -149,6 +149,7 @@ Attività residue TPS: confronto commit per commit con `Trasys-it/fotovoltaico-p
 | 03/12/2026 | calabria (guida SEO) | prodotti-tipici-calabresi | #52 |
 | 04/12/2026 | ricette (venerdì) | turdilli-calabresi | #58 |
 | 06/12/2026 | calabria (luoghi, domenica) | rossano-la-bizantina | #118 |
+| 09/12/2026 | calabria (tradizioni, mercoledì) | zampogna-novena-di-natale | #132 |
 
 ## Newsletter
 

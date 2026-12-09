@@ -888,3 +888,9 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Cosa**: richiesta all'editor `content-requests/20261209-0750-zampogna-novena-di-natale.json` — articolo `calabria/zampogna-novena-di-natale` (sezione tradizioni, ~660 parole) con traduzioni EN e PL (`machine`, da rileggere). Foto già presente `mostaccioli`; nessuna voce nuova in `src/data/foto.json` (Commons non raggiungibile per verificare il nome file di una foto di zampogna).
 - **Fonti**: viviamolacalabria.it (Novena di Natale, 16–24 dicembre, pipita, usanze), avveniredicalabria.it (novena casa per casa, dolci della vigilia), Felmay (tipi di zampogna calabrese per area), Catalogo generale dei Beni culturali ICCD11456498 (zampogna, Museo civico di Rende, sezione "R. Lombardi Satriani"), Wikipedia EN Zampogna e Ciaramedda.
 - **Controlli eseguiti**: `check-content-requests.php` (3 operazioni create), build e `check-seo.mjs` in staging e in vetrina production: OK; pagina presente in `dist/` in IT/EN/PL, link interni esistenti.
+
+## 2026-12-09 — Claude (contenuti programmati) — Esito: la zampogna e la novena di Natale
+
+- PR #132 unita su `main` @ `0c25756`. Workflow "Contenuti - richieste all'editor" (run 48248051082) riuscito: 3 operazioni `created`, voce in `content-requests/registro.md`, file rimosso (`b047842`).
+- Deploy staging (run 48248147348) e **Pubblica sito vetrina** (run 48248150639) riusciti; backup pre-aggiornamento `backup-20261209-070204-…twcb` verificato su Google Drive. Le pagine IT/EN/PL sono nel pacchetto `deploy-www` (`ff40ca1`). Controllo diretto dell'URL pubblico non possibile da questa sessione (rete limitata).
+- Prossimo: articolo della domenica (luoghi).
