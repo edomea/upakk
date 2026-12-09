@@ -56,3 +56,7 @@
   - op 0 save calabria/rossano-la-bizantina: created
   - op 1 translation calabria/rossano-la-bizantina [en]: created
   - op 2 translation calabria/rossano-la-bizantina [pl]: created
+- 2026-12-09T06:59:18Z · `20261209-0750-zampogna-novena-di-natale.json` · claude — Mercoledì 09/12/2026: tradizioni calabresi — la zampogna e la novena di Natale (16-24 dicembre), IT/EN/PL
+  - op 0 save calabria/zampogna-novena-di-natale: created
+  - op 1 translation calabria/zampogna-novena-di-natale [en]: created
+  - op 2 translation calabria/zampogna-novena-di-natale [pl]: created
