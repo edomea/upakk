@@ -160,7 +160,7 @@ function releaseSectionHtml(TpsRelease $r, string $dir, string $view = 'all'): s
     $out .= '</section>';
 
     // controllo preliminare e avvio
-    $out .= '<section class="panel promote"><h2>Versione candidata</h2>';
+    $out .= '<section class="panel promote"><h2>Sync in produzione</h2><p>Trasferisce in produzione le evoluzioni tecniche collaudate sullo staging (Core, tema, plugin): i contenuti di www non vengono toccati.</p>';
     if (!$r->hasToken()) $out .= '<p>Per avviare la pubblicazione dal pannello serve un token GitHub: impostalo in <a href="./?section=staging&amp;tab=opzioni">Staging &gt; Opzioni</a>.</p>';
     else {
         $p = $r->preflight();
@@ -173,7 +173,9 @@ function releaseSectionHtml(TpsRelease $r, string $dir, string $view = 'all'): s
             foreach ($p['changes'] as $c) $out .= '<li><code>' . $h($c['sha']) . '</code> ' . $h($c['message']) . '</li>';
             $out .= '</ul>';
         }
-        if ($p['problems']) $out .= '<p role="alert">Non si può pubblicare adesso: ' . $h(implode('; ', $p['problems'])) . '.</p>';
+        $aligned = $p['production'] !== null && $p['production'] === $p['staging'];
+        if ($aligned && count($p['problems']) === 1) $out .= '<p role="status" class="promote-notice"><strong>Produzione allineata</strong>: nessuna variazione tecnica da trasferire. Il tasto Sync compare quando lo staging ha una versione nuova.</p>';
+        elseif ($p['problems']) $out .= '<p role="alert">Sync non disponibile adesso: ' . $h(implode('; ', $p['problems'])) . '.</p>';
         else {
             $out .= '<form method="post" action="./" class="profile-forms">' . $csrf . '<input type="hidden" name="sha" value="' . $h($p['candidate']) . '">'
                 . '<p>' . ($p['mode'] === 'install' ? 'La produzione verrà installata con la versione collaudata sullo staging: ambiente, database, Core, verifica. L\'indicizzazione si accende solo a verifica riuscita. Nessun account dello staging viene copiato: riceverai qui il token per attivare l\'Amministratore Tecnico di produzione. Il collegamento "Pubblica su www" si attiva da solo con una nuova chiave.'
@@ -181,7 +183,7 @@ function releaseSectionHtml(TpsRelease $r, string $dir, string $view = 'all'): s
                 . '<label class="promote-check"><input type="checkbox" name="confirm" value="1" required> Ho collaudato questa versione sullo staging</label>'
                 . '<label>Password<input type="password" name="current_password" autocomplete="current-password" required></label>'
                 . '<label>Codice Authenticator<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>'
-                . '<p class="promote-buttons"><button type="submit" name="action" value="release_start">' . ($p['mode'] === 'install' ? 'Installa sito in produzione' : 'Pubblica aggiornamento in produzione') . '</button></p></form>';
+                . '<p class="promote-buttons"><button type="submit" name="action" value="release_start">' . ($p['mode'] === 'install' ? 'Installa sito in produzione' : 'Sync in produzione') . '</button></p></form>';
         }
     }
     $out .= '</section>';
