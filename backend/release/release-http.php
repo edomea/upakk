@@ -118,11 +118,22 @@ function releaseSectionHtml(TpsRelease $r, string $dir, string $view = 'all'): s
         if ($view === 'options') return $out;
         $v = null; try { $v = $r->productionVersion(); } catch (Throwable) {}
         return $out . '<section class="panel promote"><h2>Pubblicazione del software</h2><p>Versione in produzione: <strong>' . $h($short($v)) . '</strong>.</p>'
-            . '<p>Gli aggiornamenti del software si avviano dal pannello tecnico dello <strong>staging</strong>, dopo il collaudo: lì si vede la versione candidata e si conferma con password e Authenticator. I contenuti passano invece da "Pubblica su www".</p></section>';
+            . '<p>Le evoluzioni tecniche (Core, tema, plugin) arrivano dallo <strong>staging</strong> con il tasto "Sync in produzione" del pannello tecnico, dopo il collaudo, con password e Authenticator. I contenuti si scrivono direttamente qui su www.</p></section>';
     }
     try { $cfg = $r->config(); } catch (Throwable $e) { return $out . '<section class="panel promote"><h2>Pubblicazione</h2><p role="alert">' . $h($e->getMessage()) . '</p></section>'; }
     // collegamento con GitHub (Staging > Opzioni)
-    $tokenHtml = '<section class="panel promote"><h2>Collegamento con GitHub</h2><p>Token GitHub <em>fine-grained</em> valido solo per il repository <strong>' . $h($cfg['repository']) . '</strong>, con i permessi "Actions: Read and write" e "Contents: Read-only". Si salva cifrato e non viene più mostrato.</p>'
+    [$ghOwner] = explode('/', $cfg['repository']);
+    $ghUrl = 'https://github.com/settings/personal-access-tokens/new?' . http_build_query(['name' => 'TPS Sync ' . $cfg['repository'], 'description' => 'Sync in produzione dal pannello tecnico dello staging (TPS)', 'target_name' => $ghOwner, 'expires_in' => 366, 'actions' => 'write', 'contents' => 'read']);
+    $tokenHtml = '<section class="panel promote"><h2>Collegamento con GitHub</h2>'
+        . '<p><strong>A cosa serve.</strong> Il pannello non tocca mai direttamente il server di produzione: il tasto "Sync in produzione" chiede a GitHub di avviare il workflow <code>' . $h($cfg['workflow']) . '</code> (backup, compilazione, pubblicazione, verifica). Per avviarlo serve questo token, valido solo per il repository <strong>' . $h($cfg['repository']) . '</strong>.</p>'
+        . '<h3>Come creare il token (5 minuti)</h3><ol>'
+        . '<li>Accedi a GitHub con l\'account proprietario del repository (<strong>' . $h($ghOwner) . '</strong>) e apri <a href="' . $h($ghUrl) . '" target="_blank" rel="noopener noreferrer">GitHub → nuovo token fine-grained ↗</a>: nome, descrizione, proprietario, scadenza e permessi sono già compilati.</li>'
+        . '<li><strong>Resource owner</strong>: <code>' . $h($ghOwner) . '</code>. <strong>Expiration</strong>: al massimo 1 anno (segnati la data: alla scadenza il Sync si ferma finché non metti un token nuovo).</li>'
+        . '<li><strong>Repository access</strong>: scegli <em>Only select repositories</em> e seleziona solo <code>' . $h($cfg['repository']) . '</code>.</li>'
+        . '<li><strong>Permissions → Repository permissions</strong>: <em>Actions</em> = <strong>Read and write</strong>, <em>Contents</em> = <strong>Read-only</strong> (Metadata = Read-only si aggiunge da solo). Nient\'altro.</li>'
+        . '<li>Premi <strong>Generate token</strong> e copia il codice che inizia con <code>github_pat_</code>: GitHub lo mostra una volta sola.</li>'
+        . '<li>Incollalo qui sotto e premi <strong>Salva il token</strong>. Viene cifrato con la chiave del sito e non si rivede più; puoi sempre sostituirlo o toglierlo.</li></ol>'
+        . '<p><small>Se il link non precompila i campi (GitHub cambia ogni tanto la pagina): GitHub → foto profilo → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token, e imposta i valori sopra. Non usare i token "classic": danno accesso a tutti i repository.</small></p>'
         . '<p><strong>Stato:</strong> ' . ($r->hasToken() ? 'impostato' : 'non impostato') . '</p>'
         . '<form method="post" action="./" class="profile-forms">' . $csrf . '<label>Token GitHub<input type="password" name="github_token" autocomplete="off" spellcheck="false" required maxlength="300" placeholder="github_pat_…"></label>'
         . '<p class="promote-buttons"><button type="submit" name="action" value="release_token_save">' . ($r->hasToken() ? 'Sostituisci il token' : 'Salva il token') . '</button>'

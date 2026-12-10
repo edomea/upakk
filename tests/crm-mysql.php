@@ -14,9 +14,10 @@ function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('F
 $pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', 'ci-only-password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
 $ct = static fn(string $n): string => 'twc_p_tps_crm_' . $n;
 $st = static fn(string $n): string => 'twc_p_tps_social_ads_' . $n;
-foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
+foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings', 'companies', 'appointments'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
 foreach (['connections', 'settings', 'audit', 'posts', 'jobs', 'ads'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
 TpsCrm::migrate1($pdo, $ct); TpsCrm::migrate1($pdo, $ct); // ripetibile
+TpsCrm::migrate2($pdo, $ct); TpsCrm::migrate2($pdo, $ct);
 TpsSocialStore::migrate1($pdo, $st); TpsSocialStore::migrate1($pdo, $st);
 TpsSocialEngine::migrate2($pdo, $st); TpsSocialEngine::migrate2($pdo, $st);
 
@@ -39,6 +40,13 @@ $crm->anonymizeContact($crm->contactIdOfLead($id), 1, 'richiesta');
 $l = $crm->lead($id);
 ok($l['stage'] === 'lost' && $l['lost_reason'] === 'anonimizzato' && $l['contact']['email'] === '' && !$crm->hasConsent('ewa@example.pl', 'marketing'), 'anonimizzazione (ordine delle assegnazioni in MySQL): ' . $l['stage'] . '/' . $l['lost_reason']);
 ok($crm->anonymizeStale() === 0, 'conservazione: nulla da fare');
+// 0.2: aziende, referenti, appuntamenti, impostazioni (colonne aggiunte con ALTER TABLE su MySQL)
+$x = $crm->upsertLead(['source' => 'cold_call', 'name' => 'Giuseppe Russo', 'job_title' => 'Titolare', 'company' => ['name' => 'Trattoria Da Peppe srl', 'vat' => 'IT01234567890', 'city' => 'Cirò Marina'], 'appointment' => ['at' => '2026-12-15T10:30', 'mode' => 'customer']]);
+$y = $crm->upsertLead(['source' => 'event', 'name' => 'giuseppe  russo', 'company' => ['name' => 'TRATTORIA DA PEPPE SRL', 'vat' => 'IT01234567890']]);
+ok($x['created'] && !$y['created'] && $y['lead'] === $x['lead'] && count($crm->company((int)$crm->lead($x['lead_id'])['company_id'])['contacts']) === 1, 'azienda e referente deduplicati su MySQL');
+ok($crm->lead($x['lead_id'])['stage'] === 'appointment' && count($crm->appointments()) === 1 && $crm->leads(['q' => 'peppe'])[0]['next_appointment'] === '2026-12-15 09:30:00', 'appuntamento e fase su MySQL');
+$crm->saveConfig(array_map(fn($k, $v) => ['key' => $k, 'label' => $v, 'active' => true], array_keys(TpsCrm::STAGES), TpsCrm::STAGES), [['label' => 'LinkedIn', 'active' => true]], ['Ristorazione'], null);
+ok(isset($crm->sources()['x_linkedin']) && count($crm->companies('peppe')) === 1, 'impostazioni e ricerca aziende su MySQL');
 
 $s = new TpsSocialStore($pdo, $st, random_bytes(32));
 $s->connect('facebook', ['page_id' => '1234567'], 'test_' . str_repeat('x', 30), 1);
@@ -65,6 +73,6 @@ $e->pushAd($aid, 1);
 $e->updateAd($aid, ['name' => 'Prova', 'daily' => '7', 'days' => '1', 'countries' => ['IT']], 1);
 $e->approveAd($aid, 'marketing', true, 1);
 ok($e->ad($aid)['status'] === 'active' && $e->monthApprovedCents() === 700 && count($e->ads()) === 1, 'sponsorizzata su MySQL');
-foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
+foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings', 'companies', 'appointments'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
 foreach (['connections', 'settings', 'audit', 'posts', 'jobs', 'ads'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
 echo "TPS CRM e TPS Social & Ads su MySQL — OK\n";

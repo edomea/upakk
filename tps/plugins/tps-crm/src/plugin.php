@@ -11,10 +11,16 @@ if (!function_exists('tpsCrmOpRender')) require_once __DIR__ . '/operational.php
 
 return static function (TwcPluginApi $tps): void {
     $tps->migrate(1, static fn(PDO $db) => TpsCrm::migrate1($db, $tps->table(...)));
+    $tps->migrate(2, static fn(PDO $db) => TpsCrm::migrate2($db, $tps->table(...)));
 
     $store = static function () use ($tps): TpsCrm {
         static $crm = [];
-        return $crm[$tps->id] ??= new TpsCrm($tps->db(), $tps->table(...), $tps->secretKey('crm.pii'));
+        if (!isset($crm[$tps->id])) {
+            $crm[$tps->id] = new TpsCrm($tps->db(), $tps->table(...), $tps->secretKey('crm.pii'));
+            // anagrafica unica dello staff: operatori, commerciali e agenti dal Core (Runtime 1.4)
+            $crm[$tps->id]->staff = static fn(array $anyPermission): array => $tps->staff($anyPermission);
+        }
+        return $crm[$tps->id];
     };
 
     $tps->opSection('crm', 'CRM', static fn(array $q, array $user): string => tpsCrmOpRender($store(), $q, $user));
@@ -22,7 +28,9 @@ return static function (TwcPluginApi $tps): void {
     $acts = [
         'p_crm_new' => [['crm.manage', 'crm.leads'], false],
         'p_crm_stage' => [$all, false], 'p_crm_note' => [$all, false], 'p_crm_task' => [$all, false], 'p_crm_task_done' => [$all, false],
-        'p_crm_assign' => [['crm.manage'], false], 'p_crm_consent' => [['crm.manage'], false],
+        'p_crm_appointment' => [$all, false], 'p_crm_appointment_outcome' => [$all, false],
+        'p_crm_assign' => [['crm.manage'], false], 'p_crm_agent' => [['crm.manage'], false], 'p_crm_consent' => [['crm.manage'], false],
+        'p_crm_company_save' => [['crm.manage'], false], 'p_crm_referent' => [['crm.manage'], false], 'p_crm_config' => [['crm.manage'], false],
         'p_crm_erase' => [['crm.manage'], true], 'p_crm_settings' => [['crm.manage'], true],
     ];
     foreach ($acts as $name => [$perms, $reauth]) {

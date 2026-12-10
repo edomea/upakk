@@ -136,6 +136,10 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 - Capacità **`secrets`**: `$tps->secretKey('scopo')` restituisce una chiave di 32 byte derivata con HKDF-SHA256 dalla chiave d'istanza (`app.key` della cartella privata), diversa per plugin e scopo. Niente file di chiavi in più; stessa chiave dopo un ripristino del Core. Usata per i dati personali del CRM e per i token dei social.
 - `$tps->lookup('servizio')`: il servizio di un altro plugin attivo (la factory viene chiamata una volta per richiesta) o `null`. Ogni plugin deve funzionare anche se l'altro è spento.
 
+### Runtime 1.4 (10/12/2026)
+- Capacità **`staff.read`**: `$tps->staff(['permesso', …])` restituisce gli utenti **attivi** dello staff del Core (id, username, ruolo, etichetta del ruolo), filtrati per permesso; niente email né dati di accesso. Anagrafica unica: operatori e agenti si censiscono solo in Utenti del Core. Primo uso: `tps-crm` 0.2.
+- Nuovo ruolo del Core **Agente** (`sales_agent`): solo `crm.leads` (lavora i lead e gli appuntamenti assegnati).
+
 **Non ancora** (prossimi passi): `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
 
 ### Scrivere un plugin (sintesi)

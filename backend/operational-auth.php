@@ -81,11 +81,8 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   if($method==='POST'){
    // Runtime 1.1: azioni operative dei plugin (p_*), con CSRF e permessi del ruolo.
    // Migrazione Staging → Live (backend/content/promote-http.php), con CSRF e permesso content.promote.
-   if(is_string($act)&&$act==='promote_push'){
-    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!roleAllows($a['role_id'],'content.promote')){http_response_code(403);exit('Operazione non autorizzata.');}
-    require_once __DIR__.'/content/promote-http.php';
-    $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$a['username'],(int)$a['id']),$act,false);header('Location: ./?section=promote',true,303);exit;
-   }
+   // 10/12/2026 (decisione del titolare): la sincronizzazione dei contenuti Staging → www è spenta anche nel pannello operativo.
+   if(is_string($act)&&$act==='promote_push'){http_response_code(410);exit('Sincronizzazione dei contenuti spenta: i contenuti si scrivono su www.');}
    if(is_string($act)&&str_starts_with($act,'p_')){if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Operazione non autorizzata.');}twcOperationalAction($pdo,$dir,$a,$act);}
    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update','ship_create','ship_label','ship_settings_save','ship_test'],true)){http_response_code(403);exit('Operazione non autorizzata.');}
    if(is_string($act)&&str_starts_with($act,'catalog_')){require_once __DIR__.'/catalog/catalog-actions.php';catalogDispatch($pdo,$dir,$a,$act);}
@@ -160,7 +157,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   $shippingView=null;if($section==='logistics'){require_once __DIR__.'/shipping/shipping-actions.php';$shippingView=shipViewData($pdo,$dir);}
   $commerceOrders=[];if($section==='commerce'){require_once __DIR__.'/commerce/commerce-core.php';commerceSchema($pdo);$commerceOrders=commerceOrderList($pdo,keyRead($dir));}
   $pluginPanel=in_array($section,TWC_OP_PLUGIN_SECTIONS,true)?twcOperationalPanel($pdo,$dir,$a,$section):null;
-  if($section==='promote'){require_once __DIR__.'/content/promote-http.php';$pluginPanel=promoteSectionHtml($pdo,$dir,'promote');}
+  if($section==='promote')$section='home'; // sezione "Pubblica su www" / "Da staging" spenta il 10/12/2026
   $a['nickname']=nicknameRead($pdo,'operational',(int)$a['id']);require __DIR__.'/operational-view.php';exit;
  }
  if(($_SESSION['auth']??false)===true)return;
