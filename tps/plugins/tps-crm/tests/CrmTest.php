@@ -25,6 +25,12 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, File
 }
 file_put_contents("$dst/.twc-files.json", json_encode(['files' => TwcRuntime::hashTree($dst)]));
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+// anagrafica dello staff del Core (Runtime 1.4): unica fonte di operatori, commerciali e agenti
+$pdo->exec('CREATE TABLE twc_pending_accounts (id INTEGER PRIMARY KEY, username TEXT NOT NULL, email TEXT NOT NULL, role_id TEXT NOT NULL, created_at TEXT NOT NULL)');
+$pdo->exec('CREATE TABLE twc_staff_state (account_id INTEGER PRIMARY KEY, status TEXT NOT NULL)');
+foreach ([[2, 'antonio', 'operational_admin'], [7, 'paola', 'operational_admin'], [9, 'giulia', 'marketing'], [21, 'marco', 'salesperson'], [31, 'rocco', 'sales_agent'], [32, 'nino', 'sales_agent'], [40, 'eva', 'editor']] as [$i, $u, $r])
+    $pdo->exec("INSERT INTO twc_pending_accounts VALUES ($i, '$u', '$u@example.it', '$r', '2026-12-01 00:00:00')");
+$pdo->exec("INSERT INTO twc_staff_state VALUES (32, 'suspended')");
 $rt = fn() => new TwcRuntime($priv, $core, $pdo, '0.2.0', ['login', 'logout']);
 
 try {
@@ -113,7 +119,7 @@ try {
     cok(str_contains($html, 'non è assegnato a te') && !str_contains($html, 'anna.k@example.pl'), 'commerciale: niente scheda di lead non suoi');
     $act = fn(string $name, array $post, array $u) => $r->run('tps-crm', $r->opActions[$name]['handler'], $post, [], $u);
     cfails(fn() => $act('p_crm_note', ['lead' => (string)$leadId, 'text' => 'x'], $sales), 'azione su lead non assegnato', 'non assegnato');
-    $res = $act('p_crm_new', ['name' => 'Luca', 'phone' => '+39 333 1234567', 'source' => 'store', 'consent_whatsapp' => '1', 'consent_version' => 'negozio-1', 'assign_me' => '1', 'lang' => 'it', 'country' => 'it'], $sales);
+    $res = $act('p_crm_new', ['kind' => 'person', 'r1_name' => 'Luca', 'r1_phone' => '+39 333 1234567', 'source' => 'store', 'consent_whatsapp' => '1', 'consent_version' => 'negozio-1', 'assign_me' => '1', 'lang' => 'it', 'country' => 'it'], $sales);
     cok(str_contains($res['notice'], 'creato') && str_starts_with($res['query'], 'tab=lead&id='), 'nuovo lead dal pannello');
     $newId = (int)substr($res['query'], strlen('tab=lead&id='));
     cok((int)$crm->lead($newId)['owner_id'] === 21 && $check('+393331234567', 'whatsapp'), 'assegnato al commerciale, consenso WhatsApp registrato');

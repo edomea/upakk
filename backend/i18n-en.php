@@ -8,6 +8,7 @@ return [
 'Direttore Commerciale / Supervisor'=>'Sales Director / Supervisor',
 'Responsabile Reparto'=>'Department Manager',
 'Commerciale'=>'Salesperson',
+'Agente'=>'Sales agent',
 'Cassiere / Addetto vendita'=>'Cashier / Sales Assistant',
 'Responsabile Logistica'=>'Logistics Manager',
 'Magazziniere'=>'Warehouse Operator',

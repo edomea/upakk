@@ -1,4 +1,4 @@
-# TPS CRM (Trasys CRM System, TCRM) 0.1.0
+# TPS CRM (Trasys CRM System, TCRM) 0.2.0
 
 Plugin comune del TPS Core (Runtime 1.3). Progetto: [docs/tps/SOCIAL-ADS-CRM.md](../../../docs/tps/SOCIAL-ADS-CRM.md).
 
@@ -10,8 +10,15 @@ Plugin comune del TPS Core (Runtime 1.3). Progetto: [docs/tps/SOCIAL-ADS-CRM.md]
 - **Privacy**: registro delle consultazioni delle schede; cancellazione su richiesta (password + Authenticator); ogni notte i contatti mai diventati clienti e fermi oltre il periodo di conservazione (predefinito 365 giorni, da confermare con il consulente privacy) diventano anonimi. Nessuna categoria particolare di dati.
 
 ## Pannello operativo → CRM
-Lead (filtri per fase, fonte, email/telefono esatti; recapiti mascherati), scheda del lead, + Nuovo lead, Compiti, Privacy e impostazioni.
-Chi ha solo `crm.leads` (Commerciale) vede e lavora solo i lead assegnati a sé.
+- **Lead**: filtri per fase, fonte, agente, azienda/P.IVA/email/telefono; recapiti mascherati.
+- **Aziende**: elenco e scheda con referenti e lead; modifica e nuovi referenti.
+- **+ Nuovo lead**: persona o azienda (fino a 3 referenti), fonte e dettaglio, fase iniziale, agente, appuntamento, consensi.
+- **Appuntamenti**, **Compiti**.
+- **Impostazioni** (crm.manage): fasi, fonti, settori; operatori e agenti (dal Core); conservazione; registro delle consultazioni.
+Chi ha solo `crm.leads` (Commerciale, Agente) vede e lavora solo i lead di cui è agente o responsabile.
+
+## Operatori e agenti
+Anagrafica unica del **Core** (Utenti): ruoli Agente, Commerciale, Marketing, Amministratore operativo. Il CRM li legge con `$tps->staff()` (Runtime 1.4) e non ne censisce di propri.
 
 ## Servizi per gli altri plugin
 | Servizio | Firma |

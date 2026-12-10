@@ -14,24 +14,38 @@ declare(strict_types=1);
  */
 final class TpsCrm
 {
-    public const STAGES = ['new' => 'Nuovo', 'contacted' => 'Contattato', 'qualified' => 'Qualificato', 'customer' => 'Cliente', 'lost' => 'Perso'];
-    public const OPEN_STAGES = ['new', 'contacted', 'qualified'];
-    public const SOURCES = [
-        'manual' => 'Inserimento manuale', 'site_form' => 'Modulo del sito', 'newsletter' => 'Newsletter',
-        'meta_lead_ads' => 'Meta Lead Ads', 'tiktok_lead' => 'TikTok Lead Generation', 'ctwa' => 'Annuncio Click-to-WhatsApp',
-        'whatsapp' => 'Messaggio WhatsApp', 'instagram_dm' => 'Messaggio Instagram', 'messenger' => 'Messenger',
-        'store' => 'Negozio', 'commerce' => 'E-commerce', 'import' => 'Importazione',
+    /** Fasi predefinite (modificabili in Impostazioni: etichette, ordine, fasi intermedie). new, customer e lost sono fisse. */
+    public const STAGES = [
+        'new' => 'Acquisito', 'assigned' => 'Agente assegnato', 'contacted' => 'Contattato', 'appointment' => 'Appuntamento fissato',
+        'qualified' => 'Qualificato', 'proposal' => 'Offerta inviata', 'customer' => 'Cliente', 'lost' => 'Perso',
     ];
+    public const FIXED_STAGES = ['new', 'customer', 'lost'];
+    public const CLOSED_STAGES = ['customer', 'lost'];
+    /** Fonti predefinite (modificabili in Impostazioni; si possono aggiungere fonti proprie). */
+    public const SOURCES = [
+        'site_form' => 'Web (modulo del sito)', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'meta_lead_ads' => 'Meta Lead Ads',
+        'tiktok_lead' => 'TikTok Lead Generation', 'ctwa' => 'Annuncio Click-to-WhatsApp', 'whatsapp' => 'Messaggio WhatsApp',
+        'instagram_dm' => 'Messaggio Instagram', 'messenger' => 'Messenger', 'cold_call' => 'Cold call', 'agent' => 'Agente',
+        'referral' => 'Segnalazione / passaparola', 'event' => 'Fiera / evento', 'phone_in' => 'Telefonata ricevuta', 'store' => 'Negozio',
+        'newsletter' => 'Newsletter', 'commerce' => 'E-commerce', 'import' => 'Importazione', 'manual' => 'Altro (inserimento manuale)',
+    ];
+    /** Fonti che solo i sistemi usano (non si scelgono a mano). */
+    public const SYSTEM_SOURCES = ['meta_lead_ads', 'tiktok_lead', 'ctwa', 'newsletter', 'commerce', 'import'];
+    public const APPOINTMENT_MODES = ['office' => 'In sede', 'customer' => 'Presso il cliente', 'phone' => 'Telefono', 'video' => 'Videochiamata'];
+    public const APPOINTMENT_OUTCOMES = ['planned' => 'Fissato', 'done' => 'Svolto', 'noshow' => 'Non presentato', 'cancelled' => 'Annullato'];
+    public const DEFAULT_SECTORS = ['Privato', 'Ristorazione', 'Alimentari / gastronomia', 'Commercio al dettaglio', 'Turismo / ricettivo', 'Artigianato', 'Servizi', 'Altro'];
     public const PURPOSES = [
         'newsletter' => 'Newsletter via email',
         'whatsapp' => 'Messaggi promozionali su WhatsApp',
         'marketing' => 'Offerte e comunicazioni commerciali',
         'profiling' => 'Profilazione e pubblici pubblicitari',
     ];
-    public const ACTIVITY = ['note' => 'Nota', 'message' => 'Messaggio', 'email' => 'Email', 'call' => 'Chiamata', 'order' => 'Ordine', 'stage' => 'Fase', 'system' => 'Sistema', 'task' => 'Compito', 'consent' => 'Consenso'];
+    public const ACTIVITY = ['note' => 'Nota', 'message' => 'Messaggio', 'email' => 'Email', 'call' => 'Chiamata', 'order' => 'Ordine', 'stage' => 'Fase', 'system' => 'Sistema', 'task' => 'Compito', 'consent' => 'Consenso', 'appointment' => 'Appuntamento'];
     public const DEFAULT_RETENTION_DAYS = 365;
 
     private string $hkey;
+    /** Anagrafica unica dello staff dal Core (Runtime 1.4, $tps->staff()): fn(array $anyPermission): list<{id,username,role,role_label}> */
+    public ?Closure $staff = null;
     /** @var Closure():int */
     private Closure $clock;
 
@@ -86,6 +100,281 @@ final class TpsCrm
             try { $db->exec($my ? "CREATE {$u}INDEX {$t}_{$suffix} ON $t ($cols)" : "CREATE {$u}INDEX IF NOT EXISTS {$t}_{$suffix} ON $t ($cols)"); }
             catch (PDOException) { /* già presente */ }
         }
+    }
+
+    /** Migrazione 2 (0.2.0): aziende, referenti (contatti legati all'azienda), agente e appuntamenti. */
+    public static function migrate2(PDO $db, callable $table): void
+    {
+        $my = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+        $id = $my ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $ref = $my ? 'BIGINT UNSIGNED' : 'INTEGER';
+        $end = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin' : '';
+        $db->exec('CREATE TABLE IF NOT EXISTS ' . $table('companies') . " (id $id, uuid CHAR(36) NOT NULL, name VARCHAR(160) NOT NULL, name_key VARCHAR(160) NOT NULL, vat VARCHAR(20) NOT NULL DEFAULT '',"
+            . " tax_code VARCHAR(20) NOT NULL DEFAULT '', sector VARCHAR(60) NOT NULL DEFAULT '', website VARCHAR(200) NOT NULL DEFAULT '', phone VARCHAR(30) NOT NULL DEFAULT '', email VARCHAR(254) NOT NULL DEFAULT '',"
+            . " address VARCHAR(200) NOT NULL DEFAULT '', zip VARCHAR(10) NOT NULL DEFAULT '', city VARCHAR(80) NOT NULL DEFAULT '', province VARCHAR(4) NOT NULL DEFAULT '', country CHAR(2) NOT NULL DEFAULT 'IT',"
+            . " notes_enc TEXT NULL, store_id INT NOT NULL DEFAULT 0, seller_id INT NOT NULL DEFAULT 0, created_by INT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)$end");
+        $db->exec('CREATE TABLE IF NOT EXISTS ' . $table('appointments') . " (id $id, lead_id $ref NOT NULL, at DATETIME NOT NULL, mode VARCHAR(12) NOT NULL, place VARCHAR(160) NOT NULL DEFAULT '',"
+            . " agent_id INT NULL, outcome VARCHAR(12) NOT NULL DEFAULT 'planned', note_enc TEXT NULL, created_by INT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL)$end");
+        $cols = [
+            'contacts' => ['company_id' => "$ref NULL", 'job_title' => "VARCHAR(80) NOT NULL DEFAULT ''", 'is_primary' => 'TINYINT NOT NULL DEFAULT 0'],
+            'leads' => ['company_id' => "$ref NULL", 'agent_id' => 'INT NULL', 'source_detail' => "VARCHAR(120) NOT NULL DEFAULT ''"],
+        ];
+        // le impostazioni di inserimento (fasi, fonti, settori) sono JSON: su MySQL serve TEXT (SQLite non limita la lunghezza)
+        if ($my) $db->exec('ALTER TABLE ' . $table('settings') . ' MODIFY value TEXT NOT NULL');
+        foreach ($cols as $tn => $list) foreach ($list as $col => $def) {
+            try { $db->exec('ALTER TABLE ' . $table($tn) . " ADD COLUMN $col $def"); } catch (PDOException) { /* già presente */ }
+        }
+        foreach ([['companies', 'u1', 'uuid', true], ['companies', 'v', 'vat', false], ['companies', 'n', 'name_key, city', false], ['contacts', 'co', 'company_id', false],
+                  ['leads', 'co', 'company_id', false], ['leads', 'ag', 'agent_id', false], ['appointments', 'l', 'lead_id, at', false], ['appointments', 'a', 'agent_id, at', false]] as [$tname, $suffix, $c, $unique]) {
+            $t = $table($tname); $u = $unique ? 'UNIQUE ' : '';
+            try { $db->exec($my ? "CREATE {$u}INDEX {$t}_{$suffix} ON $t ($c)" : "CREATE {$u}INDEX IF NOT EXISTS {$t}_{$suffix} ON $t ($c)"); } catch (PDOException) { /* già presente */ }
+        }
+    }
+
+    // ------------------------------------------------------------------ impostazioni di inserimento (fasi, fonti, settori)
+
+    private function jsonSetting(string $name): ?array { $v = $this->setting($name, ''); $d = $v !== '' ? json_decode($v, true) : null; return is_array($d) ? $d : null; }
+
+    /** @return array<string,string> fasi in ordine (chiave => etichetta); $activeOnly=false include quelle spente (per i lead già in quella fase) */
+    public function stages(bool $activeOnly = true): array
+    {
+        $cfg = $this->jsonSetting('stages') ?? array_map(fn($k, $v) => ['key' => $k, 'label' => $v, 'active' => true], array_keys(self::STAGES), self::STAGES);
+        $out = [];
+        foreach ($cfg as $r) if (!$activeOnly || !empty($r['active']) || in_array($r['key'], self::FIXED_STAGES, true)) $out[(string)$r['key']] = (string)$r['label'];
+        foreach (self::FIXED_STAGES as $k) $out[$k] ??= self::STAGES[$k];
+        // Cliente e Perso sempre in fondo
+        foreach (self::CLOSED_STAGES as $k) { $v = $out[$k]; unset($out[$k]); $out[$k] = $v; }
+        return $out;
+    }
+
+    /** @return array<string,string> fonti (chiave => etichetta) */
+    public function sources(bool $activeOnly = true): array
+    {
+        $cfg = $this->jsonSetting('sources') ?? array_map(fn($k, $v) => ['key' => $k, 'label' => $v, 'active' => true], array_keys(self::SOURCES), self::SOURCES);
+        $out = [];
+        foreach ($cfg as $r) if (!$activeOnly || !empty($r['active'])) $out[(string)$r['key']] = (string)$r['label'];
+        foreach (self::SOURCES as $k => $v) if (!$activeOnly) $out[$k] ??= $v; // fonti di sistema sempre valide per i lead che arrivano dalle API
+        return $out;
+    }
+    /** Fonti che l'operatore può scegliere a mano. */
+    public function manualSources(): array { return array_diff_key($this->sources(), array_flip(self::SYSTEM_SOURCES)); }
+
+    public function sectors(): array { return $this->jsonSetting('sectors') ?? self::DEFAULT_SECTORS; }
+
+    /**
+     * Salva le impostazioni di inserimento. $stages / $sources: list<array{key?:string,label:string,active:bool}> nell'ordine voluto
+     * (senza key = nuova voce: la chiave nasce dall'etichetta). Le fasi fisse non si spengono; le chiavi già usate non si cancellano (si spengono).
+     */
+    public function saveConfig(array $stages, array $sources, array $sectors, ?int $by): void
+    {
+        $norm = static function (array $rows, array $fixed, string $prefix): array {
+            $out = []; $seen = [];
+            foreach ($rows as $r) {
+                $label = self::clip($r['label'] ?? '', 60);
+                if ($label === '') continue;
+                $key = (string)($r['key'] ?? '');
+                if ($key === '') $key = $prefix . trim((string)preg_replace('/[^a-z0-9]+/', '_', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $label) ?: $label)), '_');
+                if (!preg_match('/^[a-z][a-z0-9_]{1,29}$/D', $key)) throw new InvalidArgumentException('chiave non valida: ' . $label);
+                if (isset($seen[$key])) continue;
+                $seen[$key] = true;
+                $out[] = ['key' => $key, 'label' => $label, 'active' => in_array($key, $fixed, true) || !empty($r['active'])];
+            }
+            foreach ($fixed as $k) if (!isset($seen[$k])) throw new InvalidArgumentException("la voce «{$k}» è obbligatoria");
+            return $out;
+        };
+        $st = $norm($stages, self::FIXED_STAGES, 'x_');
+        $so = $norm($sources, [], 'x_');
+        if (!array_filter($so, fn($r) => $r['active'])) throw new InvalidArgumentException('serve almeno una fonte attiva');
+        $sec = array_values(array_unique(array_filter(array_map(fn($x) => self::clip($x, 60), $sectors))));
+        $this->setSetting('stages', json_encode($st, JSON_UNESCAPED_UNICODE));
+        $this->setSetting('sources', json_encode($so, JSON_UNESCAPED_UNICODE));
+        $this->setSetting('sectors', json_encode($sec, JSON_UNESCAPED_UNICODE));
+        if ($by !== null) $this->logAccess($by, 'settings', 'crm:config', count($st) . ' fasi, ' . count($so) . ' fonti, ' . count($sec) . ' settori');
+    }
+
+    // ------------------------------------------------------------------ staff (anagrafica unica del Core)
+
+    /** @return array<int,array{id:int,username:string,role:string,role_label:string}> */
+    public function staffList(array $anyPermission = ['crm.leads', 'crm.manage']): array
+    {
+        $out = [];
+        if ($this->staff !== null) foreach (($this->staff)($anyPermission) as $u) $out[(int)$u['id']] = $u;
+        return $out;
+    }
+    /** Agenti e commerciali: chi lavora i lead assegnati. */
+    public function agents(): array { return array_filter($this->staffList(['crm.leads']), fn($u) => in_array($u['role'], ['sales_agent', 'salesperson'], true)) ?: $this->staffList(['crm.leads']); }
+    public function staffName(?int $id): string { if ($id === null) return 'nessuno'; return $this->staffList(['dashboard.view'])[$id]['username'] ?? ('utente #' . $id); }
+    /** Valida un utente dello staff: se l'anagrafica del Core è disponibile, l'ID deve esserci. */
+    private function staffId(mixed $id): ?int
+    {
+        if ($id === null || $id === '' || (int)$id <= 0) return null;
+        $id = (int)$id;
+        if ($this->staff !== null && !isset($this->staffList(['dashboard.view'])[$id])) throw new InvalidArgumentException('utente non presente nell\'anagrafica del Core');
+        return $id;
+    }
+
+    // ------------------------------------------------------------------ aziende e referenti
+
+    private static function companyKey(string $name): string { return mb_substr(trim((string)preg_replace('/\s+/', ' ', mb_strtolower(trim($name)))), 0, 160); }
+    private static function cleanVat(string $v): string { return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $v) ?? ''); }
+
+    /** Azienda esistente (stessa partita IVA, o stesso nome nella stessa città) oppure nuova. */
+    public function findOrCreateCompany(array $c, ?int $by): int
+    {
+        $name = self::clip($c['name'] ?? '', 160);
+        if ($name === '') throw new InvalidArgumentException('ragione sociale obbligatoria');
+        $vat = self::cleanVat((string)($c['vat'] ?? ''));
+        if ($vat !== '' && !preg_match('/^[A-Z]{0,2}[0-9A-Z]{8,14}$/D', $vat)) throw new InvalidArgumentException('partita IVA non valida');
+        $email = trim((string)($c['email'] ?? ''));
+        if ($email !== '' && self::normEmail($email) === null) throw new InvalidArgumentException('email dell\'azienda non valida');
+        $web = trim((string)($c['website'] ?? ''));
+        if ($web !== '' && !preg_match('~^https?://[^\s<>"]{3,190}$~i', $web)) $web = 'https://' . ltrim($web, '/');
+        $city = self::clip($c['city'] ?? '', 80);
+        $found = $vat !== '' ? $this->row('SELECT id FROM ' . $this->t('companies') . ' WHERE vat=? ORDER BY id LIMIT 1', [$vat]) : null;
+        $found ??= $this->row('SELECT id FROM ' . $this->t('companies') . ' WHERE name_key=? AND city=? ORDER BY id LIMIT 1', [self::companyKey($name), $city]);
+        $now = $this->now();
+        $vals = ['vat' => $vat, 'tax_code' => strtoupper(self::clip($c['tax_code'] ?? '', 20)), 'sector' => self::clip($c['sector'] ?? '', 60), 'website' => mb_substr($web, 0, 200),
+            'phone' => self::clip($c['phone'] ?? '', 30), 'email' => $email !== '' ? (string)self::normEmail($email) : '', 'address' => self::clip($c['address'] ?? '', 200),
+            'zip' => self::clip($c['zip'] ?? '', 10), 'city' => $city, 'province' => strtoupper(self::clip($c['province'] ?? '', 4)), 'country' => strtoupper(self::clip($c['country'] ?? 'IT', 2)) ?: 'IT'];
+        if ($found) {
+            // completa i campi vuoti, non sovrascrive quelli già compilati
+            $set = []; $p = [];
+            $cur = $this->row('SELECT * FROM ' . $this->t('companies') . ' WHERE id=?', [(int)$found['id']]);
+            foreach ($vals as $k => $v) if ($v !== '' && (string)$cur[$k] === '') { $set[] = "$k=?"; $p[] = $v; }
+            if ($set) { $p[] = $now; $p[] = (int)$found['id']; $this->q('UPDATE ' . $this->t('companies') . ' SET ' . implode(', ', $set) . ', updated_at=? WHERE id=?', $p); }
+            return (int)$found['id'];
+        }
+        $this->q('INSERT INTO ' . $this->t('companies') . ' (uuid, name, name_key, vat, tax_code, sector, website, phone, email, address, zip, city, province, country, notes_enc, store_id, seller_id, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+            self::uuid(), $name, self::companyKey($name), $vals['vat'], $vals['tax_code'], $vals['sector'], $vals['website'], $vals['phone'], $vals['email'], $vals['address'], $vals['zip'], $vals['city'], $vals['province'], $vals['country'],
+            $this->seal(self::clip($c['notes'] ?? '', 2000)), (int)($c['store_id'] ?? 0), (int)($c['seller_id'] ?? 0), $by, $now, $now]);
+        return (int)$this->pdo->lastInsertId();
+    }
+
+    public function updateCompany(int $id, array $c, ?int $by): void
+    {
+        $cur = $this->row('SELECT id FROM ' . $this->t('companies') . ' WHERE id=?', [$id]) ?? throw new InvalidArgumentException('azienda non trovata');
+        $name = self::clip($c['name'] ?? '', 160);
+        if ($name === '') throw new InvalidArgumentException('ragione sociale obbligatoria');
+        $vat = self::cleanVat((string)($c['vat'] ?? ''));
+        if ($vat !== '' && !preg_match('/^[A-Z]{0,2}[0-9A-Z]{8,14}$/D', $vat)) throw new InvalidArgumentException('partita IVA non valida');
+        $email = trim((string)($c['email'] ?? ''));
+        if ($email !== '' && self::normEmail($email) === null) throw new InvalidArgumentException('email dell\'azienda non valida');
+        $this->q('UPDATE ' . $this->t('companies') . ' SET name=?, name_key=?, vat=?, tax_code=?, sector=?, website=?, phone=?, email=?, address=?, zip=?, city=?, province=?, country=?, notes_enc=?, updated_at=? WHERE id=?', [
+            $name, self::companyKey($name), $vat, strtoupper(self::clip($c['tax_code'] ?? '', 20)), self::clip($c['sector'] ?? '', 60), self::clip($c['website'] ?? '', 200), self::clip($c['phone'] ?? '', 30),
+            $email !== '' ? (string)self::normEmail($email) : '', self::clip($c['address'] ?? '', 200), self::clip($c['zip'] ?? '', 10), self::clip($c['city'] ?? '', 80), strtoupper(self::clip($c['province'] ?? '', 4)),
+            strtoupper(self::clip($c['country'] ?? 'IT', 2)) ?: 'IT', $this->seal(self::clip($c['notes'] ?? '', 2000)), $this->now(), $id]);
+        if ($by !== null) $this->logAccess($by, 'company_edit', 'company:' . $id);
+    }
+
+    public function company(int $id): array
+    {
+        $c = $this->row('SELECT * FROM ' . $this->t('companies') . ' WHERE id=?', [$id]) ?? throw new InvalidArgumentException('azienda non trovata');
+        $c['notes'] = $this->unseal($c['notes_enc']); unset($c['notes_enc']);
+        $c['contacts'] = [];
+        foreach ($this->rows('SELECT id, uuid, name_enc, email_enc, phone_enc, job_title, is_primary, anonymized_at FROM ' . $this->t('contacts') . ' WHERE company_id=? ORDER BY is_primary DESC, id', [$id]) as $r)
+            $c['contacts'][] = ['id' => (int)$r['id'], 'uuid' => $r['uuid'], 'name' => $r['anonymized_at'] ? 'Contatto anonimo' : $this->unseal($r['name_enc']), 'email' => $this->unseal($r['email_enc']),
+                'phone' => $this->unseal($r['phone_enc']), 'job_title' => (string)$r['job_title'], 'is_primary' => (bool)$r['is_primary']];
+        return $c;
+    }
+
+    /** @return list<array<string,mixed>> */
+    public function companies(string $q = '', int $limit = 300): array
+    {
+        $w = ''; $p = [];
+        if (trim($q) !== '') { $w = ' WHERE (co.name_key LIKE ? OR co.vat = ? OR LOWER(co.city) LIKE ?)'; $p = ['%' . self::companyKey($q) . '%', self::cleanVat($q), '%' . mb_strtolower(trim($q)) . '%']; }
+        return $this->rows('SELECT co.id, co.name, co.vat, co.sector, co.city, co.province, co.updated_at,'
+            . ' (SELECT COUNT(*) FROM ' . $this->t('contacts') . ' c WHERE c.company_id = co.id) referents,'
+            . ' (SELECT COUNT(*) FROM ' . $this->t('leads') . " l WHERE l.company_id = co.id AND l.stage NOT IN ('customer','lost')) open_leads,"
+            . ' (SELECT COUNT(*) FROM ' . $this->t('leads') . " l WHERE l.company_id = co.id AND l.stage = 'customer') won"
+            . ' FROM ' . $this->t('companies') . ' co' . $w . ' ORDER BY co.name_key LIMIT ' . max(1, min(1000, $limit)), $p);
+    }
+    private function companyHasPrimary(int $companyId): bool { return (bool)$this->q('SELECT 1 FROM ' . $this->t('contacts') . ' WHERE company_id=? AND is_primary=1 LIMIT 1', [$companyId])->fetchColumn(); }
+
+    /** Aggiunge un referente a un'azienda (anche senza recapiti). @return int id del contatto */
+    public function addReferent(int $companyId, array $in, ?int $by): int
+    {
+        $this->company($companyId);
+        $name = self::clip($in['name'] ?? '', 120);
+        if ($name === '') throw new InvalidArgumentException('nome del referente obbligatorio');
+        $email = ($in['email'] ?? '') !== '' ? self::normEmail((string)$in['email']) : null;
+        $phone = ($in['phone'] ?? '') !== '' ? self::normPhone((string)$in['phone']) : null;
+        if (($in['email'] ?? '') !== '' && $email === null) throw new InvalidArgumentException('email non valida');
+        if (($in['phone'] ?? '') !== '' && $phone === null) throw new InvalidArgumentException('telefono non valido');
+        $existing = $this->findContactRow($email, $phone);
+        $now = $this->now();
+        $primary = !empty($in['is_primary']) || !$this->companyHasPrimary($companyId);
+        if ($primary) $this->q('UPDATE ' . $this->t('contacts') . ' SET is_primary=0 WHERE company_id=?', [$companyId]);
+        if ($existing) {
+            $this->q('UPDATE ' . $this->t('contacts') . ' SET company_id=?, job_title=?, is_primary=?, updated_at=? WHERE id=?', [$companyId, self::clip($in['job_title'] ?? '', 80), $primary ? 1 : 0, $now, (int)$existing['id']]);
+            $id = (int)$existing['id'];
+        } else {
+            $this->q('INSERT INTO ' . $this->t('contacts') . ' (uuid, email_hash, phone_hash, name_enc, email_enc, phone_enc, lang, country, store_id, seller_id, created_at, updated_at, company_id, job_title, is_primary) VALUES (?,?,?,?,?,?,?,?,0,0,?,?,?,?,?)', [
+                self::uuid(), $email ? $this->lookupHash('email', $email) : null, $phone ? $this->lookupHash('phone', $phone) : null, $this->seal($name), $this->seal($email), $this->seal($phone),
+                self::clip(strtolower((string)($in['lang'] ?? 'it')), 8), '', $now, $now, $companyId, self::clip($in['job_title'] ?? '', 80), $primary ? 1 : 0]);
+            $id = (int)$this->pdo->lastInsertId();
+        }
+        if (!empty($in['consents'])) $this->recordConsents($id, (array)$in['consents'], 'manual', self::clip($in['consent_version'] ?? '', 40), $by, $now);
+        $this->activity(null, $id, 'system', 'Referente dell\'azienda', json_encode(['company' => $companyId]), $by);
+        return $id;
+    }
+
+    // ------------------------------------------------------------------ agente e appuntamenti
+
+    public function setAgent(int $leadId, ?int $agentId, ?int $by): void
+    {
+        $l = $this->leadRow($leadId);
+        $agentId = $this->staffId($agentId);
+        $this->q('UPDATE ' . $this->t('leads') . ' SET agent_id=? WHERE id=?', [$agentId, $leadId]);
+        $this->activity($leadId, (int)$l['contact_id'], 'system', $agentId === null ? 'Agente tolto' : 'Agente assegnato: ' . $this->staffName($agentId), json_encode(['agent' => $agentId]), $by);
+        if ($agentId !== null && $l['stage'] === 'new' && isset($this->stages()['assigned'])) $this->setStage($leadId, 'assigned', $by);
+        else $this->touch($leadId);
+    }
+
+    /** Fissa un appuntamento (ora di Roma). La fase passa ad "Appuntamento fissato" se il lead era più indietro. */
+    public function addAppointment(int $leadId, string $atLocal, string $mode, string $place, ?int $agentId, string $note, ?int $by): int
+    {
+        $l = $this->leadRow($leadId);
+        if (!isset(self::APPOINTMENT_MODES[$mode])) throw new InvalidArgumentException('modalità dell\'appuntamento non valida');
+        $d = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $atLocal, new DateTimeZone('Europe/Rome'));
+        if (!$d) throw new InvalidArgumentException('data e ora dell\'appuntamento non valide');
+        $at = $d->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        $agentId = $this->staffId($agentId) ?? ($l['agent_id'] !== null ? (int)$l['agent_id'] : null);
+        $now = $this->now();
+        $this->q('INSERT INTO ' . $this->t('appointments') . ' (lead_id, at, mode, place, agent_id, outcome, note_enc, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)', [
+            $leadId, $at, $mode, self::clip($place, 160), $agentId, 'planned', $this->seal(self::clip($note, 1000)), $by, $now, $now]);
+        $id = (int)$this->pdo->lastInsertId();
+        $this->activity($leadId, (int)$l['contact_id'], 'appointment', self::APPOINTMENT_MODES[$mode] . ($place !== '' ? ' · ' . self::clip($place, 160) : ''), json_encode(['appointment' => $id, 'at' => $at, 'agent' => $agentId]), $by);
+        if ($agentId !== null && $l['agent_id'] === null) $this->q('UPDATE ' . $this->t('leads') . ' SET agent_id=? WHERE id=?', [$agentId, $leadId]);
+        $order = array_keys($this->stages(false));
+        $pos = array_search($l['stage'], $order, true); $target = array_search('appointment', $order, true);
+        if ($target !== false && isset($this->stages()['appointment']) && $pos !== false && $pos < $target) $this->setStage($leadId, 'appointment', $by);
+        else $this->touch($leadId);
+        return $id;
+    }
+
+    public function setAppointmentOutcome(int $id, string $outcome, ?int $by): int
+    {
+        if (!isset(self::APPOINTMENT_OUTCOMES[$outcome])) throw new InvalidArgumentException('esito non valido');
+        $a = $this->row('SELECT id, lead_id FROM ' . $this->t('appointments') . ' WHERE id=?', [$id]) ?? throw new InvalidArgumentException('appuntamento non trovato');
+        $this->q('UPDATE ' . $this->t('appointments') . ' SET outcome=?, updated_at=? WHERE id=?', [$outcome, $this->now(), $id]);
+        $l = $this->leadRow((int)$a['lead_id']);
+        $this->activity((int)$a['lead_id'], (int)$l['contact_id'], 'appointment', 'Esito: ' . self::APPOINTMENT_OUTCOMES[$outcome], json_encode(['appointment' => $id, 'outcome' => $outcome]), $by);
+        $this->touch((int)$a['lead_id']);
+        return (int)$a['lead_id'];
+    }
+
+    /** Appuntamenti da oggi in poi (di un agente/utente se indicato). */
+    public function appointments(?int $forUser = null, int $limit = 200): array
+    {
+        $from = gmdate('Y-m-d 00:00:00', ($this->clock)() - 86400);
+        $sql = 'SELECT a.id, a.lead_id, a.at, a.mode, a.place, a.agent_id, a.outcome, l.owner_id, co.name company FROM ' . $this->t('appointments') . ' a JOIN ' . $this->t('leads') . ' l ON l.id = a.lead_id LEFT JOIN ' . $this->t('companies') . ' co ON co.id = l.company_id'
+            . ' WHERE a.at >= ?' . ($forUser !== null ? ' AND (a.agent_id = ? OR l.owner_id = ? OR l.agent_id = ?)' : '') . ' ORDER BY a.at LIMIT ' . max(1, min(1000, $limit));
+        return $this->rows($sql, $forUser !== null ? [$from, $forUser, $forUser, $forUser] : [$from]);
+    }
+    public function appointmentLead(int $id): ?int { $v = $this->q('SELECT lead_id FROM ' . $this->t('appointments') . ' WHERE id=?', [$id])->fetchColumn(); return $v === false ? null : (int)$v; }
+    private function upcomingAppointmentsCount(): int
+    {
+        try { return (int)$this->q('SELECT COUNT(*) FROM ' . $this->t('appointments') . " WHERE outcome='planned' AND at >= ?", [$this->now()])->fetchColumn(); } catch (PDOException) { return 0; }
     }
 
     // ------------------------------------------------------------------ utilità
@@ -166,18 +455,22 @@ final class TpsCrm
      *  - stessa (source, external_id) → stesso lead, nessun doppione (es. webhook ripetuti di Meta);
      *  - stessa email o telefono → stesso contatto; se ha già un lead aperto, la nuova richiesta diventa un'attività di quel lead.
      * $in: source, external_id?, name?, email?, phone?, lang?, country?, channel?, campaign?, utm_source?, utm_medium?, utm_campaign?,
-     *      consents? [purpose => bool], consent_version?, store_id?, seller_id?, note?
+     *      consents? [purpose => bool], consent_version?, store_id?, seller_id?, note?,
+     *      company? [name, vat?, tax_code?, sector?, website?, phone?, email?, address?, zip?, city?, province?, country?] (lead di un'azienda),
+     *      job_title? (ruolo del referente), source_detail?, stage? (fase iniziale), agent_id? e owner_id? (utenti del Core),
+     *      appointment? [at (Y-m-d\TH:i, ora di Roma), mode, place?, agent_id?, note?]
      * @return array{lead:string, contact:string, lead_id:int, created:bool}
      */
     public function upsertLead(array $in, ?int $byUser = null): array
     {
         $source = (string)($in['source'] ?? '');
-        if (!isset(self::SOURCES[$source])) throw new InvalidArgumentException('fonte del lead non valida');
+        if (!isset($this->sources(false)[$source])) throw new InvalidArgumentException('fonte del lead non valida');
         $email = isset($in['email']) && $in['email'] !== '' ? self::normEmail((string)$in['email']) : null;
         $phone = isset($in['phone']) && $in['phone'] !== '' ? self::normPhone((string)$in['phone']) : null;
         if (isset($in['email']) && $in['email'] !== '' && $email === null) throw new InvalidArgumentException('email non valida');
         if (isset($in['phone']) && $in['phone'] !== '' && $phone === null) throw new InvalidArgumentException('telefono non valido');
-        if ($email === null && $phone === null) throw new InvalidArgumentException('serve almeno email o telefono');
+        $company = is_array($in['company'] ?? null) && trim((string)($in['company']['name'] ?? '')) !== '' ? $in['company'] : null;
+        if ($email === null && $phone === null && $company === null) throw new InvalidArgumentException('serve almeno email o telefono, oppure un\'azienda');
         $ext = isset($in['external_id']) && $in['external_id'] !== '' ? self::clip($in['external_id'], 120) : null;
         $now = $this->now();
 
@@ -187,17 +480,22 @@ final class TpsCrm
                 $dup = $this->row('SELECT l.id, l.uuid, c.uuid cuuid FROM ' . $this->t('leads') . ' l JOIN ' . $this->t('contacts') . ' c ON c.id=l.contact_id WHERE l.source=? AND l.external_id=?', [$source, $ext]);
                 if ($dup) { $this->pdo->commit(); return ['lead' => $dup['uuid'], 'contact' => $dup['cuuid'], 'lead_id' => (int)$dup['id'], 'created' => false]; }
             }
+            $companyId = $company !== null ? $this->findOrCreateCompany($company, $byUser) : null;
+            $job = self::clip($in['job_title'] ?? '', 80);
             $contact = $this->findContactRow($email, $phone);
+            if ($contact === null && $companyId !== null) $contact = $this->findReferentByName($companyId, (string)($in['name'] ?? ''));
             if ($contact === null) {
                 $cuuid = self::uuid();
-                $this->q('INSERT INTO ' . $this->t('contacts') . ' (uuid, email_hash, phone_hash, name_enc, email_enc, phone_enc, lang, country, store_id, seller_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', [
+                $this->q('INSERT INTO ' . $this->t('contacts') . ' (uuid, email_hash, phone_hash, name_enc, email_enc, phone_enc, lang, country, store_id, seller_id, created_at, updated_at, company_id, job_title, is_primary) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
                     $cuuid, $email ? $this->lookupHash('email', $email) : null, $phone ? $this->lookupHash('phone', $phone) : null,
                     $this->seal(self::clip($in['name'] ?? '', 120)), $this->seal($email), $this->seal($phone),
                     self::clip(strtolower((string)($in['lang'] ?? '')), 8), self::clip(strtoupper((string)($in['country'] ?? '')), 2),
-                    (int)($in['store_id'] ?? 0), (int)($in['seller_id'] ?? 0), $now, $now,
+                    (int)($in['store_id'] ?? 0), (int)($in['seller_id'] ?? 0), $now, $now, $companyId, $job,
+                    $companyId !== null && !$this->companyHasPrimary($companyId) ? 1 : 0,
                 ]);
                 $contactId = (int)$this->pdo->lastInsertId();
             } else {
+                if ($companyId !== null && $contact['company_id'] === null) $this->q('UPDATE ' . $this->t('contacts') . ' SET company_id=?, job_title=CASE WHEN job_title=\'\' THEN ? ELSE job_title END WHERE id=?', [$companyId, $job, (int)$contact['id']]);
                 $contactId = (int)$contact['id'];
                 $cuuid = (string)$contact['uuid'];
                 $set = ['updated_at = ?']; $p = [$now];
@@ -211,25 +509,37 @@ final class TpsCrm
             }
             $this->recordConsents($contactId, (array)($in['consents'] ?? []), $source, self::clip($in['consent_version'] ?? '', 40), $byUser, $now);
 
-            $open = $this->row('SELECT id, uuid FROM ' . $this->t('leads') . " WHERE contact_id=? AND stage IN ('new','contacted','qualified') ORDER BY id DESC LIMIT 1", [$contactId]);
-            $meta = json_encode(array_filter(['source' => $source, 'campaign' => self::clip($in['campaign'] ?? '', 120), 'utm_campaign' => self::clip($in['utm_campaign'] ?? '', 80), 'external_id' => $ext]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $open = $this->row('SELECT id, uuid FROM ' . $this->t('leads') . " WHERE contact_id=? AND stage NOT IN ('customer','lost') ORDER BY id DESC LIMIT 1", [$contactId]);
+            if ($open === null && $companyId !== null) $open = $this->row('SELECT id, uuid FROM ' . $this->t('leads') . " WHERE company_id=? AND stage NOT IN ('customer','lost') ORDER BY id DESC LIMIT 1", [$companyId]);
+            $srcLabel = $this->sources(false)[$source];
+            $meta = json_encode(array_filter(['source' => $source, 'detail' => self::clip($in['source_detail'] ?? '', 120), 'campaign' => self::clip($in['campaign'] ?? '', 120), 'utm_campaign' => self::clip($in['utm_campaign'] ?? '', 80), 'external_id' => $ext]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $agent = $this->staffId($in['agent_id'] ?? null);
+            $owner = $this->staffId($in['owner_id'] ?? null);
             if ($open !== null && $ext === null) {
                 $leadId = (int)$open['id'];
                 $this->q('UPDATE ' . $this->t('leads') . ' SET last_activity_at=?, updated_at=? WHERE id=?', [$now, $now, $leadId]);
-                $this->activity($leadId, $contactId, 'system', 'Nuova richiesta: ' . self::SOURCES[$source], $meta, $byUser);
+                $this->activity($leadId, $contactId, 'system', 'Nuova richiesta: ' . $srcLabel, $meta, $byUser);
+                if ($agent !== null && $this->leadRow($leadId)['agent_id'] === null) $this->setAgent($leadId, $agent, $byUser);
                 if (!empty($in['note'])) $this->activity($leadId, $contactId, 'message', self::clip($in['note'], 2000), '', $byUser);
                 $this->pdo->commit();
                 return ['lead' => (string)$open['uuid'], 'contact' => $cuuid, 'lead_id' => $leadId, 'created' => false];
             }
+            $stage = (string)($in['stage'] ?? 'new');
+            if (!isset($this->stages(false)[$stage]) || $stage === 'lost') $stage = 'new';
+            if ($stage === 'new' && $agent !== null && isset($this->stages()['assigned'])) $stage = 'assigned';
             $luuid = self::uuid();
-            $this->q('INSERT INTO ' . $this->t('leads') . ' (uuid, contact_id, source, external_id, channel, campaign, utm_source, utm_medium, utm_campaign, stage, store_id, seller_id, created_at, updated_at, last_activity_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+            $this->q('INSERT INTO ' . $this->t('leads') . ' (uuid, contact_id, source, external_id, channel, campaign, utm_source, utm_medium, utm_campaign, stage, store_id, seller_id, created_at, updated_at, last_activity_at, company_id, agent_id, owner_id, source_detail, closed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
                 $luuid, $contactId, $source, $ext, self::clip($in['channel'] ?? '', 20), self::clip($in['campaign'] ?? '', 120),
                 self::clip($in['utm_source'] ?? '', 80), self::clip($in['utm_medium'] ?? '', 80), self::clip($in['utm_campaign'] ?? '', 80),
-                'new', (int)($in['store_id'] ?? 0), (int)($in['seller_id'] ?? 0), $now, $now, $now,
+                $stage, (int)($in['store_id'] ?? 0), (int)($in['seller_id'] ?? 0), $now, $now, $now, $companyId, $agent, $owner, self::clip($in['source_detail'] ?? '', 120), $stage === 'customer' ? $now : null,
             ]);
             $leadId = (int)$this->pdo->lastInsertId();
-            $this->activity($leadId, $contactId, 'system', 'Lead creato: ' . self::SOURCES[$source], $meta, $byUser);
+            $this->activity($leadId, $contactId, 'system', 'Lead creato: ' . $srcLabel . ($agent !== null ? ' · agente ' . $this->staffName($agent) : ''), $meta, $byUser);
             if (!empty($in['note'])) $this->activity($leadId, $contactId, 'message', self::clip($in['note'], 2000), '', $byUser);
+            if (is_array($in['appointment'] ?? null) && !empty($in['appointment']['at'])) {
+                $ap = $in['appointment'];
+                $this->addAppointment($leadId, (string)$ap['at'], (string)($ap['mode'] ?? 'office'), (string)($ap['place'] ?? ''), $this->staffId($ap['agent_id'] ?? null) ?? $agent, (string)($ap['note'] ?? ''), $byUser);
+            }
             $this->pdo->commit();
             return ['lead' => $luuid, 'contact' => $cuuid, 'lead_id' => $leadId, 'created' => true];
         } catch (Throwable $e) {
@@ -240,9 +550,19 @@ final class TpsCrm
 
     private function findContactRow(?string $email, ?string $phone): ?array
     {
-        $c = 'id, uuid, email_hash, phone_hash, name_enc, lang, country';
+        $c = 'id, uuid, email_hash, phone_hash, name_enc, lang, country, company_id';
         if ($email !== null && ($r = $this->row("SELECT $c FROM " . $this->t('contacts') . ' WHERE email_hash=? AND anonymized_at IS NULL ORDER BY id LIMIT 1', [$this->lookupHash('email', $email)]))) return $r;
         if ($phone !== null && ($r = $this->row("SELECT $c FROM " . $this->t('contacts') . ' WHERE phone_hash=? AND anonymized_at IS NULL ORDER BY id LIMIT 1', [$this->lookupHash('phone', $phone)]))) return $r;
+        return null;
+    }
+
+    /** Referente già presente nell'azienda con lo stesso nome (per gli inserimenti senza recapiti, es. cold call). */
+    private function findReferentByName(int $companyId, string $name): ?array
+    {
+        $n = mb_strtolower(trim((string)preg_replace('/\s+/', ' ', $name)));
+        if ($n === '') return null;
+        foreach ($this->rows('SELECT id, uuid, email_hash, phone_hash, name_enc, lang, country, company_id FROM ' . $this->t('contacts') . ' WHERE company_id=? AND anonymized_at IS NULL ORDER BY id', [$companyId]) as $r)
+            if (mb_strtolower(trim((string)preg_replace('/\s+/', ' ', $this->unseal($r['name_enc'])))) === $n) return $r;
         return null;
     }
 
@@ -299,12 +619,13 @@ final class TpsCrm
     {
         $can = $user['can'] ?? static fn(): bool => false;
         if ($can('crm.view') || $can('crm.manage')) return true;
-        return $can('crm.leads') && (int)($lead['owner_id'] ?? 0) === (int)($user['id'] ?? -1) && (int)($user['id'] ?? 0) > 0;
+        $me = (int)($user['id'] ?? 0);
+        return $can('crm.leads') && $me > 0 && ((int)($lead['owner_id'] ?? 0) === $me || (int)($lead['agent_id'] ?? 0) === $me);
     }
 
     public function setStage(int $leadId, string $stage, ?int $by, string $reason = ''): void
     {
-        if (!isset(self::STAGES[$stage])) throw new InvalidArgumentException('fase non valida');
+        if (!isset($this->stages(false)[$stage])) throw new InvalidArgumentException('fase non valida');
         $l = $this->leadRow($leadId);
         if ($l['stage'] === $stage) return;
         $closed = in_array($stage, ['customer', 'lost'], true) ? $this->now() : null;
@@ -371,24 +692,30 @@ final class TpsCrm
     public function leads(array $filter = [], int $limit = 200): array
     {
         $w = []; $p = [];
-        if (!empty($filter['stage']) && isset(self::STAGES[$filter['stage']])) { $w[] = 'l.stage = ?'; $p[] = $filter['stage']; }
-        if (($filter['stage'] ?? '') === 'open') $w[] = "l.stage IN ('new','contacted','qualified')";
-        if (!empty($filter['source']) && isset(self::SOURCES[$filter['source']])) { $w[] = 'l.source = ?'; $p[] = $filter['source']; }
+        if (!empty($filter['stage']) && isset($this->stages(false)[$filter['stage']])) { $w[] = 'l.stage = ?'; $p[] = $filter['stage']; }
+        if (($filter['stage'] ?? '') === 'open') $w[] = "l.stage NOT IN ('customer','lost')";
+        if (!empty($filter['source']) && isset($this->sources(false)[$filter['source']])) { $w[] = 'l.source = ?'; $p[] = $filter['source']; }
         if (isset($filter['owner'])) { $w[] = 'l.owner_id = ?'; $p[] = (int)$filter['owner']; }
+        if (isset($filter['agent'])) { $w[] = 'l.agent_id = ?'; $p[] = (int)$filter['agent']; }
+        if (isset($filter['mine'])) { $w[] = '(l.owner_id = ? OR l.agent_id = ?)'; $p[] = (int)$filter['mine']; $p[] = (int)$filter['mine']; }
+        if (isset($filter['company'])) { $w[] = 'l.company_id = ?'; $p[] = (int)$filter['company']; }
         if (!empty($filter['q'])) {
             $e = self::normEmail((string)$filter['q']); $ph = $e === null ? self::normPhone((string)$filter['q']) : null;
-            if ($e === null && $ph === null) return [];
-            $w[] = $e !== null ? 'c.email_hash = ?' : 'c.phone_hash = ?';
-            $p[] = $e !== null ? $this->lookupHash('email', $e) : $this->lookupHash('phone', $ph);
+            if ($e !== null || $ph !== null) {
+                $w[] = $e !== null ? 'c.email_hash = ?' : 'c.phone_hash = ?';
+                $p[] = $e !== null ? $this->lookupHash('email', $e) : $this->lookupHash('phone', $ph);
+            } else { $w[] = '(LOWER(co.name) LIKE ? OR co.vat = ?)'; $p[] = '%' . mb_strtolower(trim((string)$filter['q'])) . '%'; $p[] = trim((string)$filter['q']); }
         }
-        $sql = 'SELECT l.id, l.uuid, l.source, l.channel, l.campaign, l.stage, l.owner_id, l.created_at, l.last_activity_at, c.name_enc, c.email_enc, c.phone_enc, c.country, c.lang, c.anonymized_at'
-            . ' FROM ' . $this->t('leads') . ' l JOIN ' . $this->t('contacts') . ' c ON c.id = l.contact_id'
+        $sql = 'SELECT l.id, l.uuid, l.source, l.channel, l.campaign, l.stage, l.owner_id, l.agent_id, l.company_id, l.created_at, l.last_activity_at, c.name_enc, c.email_enc, c.phone_enc, c.country, c.lang, c.anonymized_at, c.job_title, co.name company_name, co.city company_city,'
+            . ' (SELECT MIN(a.at) FROM ' . $this->t('appointments') . " a WHERE a.lead_id = l.id AND a.outcome = 'planned') next_appointment"
+            . ' FROM ' . $this->t('leads') . ' l JOIN ' . $this->t('contacts') . ' c ON c.id = l.contact_id LEFT JOIN ' . $this->t('companies') . ' co ON co.id = l.company_id'
             . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY l.last_activity_at DESC, l.id DESC LIMIT ' . max(1, min(1000, $limit));
         $out = [];
         foreach ($this->rows($sql, $p) as $r) {
             $name = $this->unseal($r['name_enc']);
             $out[] = ['id' => (int)$r['id'], 'uuid' => $r['uuid'], 'source' => $r['source'], 'channel' => $r['channel'], 'campaign' => $r['campaign'], 'stage' => $r['stage'],
-                'owner_id' => $r['owner_id'] === null ? null : (int)$r['owner_id'], 'created_at' => $r['created_at'], 'last_activity_at' => $r['last_activity_at'],
+                'owner_id' => $r['owner_id'] === null ? null : (int)$r['owner_id'], 'agent_id' => $r['agent_id'] === null ? null : (int)$r['agent_id'], 'created_at' => $r['created_at'], 'last_activity_at' => $r['last_activity_at'],
+                'company_id' => $r['company_id'] === null ? null : (int)$r['company_id'], 'company' => (string)($r['company_name'] ?? ''), 'company_city' => (string)($r['company_city'] ?? ''), 'job_title' => (string)$r['job_title'], 'next_appointment' => $r['next_appointment'],
                 'name' => $r['anonymized_at'] ? 'Contatto anonimo' : ($name !== '' ? $name : '—'),
                 'email' => self::maskEmail($this->unseal($r['email_enc'])), 'phone' => self::maskPhone($this->unseal($r['phone_enc'])), 'country' => $r['country'], 'lang' => $r['lang']];
         }
@@ -403,6 +730,10 @@ final class TpsCrm
         $l['contact'] = ['id' => (int)$c['id'], 'uuid' => $c['uuid'], 'name' => $this->unseal($c['name_enc']), 'email' => $this->unseal($c['email_enc']), 'phone' => $this->unseal($c['phone_enc']),
             'lang' => $c['lang'], 'country' => $c['country'], 'anonymized_at' => $c['anonymized_at'], 'created_at' => $c['created_at']];
         $l['consents'] = $this->consentState((int)$c['id']);
+        $l['contact']['job_title'] = (string)($c['job_title'] ?? '');
+        $l['company'] = $l['company_id'] !== null ? $this->company((int)$l['company_id']) : null;
+        $l['appointments'] = $this->rows('SELECT id, at, mode, place, agent_id, outcome, note_enc FROM ' . $this->t('appointments') . ' WHERE lead_id=? ORDER BY at DESC', [$leadId]);
+        foreach ($l['appointments'] as &$ap) { $ap['note'] = $this->unseal($ap['note_enc']); unset($ap['note_enc']); } unset($ap);
         $l['other_leads'] = $this->rows('SELECT id, stage, source, created_at FROM ' . $this->t('leads') . ' WHERE contact_id=? AND id<>? ORDER BY id DESC LIMIT 20', [(int)$c['id'], $leadId]);
         return $l;
     }
@@ -430,12 +761,13 @@ final class TpsCrm
     public function stats(int $days = 30): array
     {
         $since = gmdate('Y-m-d H:i:s', ($this->clock)() - $days * 86400);
-        $stages = array_fill_keys(array_keys(self::STAGES), 0);
+        $stages = array_fill_keys(array_keys($this->stages(false)), 0);
         foreach ($this->rows('SELECT stage, COUNT(*) n FROM ' . $this->t('leads') . ' GROUP BY stage') as $r) $stages[$r['stage']] = (int)$r['n'];
+        $open = 0; foreach ($stages as $k => $n) if (!in_array($k, self::CLOSED_STAGES, true)) $open += $n;
         $sources = [];
         foreach ($this->rows('SELECT source, COUNT(*) n FROM ' . $this->t('leads') . ' WHERE created_at >= ? GROUP BY source ORDER BY n DESC', [$since]) as $r) $sources[$r['source']] = (int)$r['n'];
         $won = (int)$this->q('SELECT COUNT(*) FROM ' . $this->t('leads') . " WHERE stage='customer' AND closed_at >= ?", [$since])->fetchColumn();
-        return ['stages' => $stages, 'open' => $stages['new'] + $stages['contacted'] + $stages['qualified'], 'new_last_days' => array_sum($sources), 'sources_last_days' => $sources,
+        return ['stages' => $stages, 'open' => $open, 'appointments_next' => $this->upcomingAppointmentsCount(), 'new_last_days' => array_sum($sources), 'sources_last_days' => $sources,
             'customers_last_days' => $won, 'open_tasks' => (int)$this->q('SELECT COUNT(*) FROM ' . $this->t('tasks') . ' WHERE done_at IS NULL')->fetchColumn(), 'days' => $days];
     }
 
@@ -454,7 +786,7 @@ final class TpsCrm
         $this->q('UPDATE ' . $this->t('contacts') . ' SET email_hash=NULL, phone_hash=NULL, name_enc=NULL, email_enc=NULL, phone_enc=NULL, updated_at=?, anonymized_at=? WHERE id=?', [$now, $now, $contactId]);
         $this->q('UPDATE ' . $this->t('activities') . ' SET body_enc=NULL WHERE contact_id=?', [$contactId]);
         // lost_reason prima di stage: MySQL valuta le assegnazioni da sinistra con i valori già aggiornati.
-        $this->q('UPDATE ' . $this->t('leads') . " SET external_id=NULL, campaign='', lost_reason=CASE WHEN stage IN ('new','contacted','qualified') THEN 'anonimizzato' ELSE lost_reason END, stage=CASE WHEN stage IN ('new','contacted','qualified') THEN 'lost' ELSE stage END WHERE contact_id=?", [$contactId]);
+        $this->q('UPDATE ' . $this->t('leads') . " SET external_id=NULL, campaign='', lost_reason=CASE WHEN stage NOT IN ('customer','lost') THEN 'anonimizzato' ELSE lost_reason END, stage=CASE WHEN stage NOT IN ('customer','lost') THEN 'lost' ELSE stage END WHERE contact_id=?", [$contactId]);
         $this->q('INSERT INTO ' . $this->t('activities') . ' (lead_id, contact_id, kind, body_enc, meta, by_user, at) VALUES (NULL,?,?,NULL,?,?,?)', [$contactId, 'system', json_encode(['anonymized' => self::clip($reason, 60)]), $by, $now]);
     }
 

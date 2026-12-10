@@ -6,6 +6,7 @@ Ultimo aggiornamento: 08/12/2026 (Trasys Radar: Social & Ads e CRM). Regole: [AG
 - Dal pannello tecnico dello staging passano in produzione **solo le evoluzioni tecniche** (Core, tema, plugin) con **Sync in produzione** (Staging > Operazioni), che compare solo se lo staging ha una versione nuova. I contenuti non si sincronizzano più: si scrivono su www. Il token GitHub in Staging > Opzioni serve a far partire il workflow `tps-release.yml`.
 
 ## Trasys Radar: Social & Ads e CRM (chat Social e Advertising) — 08/12/2026
+- **10/12/2026 — CRM 0.2**: aziende e referenti, fonti e fasi configurabili, agenti dal Core (nuovo ruolo **Agente**), appuntamenti, impostazioni di inserimento (Runtime 1.4). Su staging dopo il merge; su www con **Sync in produzione**, poi "Aggiorna database" del plugin CRM.
 - Progetto, decisioni e fasi: [tps/SOCIAL-ADS-CRM.md](tps/SOCIAL-ADS-CRM.md). Lavagna del piano su claude.ai (Whiteboard "Trasys Radar — Social, Ads e TCRM").
 - **Stato**: PR #128 unita (`8dc8ea1`), CI verde, deploy di staging riuscito; plugin spenti in attesa di attivazione del titolare. www non toccato.
 - **Fatto**: Runtime 1.3 nel Core (sezioni `social` e `crm`, reauth nelle azioni operative, chiavi derivate `secrets`, `lookup` dei servizi); plugin **`tps-crm` 0.1.0** (C1) e **`tps-social-ads` 0.1.0** (S0), spenti finché non si attivano dal pannello tecnico → Plugin (prima il CRM).

@@ -28,6 +28,13 @@ try {
     $prod = $B;
     $html = releaseSectionHtml($r, "$tmp/private", 'operations');
     ok(str_contains($html, 'Produzione allineata') && !str_contains($html, 'release_start') && !str_contains($html, 'role="alert"'), 'produzione allineata: nessun tasto, nessun allarme');
+    $opt = releaseSectionHtml($r, "$tmp/private", 'options');
+    ok(str_contains($opt, 'https://github.com/settings/personal-access-tokens/new?name=TPS+Sync+esempio%2Fsito') && str_contains($opt, 'target_name=esempio') && str_contains($opt, 'actions=write') && str_contains($opt, 'contents=read'), 'Opzioni: link a GitHub con il token precompilato');
+    ok(str_contains($opt, 'Only select repositories') && str_contains($opt, 'Read and write') && str_contains($opt, 'github_pat_'), 'Opzioni: guida passo passo');
+    ok(!str_contains($html . $opt . (string)file_get_contents(__DIR__ . '/../backend/release/release-http.php'), 'ersione candidata'), 'nessuna "Versione candidata"');
+    $opView = (string)file_get_contents(__DIR__ . '/../backend/operational-view.php');
+    $opAuth = (string)file_get_contents(__DIR__ . '/../backend/operational-auth.php');
+    ok(!str_contains($opView, "'Pubblica su www'") && str_contains($opAuth, "if(\$section==='promote')\$section='home';") && str_contains($opAuth, 'http_response_code(410)'), 'pannello operativo: niente "Pubblica su www" / "Da staging"');
     $view = (string)file_get_contents(__DIR__ . '/../backend/dashboard-view.php');
     ok(str_contains($view, "if(\$stTab==='options'||promoteIsProduction())echo promoteSectionHtml(") && str_contains($view, 'non si sincronizzano'), 'staging: elenco dei contenuti da pubblicare non mostrato');
     $idx = (string)file_get_contents(__DIR__ . '/../backend/index.php');

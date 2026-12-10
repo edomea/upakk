@@ -50,6 +50,7 @@ TPS Core (utenti, RBAC, MFA, editor, catalogo, SMTP, backup) — Runtime 1.3
 |---|---|---|
 | **S0** | Runtime 1.3 (sezioni Social e CRM, reauth nelle azioni operative, chiavi derivate, servizi tra plugin); plugin `tps-social-ads` 0.1.0: canali, collegamenti con token cifrati, regole di spesa, registro | **fatto** 08/12/2026 |
 | **C1** | Plugin `tps-crm` 0.1.0: contatti cifrati e deduplicati, consensi con storico, lead idempotenti, pipeline, cronologia, compiti, visibilità per ruolo, cancellazione su richiesta, conservazione automatica, registro delle consultazioni | **fatto** 08/12/2026 |
+| **C1b** | CRM 0.2: aziende e referenti, fonti configurabili (web, social, cold call, agente, fiera…), fasi configurabili, agente e responsabile dall'anagrafica unica del Core (ruolo Agente), appuntamenti, impostazioni di inserimento | **fatto** 10/12/2026 |
 | S1 | Pubblicazione organica Facebook + Instagram da una pagina del sito, coda idempotente, programmazione, ritentativi, verifica dei collegamenti | **codice fatto** 08/12/2026 (0.2.0, provato con Meta simulato); prova reale quando i collegamenti Meta sono pronti. Da fare: scelta della pagina/prodotto da un elenco, migrazione del dry-run |
 | S2 | Meta Lead Ads → TCRM (webhook + recupero periodico); endpoint pubblico del webhook nel Template | da fare |
 | S3 | WhatsApp Cloud API: inbox, template, Click-to-WhatsApp → lead | da fare |
