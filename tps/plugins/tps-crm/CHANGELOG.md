@@ -1,5 +1,16 @@
 # Changelog — TPS CRM
 
+## 0.3.0 — 10/12/2026
+Ispirato alle funzioni di pipeline di Krayin CRM (primo blocco scelto dal titolare; preventivi, moduli web e automazioni rimandati).
+- **Lead fermi**: giorni massimi per fase (modificabili in Impostazioni); oltre il limite il lead è in rosso in elenco, scheda e bacheca, con contatore in testa; ogni giorno un compito all'agente (o al responsabile), una volta per fase.
+- **Valore, chiusura prevista e probabilità per fase** → **previsione pesata** (valore in trattativa, pesato, vinto) in testa al CRM e per colonna in bacheca; l'agente vede solo i suoi numeri.
+- **Bacheca**: una colonna per fase, schede trascinabili (`assets/board.js`, nessuna libreria esterna) e "Sposta" senza JavaScript.
+- **Etichette** (al massimo 20 per lead, normalizzate) con filtro.
+- **Import CSV** (crm.manage): intestazioni italiane o inglesi, `;` o `,`, BOM, fino a 2000 righe / 2 MB, fonte ed etichette predefinite, agente; unione con aziende e contatti esistenti; nessun consenso presunto; esito con righe scartate; registro.
+- **Export CSV** (crm.export): password + Authenticator, motivo obbligatorio, registro delle consultazioni, protezione dalle formule nei fogli di calcolo, file scaricato con il Runtime 1.5.
+- Stili del pannello in `assets/crm.css`: la CSP del pannello (`style-src 'self'`) ignorava gli attributi `style` usati fin dalla 0.1 (schede, filtri, evidenziazioni).
+- Migrazione 3 (`value_cents`, `expected_close`, `stage_changed_at`, `stale_notified` sui lead; tabella `tags`).
+
 ## 0.2.0 — 10/12/2026
 - **Aziende e referenti**: ragione sociale, P.IVA, settore, recapiti, indirizzo, note interne cifrate; più referenti per azienda con ruolo e referente principale; deduplica per P.IVA o nome + città, e dei referenti senza recapiti per nome.
 - **Fonti** configurabili: web, Facebook, Instagram, Meta Lead Ads, TikTok, Click-to-WhatsApp, messaggi, **cold call**, **agente**, segnalazione, fiera, telefonata, negozio… più fonti proprie; dettaglio della fonte.

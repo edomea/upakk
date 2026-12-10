@@ -1,11 +1,12 @@
 # Handover UPAKK
 
-Ultimo aggiornamento: 08/12/2026 (Trasys Radar: Social & Ads e CRM). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
+Ultimo aggiornamento: 10/12/2026 (Trasys Radar: CRM 0.3). Regole: [AGENTS.md](../AGENTS.md) e [TPS Core Shared Rules v1.2](tps/TPS-CORE-SHARED-DEVELOPMENT-RULES.md). Registro: [DEVELOPMENT-LOG](DEVELOPMENT-LOG.md). Priorità: [ROADMAP](ROADMAP.md).
 
 ## Staging → produzione (10/12/2026)
 - Dal pannello tecnico dello staging passano in produzione **solo le evoluzioni tecniche** (Core, tema, plugin) con **Sync in produzione** (Staging > Operazioni), che compare solo se lo staging ha una versione nuova. I contenuti non si sincronizzano più: si scrivono su www. Il token GitHub in Staging > Opzioni serve a far partire il workflow `tps-release.yml`.
 
 ## Trasys Radar: Social & Ads e CRM (chat Social e Advertising) — 08/12/2026
+- **10/12/2026 — CRM 0.3** (Runtime 1.5): lead fermi con avviso all'agente, valore e previsione pesata, Bacheca con trascinamento, etichette, Import / export CSV (export con password + Authenticator). Dopo il deploy: staging → Plugin → TPS CRM → "Aggiorna database" (migrazione 3); su www dopo **Sync in produzione**. Secondo blocco (preventivi, moduli web, automazioni) rimandato.
 - **10/12/2026 — CRM 0.2**: aziende e referenti, fonti e fasi configurabili, agenti dal Core (nuovo ruolo **Agente**), appuntamenti, impostazioni di inserimento (Runtime 1.4). Su staging dopo il merge; su www con **Sync in produzione**, poi "Aggiorna database" del plugin CRM.
 - Progetto, decisioni e fasi: [tps/SOCIAL-ADS-CRM.md](tps/SOCIAL-ADS-CRM.md). Lavagna del piano su claude.ai (Whiteboard "Trasys Radar — Social, Ads e TCRM").
 - **Stato**: PR #128 unita (`8dc8ea1`), CI verde, deploy di staging riuscito; plugin spenti in attesa di attivazione del titolare. www non toccato.

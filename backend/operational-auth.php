@@ -42,6 +42,13 @@ function twcOperationalReauth(PDO $pdo,string $dir,array $a):bool{
  $q=$pdo->prepare('UPDATE twc_operational_auth SET last_step=? WHERE account_id=? AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$a['id'],$step,$a['password_hash'],$a['totp_cipher']]);
  return $q->rowCount()===1;
 }
+/** Runtime 1.5: invia un file generato da un'azione operativa (nome sicuro, tipi ammessi, niente cache, niente sniffing). */
+function twcOperationalDownload(array $d):never{
+ $name=(string)($d['name']??'');$type=(string)($d['type']??'');$body=(string)($d['body']??'');
+ if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,100}\.(csv|pdf)$/D',$name)||!in_array($type,['text/csv; charset=utf-8','application/pdf'],true)||strlen($body)>20971520){http_response_code(500);exit('File non valido.');}
+ header('Content-Type: '.$type);header('Content-Disposition: attachment; filename="'.$name.'"');header('Content-Length: '.strlen($body));
+ header('Cache-Control: no-store, private');header('X-Content-Type-Options: nosniff');echo $body;exit;
+}
 /** Esegue un'azione operativa di un plugin e torna alla sua sezione. */
 function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  $rt=twcOperationalRuntime($pdo,$dir);$op=$rt?->opActions[$act]??null;
@@ -51,7 +58,9 @@ function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  $section=in_array($_POST['section']??'',TWC_OP_PLUGIN_SECTIONS,true)?$_POST['section']:'home';$query='';
  // Runtime 1.3: azioni delicate (collegare account, approvare spese, esportare dati) con password + codice Authenticator.
  if(!empty($op['reauth'])&&!twcOperationalReauth($pdo,$dir,$a)){auditEvent($pdo,$act,'failure');$_SESSION['auth_error']=true;$_SESSION['op_plugin_notice']='Autenticazione errata: operazione non eseguita.';header('Location: ./?section='.$section,true,303);exit;}
- try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');}
+ try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');
+ // Runtime 1.5: un'azione può restituire un file da scaricare (export CSV/PDF), mai mostrato nel browser.
+ if(isset($r['download'])&&is_array($r['download']))twcOperationalDownload($r['download']);}
  catch(Throwable $e){error_log('TPS plugin '.$op['plugin'].' azione '.$act.': '.get_class($e));$notice='Operazione non riuscita: '.mb_substr($e->getMessage(),0,300);auditEvent($pdo,$act,'failure');}
  if(!preg_match('/^[A-Za-z0-9_=&.%-]{0,300}$/D',$query))$query='';
  $_SESSION['op_plugin_notice']=$notice;header('Location: ./?section='.$section.($query!==''?'&'.$query:''),true,303);exit;

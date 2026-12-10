@@ -41,6 +41,7 @@ try {
     ok($api13->lookup('crm.stats') === null, 'lookup prima del caricamento: null');
     $authSrc = (string)file_get_contents(__DIR__ . '/../backend/operational-auth.php');
     ok(str_contains($authSrc, "if(!empty(\$op['reauth'])&&!twcOperationalReauth(\$pdo,\$dir,\$a))") && str_contains($authSrc, 'function twcOperationalReauth(') && str_contains($authSrc, 'AND last_step<?'), 'il Core verifica password + Authenticator (codice non riutilizzabile) prima delle azioni con reauth');
+    ok(str_contains($authSrc, "if(isset(\$r['download'])&&is_array(\$r['download']))twcOperationalDownload(\$r['download']);") && str_contains($authSrc, "Content-Disposition: attachment") && str_contains($authSrc, "\\.(csv|pdf)\$/D"), 'Runtime 1.5: file scaricabili dalle azioni operative (nome e tipo controllati)');
     echo "Runtime 1.1 (sezione SEO, azioni operative, file statici) e 1.3 (Social, CRM, reauth, chiavi, servizi): OK\n";
 } finally {
     exec('rm -rf ' . escapeshellarg($tmp));

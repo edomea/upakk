@@ -20,6 +20,11 @@ final class TpsCrm
         'qualified' => 'Qualificato', 'proposal' => 'Offerta inviata', 'customer' => 'Cliente', 'lost' => 'Perso',
     ];
     public const FIXED_STAGES = ['new', 'customer', 'lost'];
+    /** Probabilità di chiusura (%) e giorni massimi di sosta per fase (0 = nessun limite), modificabili in Impostazioni. */
+    public const STAGE_DEFAULTS = [
+        'new' => [10, 3], 'assigned' => [20, 3], 'contacted' => [30, 7], 'appointment' => [50, 10],
+        'qualified' => [60, 14], 'proposal' => [75, 14], 'customer' => [100, 0], 'lost' => [0, 0],
+    ];
     public const CLOSED_STAGES = ['customer', 'lost'];
     /** Fonti predefinite (modificabili in Impostazioni; si possono aggiungere fonti proprie). */
     public const SOURCES = [
@@ -131,6 +136,24 @@ final class TpsCrm
         }
     }
 
+    /** Migrazione 3 (0.3.0): valore e chiusura prevista, ingresso nella fase (lead fermi), etichette. */
+    public static function migrate3(PDO $db, callable $table): void
+    {
+        $my = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+        $id = $my ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $ref = $my ? 'BIGINT UNSIGNED' : 'INTEGER';
+        $end = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin' : '';
+        foreach (['value_cents' => 'BIGINT NOT NULL DEFAULT 0', 'expected_close' => 'DATE NULL', 'stage_changed_at' => 'DATETIME NULL', 'stale_notified' => "VARCHAR(30) NOT NULL DEFAULT ''"] as $col => $def) {
+            try { $db->exec('ALTER TABLE ' . $table('leads') . " ADD COLUMN $col $def"); } catch (PDOException) { /* già presente */ }
+        }
+        $db->exec('UPDATE ' . $table('leads') . ' SET stage_changed_at = last_activity_at WHERE stage_changed_at IS NULL');
+        $db->exec('CREATE TABLE IF NOT EXISTS ' . $table('tags') . " (id $id, lead_id $ref NOT NULL, tag VARCHAR(40) NOT NULL)$end");
+        foreach ([['tags', 'u', 'lead_id, tag', true], ['tags', 't', 'tag', false], ['leads', 'sc', 'stage, stage_changed_at', false]] as [$tname, $suffix, $c, $unique]) {
+            $t = $table($tname); $u = $unique ? 'UNIQUE ' : '';
+            try { $db->exec($my ? "CREATE {$u}INDEX {$t}_{$suffix} ON $t ($c)" : "CREATE {$u}INDEX IF NOT EXISTS {$t}_{$suffix} ON $t ($c)"); } catch (PDOException) { /* già presente */ }
+        }
+    }
+
     // ------------------------------------------------------------------ impostazioni di inserimento (fasi, fonti, settori)
 
     private function jsonSetting(string $name): ?array { $v = $this->setting($name, ''); $d = $v !== '' ? json_decode($v, true) : null; return is_array($d) ? $d : null; }
@@ -144,6 +167,23 @@ final class TpsCrm
         foreach (self::FIXED_STAGES as $k) $out[$k] ??= self::STAGES[$k];
         // Cliente e Perso sempre in fondo
         foreach (self::CLOSED_STAGES as $k) { $v = $out[$k]; unset($out[$k]); $out[$k] = $v; }
+        return $out;
+    }
+
+    /** @return array<string,array{label:string,prob:int,rot:int,active:bool}> fasi con probabilità (%) e giorni massimi di sosta */
+    public function stagesMeta(): array
+    {
+        $cfg = $this->jsonSetting('stages') ?? [];
+        $byKey = [];
+        foreach ($cfg as $r) $byKey[(string)$r['key']] = $r;
+        $out = [];
+        foreach ($this->stages(false) as $k => $label) {
+            [$p, $d] = self::STAGE_DEFAULTS[$k] ?? [50, 0];
+            $r = $byKey[$k] ?? [];
+            $out[$k] = ['label' => $label, 'prob' => max(0, min(100, (int)($r['prob'] ?? $p))), 'rot' => max(0, min(365, (int)($r['rot'] ?? $d))),
+                'active' => in_array($k, self::FIXED_STAGES, true) || ($cfg === [] ? true : !empty($r['active']))];
+        }
+        $out['customer']['prob'] = 100; $out['lost']['prob'] = 0; $out['customer']['rot'] = 0; $out['lost']['rot'] = 0;
         return $out;
     }
 
@@ -177,7 +217,10 @@ final class TpsCrm
                 if (!preg_match('/^[a-z][a-z0-9_]{1,29}$/D', $key)) throw new InvalidArgumentException('chiave non valida: ' . $label);
                 if (isset($seen[$key])) continue;
                 $seen[$key] = true;
-                $out[] = ['key' => $key, 'label' => $label, 'active' => in_array($key, $fixed, true) || !empty($r['active'])];
+                $row = ['key' => $key, 'label' => $label, 'active' => in_array($key, $fixed, true) || !empty($r['active'])];
+                if (array_key_exists('prob', $r)) $row['prob'] = max(0, min(100, (int)$r['prob']));
+                if (array_key_exists('rot', $r)) $row['rot'] = max(0, min(365, (int)$r['rot']));
+                $out[] = $row;
             }
             foreach ($fixed as $k) if (!isset($seen[$k])) throw new InvalidArgumentException("la voce «{$k}» è obbligatoria");
             return $out;
@@ -316,6 +359,200 @@ final class TpsCrm
         if (!empty($in['consents'])) $this->recordConsents($id, (array)$in['consents'], 'manual', self::clip($in['consent_version'] ?? '', 40), $by, $now);
         $this->activity(null, $id, 'system', 'Referente dell\'azienda', json_encode(['company' => $companyId]), $by);
         return $id;
+    }
+
+    // ------------------------------------------------------------------ valore, previsione, lead fermi, etichette (0.3)
+
+    private function daysSince(string $utc): int { return max(0, intdiv(($this->clock)() - (int)strtotime($utc . ' UTC'), 86400)); }
+
+    /** Valore in euro ("1.250,50" o "1250.5") → centesimi. */
+    public static function parseEuro(mixed $v): int
+    {
+        $s = trim((string)$v);
+        if ($s === '') return 0;
+        $s = str_replace([' ', '€'], '', $s);
+        if (preg_match('/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/', $s)) $s = str_replace(['.', ','], ['', '.'], $s);
+        else $s = str_replace(',', '.', $s);
+        if (!preg_match('/^\d{1,10}(\.\d{1,2})?$/D', $s)) throw new InvalidArgumentException('valore non valido');
+        return (int)round((float)$s * 100);
+    }
+
+    private function applyDeal(int $leadId, mixed $value, mixed $close): void
+    {
+        $cents = $value === null ? null : self::parseEuro($value);
+        $date = null;
+        if ($close !== null && trim((string)$close) !== '') {
+            $d = DateTimeImmutable::createFromFormat('!Y-m-d', trim((string)$close));
+            if (!$d) throw new InvalidArgumentException('data di chiusura prevista non valida');
+            $date = $d->format('Y-m-d');
+        }
+        $this->q('UPDATE ' . $this->t('leads') . ' SET value_cents=COALESCE(?, value_cents), expected_close=? WHERE id=?', [$cents, $date, $leadId]);
+    }
+
+    /** Valore del lead e data di chiusura prevista. */
+    public function setDeal(int $leadId, mixed $valueEur, mixed $expectedClose, ?int $by): void
+    {
+        $l = $this->leadRow($leadId);
+        $this->applyDeal($leadId, $valueEur === null || $valueEur === '' ? '0' : $valueEur, $expectedClose);
+        $n = $this->leadRow($leadId);
+        $this->activity($leadId, (int)$l['contact_id'], 'system', 'Valore ' . number_format((int)$n['value_cents'] / 100, 2, ',', '.') . ' €' . ($n['expected_close'] ? ', chiusura prevista ' . $n['expected_close'] : ''), json_encode(['value' => (int)$n['value_cents'], 'close' => $n['expected_close']]), $by);
+        $this->touch($leadId);
+    }
+
+    /**
+     * Previsione: per ogni fase aperta numero di lead, valore totale e valore pesato con la probabilità della fase.
+     * @return array{stages:array<string,array{count:int,value:int,weighted:int,prob:int}>, open_value:int, weighted:int, won_value:int}
+     */
+    public function forecast(?int $forUser = null): array
+    {
+        $meta = $this->stagesMeta();
+        $w = $forUser !== null ? ' WHERE (owner_id = ? OR agent_id = ?)' : '';
+        $rows = $this->rows('SELECT stage, COUNT(*) n, COALESCE(SUM(value_cents),0) v FROM ' . $this->t('leads') . $w . ' GROUP BY stage', $forUser !== null ? [$forUser, $forUser] : []);
+        $st = []; $open = 0; $weighted = 0; $won = 0;
+        foreach ($rows as $r) {
+            $k = (string)$r['stage']; $prob = $meta[$k]['prob'] ?? 0; $v = (int)$r['v'];
+            $st[$k] = ['count' => (int)$r['n'], 'value' => $v, 'weighted' => intdiv($v * $prob, 100), 'prob' => $prob];
+            if ($k === 'customer') $won += $v;
+            elseif ($k !== 'lost') { $open += $v; $weighted += $st[$k]['weighted']; }
+        }
+        return ['stages' => $st, 'open_value' => $open, 'weighted' => $weighted, 'won_value' => $won];
+    }
+
+    /**
+     * Lead fermi oltre i giorni massimi della fase (cron giornaliero): un compito all'agente (o al responsabile), una volta per fase.
+     * @return int compiti creati
+     */
+    public function notifyStale(): int
+    {
+        $meta = $this->stagesMeta(); $n = 0;
+        foreach ($this->rows('SELECT id, contact_id, stage, stage_changed_at, created_at, agent_id, owner_id, stale_notified FROM ' . $this->t('leads') . " WHERE stage NOT IN ('customer','lost')") as $l) {
+            $rot = $meta[$l['stage']]['rot'] ?? 0;
+            $days = $this->daysSince((string)($l['stage_changed_at'] ?? $l['created_at']));
+            if ($rot <= 0 || $days <= $rot || $l['stale_notified'] === $l['stage']) continue;
+            $to = $l['agent_id'] !== null ? (int)$l['agent_id'] : ($l['owner_id'] !== null ? (int)$l['owner_id'] : null);
+            $this->addTask((int)$l['id'], 'Lead fermo da ' . $days . ' giorni in «' . ($meta[$l['stage']]['label'] ?? $l['stage']) . '»: fai avanzare o chiudi', null, $to, null);
+            $this->q('UPDATE ' . $this->t('leads') . ' SET stale_notified=? WHERE id=?', [$l['stage'], (int)$l['id']]);
+            $n++;
+        }
+        return $n;
+    }
+
+    public static function normTag(string $t): string { return mb_substr(trim((string)preg_replace('/[^\p{L}\p{N} _-]+/u', '', mb_strtolower(trim($t)))), 0, 40); }
+    public function tagsOf(int $leadId): array { return array_map('strval', $this->q('SELECT tag FROM ' . $this->t('tags') . ' WHERE lead_id=? ORDER BY tag', [$leadId])->fetchAll(PDO::FETCH_COLUMN)); }
+    /** @param list<int> $ids @return array<int,list<string>> */
+    private function tagsFor(array $ids): array
+    {
+        if (!$ids) return [];
+        $out = [];
+        foreach ($this->rows('SELECT lead_id, tag FROM ' . $this->t('tags') . ' WHERE lead_id IN (' . implode(',', array_map('intval', $ids)) . ') ORDER BY tag') as $r) $out[(int)$r['lead_id']][] = (string)$r['tag'];
+        return $out;
+    }
+    private function writeTags(int $leadId, array $tags): array
+    {
+        $clean = array_values(array_unique(array_filter(array_map(fn($t) => self::normTag((string)$t), $tags), fn($t) => $t !== '')));
+        if (count($clean) > 20) throw new InvalidArgumentException('al massimo 20 etichette per lead');
+        $this->q('DELETE FROM ' . $this->t('tags') . ' WHERE lead_id=?', [$leadId]);
+        foreach ($clean as $t) $this->q('INSERT INTO ' . $this->t('tags') . ' (lead_id, tag) VALUES (?,?)', [$leadId, $t]);
+        return $clean;
+    }
+    public function setTags(int $leadId, array $tags, ?int $by): array
+    {
+        $l = $this->leadRow($leadId);
+        $clean = $this->writeTags($leadId, $tags);
+        $this->activity($leadId, (int)$l['contact_id'], 'system', 'Etichette: ' . ($clean ? implode(', ', $clean) : 'nessuna'), '', $by);
+        $this->touch($leadId);
+        return $clean;
+    }
+    /** @return array<string,int> etichetta => numero di lead */
+    public function allTags(): array
+    {
+        $out = [];
+        foreach ($this->rows('SELECT tag, COUNT(*) n FROM ' . $this->t('tags') . ' GROUP BY tag ORDER BY tag') as $r) $out[(string)$r['tag']] = (int)$r['n'];
+        return $out;
+    }
+
+    // ------------------------------------------------------------------ import ed export CSV (0.3)
+
+    /** Colonne riconosciute nell'import (intestazioni in italiano o in inglese, maiuscole e spazi ignorati). */
+    public const CSV_COLUMNS = [
+        'azienda' => 'company', 'ragione_sociale' => 'company', 'company' => 'company', 'piva' => 'vat', 'partita_iva' => 'vat', 'vat' => 'vat',
+        'settore' => 'sector', 'sector' => 'sector', 'citta' => 'city', 'città' => 'city', 'city' => 'city', 'provincia' => 'province', 'province' => 'province',
+        'indirizzo' => 'address', 'address' => 'address', 'telefono_azienda' => 'company_phone', 'email_azienda' => 'company_email', 'sito' => 'website', 'website' => 'website',
+        'nome' => 'name', 'referente' => 'name', 'name' => 'name', 'ruolo' => 'job_title', 'job_title' => 'job_title', 'email' => 'email', 'telefono' => 'phone', 'cellulare' => 'phone', 'phone' => 'phone',
+        'fonte' => 'source', 'source' => 'source', 'dettaglio_fonte' => 'source_detail', 'etichette' => 'tags', 'tag' => 'tags', 'tags' => 'tags',
+        'valore' => 'value', 'value' => 'value', 'chiusura_prevista' => 'expected_close', 'note' => 'note', 'notes' => 'note', 'lingua' => 'lang', 'paese' => 'country', 'country' => 'country',
+    ];
+
+    /**
+     * Importa lead da CSV (separatore ; o , rilevato dalla prima riga, UTF-8 con o senza BOM). Nessun consenso presunto.
+     * @return array{created:int, merged:int, errors:list<string>, rows:int}
+     */
+    public function importCsv(string $csv, string $defaultSource, array $extraTags, ?int $agentId, ?int $by): array
+    {
+        if (strlen($csv) > 2_097_152) throw new InvalidArgumentException('file troppo grande (massimo 2 MB)');
+        if (!isset($this->sources(false)[$defaultSource])) throw new InvalidArgumentException('fonte predefinita non valida');
+        $csv = preg_replace('/^\xEF\xBB\xBF/', '', $csv) ?? '';
+        if (!mb_check_encoding($csv, 'UTF-8')) $csv = mb_convert_encoding($csv, 'UTF-8', 'Windows-1252');
+        $lines = preg_split('/\r\n|\n|\r/', trim($csv)) ?: [];
+        if (count($lines) < 2) throw new InvalidArgumentException('il file non ha righe da importare');
+        if (count($lines) > 2001) throw new InvalidArgumentException('al massimo 2000 righe per import');
+        $sep = substr_count($lines[0], ';') >= substr_count($lines[0], ',') ? ';' : ',';
+        $head = array_map(fn($h) => self::CSV_COLUMNS[str_replace([' ', '-', '.'], ['_', '_', ''], mb_strtolower(trim((string)$h)))] ?? null, str_getcsv($lines[0], $sep, '"', ''));
+        if (!array_filter($head)) throw new InvalidArgumentException('intestazioni non riconosciute: usa per esempio azienda;piva;citta;nome;ruolo;email;telefono;fonte;etichette;valore;note');
+        $res = ['created' => 0, 'merged' => 0, 'errors' => [], 'rows' => 0];
+        $sources = $this->sources(false);
+        $byLabel = array_change_key_case(array_flip(array_map('mb_strtolower', $sources)));
+        for ($i = 1; $i < count($lines); $i++) {
+            $cells = str_getcsv($lines[$i], $sep, '"', '');
+            if (implode('', array_map('trim', array_map('strval', $cells))) === '') continue;
+            $res['rows']++;
+            $row = [];
+            foreach ($head as $j => $k) if ($k !== null && isset($cells[$j])) $row[$k] = trim((string)$cells[$j]);
+            try {
+                $src = $row['source'] ?? '';
+                $src = isset($sources[$src]) ? $src : ($byLabel[mb_strtolower($src)] ?? $defaultSource);
+                $in = ['source' => $src, 'source_detail' => $row['source_detail'] ?? 'Import CSV', 'name' => $row['name'] ?? '', 'job_title' => $row['job_title'] ?? '',
+                    'email' => $row['email'] ?? '', 'phone' => $row['phone'] ?? '', 'lang' => $row['lang'] ?? '', 'country' => $row['country'] ?? '', 'note' => $row['note'] ?? '',
+                    'tags' => array_merge($extraTags, preg_split('/[,|]/', (string)($row['tags'] ?? '')) ?: []), 'agent_id' => $agentId];
+                if (($row['value'] ?? '') !== '') $in['value'] = $row['value'];
+                if (($row['expected_close'] ?? '') !== '') $in['expected_close'] = $row['expected_close'];
+                if (($row['company'] ?? '') !== '') $in['company'] = ['name' => $row['company'], 'vat' => $row['vat'] ?? '', 'sector' => $row['sector'] ?? '', 'city' => $row['city'] ?? '',
+                    'province' => $row['province'] ?? '', 'address' => $row['address'] ?? '', 'phone' => $row['company_phone'] ?? '', 'email' => $row['company_email'] ?? '', 'website' => $row['website'] ?? ''];
+                $r = $this->upsertLead($in, $by);
+                $res[$r['created'] ? 'created' : 'merged']++;
+            } catch (Throwable $e) {
+                if (count($res['errors']) < 20) $res['errors'][] = 'riga ' . ($i + 1) . ': ' . $e->getMessage();
+            }
+        }
+        if ($by !== null) $this->logAccess($by, 'import', 'crm:csv', $res['created'] . ' creati, ' . $res['merged'] . ' uniti, ' . count($res['errors']) . ' errori su ' . $res['rows'] . ' righe');
+        return $res;
+    }
+
+    /** Cella CSV sicura per i fogli di calcolo (niente formule). */
+    private static function csvCell(string $v): string
+    {
+        // un numero (anche telefono "+39 …" o importo "-12,50") resta com'è; tutto il resto che inizia come una formula viene neutralizzato
+        if ($v !== '' && strpbrk($v[0], "=+-@\t\r") !== false && !preg_match('/^[+-]?[0-9][0-9 .,]*$/D', $v)) $v = "'" . $v;
+        return '"' . str_replace('"', '""', $v) . '"';
+    }
+
+    /** Export CSV dei lead (dati in chiaro): solo con crm.export, motivo obbligatorio, registrato. */
+    public function exportCsv(array $filter, int $by, string $reason): string
+    {
+        $reason = self::clip($reason, 200);
+        if (mb_strlen($reason) < 5) throw new InvalidArgumentException('indica il motivo dell\'export');
+        $meta = $this->stagesMeta(); $src = $this->sources(false);
+        $out = "\xEF\xBB\xBF" . implode(';', array_map([self::class, 'csvCell'], ['azienda', 'piva', 'citta', 'provincia', 'settore', 'nome', 'ruolo', 'email', 'telefono', 'fase', 'fonte', 'dettaglio_fonte', 'agente', 'valore', 'chiusura_prevista', 'giorni_in_fase', 'etichette', 'creato'])) . "\r\n";
+        $n = 0;
+        foreach ($this->leads($filter, 1000) as $r) {
+            $l = $this->lead((int)$r['id']); $co = $l['company']; $c = $l['contact'];
+            $out .= implode(';', array_map([self::class, 'csvCell'], [$co['name'] ?? '', $co['vat'] ?? '', $co['city'] ?? '', $co['province'] ?? '', $co['sector'] ?? '', $c['anonymized_at'] ? '' : $c['name'], $c['job_title'], $c['email'], $c['phone'],
+                $meta[$l['stage']]['label'] ?? $l['stage'], $src[$l['source']] ?? $l['source'], (string)$l['source_detail'], $l['agent_id'] !== null ? $this->staffName((int)$l['agent_id']) : '',
+                number_format((int)$l['value_cents'] / 100, 2, ',', ''), (string)($l['expected_close'] ?? ''), (string)$l['days_in_stage'], implode(', ', $l['tags']), (string)$l['created_at']])) . "\r\n";
+            $n++;
+        }
+        $this->logAccess($by, 'export', 'crm:csv', $n . ' lead · ' . $reason);
+        return $out;
     }
 
     // ------------------------------------------------------------------ agente e appuntamenti
@@ -520,6 +757,7 @@ final class TpsCrm
                 $this->q('UPDATE ' . $this->t('leads') . ' SET last_activity_at=?, updated_at=? WHERE id=?', [$now, $now, $leadId]);
                 $this->activity($leadId, $contactId, 'system', 'Nuova richiesta: ' . $srcLabel, $meta, $byUser);
                 if ($agent !== null && $this->leadRow($leadId)['agent_id'] === null) $this->setAgent($leadId, $agent, $byUser);
+                if (!empty($in['tags'])) $this->writeTags($leadId, array_merge($this->tagsOf($leadId), (array)$in['tags']));
                 if (!empty($in['note'])) $this->activity($leadId, $contactId, 'message', self::clip($in['note'], 2000), '', $byUser);
                 $this->pdo->commit();
                 return ['lead' => (string)$open['uuid'], 'contact' => $cuuid, 'lead_id' => $leadId, 'created' => false];
@@ -528,12 +766,15 @@ final class TpsCrm
             if (!isset($this->stages(false)[$stage]) || $stage === 'lost') $stage = 'new';
             if ($stage === 'new' && $agent !== null && isset($this->stages()['assigned'])) $stage = 'assigned';
             $luuid = self::uuid();
-            $this->q('INSERT INTO ' . $this->t('leads') . ' (uuid, contact_id, source, external_id, channel, campaign, utm_source, utm_medium, utm_campaign, stage, store_id, seller_id, created_at, updated_at, last_activity_at, company_id, agent_id, owner_id, source_detail, closed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+            $this->q('INSERT INTO ' . $this->t('leads') . ' (uuid, contact_id, source, external_id, channel, campaign, utm_source, utm_medium, utm_campaign, stage, store_id, seller_id, created_at, updated_at, last_activity_at, company_id, agent_id, owner_id, source_detail, closed_at, stage_changed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [
                 $luuid, $contactId, $source, $ext, self::clip($in['channel'] ?? '', 20), self::clip($in['campaign'] ?? '', 120),
                 self::clip($in['utm_source'] ?? '', 80), self::clip($in['utm_medium'] ?? '', 80), self::clip($in['utm_campaign'] ?? '', 80),
-                $stage, (int)($in['store_id'] ?? 0), (int)($in['seller_id'] ?? 0), $now, $now, $now, $companyId, $agent, $owner, self::clip($in['source_detail'] ?? '', 120), $stage === 'customer' ? $now : null,
+                $stage, (int)($in['store_id'] ?? 0), (int)($in['seller_id'] ?? 0), $now, $now, $now, $companyId, $agent, $owner, self::clip($in['source_detail'] ?? '', 120), $stage === 'customer' ? $now : null, $now,
             ]);
-            $leadId = (int)$this->pdo->lastInsertId();
+            $leadIdNew = (int)$this->pdo->lastInsertId();
+            if (isset($in['value']) || isset($in['expected_close'])) $this->applyDeal($leadIdNew, $in['value'] ?? null, $in['expected_close'] ?? null);
+            if (!empty($in['tags'])) $this->writeTags($leadIdNew, (array)$in['tags']);
+            $leadId = $leadIdNew;
             $this->activity($leadId, $contactId, 'system', 'Lead creato: ' . $srcLabel . ($agent !== null ? ' · agente ' . $this->staffName($agent) : ''), $meta, $byUser);
             if (!empty($in['note'])) $this->activity($leadId, $contactId, 'message', self::clip($in['note'], 2000), '', $byUser);
             if (is_array($in['appointment'] ?? null) && !empty($in['appointment']['at'])) {
@@ -629,7 +870,7 @@ final class TpsCrm
         $l = $this->leadRow($leadId);
         if ($l['stage'] === $stage) return;
         $closed = in_array($stage, ['customer', 'lost'], true) ? $this->now() : null;
-        $this->q('UPDATE ' . $this->t('leads') . ' SET stage=?, closed_at=?, lost_reason=? WHERE id=?', [$stage, $closed, $stage === 'lost' ? self::clip($reason, 120) : '', $leadId]);
+        $this->q('UPDATE ' . $this->t('leads') . " SET stage=?, closed_at=?, lost_reason=?, stage_changed_at=?, stale_notified='' WHERE id=?", [$stage, $closed, $stage === 'lost' ? self::clip($reason, 120) : '', $this->now(), $leadId]);
         $this->activity($leadId, (int)$l['contact_id'], 'stage', null, json_encode(['from' => $l['stage'], 'to' => $stage, 'reason' => self::clip($reason, 120)], JSON_UNESCAPED_UNICODE), $by);
         $this->touch($leadId);
     }
@@ -699,6 +940,7 @@ final class TpsCrm
         if (isset($filter['agent'])) { $w[] = 'l.agent_id = ?'; $p[] = (int)$filter['agent']; }
         if (isset($filter['mine'])) { $w[] = '(l.owner_id = ? OR l.agent_id = ?)'; $p[] = (int)$filter['mine']; $p[] = (int)$filter['mine']; }
         if (isset($filter['company'])) { $w[] = 'l.company_id = ?'; $p[] = (int)$filter['company']; }
+        if (!empty($filter['tag'])) { $w[] = 'EXISTS (SELECT 1 FROM ' . $this->t('tags') . ' tg WHERE tg.lead_id = l.id AND tg.tag = ?)'; $p[] = self::normTag((string)$filter['tag']); }
         if (!empty($filter['q'])) {
             $e = self::normEmail((string)$filter['q']); $ph = $e === null ? self::normPhone((string)$filter['q']) : null;
             if ($e !== null || $ph !== null) {
@@ -706,19 +948,26 @@ final class TpsCrm
                 $p[] = $e !== null ? $this->lookupHash('email', $e) : $this->lookupHash('phone', $ph);
             } else { $w[] = '(LOWER(co.name) LIKE ? OR co.vat = ?)'; $p[] = '%' . mb_strtolower(trim((string)$filter['q'])) . '%'; $p[] = trim((string)$filter['q']); }
         }
-        $sql = 'SELECT l.id, l.uuid, l.source, l.channel, l.campaign, l.stage, l.owner_id, l.agent_id, l.company_id, l.created_at, l.last_activity_at, c.name_enc, c.email_enc, c.phone_enc, c.country, c.lang, c.anonymized_at, c.job_title, co.name company_name, co.city company_city,'
+        $sql = 'SELECT l.id, l.uuid, l.source, l.channel, l.campaign, l.stage, l.owner_id, l.agent_id, l.company_id, l.created_at, l.last_activity_at, l.value_cents, l.expected_close, l.stage_changed_at, c.name_enc, c.email_enc, c.phone_enc, c.country, c.lang, c.anonymized_at, c.job_title, co.name company_name, co.city company_city,'
             . ' (SELECT MIN(a.at) FROM ' . $this->t('appointments') . " a WHERE a.lead_id = l.id AND a.outcome = 'planned') next_appointment"
             . ' FROM ' . $this->t('leads') . ' l JOIN ' . $this->t('contacts') . ' c ON c.id = l.contact_id LEFT JOIN ' . $this->t('companies') . ' co ON co.id = l.company_id'
             . ($w ? ' WHERE ' . implode(' AND ', $w) : '') . ' ORDER BY l.last_activity_at DESC, l.id DESC LIMIT ' . max(1, min(1000, $limit));
         $out = [];
-        foreach ($this->rows($sql, $p) as $r) {
+        $meta = $this->stagesMeta();
+        $rows = $this->rows($sql, $p);
+        $tags = $this->tagsFor(array_map(fn($r) => (int)$r['id'], $rows));
+        foreach ($rows as $r) {
             $name = $this->unseal($r['name_enc']);
+            $days = $this->daysSince((string)($r['stage_changed_at'] ?? $r['created_at']));
+            $rot = $meta[$r['stage']]['rot'] ?? 0;
             $out[] = ['id' => (int)$r['id'], 'uuid' => $r['uuid'], 'source' => $r['source'], 'channel' => $r['channel'], 'campaign' => $r['campaign'], 'stage' => $r['stage'],
                 'owner_id' => $r['owner_id'] === null ? null : (int)$r['owner_id'], 'agent_id' => $r['agent_id'] === null ? null : (int)$r['agent_id'], 'created_at' => $r['created_at'], 'last_activity_at' => $r['last_activity_at'],
-                'company_id' => $r['company_id'] === null ? null : (int)$r['company_id'], 'company' => (string)($r['company_name'] ?? ''), 'company_city' => (string)($r['company_city'] ?? ''), 'job_title' => (string)$r['job_title'], 'next_appointment' => $r['next_appointment'],
+                'value_cents' => (int)$r['value_cents'], 'expected_close' => $r['expected_close'], 'days_in_stage' => $days, 'stale' => $rot > 0 && $days > $rot && !in_array($r['stage'], self::CLOSED_STAGES, true),
+                'tags' => $tags[(int)$r['id']] ?? [], 'company_id' => $r['company_id'] === null ? null : (int)$r['company_id'], 'company' => (string)($r['company_name'] ?? ''), 'company_city' => (string)($r['company_city'] ?? ''), 'job_title' => (string)$r['job_title'], 'next_appointment' => $r['next_appointment'],
                 'name' => $r['anonymized_at'] ? 'Contatto anonimo' : ($name !== '' ? $name : '—'),
                 'email' => self::maskEmail($this->unseal($r['email_enc'])), 'phone' => self::maskPhone($this->unseal($r['phone_enc'])), 'country' => $r['country'], 'lang' => $r['lang']];
         }
+        if (!empty($filter['stale'])) $out = array_values(array_filter($out, fn($r) => $r['stale']));
         return $out;
     }
 
@@ -732,6 +981,10 @@ final class TpsCrm
         $l['consents'] = $this->consentState((int)$c['id']);
         $l['contact']['job_title'] = (string)($c['job_title'] ?? '');
         $l['company'] = $l['company_id'] !== null ? $this->company((int)$l['company_id']) : null;
+        $l['tags'] = $this->tagsOf($leadId);
+        $l['days_in_stage'] = $this->daysSince((string)($l['stage_changed_at'] ?? $l['created_at']));
+        $rot = $this->stagesMeta()[$l['stage']]['rot'] ?? 0;
+        $l['stale'] = $rot > 0 && $l['days_in_stage'] > $rot && !in_array($l['stage'], self::CLOSED_STAGES, true);
         $l['appointments'] = $this->rows('SELECT id, at, mode, place, agent_id, outcome, note_enc FROM ' . $this->t('appointments') . ' WHERE lead_id=? ORDER BY at DESC', [$leadId]);
         foreach ($l['appointments'] as &$ap) { $ap['note'] = $this->unseal($ap['note_enc']); unset($ap['note_enc']); } unset($ap);
         $l['other_leads'] = $this->rows('SELECT id, stage, source, created_at FROM ' . $this->t('leads') . ' WHERE contact_id=? AND id<>? ORDER BY id DESC LIMIT 20', [(int)$c['id'], $leadId]);
