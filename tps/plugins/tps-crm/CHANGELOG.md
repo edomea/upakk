@@ -1,5 +1,11 @@
 # Changelog — TPS CRM
 
+## 0.4.0 — 10/12/2026
+- Nuova scheda **Opzioni** → **Notifiche email** (crm.manage; l'indirizzo si cambia con password + Authenticator): un'email per ogni lead acquisito da qualsiasi canale (sito, social, Lead Ads, WhatsApp, cold call, agenti, inserimento a mano, servizio `crm.lead.upsert`), per ogni nuova richiesta su un lead aperto e per ogni cambio di fase (anche automatico), con autore e link alla scheda. Eventi attivabili singolarmente; import CSV = un solo riepilogo.
+- Indirizzo unico per ora (scelta del titolare); la coda registra il destinatario di ogni email, pronta per inviare in futuro a chi è di competenza.
+- Coda `outbox` (solo riferimenti, testo composto all'invio): invio subito dopo l'operazione, poi cron orario; 5 tentativi, stato ed errori nelle Opzioni, "Ritenta", email di prova. Nelle email non vanno email e telefono del contatto.
+- Migrazione 4. Richiede il Runtime 1.6 (capacità `mail`, SMTP del Core).
+
 ## 0.3.0 — 10/12/2026
 Ispirato alle funzioni di pipeline di Krayin CRM (primo blocco scelto dal titolare; preventivi, moduli web e automazioni rimandati).
 - **Lead fermi**: giorni massimi per fase (modificabili in Impostazioni); oltre il limite il lead è in rosso in elenco, scheda e bacheca, con contatore in testa; ogni giorno un compito all'agente (o al responsabile), una volta per fase.

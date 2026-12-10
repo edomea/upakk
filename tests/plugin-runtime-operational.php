@@ -42,6 +42,8 @@ try {
     $authSrc = (string)file_get_contents(__DIR__ . '/../backend/operational-auth.php');
     ok(str_contains($authSrc, "if(!empty(\$op['reauth'])&&!twcOperationalReauth(\$pdo,\$dir,\$a))") && str_contains($authSrc, 'function twcOperationalReauth(') && str_contains($authSrc, 'AND last_step<?'), 'il Core verifica password + Authenticator (codice non riutilizzabile) prima delle azioni con reauth');
     ok(str_contains($authSrc, "if(isset(\$r['download'])&&is_array(\$r['download']))twcOperationalDownload(\$r['download']);") && str_contains($authSrc, "Content-Disposition: attachment") && str_contains($authSrc, "\\.(csv|pdf)\$/D"), 'Runtime 1.5: file scaricabili dalle azioni operative (nome e tipo controllati)');
+    $cronSrc = (string)file_get_contents(dirname(__DIR__) . '/backend/tools/cron.php'); $idxSrc = (string)file_get_contents(dirname(__DIR__) . '/backend/index.php');
+    ok(str_contains($cronSrc, "core-crypto.php") && str_contains($cronSrc, "smtp-core.php") && str_contains($idxSrc, "require_once __DIR__.'/core-crypto.php';") && !str_contains($idxSrc, 'function keyRead('), 'Runtime 1.6: SMTP del Core disponibile anche dal cron');
     echo "Runtime 1.1 (sezione SEO, azioni operative, file statici) e 1.3 (Social, CRM, reauth, chiavi, servizi): OK\n";
 } finally {
     exec('rm -rf ' . escapeshellarg($tmp));

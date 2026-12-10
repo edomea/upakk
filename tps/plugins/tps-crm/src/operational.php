@@ -59,7 +59,7 @@ function tpsCrmTabs(string $tab, array $user): string
 {
     $tabs = ['lead' => 'Lead', 'bacheca' => 'Bacheca', 'aziende' => 'Aziende', 'nuovo' => '+ Nuovo lead', 'appuntamenti' => 'Appuntamenti', 'compiti' => 'Compiti'];
     if (($user['can'])('crm.manage') || ($user['can'])('crm.export')) $tabs['dati'] = 'Import / export';
-    if (($user['can'])('crm.manage')) $tabs['impostazioni'] = 'Impostazioni';
+    if (($user['can'])('crm.manage')) { $tabs['opzioni'] = 'Opzioni'; $tabs['impostazioni'] = 'Impostazioni'; }
     $out = '<link rel="stylesheet" href="./?plugin_asset=tps-crm/crm.css&amp;v=' . tpsCrmAssetV('crm.css') . '"><nav class="panel crm-tabs" aria-label="CRM">';
     foreach ($tabs as $id => $label) $out .= '<a href="?section=crm&amp;tab=' . $id . '"' . ($tab === $id ? ' aria-current="page"' : '') . '>' . tpsCrmE($label) . '</a>';
     return $out . '</nav>';
@@ -69,8 +69,8 @@ function tpsCrmLimitedUser(array $user): bool { return !($user['can'])('crm.view
 
 function tpsCrmOpRender(TpsCrm $crm, array $q, array $user): string
 {
-    $tab = in_array($q['tab'] ?? '', ['lead', 'bacheca', 'aziende', 'nuovo', 'appuntamenti', 'compiti', 'dati', 'impostazioni'], true) ? $q['tab'] : 'lead';
-    if ($tab === 'impostazioni' && !($user['can'])('crm.manage')) $tab = 'lead';
+    $tab = in_array($q['tab'] ?? '', ['lead', 'bacheca', 'aziende', 'nuovo', 'appuntamenti', 'compiti', 'dati', 'opzioni', 'impostazioni'], true) ? $q['tab'] : 'lead';
+    if (($tab === 'impostazioni' || $tab === 'opzioni') && !($user['can'])('crm.manage')) $tab = 'lead';
     if ($tab === 'dati' && !($user['can'])('crm.manage') && !($user['can'])('crm.export')) $tab = 'lead';
     $st = $crm->stats();
     $head = '<section class="panel"><h2>CRM · Trasys CRM System</h2><dl class="health">';
@@ -84,6 +84,7 @@ function tpsCrmOpRender(TpsCrm $crm, array $q, array $user): string
         'aziende' => isset($q['id']) ? tpsCrmCompanyView($crm, (int)$q['id'], $user) : tpsCrmCompanyList($crm, $q, $user),
         'bacheca' => tpsCrmBoard($crm, $q, $user),
         'dati' => tpsCrmDataView($crm, $user),
+        'opzioni' => tpsCrmOptionsView($crm, $user),
         'nuovo' => tpsCrmNewForm($crm, $user),
         'appuntamenti' => tpsCrmAppointmentsView($crm, $user),
         'compiti' => tpsCrmTasksView($crm, $user),
@@ -415,8 +416,30 @@ function tpsCrmDataView(TpsCrm $crm, array $user): string
     return $out;
 }
 
+/** Opzioni: notifiche email (indirizzo unico per ora; in futuro ogni email a chi è di competenza). */
+function tpsCrmOptionsView(TpsCrm $crm, array $user): string
+{
+    $c = $crm->notifyConfig(); $st = $crm->notifyStatus();
+    $ev = '';
+    foreach (TpsCrm::NOTIFY_EVENTS as $k => $label) $ev .= '<label><input type="checkbox" name="ev_' . $k . '" value="1"' . ($c['events'][$k] ? ' checked' : '') . '> ' . tpsCrmE($label) . '</label>';
+    $state = $c['to'] === '' ? '<p><strong>Notifiche spente</strong>: nessun indirizzo impostato.</p>'
+        : '<p>Notifiche attive verso <strong>' . tpsCrmE($c['to']) . '</strong>. Inviate negli ultimi 7 giorni: ' . $st['sent_7d'] . ($st['last_sent'] ? ' (ultima ' . tpsCrmE(tpsCrmTime($st['last_sent'])) . ')' : '')
+          . ' · in coda: ' . $st['queued'] . ' · non riuscite: ' . $st['failed'] . '.</p>'
+          . ($st['last_error'] !== '' && ($st['queued'] + $st['failed']) > 0 ? '<p role="alert" class="crm-alert">Ultimo errore: ' . tpsCrmE($st['last_error']) . '</p>' : '');
+    return '<section class="panel"><h2>Notifiche email</h2>'
+        . '<p>Un\'email per ogni lead acquisito da qualsiasi canale (sito, Facebook, Instagram, Lead Ads, WhatsApp, cold call, agenti, inserimento a mano…) e per ogni cambio di fase, con chi l\'ha fatto e il link alla scheda. Un import CSV manda una sola email di riepilogo.</p>'
+        . '<p><small>Per ora tutte le notifiche vanno a un unico indirizzo; più avanti ognuna potrà andare a chi è di competenza (agente, responsabile, marketing). '
+        . 'Le email partono dall\'SMTP configurato nel pannello tecnico (SMTP) e contengono nome, azienda, fonte, fase, agente e valore, mai email o telefono del contatto. Se l\'invio non riesce si ritenta ogni ora, fino a 5 volte.</small></p>'
+        . $state
+        . tpsCrmForm($user, 'p_crm_notify', '<label>Indirizzo email per le notifiche (vuoto = spente) <input type="email" name="to" maxlength="254" value="' . tpsCrmE($c['to']) . '" placeholder="es. vendite@upakk.com"></label>'
+            . '<fieldset><legend>Cosa notificare</legend>' . $ev . '</fieldset>', 'Salva', true)
+        . ($c['to'] !== '' ? tpsCrmForm($user, 'p_crm_notify_test', '', 'Invia un\'email di prova') : '')
+        . ($st['failed'] > 0 ? tpsCrmForm($user, 'p_crm_notify_retry', '', 'Ritenta le ' . $st['failed'] . ' non riuscite') : '')
+        . '</section>';
+}
+
 /** Azioni operative del CRM. @return array{notice:string, query?:string} */
-function tpsCrmOpAction(TpsCrm $crm, string $act, array $post, array $user, array $files = []): array
+function tpsCrmOpAction(TpsCrm $crm, string $act, array $post, array $user, array $files = [], ?Closure $mail = null): array
 {
     $uid = (int)$user['id'];
     $leadId = (int)($post['lead'] ?? 0);
@@ -540,6 +563,17 @@ function tpsCrmOpAction(TpsCrm $crm, string $act, array $post, array $user, arra
             $crm->anonymizeContact((int)$l['contact']['id'], $uid, 'richiesta');
             $crm->logAccess($uid, 'erase', 'lead:' . $l['uuid'], 'richiesta dell\'interessato');
             return ['notice' => 'Dati della persona cancellati.', 'query' => $back($leadId)];
+        case 'p_crm_notify':
+            $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+            $url = preg_match('/^[a-z0-9.-]+(:\d+)?$/D', $host) ? 'https://' . $host . rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/backend/index.php'))), '/') . '/' : $crm->notifyConfig()['url'];
+            $crm->saveNotifyConfig((string)($post['to'] ?? ''), array_map(fn($k) => ($post['ev_' . $k] ?? '') === '1', array_combine(array_keys(TpsCrm::NOTIFY_EVENTS), array_keys(TpsCrm::NOTIFY_EVENTS))), $url, $uid);
+            return ['notice' => trim((string)($post['to'] ?? '')) === '' ? 'Notifiche spente.' : 'Notifiche salvate. Usa "Invia un\'email di prova" per verificare.', 'query' => 'tab=opzioni'];
+        case 'p_crm_notify_test':
+            if ($mail === null) throw new RuntimeException('invio email non disponibile');
+            $crm->sendTestNotification($mail);
+            return ['notice' => 'Email di prova inviata a ' . $crm->notifyConfig()['to'] . '.', 'query' => 'tab=opzioni'];
+        case 'p_crm_notify_retry':
+            return ['notice' => $crm->retryNotifications() . ' notifiche rimesse in coda.', 'query' => 'tab=opzioni'];
         case 'p_crm_settings':
             $d = (int)($post['retention_days'] ?? 0);
             if ($d < 30 || $d > 3650) throw new InvalidArgumentException('periodo non valido (30–3650 giorni)');
