@@ -7,6 +7,8 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__.'/../site-config.php';
 require __DIR__.'/../plugin-runtime.php';
+require_once __DIR__.'/../core-crypto.php';
+require_once __DIR__.'/../smtp-core.php';
 $env = 'production';
 foreach (array_slice($argv, 1) as $a) if (preg_match('/^--env=(staging|production)$/D', $a, $m)) $env = $m[1];
 echo gmdate('c')." cron plugin ($env)\n";

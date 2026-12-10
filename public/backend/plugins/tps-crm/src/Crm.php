@@ -154,6 +154,136 @@ final class TpsCrm
         }
     }
 
+    /** Migrazione 4 (0.4.0): coda delle notifiche email (solo riferimenti: il testo si compone all'invio, nessun dato personale in coda). */
+    public static function migrate4(PDO $db, callable $table): void
+    {
+        $my = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+        $id = $my ? 'BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $ref = $my ? 'BIGINT UNSIGNED' : 'INTEGER';
+        $end = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin' : '';
+        $t = $table('outbox');
+        $db->exec("CREATE TABLE IF NOT EXISTS $t (id $id, event VARCHAR(20) NOT NULL, lead_id $ref NULL, from_stage VARCHAR(30) NOT NULL DEFAULT '', to_stage VARCHAR(30) NOT NULL DEFAULT '', by_user $ref NULL, info VARCHAR(400) NOT NULL DEFAULT '', recipient VARCHAR(254) NOT NULL DEFAULT '', status VARCHAR(10) NOT NULL DEFAULT 'queued', attempts INT NOT NULL DEFAULT 0, error VARCHAR(300) NOT NULL DEFAULT '', created_at DATETIME NOT NULL, sent_at DATETIME NULL)$end");
+        try { $db->exec($my ? "CREATE INDEX {$t}_s ON $t (status, id)" : "CREATE INDEX IF NOT EXISTS {$t}_s ON $t (status, id)"); } catch (PDOException) { /* già presente */ }
+    }
+
+    // ------------------------------------------------------------------ notifiche email (0.4)
+
+    /** Eventi notificabili. In futuro ogni evento potrà andare a chi è di competenza (agente, responsabile, marketing). */
+    public const NOTIFY_EVENTS = ['lead' => 'Nuovo lead (da qualsiasi canale) e nuove richieste su lead aperti', 'stage' => 'Ogni cambio di fase (anche automatico)'];
+    /** true durante l'import CSV e la creazione di un lead: niente notifiche per riga o per fase iniziale. */
+    private bool $quiet = false;
+
+    /** @return array{to:string, events:array<string,bool>, url:string} */
+    public function notifyConfig(): array
+    {
+        $c = $this->jsonSetting('notify') ?? [];
+        $ev = [];
+        foreach (self::NOTIFY_EVENTS as $k => $_) $ev[$k] = (bool)($c['events'][$k] ?? true);
+        return ['to' => (string)($c['to'] ?? ''), 'events' => $ev, 'url' => (string)($c['url'] ?? '')];
+    }
+
+    /** Indirizzo unico per ora; $panelUrl = indirizzo del pannello per i link nelle email (https://…/backend/). */
+    public function saveNotifyConfig(string $to, array $events, string $panelUrl, int $by): void
+    {
+        $to = trim($to);
+        if ($to !== '' && (!filter_var($to, FILTER_VALIDATE_EMAIL) || strlen($to) > 254)) throw new InvalidArgumentException('indirizzo email non valido');
+        if ($panelUrl !== '' && !preg_match('~^https://[a-z0-9.-]+(:\d+)?/[A-Za-z0-9/_.-]*$~D', $panelUrl)) $panelUrl = '';
+        $ev = [];
+        foreach (self::NOTIFY_EVENTS as $k => $_) $ev[$k] = !empty($events[$k]);
+        $this->setSetting('notify', json_encode(['to' => $to, 'events' => $ev, 'url' => $panelUrl], JSON_UNESCAPED_SLASHES));
+        $this->logAccess($by, 'settings', 'crm:notify', $to === '' ? 'notifiche spente' : 'notifiche a ' . $to);
+    }
+
+    private function enqueue(string $event, ?int $leadId, string $from = '', string $to = '', ?int $by = null, string $info = ''): void
+    {
+        $c = $this->notifyConfig();
+        $group = $event === 'request' ? 'lead' : ($event === 'import' ? 'lead' : $event);
+        if ($c['to'] === '' || empty($c['events'][$group])) return;
+        $this->q('INSERT INTO ' . $this->t('outbox') . ' (event, lead_id, from_stage, to_stage, by_user, info, recipient, created_at) VALUES (?,?,?,?,?,?,?,?)',
+            [$event, $leadId, $from, $to, $by, self::clip($info, 400), $c['to'], $this->now()]);
+    }
+
+    /** Testo dell'email (composto all'invio, dallo stato attuale del lead). @return array{0:string,1:string} oggetto, testo */
+    public function composeNotification(array $n): array
+    {
+        $c = $this->notifyConfig();
+        $stages = $this->stages(false); $src = $this->sources(false);
+        if ($n['event'] === 'import') return ['CRM - Import CSV: ' . $n['info'], "Import CSV completato nel CRM.\n\n" . $n['info'] . "\n" . ($n['by_user'] !== null ? 'Eseguito da: ' . $this->staffName((int)$n['by_user']) . "\n" : '') . ($c['url'] !== '' ? "\nApri il CRM: " . $c['url'] . "?section=crm&tab=lead\n" : '')];
+        if ($n['event'] === 'test') return ['CRM - Email di prova', "Le notifiche del CRM arrivano a questo indirizzo.\n\nRiceverai un'email per ogni nuovo lead (da qualsiasi canale) e per ogni cambio di fase, secondo le Impostazioni del CRM.\n"];
+        $l = $this->lead((int)$n['lead_id']);
+        $who = $l['company']['name'] ?? '';
+        $name = $l['contact']['anonymized_at'] ? '' : (string)$l['contact']['name'];
+        $title = $who !== '' ? $who : ($name !== '' ? $name : 'Lead #' . (int)$l['id']);
+        $by = $n['by_user'] !== null ? $this->staffName((int)$n['by_user']) : 'automatico';
+        $lines = [];
+        if ($who !== '') $lines[] = 'Azienda: ' . $who . ($l['company']['city'] ?? '' ? ' (' . $l['company']['city'] . ')' : '');
+        if ($name !== '') $lines[] = 'Referente: ' . $name . ($l['contact']['job_title'] !== '' ? ' - ' . $l['contact']['job_title'] : '');
+        $lines[] = 'Fonte: ' . ($src[$l['source']] ?? $l['source']) . ((string)$l['source_detail'] !== '' ? ' - ' . $l['source_detail'] : '') . ((string)$l['campaign'] !== '' ? ' - campagna ' . $l['campaign'] : '');
+        $lines[] = 'Fase attuale: ' . ($stages[$l['stage']] ?? $l['stage']);
+        $lines[] = 'Agente: ' . ($l['agent_id'] !== null ? $this->staffName((int)$l['agent_id']) : 'non assegnato');
+        if ((int)$l['value_cents'] > 0) $lines[] = 'Valore: ' . number_format((int)$l['value_cents'] / 100, 2, ',', '.') . ' EUR' . ($l['expected_close'] ? ', chiusura prevista ' . $l['expected_close'] : '');
+        if ($l['tags']) $lines[] = 'Etichette: ' . implode(', ', $l['tags']);
+        $link = $c['url'] !== '' ? "\nApri il lead: " . $c['url'] . '?section=crm&tab=lead&id=' . (int)$l['id'] . "\n" : '';
+        $foot = "\n--\nNotifica automatica del CRM. Email e telefono del contatto sono solo nel CRM. Indirizzo e notifiche: CRM -> Impostazioni.\n";
+        return match ($n['event']) {
+            'lead' => ['CRM - Nuovo lead: ' . $title . ' (' . ($src[$l['source']] ?? $l['source']) . ')', "Nuovo lead acquisito.\n\n" . implode("\n", $lines) . "\nInserito da: " . $by . "\n" . $link . $foot],
+            'request' => ['CRM - Nuova richiesta: ' . $title . ' (' . ($src[$n['info']] ?? $n['info']) . ')', "Nuova richiesta su un lead già aperto (canale: " . ($src[$n['info']] ?? $n['info']) . ").\n\n" . implode("\n", $lines) . "\n" . $link . $foot],
+            'stage' => ['CRM - ' . $title . ': ' . ($stages[$n['from_stage']] ?? $n['from_stage']) . ' -> ' . ($stages[$n['to_stage']] ?? $n['to_stage']),
+                'Cambio di fase: ' . ($stages[$n['from_stage']] ?? $n['from_stage']) . ' -> ' . ($stages[$n['to_stage']] ?? $n['to_stage']) . ($n['info'] !== '' ? ' (motivo: ' . $n['info'] . ')' : '') . "\nDa: " . $by . "\n\n" . implode("\n", $lines) . "\n" . $link . $foot],
+            default => throw new InvalidArgumentException('evento sconosciuto'),
+        };
+    }
+
+    /**
+     * Invia le notifiche in coda (dopo ogni operazione e ogni ora). Fino a 5 tentativi, poi "failed".
+     * @param callable(string,string,string):void $mail
+     * @return array{sent:int, failed:int}
+     */
+    public function flushNotifications(callable $mail, int $max = 20): array
+    {
+        $out = ['sent' => 0, 'failed' => 0];
+        foreach ($this->rows('SELECT * FROM ' . $this->t('outbox') . " WHERE status='queued' ORDER BY id LIMIT " . max(1, min(100, $max))) as $n) {
+            try {
+                [$subject, $text] = $this->composeNotification($n + ['by_user' => null]);
+                $mail((string)$n['recipient'], $subject, $text);
+                $this->q('UPDATE ' . $this->t('outbox') . " SET status='sent', sent_at=?, attempts=attempts+1, error='' WHERE id=?", [$this->now(), (int)$n['id']]);
+                $out['sent']++;
+            } catch (Throwable $e) {
+                $att = (int)$n['attempts'] + 1;
+                $this->q('UPDATE ' . $this->t('outbox') . ' SET status=?, attempts=?, error=? WHERE id=?', [$att >= 5 ? 'failed' : 'queued', $att, self::clip($e->getMessage(), 300), (int)$n['id']]);
+                $out['failed']++;
+                if (str_contains($e->getMessage(), 'non configurato') || str_contains($e->getMessage(), 'troppe email')) break;
+            }
+        }
+        return $out;
+    }
+
+    /** Email di prova immediata. */
+    public function sendTestNotification(callable $mail): void
+    {
+        $c = $this->notifyConfig();
+        if ($c['to'] === '') throw new InvalidArgumentException('prima salva un indirizzo email');
+        [$subject, $text] = $this->composeNotification(['event' => 'test', 'by_user' => null]);
+        $mail($c['to'], $subject, $text);
+    }
+
+    /** @return array{queued:int, failed:int, sent_7d:int, last_error:string, last_sent:?string} */
+    public function notifyStatus(): array
+    {
+        $t = $this->t('outbox');
+        $count = fn(string $w, array $p = []) => (int)$this->q("SELECT COUNT(*) FROM $t WHERE $w", $p)->fetchColumn();
+        $err = $this->row("SELECT error FROM $t WHERE error <> '' ORDER BY id DESC LIMIT 1");
+        $last = $this->row("SELECT sent_at FROM $t WHERE status='sent' ORDER BY sent_at DESC LIMIT 1");
+        return ['queued' => $count("status='queued'"), 'failed' => $count("status='failed'"), 'sent_7d' => $count("status='sent' AND sent_at >= ?", [gmdate('Y-m-d H:i:s', ($this->clock)() - 7 * 86400)]),
+            'last_error' => (string)($err['error'] ?? ''), 'last_sent' => $last['sent_at'] ?? null];
+    }
+
+    /** Rimette in coda le notifiche non riuscite (dopo aver sistemato l'SMTP). */
+    public function retryNotifications(): int
+    {
+        return $this->q('UPDATE ' . $this->t('outbox') . " SET status='queued', attempts=0 WHERE status='failed'")->rowCount();
+    }
+
     // ------------------------------------------------------------------ impostazioni di inserimento (fasi, fonti, settori)
 
     private function jsonSetting(string $name): ?array { $v = $this->setting($name, ''); $d = $v !== '' ? json_decode($v, true) : null; return is_array($d) ? $d : null; }
@@ -500,6 +630,8 @@ final class TpsCrm
         $head = array_map(fn($h) => self::CSV_COLUMNS[str_replace([' ', '-', '.'], ['_', '_', ''], mb_strtolower(trim((string)$h)))] ?? null, str_getcsv($lines[0], $sep, '"', ''));
         if (!array_filter($head)) throw new InvalidArgumentException('intestazioni non riconosciute: usa per esempio azienda;piva;citta;nome;ruolo;email;telefono;fonte;etichette;valore;note');
         $res = ['created' => 0, 'merged' => 0, 'errors' => [], 'rows' => 0];
+        $this->quiet = true;
+        try {
         $sources = $this->sources(false);
         $byLabel = array_change_key_case(array_flip(array_map('mb_strtolower', $sources)));
         for ($i = 1; $i < count($lines); $i++) {
@@ -524,6 +656,8 @@ final class TpsCrm
                 if (count($res['errors']) < 20) $res['errors'][] = 'riga ' . ($i + 1) . ': ' . $e->getMessage();
             }
         }
+        } finally { $this->quiet = false; }
+        if ($res['created'] + $res['merged'] > 0) $this->enqueue('import', null, '', '', $by, $res['created'] . ' nuovi, ' . $res['merged'] . ' uniti, ' . count($res['errors']) . ' righe scartate');
         if ($by !== null) $this->logAccess($by, 'import', 'crm:csv', $res['created'] . ' creati, ' . $res['merged'] . ' uniti, ' . count($res['errors']) . ' errori su ' . $res['rows'] . ' righe');
         return $res;
     }
@@ -759,6 +893,7 @@ final class TpsCrm
                 if ($agent !== null && $this->leadRow($leadId)['agent_id'] === null) $this->setAgent($leadId, $agent, $byUser);
                 if (!empty($in['tags'])) $this->writeTags($leadId, array_merge($this->tagsOf($leadId), (array)$in['tags']));
                 if (!empty($in['note'])) $this->activity($leadId, $contactId, 'message', self::clip($in['note'], 2000), '', $byUser);
+                if (!$this->quiet) $this->enqueue('request', $leadId, '', '', $byUser, $source);
                 $this->pdo->commit();
                 return ['lead' => (string)$open['uuid'], 'contact' => $cuuid, 'lead_id' => $leadId, 'created' => false];
             }
@@ -779,8 +914,10 @@ final class TpsCrm
             if (!empty($in['note'])) $this->activity($leadId, $contactId, 'message', self::clip($in['note'], 2000), '', $byUser);
             if (is_array($in['appointment'] ?? null) && !empty($in['appointment']['at'])) {
                 $ap = $in['appointment'];
-                $this->addAppointment($leadId, (string)$ap['at'], (string)($ap['mode'] ?? 'office'), (string)($ap['place'] ?? ''), $this->staffId($ap['agent_id'] ?? null) ?? $agent, (string)($ap['note'] ?? ''), $byUser);
+                $wasQuiet = $this->quiet; $this->quiet = true; // la fase iniziale fa parte del "nuovo lead"
+                try { $this->addAppointment($leadId, (string)$ap['at'], (string)($ap['mode'] ?? 'office'), (string)($ap['place'] ?? ''), $this->staffId($ap['agent_id'] ?? null) ?? $agent, (string)($ap['note'] ?? ''), $byUser); } finally { $this->quiet = $wasQuiet; };
             }
+            if (!$this->quiet) $this->enqueue('lead', $leadId, '', '', $byUser);
             $this->pdo->commit();
             return ['lead' => $luuid, 'contact' => $cuuid, 'lead_id' => $leadId, 'created' => true];
         } catch (Throwable $e) {
@@ -872,6 +1009,7 @@ final class TpsCrm
         $closed = in_array($stage, ['customer', 'lost'], true) ? $this->now() : null;
         $this->q('UPDATE ' . $this->t('leads') . " SET stage=?, closed_at=?, lost_reason=?, stage_changed_at=?, stale_notified='' WHERE id=?", [$stage, $closed, $stage === 'lost' ? self::clip($reason, 120) : '', $this->now(), $leadId]);
         $this->activity($leadId, (int)$l['contact_id'], 'stage', null, json_encode(['from' => $l['stage'], 'to' => $stage, 'reason' => self::clip($reason, 120)], JSON_UNESCAPED_UNICODE), $by);
+        if (!$this->quiet) $this->enqueue('stage', $leadId, (string)$l['stage'], $stage, $by, self::clip($reason, 120));
         $this->touch($leadId);
     }
 
