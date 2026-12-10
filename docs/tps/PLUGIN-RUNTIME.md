@@ -140,6 +140,9 @@ Permessi nuovi dichiarati dal plugin entrano nel catalogo RBAC del Core; il Core
 - Capacità **`staff.read`**: `$tps->staff(['permesso', …])` restituisce gli utenti **attivi** dello staff del Core (id, username, ruolo, etichetta del ruolo), filtrati per permesso; niente email né dati di accesso. Anagrafica unica: operatori e agenti si censiscono solo in Utenti del Core. Primo uso: `tps-crm` 0.2.
 - Nuovo ruolo del Core **Agente** (`sales_agent`): solo `crm.leads` (lavora i lead e gli appuntamenti assegnati).
 
+### Runtime 1.5 (10/12/2026)
+- Un'azione operativa può restituire `['download' => ['name' => 'file.csv', 'type' => 'text/csv; charset=utf-8', 'body' => …]]` (anche `application/pdf`): il Core invia il file come allegato (`no-store`, `nosniff`, massimo 20 MB, nome controllato). Primo uso: export del CRM (con password + Authenticator).
+
 **Non ancora** (prossimi passi): `settings()` cifrate, `http()`/`mail()`/`audit()`/`asset()`/`export()`, esecuzione degli `hook`, workflow di rilascio firmato dei pacchetti (richiede una chiave di firma come segreto GitHub).
 
 ### Scrivere un plugin (sintesi)

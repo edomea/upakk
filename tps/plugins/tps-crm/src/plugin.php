@@ -12,6 +12,7 @@ if (!function_exists('tpsCrmOpRender')) require_once __DIR__ . '/operational.php
 return static function (TwcPluginApi $tps): void {
     $tps->migrate(1, static fn(PDO $db) => TpsCrm::migrate1($db, $tps->table(...)));
     $tps->migrate(2, static fn(PDO $db) => TpsCrm::migrate2($db, $tps->table(...)));
+    $tps->migrate(3, static fn(PDO $db) => TpsCrm::migrate3($db, $tps->table(...)));
 
     $store = static function () use ($tps): TpsCrm {
         static $crm = [];
@@ -31,10 +32,11 @@ return static function (TwcPluginApi $tps): void {
         'p_crm_appointment' => [$all, false], 'p_crm_appointment_outcome' => [$all, false],
         'p_crm_assign' => [['crm.manage'], false], 'p_crm_agent' => [['crm.manage'], false], 'p_crm_consent' => [['crm.manage'], false],
         'p_crm_company_save' => [['crm.manage'], false], 'p_crm_referent' => [['crm.manage'], false], 'p_crm_config' => [['crm.manage'], false],
-        'p_crm_erase' => [['crm.manage'], true], 'p_crm_settings' => [['crm.manage'], true],
+        'p_crm_deal' => [$all, false], 'p_crm_tags' => [$all, false], 'p_crm_import' => [['crm.manage'], false],
+        'p_crm_erase' => [['crm.manage'], true], 'p_crm_settings' => [['crm.manage'], true], 'p_crm_export' => [['crm.export'], true],
     ];
     foreach ($acts as $name => [$perms, $reauth]) {
-        $tps->opAction($name, $perms, static fn(array $post, array $files, array $user): array => tpsCrmOpAction($store(), $name, $post, $user), $reauth);
+        $tps->opAction($name, $perms, static fn(array $post, array $files, array $user): array => tpsCrmOpAction($store(), $name, $post, $user, $files), $reauth);
     }
 
     // Servizi per gli altri plugin (Social & Ads, Newsletter, E-commerce): nessun accesso diretto alle tabelle del CRM.
@@ -44,4 +46,6 @@ return static function (TwcPluginApi $tps): void {
 
     // Ogni notte: i lead non convertiti e fermi oltre il periodo di conservazione diventano anonimi.
     $tps->cron('retention', 'daily', static function () use ($store): void { $store()->anonymizeStale(); });
+    // Ogni giorno: i lead fermi oltre i giorni massimi della fase generano un compito per l'agente (una volta per fase).
+    $tps->cron('stale', 'daily', static function () use ($store): void { $store()->notifyStale(); });
 };
