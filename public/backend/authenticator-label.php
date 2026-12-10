@@ -5,7 +5,7 @@ function nicknameInput(mixed $value):string{
  return trim($value);
 }
 function roleAbbreviation(string $role):string{
- $codes=['technical_admin'=>'AT','operational_admin'=>'AO','editorial_manager'=>'RE','editor'=>'ED','author'=>'AU','seo_manager'=>'SEO','marketing'=>'MKT','commercial_director'=>'DC','area_manager'=>'AM','store_manager'=>'SM','ecommerce_manager'=>'EC','department_manager'=>'RR','salesperson'=>'COM','cashier'=>'CAS','buyer'=>'BUY','logistics_manager'=>'RL','warehouse_worker'=>'MAG','accounting'=>'CONT','customer_support'=>'AC'];
+ $codes=['technical_admin'=>'AT','operational_admin'=>'AO','editorial_manager'=>'RE','editor'=>'ED','author'=>'AU','seo_manager'=>'SEO','marketing'=>'MKT','commercial_director'=>'DC','area_manager'=>'AM','store_manager'=>'SM','ecommerce_manager'=>'EC','department_manager'=>'RR','salesperson'=>'COM','sales_agent'=>'AG','cashier'=>'CAS','buyer'=>'BUY','logistics_manager'=>'RL','warehouse_worker'=>'MAG','accounting'=>'CONT','customer_support'=>'AC'];
  return $codes[$role]??throw new InvalidArgumentException('role');
 }
 function authenticatorIssuer(string $domain,string $role,string $environment,string $nickname=''):string{
