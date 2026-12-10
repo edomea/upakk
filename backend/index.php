@@ -161,6 +161,8 @@ try{
   if(in_array($act,['promote_push','promote_link_save','promote_link_test','promote_link_remove'],true)){
    // Migrazione Staging → Live (backend/content/promote-http.php): pubblicazione via API firmata, collegamento del tecnico.
    require_once __DIR__.'/content/promote-http.php';
+   // 10/12/2026 (decisione del titolare): dal pannello tecnico dello staging i contenuti non si sincronizzano più (sono di prova).
+   if($act==='promote_push'&&!promoteIsProduction()){$_SESSION['promote_notice']='Sincronizzazione dei contenuti spenta sullo staging: passano in produzione solo le evoluzioni tecniche (Sync in produzione).';header('Location: ./?section=staging',true,303);exit;}
    $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$admin['username'],1),$act,true);header('Location: ./?section=staging'.(str_starts_with($act,'promote_link_')?'&tab=opzioni':''),true,303);exit;
   }
   if($act==='plugin_toggle'){

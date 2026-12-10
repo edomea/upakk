@@ -894,3 +894,12 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - PR #132 unita su `main` @ `0c25756`. Workflow "Contenuti - richieste all'editor" (run 48248051082) riuscito: 3 operazioni `created`, voce in `content-requests/registro.md`, file rimosso (`b047842`).
 - Deploy staging (run 48248147348) e **Pubblica sito vetrina** (run 48248150639) riusciti; backup pre-aggiornamento `backup-20261209-070204-…twcb` verificato su Google Drive. Le pagine IT/EN/PL sono nel pacchetto `deploy-www` (`ff40ca1`). Controllo diretto dell'URL pubblico non possibile da questa sessione (rete limitata).
 - Prossimo: articolo della domenica (luoghi).
+
+## 2026-12-10 — Claude (chat Social e Advertising) — Staging: niente sincronizzazione dei contenuti, "Sync in produzione" per le evoluzioni tecniche
+
+- **Base**: `main` @ `fd95603`, branch `tr-staging-sync`. Decisione del titolare (10/12/2026): nel pannello tecnico dello staging i contenuti non si sincronizzano più con la produzione (sono di prova); restano le evoluzioni tecniche e i plugin, trasferiti con un tasto "Sync" quando ci sono variazioni.
+- `backend/dashboard-view.php`: Staging > Operazioni non mostra più l'elenco dei contenuti da "Pubblica su www"; al suo posto una nota. Staging > Opzioni invariato (collegamento con www, usato anche dalla prima installazione).
+- `backend/index.php`: `promote_push` dal pannello tecnico rifiutato sullo staging (anche se inviato a mano).
+- `backend/release/release-http.php`: la sezione "Versione candidata" diventa **"Sync in produzione"**; con produzione già allineata mostra "Produzione allineata" senza tasto né allarme; con variazioni mostra l'elenco dei commit e il tasto **Sync in produzione** (password + Authenticator, backup, build, deploy, verifica come prima).
+- Non toccato: la sezione operativa "Pubblica su www" dello staging (da decidere col titolare).
+- Test: nuovo `tests/release-sync-panel.php`; `scripts/test-php.sh` completo verde.
