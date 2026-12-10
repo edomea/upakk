@@ -920,3 +920,11 @@ Ogni voce: data, autore/provider, base (branch e SHA), cosa e perché, file, tes
 - **Trovato e corretto**: la CSP del pannello (`style-src 'self'`) ignora gli attributi `style`; tutti gli stili del CRM spostati in `assets/crm.css` (test: nessuno `style=` nelle schede). Da fare uguale in `tps-social-ads` (2 attributi in `operational.php`).
 - **Test**: nuovo `tps/plugins/tps-crm/tests/CrmPipelineTest.php`; `tests/crm-mysql.php` esteso (MySQL 8.0 locale: indice unico delle etichette, GROUP BY della previsione, import/export); `tests/plugin-runtime-operational.php` (Runtime 1.5); `scripts/test-php.sh` verde.
 - **Produzione**: non toccata. Dopo il merge: staging "Aggiorna database" di TPS CRM; su www con **Sync in produzione** e poi "Aggiorna database".
+
+## 2026-12-10 — Claude (chat Social e Advertising) — CRM 0.4: notifiche email; Runtime 1.6 (`mail`)
+
+- **Base**: `main` @ `c6b339f`, branch `tr-crm-notifiche`. Richiesta del titolare (10/12/2026, sera): sezione Opzioni con un indirizzo email che riceve una notifica per ogni lead acquisito dai vari canali e per ogni cambio di stato; per ora indirizzo unico con tutte le operazioni, in futuro ogni email a chi è di competenza.
+- **Core — Runtime 1.6**: `TwcPluginApi::mail()` (capacità `mail`, SMTP del Core, oggetto ASCII, limiti); `TwcRuntime::$mailer` per i test; `backend/core-crypto.php` (funzioni spostate da `index.php`) caricato anche dal cron insieme a `smtp-core.php`.
+- **tps-crm 0.4.0**: migrazione 4 (`outbox`); scheda **Opzioni** → Notifiche email (indirizzo con password + Authenticator, eventi "nuovi lead e richieste" e "cambi di fase", stato della coda, errore, email di prova, ritenta); notifiche accodate nella stessa transazione dell'operazione, inviate subito dopo l'azione o la chiamata a `crm.lead.upsert`, poi dal cron orario `notify` (5 tentativi). Testo composto all'invio, senza email né telefono del contatto, con link alla scheda (indirizzo del pannello preso al salvataggio delle Opzioni). Import CSV: un solo riepilogo; fasi iniziali di un lead nuovo non notificate a parte.
+- **Test**: nuovo `tps/plugins/tps-crm/tests/CrmNotifyTest.php`; `tests/crm-mysql.php` (coda su MySQL 8.0 locale) e `tests/plugin-runtime-operational.php` estesi; `scripts/test-php.sh` verde.
+- **Produzione**: non toccata.

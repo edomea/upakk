@@ -153,3 +153,9 @@ tps/plugins/<id>/.htaccess         Require all denied
 tps/plugins/<id>/tests/*.php       eseguiti dalla CI (scripts/test-php.sh)
 ```
 Esempio completo: `tests/fixtures/plugins/tps-hello`.
+
+## Runtime 1.6 (10/12/2026) — email dai plugin
+
+- Capacità **`mail`**: `$tps->mail(string $to, string $subject, string $text)` invia un'email di solo testo con l'**SMTP del Core** (pannello tecnico → SMTP). Oggetto ridotto ad ASCII (max 160), testo max 8000 caratteri, al massimo 50 email per richiesta e per plugin. Eccezione se l'SMTP non è configurato o l'invio non riesce: il plugin decide se ritentare (esempio: coda `outbox` di `tps-crm` 0.4).
+- Le funzioni crittografiche di base (`validPrivate`, `keyRead`, `seal`, `unseal`) sono passate da `backend/index.php` a `backend/core-crypto.php`, caricato anche da `backend/tools/cron.php`: l'SMTP cifrato funziona anche nei lavori programmati.
+- Nei test: `$runtime->mailer = fn($to, $subject, $text) => …` sostituisce l'invio.

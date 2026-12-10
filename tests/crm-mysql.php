@@ -14,11 +14,12 @@ function ok(bool $v, string $why): void { if (!$v) throw new RuntimeException('F
 $pdo = new PDO('mysql:host=127.0.0.1;dbname=twc_ci;charset=utf8mb4', 'twc_ci', 'ci-only-password', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
 $ct = static fn(string $n): string => 'twc_p_tps_crm_' . $n;
 $st = static fn(string $n): string => 'twc_p_tps_social_ads_' . $n;
-foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings', 'companies', 'appointments', 'tags'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
+foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings', 'companies', 'appointments', 'tags', 'outbox'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
 foreach (['connections', 'settings', 'audit', 'posts', 'jobs', 'ads'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
 TpsCrm::migrate1($pdo, $ct); TpsCrm::migrate1($pdo, $ct); // ripetibile
 TpsCrm::migrate2($pdo, $ct); TpsCrm::migrate2($pdo, $ct);
 TpsCrm::migrate3($pdo, $ct); TpsCrm::migrate3($pdo, $ct);
+TpsCrm::migrate4($pdo, $ct); TpsCrm::migrate4($pdo, $ct);
 TpsSocialStore::migrate1($pdo, $st); TpsSocialStore::migrate1($pdo, $st);
 TpsSocialEngine::migrate2($pdo, $st); TpsSocialEngine::migrate2($pdo, $st);
 
@@ -75,6 +76,12 @@ $pdo->exec("UPDATE twc_p_tps_crm_leads SET stage_changed_at = '2026-01-01 00:00:
 ok($crm->notifyStale() >= 1 && $crm->notifyStale() === 0, 'lead fermi su MySQL');
 $imp = $crm->importCsv("azienda;nome;email;valore\nHotel Sila;Ugo;ugo@sila.example;300\n", 'import', ['kr'], null, 1);
 ok($imp['created'] === 1 && str_contains($crm->exportCsv(['tag' => 'kr'], 1, 'prova MySQL'), '"Hotel Sila"'), 'import ed export CSV su MySQL');
+// CRM 0.4 su MySQL: coda delle notifiche
+$crm->saveNotifyConfig('vendite@example.com', ['lead' => true, 'stage' => true], 'https://staging.example.com/backend/', 1);
+$nl = $crm->upsertLead(['source' => 'site_form', 'name' => 'Nora', 'email' => 'nora@example.com']);
+$crm->setStage($nl['lead_id'], 'contacted', 1);
+$mails = [];
+ok($crm->flushNotifications(function ($to, $s, $t) use (&$mails) { $mails[] = $s; }) === ['sent' => 2, 'failed' => 0] && $crm->notifyStatus()['sent_7d'] === 2, 'notifiche su MySQL: ' . json_encode($mails));
 
 $s->connect('meta_ads', ['ad_account_id' => 'act_1234567', 'dataset_id' => ''], 'test_' . str_repeat('z', 30), 1);
 $e = new TpsSocialEngine($s, new TpsSocialGraph('v26.0', $fake), ['www.upakk.com']);
@@ -86,6 +93,6 @@ $e->pushAd($aid, 1);
 $e->updateAd($aid, ['name' => 'Prova', 'daily' => '7', 'days' => '1', 'countries' => ['IT']], 1);
 $e->approveAd($aid, 'marketing', true, 1);
 ok($e->ad($aid)['status'] === 'active' && $e->monthApprovedCents() === 700 && count($e->ads()) === 1, 'sponsorizzata su MySQL');
-foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings', 'companies', 'appointments', 'tags'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
+foreach (['contacts', 'consents', 'leads', 'activities', 'tasks', 'access_log', 'settings', 'companies', 'appointments', 'tags', 'outbox'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $ct($n));
 foreach (['connections', 'settings', 'audit', 'posts', 'jobs', 'ads'] as $n) $pdo->exec('DROP TABLE IF EXISTS ' . $st($n));
 echo "TPS CRM e TPS Social & Ads su MySQL — OK\n";
