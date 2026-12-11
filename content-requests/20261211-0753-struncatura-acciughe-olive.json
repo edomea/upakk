@@ -1,0 +1,206 @@
+{
+  "author": "claude",
+  "note": "Venerdì 11/12/2026: nuova ricetta, struncatura con acciughe, olive e mollica (Piana di Gioia Tauro), IT/EN/PL",
+  "publish": true,
+  "ops": [
+    {
+      "op": "save",
+      "type": "ricette",
+      "slug": "struncatura-acciughe-olive",
+      "data": {
+        "title": "Struncatura con acciughe, olive e mollica: la pasta della Piana",
+        "description": "La struncatura della Piana di Gioia Tauro condita con acciughe, olive nere, pomodori secchi e mollica tostata. Pronta in 25 minuti con la dispensa.",
+        "published": "2026-12-11",
+        "foto": "aglio-olio",
+        "tipo": "primo",
+        "zona": "Piana di Gioia Tauro e versante tirrenico della provincia di Reggio Calabria",
+        "stagione": "Tutto l'anno",
+        "persone": 4,
+        "difficolta": "facile",
+        "preparazione_min": 10,
+        "cottura_min": 15,
+        "ingredienti": [
+          {
+            "nome": "Struncatura (o linguine integrali di grano duro)",
+            "qta": "400 g",
+            "dispensa": "pasta-calabrese"
+          },
+          {
+            "nome": "Filetti di acciughe sott'olio o sotto sale",
+            "qta": "8",
+            "dispensa": "conserve-di-mare"
+          },
+          {
+            "nome": "Olive nere denocciolate (in salamoia o al forno)",
+            "qta": "80 g"
+          },
+          {
+            "nome": "Pomodori secchi sott'olio",
+            "qta": "6"
+          },
+          {
+            "nome": "Pangrattato (mollica di pane secco)",
+            "qta": "80 g"
+          },
+          {
+            "nome": "Olio extravergine d'oliva calabrese",
+            "qta": "7 cucchiai",
+            "dispensa": "olio-evo"
+          },
+          {
+            "nome": "Aglio essiccato",
+            "qta": "1 cucchiaino"
+          },
+          {
+            "nome": "Peperoncino calabrese frantumato",
+            "qta": "½–1 cucchiaino",
+            "dispensa": "peperoncino"
+          }
+        ],
+        "da_casa": [
+          "Acqua",
+          "Sale",
+          "Prezzemolo fresco (facoltativo)"
+        ],
+        "passi": [
+          "Tosta il pangrattato in padella con 2 cucchiai d'olio, mescolando a fuoco medio finché è dorato e profuma (circa 4 minuti), poi mettilo da parte in una ciotola.",
+          "Porta a bollore l'acqua per la pasta e salala poco, perché acciughe e olive sono già sapide.",
+          "Prepara il condimento: taglia a listarelle i pomodori secchi sgocciolati e a rondelle le olive. Se usi acciughe sotto sale, sciacquale e togli la lisca.",
+          "Cuoci la struncatura per il tempo indicato sulla confezione, assaggiandola un minuto prima: deve restare al dente.",
+          "Scalda intanto il resto dell'olio con aglio e peperoncino a fuoco dolce, aggiungi le acciughe e schiacciale con un cucchiaio di legno finché si sciolgono, poi unisci olive e pomodori secchi per un paio di minuti.",
+          "Scola la pasta tenendo da parte un mestolo d'acqua di cottura e saltala in padella con il condimento, aggiungendo un goccio d'acqua per legare.",
+          "Spegni il fuoco, cospargi con metà della mollica e servi subito, lasciando in tavola la mollica rimasta da aggiungere a piacere."
+        ],
+        "correlate": [
+          "pasta-ca-muddica",
+          "fileja-alla-nduja",
+          "frisa-calabrese"
+        ]
+      },
+      "body": "## Una pasta nata dagli scarti\n\nLa **struncatura** è una pasta lunga, piatta e ruvida, simile a una linguina, dal colore scuro e dal sapore deciso. È la pasta della **Piana di Gioia Tauro** e del versante tirrenico della provincia di Reggio Calabria, dove ancora oggi si mangia di più. Oggi si trova in tutta la regione.\n\nLa sua storia è quella di un piatto povero. Si faceva con quello che restava sui pavimenti dei mulini e dei pastifici: farina e crusca spazzate a fine giornata. Proprio per questa origine la legge ne vietava la vendita come alimento, e per lungo tempo la struncatura si comprava quasi di nascosto, avvolta nella carta. Secondo il racconto più diffuso, la tradizione arrivò dalla Campania: alla fine dell'Ottocento i mercanti di Amalfi commerciavano grano con Gioia Tauro e portarono con sé il mestiere della pasta.\n\nOggi la struncatura non ha più niente di clandestino. Alcuni pastifici artigianali della zona la producono con farine integrali e di grani antichi, trafilata al bronzo ed essiccata lentamente. Il carattere è rimasto lo stesso: rustica, porosa, capace di trattenere i condimenti forti.\n\n## Il condimento tradizionale\n\nIl modo classico di condirla è \"ammollicata\": olio, aglio, peperoncino, **acciughe**, **olive nere** e **mollica di pane tostata**, il formaggio dei poveri. Spesso si aggiungono i **pomodori secchi**, che danno dolcezza e colore. È lo stesso spirito della [pasta ca muddica](/ricette/pasta-ca-muddica/), ma con la struncatura e le olive il piatto diventa più pieno e più saporito.\n\nSono tutti ingredienti da dispensa: la pasta secca, le [conserve di mare](/dispensa/conserve-di-mare/), l'[olio extravergine calabrese](/dispensa/olio-evo/) e il [peperoncino](/dispensa/peperoncino/). Una cena si prepara in mezz'ora anche quando il frigorifero è vuoto.\n\n## Il segreto\n\nLa struncatura assorbe molto: tieni sempre da parte un mestolo d'acqua di cottura e aggiungine poco alla volta quando la salti in padella, finché il condimento la avvolge senza restare asciutto. La mollica va tostata a parte e aggiunta solo alla fine, altrimenti perde la croccantezza.\n\nSe non trovi la struncatura, usa delle linguine integrali di grano duro, meglio se trafilate al bronzo: trovi qualche consiglio nella scheda sulla [pasta calabrese](/dispensa/pasta-calabrese/).\n\n## Varianti\n\n- **Con la 'nduja**: al posto delle acciughe, sciogli un cucchiaio di 'nduja nell'olio tiepido, come per i [fileja alla 'nduja](/ricette/fileja-alla-nduja/).\n- **Con le sarde**: sulla costa si usano anche le sarde sotto sale al posto delle acciughe.\n- **Con la cipolla**: una [cipolla rossa di Tropea](/dispensa/cipolla-di-tropea/) affettata e stufata nell'olio prima delle acciughe rende il piatto più dolce.\n- **Con il finocchietto**: un pizzico di semi di [finocchietto selvatico](/dispensa/finocchietto/) nel soffritto.\n\n## Conservazione\n\nLa struncatura secca si conserva in dispensa, al riparo dall'umidità, fino alla data indicata sulla confezione. Le acciughe e i pomodori secchi, una volta aperti, vanno in frigorifero coperti d'olio. La mollica tostata si tiene per qualche giorno in un barattolo chiuso. Il piatto è più buono appena fatto: avanzato, si ripassa in padella con un filo d'olio.\n\n## Allergeni\n\nContiene **glutine** (pasta e pangrattato) e **pesce** (acciughe).",
+      "status": "published"
+    },
+    {
+      "op": "translation",
+      "type": "ricette",
+      "slug": "struncatura-acciughe-olive",
+      "lang": "en",
+      "data": {
+        "title": "Struncatura with anchovies, olives and crumbs from Gioia Tauro",
+        "description": "Struncatura pasta from the Gioia Tauro plain with anchovies, black olives, sun-dried tomatoes and toasted crumbs. Ready in 25 minutes from the pantry.",
+        "zona": "Gioia Tauro plain and the Tyrrhenian side of the province of Reggio Calabria",
+        "stagione": "All year round",
+        "ingredienti": [
+          {
+            "nome": "Struncatura (or wholemeal durum wheat linguine)",
+            "qta": "400 g"
+          },
+          {
+            "nome": "Anchovy fillets in oil or in salt",
+            "qta": "8"
+          },
+          {
+            "nome": "Pitted black olives (in brine or oven-dried)",
+            "qta": "80 g"
+          },
+          {
+            "nome": "Sun-dried tomatoes in oil",
+            "qta": "6"
+          },
+          {
+            "nome": "Breadcrumbs (from dry bread)",
+            "qta": "80 g"
+          },
+          {
+            "nome": "Calabrian extra virgin olive oil",
+            "qta": "7 tablespoons"
+          },
+          {
+            "nome": "Dried garlic",
+            "qta": "1 teaspoon"
+          },
+          {
+            "nome": "Crushed Calabrian chilli",
+            "qta": "½–1 teaspoon"
+          }
+        ],
+        "da_casa": [
+          "Water",
+          "Salt",
+          "Fresh parsley (optional)"
+        ],
+        "passi": [
+          "Toast the breadcrumbs in a frying pan with 2 tablespoons of oil, stirring over medium heat until golden and fragrant (about 4 minutes), then set them aside in a bowl.",
+          "Bring the pasta water to the boil and salt it lightly, as the anchovies and olives are already salty.",
+          "Prepare the sauce ingredients: cut the drained sun-dried tomatoes into strips and the olives into rings. If you use salted anchovies, rinse them and remove the bone.",
+          "Cook the struncatura for the time on the packet, tasting it a minute early: it should stay al dente.",
+          "Meanwhile, warm the rest of the oil with the garlic and chilli over gentle heat, add the anchovies and crush them with a wooden spoon until they melt, then add the olives and sun-dried tomatoes for a couple of minutes.",
+          "Drain the pasta, keeping a ladle of cooking water, and toss it in the pan with the sauce, adding a splash of water to bind.",
+          "Turn off the heat, sprinkle with half the crumbs and serve at once, leaving the rest of the crumbs on the table to add to taste."
+        ]
+      },
+      "body": "## A pasta born from leftovers\n\n**Struncatura** is a long, flat, rough pasta, similar to linguine, dark in colour and strong in flavour. It is the pasta of the **Gioia Tauro plain** and of the Tyrrhenian side of the province of Reggio Calabria, where it is still eaten most. Today you can find it all over the region.\n\nIts story is that of a poor dish. It was made from what was left on the floors of mills and pasta factories: flour and bran swept up at the end of the day. Because of this origin the law banned its sale as food, and for a long time struncatura was bought almost in secret, wrapped in paper. According to the most common account, the tradition came from Campania: at the end of the 19th century merchants from Amalfi traded grain with Gioia Tauro and brought the pasta-making craft with them.\n\nToday there is nothing clandestine about struncatura. A few artisan pasta makers in the area produce it with wholemeal flours and ancient grains, bronze-drawn and slowly dried. Its character is unchanged: rustic, porous, able to hold strong sauces.\n\n## The traditional dressing\n\nThe classic way to dress it is \"ammollicata\": oil, garlic, chilli, **anchovies**, **black olives** and **toasted breadcrumbs**, the poor man's cheese. **Sun-dried tomatoes** are often added for sweetness and colour. It's the same spirit as [pasta ca muddica](/en/recipes/pasta-ca-muddica/), but with struncatura and olives the dish becomes fuller and tastier.\n\nThey are all pantry ingredients: dried pasta, [seafood preserves](/en/pantry/conserve-di-mare/), [Calabrian extra virgin olive oil](/en/pantry/olio-evo/) and [chilli](/en/pantry/peperoncino/). Dinner is ready in half an hour even when the fridge is empty.\n\n## The secret\n\nStruncatura absorbs a lot: always keep a ladle of cooking water and add it a little at a time as you toss the pasta in the pan, until the sauce coats it without going dry. Toast the crumbs separately and add them only at the end, or they lose their crunch.\n\nIf you can't find struncatura, use wholemeal durum wheat linguine, ideally bronze-drawn: you'll find some tips on the [Calabrian pasta](/en/pantry/pasta-calabrese/) page.\n\n## Variations\n\n- **With 'nduja**: instead of anchovies, melt a spoonful of 'nduja in the warm oil, as for [fileja with 'nduja](/en/recipes/fileja-alla-nduja/).\n- **With sardines**: on the coast, salted sardines are also used instead of anchovies.\n- **With onion**: a sliced [Tropea red onion](/en/pantry/cipolla-di-tropea/) softened in the oil before the anchovies makes the dish sweeter.\n- **With wild fennel**: a pinch of [wild fennel](/en/pantry/finocchietto/) seeds in the oil.\n\n## Storage\n\nDry struncatura keeps in the pantry, away from moisture, until the date on the packet. Once opened, anchovies and sun-dried tomatoes go in the fridge covered with oil. Toasted crumbs keep for a few days in a closed jar. The dish is best freshly made: leftovers can be warmed through in a pan with a drizzle of oil.\n\n## Allergens\n\nContains **gluten** (pasta and breadcrumbs) and **fish** (anchovies)."
+    },
+    {
+      "op": "translation",
+      "type": "ricette",
+      "slug": "struncatura-acciughe-olive",
+      "lang": "pl",
+      "data": {
+        "title": "Struncatura z anchois, oliwkami i prażoną bułką z Gioia Tauro",
+        "description": "Struncatura z równiny Gioia Tauro z anchois, czarnymi oliwkami, suszonymi pomidorami i prażoną bułką. Gotowa w 25 minut z produktów ze spiżarni.",
+        "zona": "Równina Gioia Tauro i tyrreńska część prowincji Reggio Calabria",
+        "stagione": "Cały rok",
+        "ingredienti": [
+          {
+            "nome": "Struncatura (lub pełnoziarniste linguine z pszenicy durum)",
+            "qta": "400 g"
+          },
+          {
+            "nome": "Filety anchois w oliwie lub w soli",
+            "qta": "8"
+          },
+          {
+            "nome": "Czarne oliwki bez pestek (w zalewie lub suszone)",
+            "qta": "80 g"
+          },
+          {
+            "nome": "Suszone pomidory w oliwie",
+            "qta": "6"
+          },
+          {
+            "nome": "Bułka tarta (z suchego chleba)",
+            "qta": "80 g"
+          },
+          {
+            "nome": "Kalabryjska oliwa z oliwek extra virgin",
+            "qta": "7 łyżek"
+          },
+          {
+            "nome": "Suszony czosnek",
+            "qta": "1 łyżeczka"
+          },
+          {
+            "nome": "Kruszona papryczka kalabryjska",
+            "qta": "½–1 łyżeczki"
+          }
+        ],
+        "da_casa": [
+          "Woda",
+          "Sól",
+          "Świeża natka pietruszki (opcjonalnie)"
+        ],
+        "passi": [
+          "Upraż bułkę tartą na patelni z 2 łyżkami oliwy, mieszając na średnim ogniu, aż będzie złota i pachnąca (około 4 minut), a potem przełóż ją do miseczki.",
+          "Zagotuj wodę na makaron i lekko ją posól, bo anchois i oliwki są już słone.",
+          "Przygotuj dodatki: pokrój odsączone suszone pomidory w paski, a oliwki w plasterki. Jeśli używasz anchois z soli, opłucz je i usuń ości.",
+          "Gotuj struncaturę tyle, ile podano na opakowaniu, próbując minutę wcześniej: ma zostać al dente.",
+          "W tym czasie rozgrzej resztę oliwy z czosnkiem i papryczką na małym ogniu, dodaj anchois i rozgniataj je drewnianą łyżką, aż się rozpuszczą, a potem dodaj oliwki i suszone pomidory na kilka minut.",
+          "Odcedź makaron, zachowując chochlę wody z gotowania, i wymieszaj go na patelni z sosem, dodając trochę wody, żeby się połączył.",
+          "Zgaś ogień, posyp połową bułki i od razu podawaj, a resztę bułki postaw na stole do dodania według uznania."
+        ]
+      },
+      "body": "## Makaron zrodzony z resztek\n\n**Struncatura** to długi, płaski i szorstki makaron, podobny do linguine, o ciemnym kolorze i wyrazistym smaku. To makaron **równiny Gioia Tauro** i tyrreńskiej części prowincji Reggio Calabria, gdzie wciąż je się go najwięcej. Dziś można go znaleźć w całym regionie.\n\nJego historia to historia biednego dania. Robiono go z tego, co zostawało na podłogach młynów i wytwórni makaronu: mąki i otrębów zmiatanych pod koniec dnia. Z powodu tego pochodzenia prawo zakazywało sprzedawania go jako żywności i przez długi czas struncaturę kupowało się niemal po kryjomu, zawiniętą w papier. Według najczęściej powtarzanej opowieści tradycja przybyła z Kampanii: pod koniec XIX wieku kupcy z Amalfi handlowali zbożem z Gioia Tauro i przywieźli ze sobą rzemiosło makaronu.\n\nDziś w struncaturze nie ma już nic nielegalnego. Kilka rzemieślniczych wytwórni z okolicy produkuje ją z mąki pełnoziarnistej i dawnych odmian zbóż, przeciskaną przez brązowe matryce i powoli suszoną. Charakter pozostał ten sam: rustykalna, porowata, dobrze trzyma mocne sosy.\n\n## Tradycyjny sos\n\nKlasycznie podaje się ją \"ammollicata\": z oliwą, czosnkiem, papryczką, **anchois**, **czarnymi oliwkami** i **prażoną bułką tartą**, czyli serem biedaków. Często dodaje się **suszone pomidory**, które dają słodycz i kolor. To ten sam duch co [pasta ca muddica](/pl/przepisy/pasta-ca-muddica/), ale ze struncaturą i oliwkami danie staje się pełniejsze i bardziej wyraziste.\n\nWszystkie składniki pochodzą ze spiżarni: suchy makaron, [przetwory rybne](/pl/spizarnia/conserve-di-mare/), [kalabryjska oliwa extra virgin](/pl/spizarnia/olio-evo/) i [papryczka chili](/pl/spizarnia/peperoncino/). Kolację przygotujesz w pół godziny, nawet gdy lodówka jest pusta.\n\n## Sekret\n\nStruncatura dużo wchłania: zawsze zachowaj chochlę wody z gotowania i dodawaj ją po trochu, mieszając makaron na patelni, aż sos go obtoczy i nie będzie suchy. Bułkę praż osobno i dodawaj dopiero na końcu, inaczej straci chrupkość.\n\nJeśli nie znajdziesz struncatury, użyj pełnoziarnistych linguine z pszenicy durum, najlepiej z brązowej matrycy: kilka wskazówek znajdziesz na stronie o [makaronie kalabryjskim](/pl/spizarnia/pasta-calabrese/).\n\n## Warianty\n\n- **Z 'ndują**: zamiast anchois rozpuść łyżkę 'nduji w ciepłej oliwie, jak w przepisie na [fileja z 'ndują](/pl/przepisy/fileja-alla-nduja/).\n- **Z sardynkami**: na wybrzeżu zamiast anchois używa się też solonych sardynek.\n- **Z cebulą**: pokrojona [czerwona cebula z Tropei](/pl/spizarnia/cipolla-di-tropea/) zeszklona w oliwie przed anchois sprawia, że danie jest słodsze.\n- **Z koprem włoskim**: szczypta nasion [dzikiego kopru włoskiego](/pl/spizarnia/finocchietto/) w oliwie.\n\n## Przechowywanie\n\nSuchą struncaturę przechowuje się w spiżarni, z dala od wilgoci, do daty podanej na opakowaniu. Po otwarciu anchois i suszone pomidory trzyma się w lodówce, przykryte oliwą. Prażona bułka wytrzyma kilka dni w zamkniętym słoiku. Danie najlepsze jest od razu: resztki można odgrzać na patelni z odrobiną oliwy.\n\n## Alergeny\n\nZawiera **gluten** (makaron i bułka tarta) oraz **ryby** (anchois)."
+    }
+  ]
+}
