@@ -60,3 +60,7 @@
   - op 0 save calabria/zampogna-novena-di-natale: created
   - op 1 translation calabria/zampogna-novena-di-natale [en]: created
   - op 2 translation calabria/zampogna-novena-di-natale [pl]: created
+- 2026-12-11T06:59:15Z · `20261211-0753-struncatura-acciughe-olive.json` · claude — Venerdì 11/12/2026: nuova ricetta, struncatura con acciughe, olive e mollica (Piana di Gioia Tauro), IT/EN/PL
+  - op 0 save ricette/struncatura-acciughe-olive: created
+  - op 1 translation ricette/struncatura-acciughe-olive [en]: created
+  - op 2 translation ricette/struncatura-acciughe-olive [pl]: created
