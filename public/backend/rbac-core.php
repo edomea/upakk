@@ -15,6 +15,7 @@ function roleCatalog():array{return [
  'ecommerce_manager'=>['E-commerce Manager',['dashboard.view','profile.self','commerce.manage','catalog.manage','catalog.publish','stock.manage']],
  'department_manager'=>['Responsabile Reparto',['dashboard.view','profile.self','sales.department','discount.within_limit']],
  'salesperson'=>['Commerciale',['dashboard.view','profile.self','sales.sell','crm.leads','inbox.reply','discount.within_limit']],
+ 'sales_agent'=>['Agente',['dashboard.view','profile.self','crm.leads']], // 10/12/2026: agenti di vendita censiti nel Core, lavorano i lead assegnati nel CRM
  'cashier'=>['Cassiere / Addetto vendita',['dashboard.view','profile.self','pos.sell','discount.within_limit']],
  'buyer'=>['Buyer',['dashboard.view','profile.self','purchase.within_budget','catalog.manage','stock.manage']],
  'logistics_manager'=>['Responsabile Logistica',['dashboard.view','profile.self','logistics.manage','stock.manage']],

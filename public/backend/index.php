@@ -44,10 +44,7 @@ function base32(string $s):string{$alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';$
 function enrollmentUri(string $issuer,string $account,string $secret):string{return 'otpauth://totp/'.rawurlencode($issuer).':'.rawurlencode($account).'?'.http_build_query(['secret'=>$secret,'issuer'=>$issuer,'algorithm'=>'SHA1','digits'=>6,'period'=>30],'','&',PHP_QUERY_RFC3986);}
 function otpStep(string $secret,string $code,int $last=-1):?int{if(!preg_match('/^[0-9]{6}$/D',$code))return null;$now=intdiv(time(),30);foreach([$now,$now-1,$now+1] as $step){if($step<=$last)continue;$hash=hash_hmac('sha1',pack('N2',0,$step),$secret,true);$offset=ord($hash[19])&15;$n=unpack('N',substr($hash,$offset,4))[1]&0x7fffffff;if(hash_equals(str_pad((string)($n%1000000),6,'0',STR_PAD_LEFT),$code))return $step;}return null;}
 function limitAttempt(string $dir):void{$f=fopen($dir.'/auth-rate.lock','c+');if(!$f||!flock($f,LOCK_EX))throw new RuntimeException('rate');try{chmod($dir.'/auth-rate.lock',0600);$data=json_decode(stream_get_contents($f),true);$now=time();$data=is_array($data)?array_values(array_filter($data,fn($t)=>is_int($t)&&$t>$now-900)):[];if(count($data)>=15)throw new RuntimeException('rate');$data[]=$now;rewind($f);ftruncate($f,0);fwrite($f,json_encode($data));fflush($f);}finally{flock($f,LOCK_UN);fclose($f);}}
-function validPrivate(string $path,int $mode):bool{return !is_link($path)&&realpath($path)===$path&&(fileperms($path)&0777)===$mode;}
-function keyRead(string $dir):string{$p=$dir.'/app.key';if(!is_file($p)||!validPrivate($p,0600))throw new RuntimeException('key');$k=file_get_contents($p);if(!is_string($k))throw new RuntimeException('key');return webCoreDecodeKey($k);}
-function seal(string $s,string $k):string{$n=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);return base64_encode($n.sodium_crypto_secretbox($s,$n,$k));}
-function unseal(string $s,string $k):string{$v=base64_decode($s,true);if($v===false||strlen($v)<=24)throw new RuntimeException('crypto');$p=sodium_crypto_secretbox_open(substr($v,24),substr($v,0,24),$k);if($p===false)throw new RuntimeException('crypto');return $p;}
+require_once __DIR__.'/core-crypto.php';
 // activation.token: il token in chiaro, oppure "sha256:<impronta>" (prima installazione dal pannello dello staging: il token
 // lo conosce solo lo staging, sul server e su GitHub passa solo l'impronta). Valido 24 ore.
 function tokenValid(string $dir,string $input):bool{$p=$dir.'/activation.token';if(!is_file($p)||!validPrivate($p,0600)||filemtime($p)<time()-86400)return false;$token=trim(file_get_contents($p));if(preg_match('/^sha256:([a-f0-9]{64})$/D',$token,$m))return strlen($input)>=40&&strlen($input)<=128&&hash_equals($m[1],hash('sha256',$input));return strlen($token)>=40&&strlen($token)<=128&&hash_equals($token,$input);}
@@ -161,6 +158,8 @@ try{
   if(in_array($act,['promote_push','promote_link_save','promote_link_test','promote_link_remove'],true)){
    // Migrazione Staging → Live (backend/content/promote-http.php): pubblicazione via API firmata, collegamento del tecnico.
    require_once __DIR__.'/content/promote-http.php';
+   // 10/12/2026 (decisione del titolare): dal pannello tecnico dello staging i contenuti non si sincronizzano più (sono di prova).
+   if($act==='promote_push'&&!promoteIsProduction()){$_SESSION['promote_notice']='Sincronizzazione dei contenuti spenta sullo staging: passano in produzione solo le evoluzioni tecniche (Sync in produzione).';header('Location: ./?section=staging',true,303);exit;}
    $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$admin['username'],1),$act,true);header('Location: ./?section=staging'.(str_starts_with($act,'promote_link_')?'&tab=opzioni':''),true,303);exit;
   }
   if($act==='plugin_toggle'){

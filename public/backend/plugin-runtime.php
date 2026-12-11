@@ -18,7 +18,7 @@ declare(strict_types=1);
  */
 
 const TWC_RUNTIME_API = 'twc-plugin-api-1';
-const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam', 'images.variants', 'secrets'];
+const TWC_RUNTIME_CAPABILITIES = ['panel.section', 'panel.action', 'panel.operational', 'cron', 'db.own-tables', 'http.outbound', 'mail', 'service', 'export.public', 'security.antispam', 'images.variants', 'secrets', 'staff.read'];
 /** Sezioni del pannello operativo che un plugin può fornire (Runtime 1.1). */
 // Post, Pagine e Media sono del Core dal 04/12/2026 (editor integrato, regole TPS v1.2): un plugin può fornire le sezioni SEO e Analytics (05/12/2026).
 const TWC_RUNTIME_OP_SECTIONS = ['seo', 'analytics', 'newsletter', 'social', 'crm']; // newsletter: 05/12/2026; social e crm: 08/12/2026 (Trasys Radar: tps-social-ads, tps-crm)
@@ -42,8 +42,33 @@ final class TwcPluginApi
 
     public function __construct(public readonly string $id, public readonly array $manifest, private readonly ?PDO $pdo, private readonly string $dataRoot) {}
 
+    /** Runtime 1.6: invio tramite l'SMTP del Core (impostato dal runtime). */
+    private ?Closure $mailer = null;
+    private int $mailSent = 0;
+
     /** @internal usato da TwcRuntime */
     public function bindResolver(Closure $resolver): void { $this->resolver = $resolver; }
+    /** @internal usato da TwcRuntime */
+    public function bindMailer(Closure $mailer): void { $this->mailer = $mailer; }
+
+    /**
+     * Runtime 1.6 — email di solo testo tramite l'SMTP configurato nel pannello tecnico del Core (capacità "mail").
+     * Oggetto ridotto ad ASCII (max 160), testo max 8000 caratteri, al massimo 50 email per richiesta e per plugin.
+     * Eccezione se l'SMTP del Core non è configurato o l'invio fallisce: il plugin decide se ritentare.
+     */
+    public function mail(string $to, string $subject, string $text): void
+    {
+        $this->need('mail');
+        $to = trim($to);
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to)) throw new InvalidArgumentException($this->id . ': destinatario non valido');
+        if (++$this->mailSent > 50) throw new RuntimeException($this->id . ': troppe email in una richiesta');
+        $ascii = function_exists('iconv') ? (string)@iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $subject) : $subject;
+        $ascii = trim((string)preg_replace('/[^\x20-\x7e]+/', '', str_replace(['«', '»', '→'], ['"', '"', '->'], $ascii === '' ? $subject : $ascii)));
+        $ascii = substr($ascii !== '' ? $ascii : 'Notifica', 0, 160);
+        $text = mb_substr(str_replace("\r\n", "\n", $text), 0, 8000);
+        if ($this->mailer === null) throw new RuntimeException('invio email non disponibile');
+        ($this->mailer)($to, $ascii, $text);
+    }
 
     private function need(string $cap): void
     {
@@ -144,6 +169,33 @@ final class TwcPluginApi
         $key = strlen($raw) === 32 ? $raw : base64_decode(trim($raw), true);
         if (!is_string($key) || strlen($key) !== 32) throw new RuntimeException($this->id . ': chiave d\'istanza non valida');
         return hash_hkdf('sha256', $key, 32, 'tps-plugin:' . $this->id . ':' . $purpose, 'twc-plugin-api-1');
+    }
+
+    /**
+     * Runtime 1.4 — anagrafica unica dello staff, letta dal Core (capacità "staff.read"): operatori, commerciali e agenti
+     * si censiscono solo in Utenti del Core e i plugin li ricevono da qui. Solo account attivi; con $anyPermission, solo
+     * quelli il cui ruolo ha almeno uno dei permessi. Nessun dato di accesso (password, Authenticator) e nessuna email.
+     * @return list<array{id:int, username:string, role:string, role_label:string}>
+     */
+    public function staff(array $anyPermission = []): array
+    {
+        $this->need('staff.read');
+        if ($this->pdo === null) return [];
+        try {
+            $rows = $this->pdo->query("SELECT p.id, p.username, p.role_id FROM twc_pending_accounts p LEFT JOIN twc_staff_state s ON s.account_id = p.id WHERE COALESCE(s.status, 'active') = 'active' ORDER BY p.username")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException) { return []; }
+        $catalog = function_exists('roleCatalog') ? roleCatalog() : [];
+        $out = [];
+        foreach ($rows as $r) {
+            $role = (string)$r['role_id'];
+            if ($anyPermission && function_exists('roleAllows')) {
+                $ok = false;
+                foreach ($anyPermission as $perm) if (roleAllows($role, (string)$perm)) { $ok = true; break; }
+                if (!$ok) continue;
+            }
+            $out[] = ['id' => (int)$r['id'], 'username' => (string)$r['username'], 'role' => $role, 'role_label' => (string)($catalog[$role][0] ?? $role)];
+        }
+        return $out;
     }
 
     /**
@@ -264,6 +316,21 @@ final class TwcRuntime
         foreach ($api->opSections as $sid => $sec) $this->opSections[$sid] ??= ['plugin' => $id] + $sec;
         foreach ($api->opActions as $name => $a) $this->opActions[$name] = ['plugin' => $id] + $a;
         $api->bindResolver(fn(string $name): mixed => $this->resolve($name));
+        $api->bindMailer(fn(string $to, string $subject, string $text) => $this->sendMail($to, $subject, $text));
+    }
+
+    /** Runtime 1.6 — invio sostituibile nei test: fn(string $to, string $subject, string $text): void. */
+    public ?Closure $mailer = null;
+
+    private function sendMail(string $to, string $subject, string $text): void
+    {
+        if ($this->mailer !== null) { ($this->mailer)($to, $subject, $text); return; }
+        if (!function_exists('smtpLoad')) require_once __DIR__ . '/smtp-core.php';
+        if (!function_exists('keyRead')) require_once __DIR__ . '/core-crypto.php';
+        $cfg = smtpLoad($this->privateDir);
+        if ($cfg === null) throw new RuntimeException('SMTP del Core non configurato (pannello tecnico → SMTP)');
+        try { smtpSendText($cfg, $to, $subject, $text); }
+        catch (Throwable $e) { throw new RuntimeException('invio non riuscito' . (smtpLastDetail() !== '' ? ': ' . smtpLastDetail() : '')); }
     }
 
     /** Runtime 1.3 — istanza di un servizio registrato (la factory viene chiamata una volta per richiesta). */

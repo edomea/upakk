@@ -42,6 +42,13 @@ function twcOperationalReauth(PDO $pdo,string $dir,array $a):bool{
  $q=$pdo->prepare('UPDATE twc_operational_auth SET last_step=? WHERE account_id=? AND last_step<? AND BINARY password_hash=BINARY ? AND BINARY totp_cipher=BINARY ?');$q->execute([$step,$a['id'],$step,$a['password_hash'],$a['totp_cipher']]);
  return $q->rowCount()===1;
 }
+/** Runtime 1.5: invia un file generato da un'azione operativa (nome sicuro, tipi ammessi, niente cache, niente sniffing). */
+function twcOperationalDownload(array $d):never{
+ $name=(string)($d['name']??'');$type=(string)($d['type']??'');$body=(string)($d['body']??'');
+ if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,100}\.(csv|pdf)$/D',$name)||!in_array($type,['text/csv; charset=utf-8','application/pdf'],true)||strlen($body)>20971520){http_response_code(500);exit('File non valido.');}
+ header('Content-Type: '.$type);header('Content-Disposition: attachment; filename="'.$name.'"');header('Content-Length: '.strlen($body));
+ header('Cache-Control: no-store, private');header('X-Content-Type-Options: nosniff');echo $body;exit;
+}
 /** Esegue un'azione operativa di un plugin e torna alla sua sezione. */
 function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  $rt=twcOperationalRuntime($pdo,$dir);$op=$rt?->opActions[$act]??null;
@@ -51,7 +58,9 @@ function twcOperationalAction(PDO $pdo,string $dir,array $a,string $act):never{
  $section=in_array($_POST['section']??'',TWC_OP_PLUGIN_SECTIONS,true)?$_POST['section']:'home';$query='';
  // Runtime 1.3: azioni delicate (collegare account, approvare spese, esportare dati) con password + codice Authenticator.
  if(!empty($op['reauth'])&&!twcOperationalReauth($pdo,$dir,$a)){auditEvent($pdo,$act,'failure');$_SESSION['auth_error']=true;$_SESSION['op_plugin_notice']='Autenticazione errata: operazione non eseguita.';header('Location: ./?section='.$section,true,303);exit;}
- try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');}
+ try{$r=(array)$rt->run($op['plugin'],$op['handler'],$_POST,$_FILES,twcOperationalUser($a));$notice=(string)($r['notice']??'Fatto.');$query=(string)($r['query']??'');auditEvent($pdo,$act,'success');
+ // Runtime 1.5: un'azione può restituire un file da scaricare (export CSV/PDF), mai mostrato nel browser.
+ if(isset($r['download'])&&is_array($r['download']))twcOperationalDownload($r['download']);}
  catch(Throwable $e){error_log('TPS plugin '.$op['plugin'].' azione '.$act.': '.get_class($e));$notice='Operazione non riuscita: '.mb_substr($e->getMessage(),0,300);auditEvent($pdo,$act,'failure');}
  if(!preg_match('/^[A-Za-z0-9_=&.%-]{0,300}$/D',$query))$query='';
  $_SESSION['op_plugin_notice']=$notice;header('Location: ./?section='.$section.($query!==''?'&'.$query:''),true,303);exit;
@@ -81,11 +90,8 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   if($method==='POST'){
    // Runtime 1.1: azioni operative dei plugin (p_*), con CSRF e permessi del ruolo.
    // Migrazione Staging → Live (backend/content/promote-http.php), con CSRF e permesso content.promote.
-   if(is_string($act)&&$act==='promote_push'){
-    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!roleAllows($a['role_id'],'content.promote')){http_response_code(403);exit('Operazione non autorizzata.');}
-    require_once __DIR__.'/content/promote-http.php';
-    $_SESSION['promote_notice']=promoteAction($pdo,$dir,promoteAuthor((string)$a['username'],(int)$a['id']),$act,false);header('Location: ./?section=promote',true,303);exit;
-   }
+   // 10/12/2026 (decisione del titolare): la sincronizzazione dei contenuti Staging → www è spenta anche nel pannello operativo.
+   if(is_string($act)&&$act==='promote_push'){http_response_code(410);exit('Sincronizzazione dei contenuti spenta: i contenuti si scrivono su www.');}
    if(is_string($act)&&str_starts_with($act,'p_')){if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])){http_response_code(403);exit('Operazione non autorizzata.');}twcOperationalAction($pdo,$dir,$a,$act);}
    if(!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])||!in_array($act,['logout','operational_password','operational_mfa_begin','operational_mfa_finish','operational_mfa_cancel','operational_nickname','staff_create','staff_resend','staff_state','staff_revoke','staff_revoke_self','staff_edit','staff_delete','staff_cancel_invite','pudo_season_save','catalog_ai_lookup','catalog_ai_translate','catalog_product_save','catalog_category_save','catalog_recipe_save','catalog_publish','catalog_unpublish','catalog_lot_add','catalog_lot_update','ship_create','ship_label','ship_settings_save','ship_test'],true)){http_response_code(403);exit('Operazione non autorizzata.');}
    if(is_string($act)&&str_starts_with($act,'catalog_')){require_once __DIR__.'/catalog/catalog-actions.php';catalogDispatch($pdo,$dir,$a,$act);}
@@ -160,7 +166,7 @@ function operationalDispatch(PDO $pdo,string $dir,array $admin):void{
   $shippingView=null;if($section==='logistics'){require_once __DIR__.'/shipping/shipping-actions.php';$shippingView=shipViewData($pdo,$dir);}
   $commerceOrders=[];if($section==='commerce'){require_once __DIR__.'/commerce/commerce-core.php';commerceSchema($pdo);$commerceOrders=commerceOrderList($pdo,keyRead($dir));}
   $pluginPanel=in_array($section,TWC_OP_PLUGIN_SECTIONS,true)?twcOperationalPanel($pdo,$dir,$a,$section):null;
-  if($section==='promote'){require_once __DIR__.'/content/promote-http.php';$pluginPanel=promoteSectionHtml($pdo,$dir,'promote');}
+  if($section==='promote')$section='home'; // sezione "Pubblica su www" / "Da staging" spenta il 10/12/2026
   $a['nickname']=nicknameRead($pdo,'operational',(int)$a['id']);require __DIR__.'/operational-view.php';exit;
  }
  if(($_SESSION['auth']??false)===true)return;
